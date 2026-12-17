@@ -305,6 +305,16 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 @keyframes svin{from{opacity:0;transform:translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){#survey{animation:none}}
 
+#userMenu{position:fixed;right:8px;bottom:calc(var(--tb) + 8px);z-index:9600;width:min(300px,calc(100vw - 16px));background:var(--win);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);padding:8px;animation:umin .16s ease-out}
+@keyframes umin{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#userMenu{animation:none}}
+.umh{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.umh .av{width:40px;height:40px;font-size:15px;flex-shrink:0}.umh b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.umh small{display:block;color:var(--tx2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umi{display:flex;align-items:center;gap:12px;width:100%;min-height:42px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--tx);font-size:13.5px;font-weight:600;text-align:left}
+.umi:hover,.umi:focus-visible,.umi.on{background:#202028}.umi svg{width:17px;height:17px;color:var(--tx2);flex-shrink:0}
+.umi.danger{color:#ff7b7b}.umi.danger svg{color:#ff7b7b}
+.umf{padding:10px;margin-top:4px;border-top:1px solid var(--line)}.umerr{color:#ff7b7b;font-size:12.5px;margin:8px 0 0;min-height:0}.umerr:empty{display:none}
+
 /* Kanban */
 .kb{display:grid;grid-template-columns:repeat(5,minmax(168px,1fr));gap:10px;padding:14px;min-width:908px;height:100%}
 .kcol{background:#101014;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -570,7 +580,11 @@ const ICONS={
   cam:I('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'),
   chart:I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   zic:I('<path d="M4 8h13l-3-3M20 16H7l3 3"/>'),
-  file:I('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>')
+  file:I('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'),
+  edit:I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  lock:I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  key:I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'),
+  power:I('<path d="M12 3v9"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/>')
 };
 
 /* =================== Horari =================== */
@@ -1861,6 +1875,7 @@ const authErr=e=>{const m=(e&&e.message||'').toLowerCase();
   if(m.includes('email not confirmed'))return 'Encara no has confirmat el correu. Revisa la safata d\'entrada.';
   if(m.includes('already registered')||m.includes('already been registered'))return 'Aquest correu ja té un compte. Entra o recupera la contrasenya.';
   if(m.includes('password')&&m.includes('least'))return 'La contrasenya ha de tenir almenys 8 caràcters.';
+  if(m.includes('different'))return 'La contrasenya nova ha de ser diferent de l\'actual.';
   if(m.includes('rate')||m.includes('too many'))return 'Massa intents seguits. Espera un minut i torna-ho a provar.';
   if(m.includes('fetch')||m.includes('network'))return 'No hi ha connexió amb el servidor.';
   return 'No s\'ha pogut completar. '+(e&&e.message?e.message:'');};
@@ -1922,6 +1937,16 @@ function refreshUserUI(){
 }
 function resetSession(){[...WINS.values()].forEach(closeWin);if(RT.ch){SB.removeChannel(RT.ch);RT.ch=null}Object.keys(ROWS).forEach(k=>delete ROWS[k]);ME=null;PROFILES=[]}
 async function logout(){resetSession();showLogin('login');try{await SB.auth.signOut()}catch(e){}}
+const acctSub=()=>ROLE_NAMES[ME.role]+(ME.email?' · '+ME.email:'');
+function acctActions(){return [
+  {id:'nom',label:'Canvia el meu nom',icon:'edit',run:(p,c,r)=>umForm(p,`<div class="fld"><label for="umn">Nom</label><input id="umn" class="inp" required maxlength="60" value="${esc(ME.nom)}"></div>`,'Desa',async f=>{
+    const n=f.querySelector('#umn').value.trim();if(!n)throw new Error('Escriu un nom');const q=await SB.from('profiles').update({nom:n}).eq('id',ME.id);if(q.error)throw new Error('No s\'ha pogut desar el nom');
+    ME.nom=n;const pr=PROFILES.find(x=>x.id===ME.id);if(pr)pr.nom=n;refreshUserUI();bus.emit('profiles');return 'Nom canviat'},r)},
+  {id:'pass',label:'Canvia la contrasenya',icon:'key',run:(p,c,r)=>umForm(p,`<div class="fld"><label for="ump">Contrasenya nova (mínim 8 caràcters)</label><input id="ump" class="inp" type="password" required minlength="8" autocomplete="new-password"></div><div class="fld" style="margin-top:8px"><label for="ump2">Repeteix-la</label><input id="ump2" class="inp" type="password" required minlength="8" autocomplete="new-password"></div>`,'Canvia la contrasenya',async f=>{
+    const a=f.querySelector('#ump').value,b2=f.querySelector('#ump2').value;if(a.length<8)throw new Error('La contrasenya ha de tenir almenys 8 caràcters.');if(a!==b2)throw new Error('Les dues contrasenyes no coincideixen.');
+    const q=await SB.auth.updateUser({password:a});if(q.error)throw new Error(authErr(q.error));return 'Contrasenya canviada'},r)},
+  ...(can('admin')?[{id:'users',label:'Gestiona els usuaris',icon:'ukey',run:(p,c)=>{c();openApp('users')}}]:[]),
+  {id:'out',label:'Tanca la sessió',icon:'power',danger:true,run:(p,c)=>{c();logout()}}]}
 function profileChanged(p){
   const n=p.new&&p.new.id?p.new:null,id=(n||p.old||{}).id;if(!id)return;
   PROFILES=PROFILES.filter(x=>x.id!==id);if(n)PROFILES.push(n);PROFILES.sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
@@ -2154,7 +2179,7 @@ function buildStart(f=''){
   $('#startList').innerHTML=L.map(id=>`<button class="sitem" data-app="${id}"><span class="ic">${ICONS[APPS[id].icon]}</span><span><b>${esc(APPS[id].title)}</b><small>${esc(APPS[id].desc)}</small></span></button>`).join('')||'<p class="muted" style="padding:10px">Cap aplicació coincideix.</p>';
   $$('.sitem').forEach(x=>x.onclick=()=>openApp(x.dataset.app));
 }
-function openStart(){$('#startMenu').classList.add('open');$('#startBtn').setAttribute('aria-expanded','true');$('#startSearch').value='';buildStart();if(!matchMedia('(pointer:coarse)').matches)$('#startSearch').focus()}
+function openStart(){if(typeof closeUserMenu==='function')closeUserMenu();$('#startMenu').classList.add('open');$('#startBtn').setAttribute('aria-expanded','true');$('#startSearch').value='';buildStart();if(!matchMedia('(pointer:coarse)').matches)$('#startSearch').focus()}
 function closeStart(){$('#startMenu').classList.remove('open');$('#startBtn').setAttribute('aria-expanded','false')}
 $('#startBtn').onclick=e=>{e.stopPropagation();$('#startMenu').classList.contains('open')?closeStart():openStart()};
 $('#startSearch').oninput=e=>buildStart(e.target.value);
@@ -2166,7 +2191,30 @@ document.addEventListener('keydown',e=>{
 });
 $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);placeIcons();closeStart();toast('Carpetes restaurades')};
 $('#powerOff').onclick=()=>{closeStart();logout()};
-$('#userChip').onclick=e=>{e.stopPropagation();$('#startMenu').classList.contains('open')?closeStart():openStart()};
+/* ---- Menú d'usuari (nom de baix a la dreta) ---- */
+function openUserMenu(){
+  if($('#userMenu')){closeUserMenu();return}
+  if(!ME)return;closeStart();
+  const m=document.createElement('div');m.id='userMenu';m.setAttribute('role','menu');m.setAttribute('aria-label','Opcions d\'usuari');document.body.appendChild(m);
+  const render=()=>{m.innerHTML=`<div class="umh">${avatar(ME)}<div style="min-width:0"><b>${esc(ME.nom)}</b><small>${esc(acctSub())}</small></div></div>
+      <div class="umb">${acctActions().map(a=>`<button class="umi ${a.danger?'danger':''}" data-ua="${a.id}" role="menuitem">${ICONS[a.icon]||''}<span>${a.label}</span></button>`).join('')}</div><div id="umPanel"></div>`;
+    $$('[data-ua]',m).forEach(x=>x.onclick=()=>{const a=acctActions().find(y=>y.id===x.dataset.ua);$$('.umi',m).forEach(y=>y.classList.toggle('on',y===x));a.run($('#umPanel',m),closeUserMenu,render)})};
+  render();setTimeout(()=>document.addEventListener('pointerdown',umOut,true));document.addEventListener('keydown',umKey);
+  $('#userChip').setAttribute('aria-expanded','true');
+  if(!matchMedia('(pointer:coarse)').matches){const f=m.querySelector('.umi');if(f)f.focus()}
+}
+function closeUserMenu(){const m=$('#userMenu');if(m)m.remove();document.removeEventListener('pointerdown',umOut,true);document.removeEventListener('keydown',umKey);const c=$('#userChip');if(c)c.setAttribute('aria-expanded','false')}
+function umOut(e){if(!e.target.closest('#userMenu,#userChip'))closeUserMenu()}
+function umKey(e){if(e.key==='Escape'){closeUserMenu();$('#userChip').focus()}}
+function umForm(panel,fields,btn,onOk,render){
+  panel.innerHTML=`<form class="umf">${fields}<div class="row" style="margin-top:10px"><button class="btn sm pri">${btn}</button><button type="button" class="btn sm" data-umx>Cancel·la</button></div><p class="umerr" role="alert"></p></form>`;
+  const f=panel.querySelector('form'),i=f.querySelector('input');if(i)i.focus();
+  f.querySelector('[data-umx]').onclick=render;
+  f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector('.umerr'),bt=f.querySelector('.btn.pri');er.textContent='';bt.disabled=true;
+    try{const msg=await onOk(f);if(msg){render();toast(msg)}}catch(x){er.textContent=x&&x.message||String(x);bt.disabled=false}};
+}
+$('#userChip').setAttribute('aria-haspopup','menu');$('#userChip').setAttribute('aria-expanded','false');
+$('#userChip').onclick=e=>{e.stopPropagation();openUserMenu()};
 
 /* =================== Rellotge i widget =================== */
 function tick(){
