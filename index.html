@@ -1119,7 +1119,7 @@ function lightbox(list,i,opts={}){
     q('[data-lc]').onclick=close;
     if(q('[data-lp]')){q('[data-lp]').onclick=()=>{i=(i-1+list.length)%list.length;show()};q('[data-ln]').onclick=()=>{i=(i+1)%list.length;show()}}
     if(q('[data-lo]'))q('[data-lo]').onclick=()=>{close();openOrder(m.order,'fitxers')};
-    q('[data-ld]').onclick=async()=>{const u=await FILES.url(m);if(!u)return toast('No s\'ha pogut obrir');const a=document.createElement('a');a.href=u;a.download=m.name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
+    q('[data-ld]').onclick=async()=>{if(window.claude&&window.claude.use){try{const bl=await FILES.blob(m);if(bl&&await claudeSave(m.name,bl))return}catch(e){}}const u=await FILES.url(m);if(!u)return toast('No s\'ha pogut obrir');const a=document.createElement('a');a.href=u;a.download=m.name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
     if(q('[data-lx]'))q('[data-lx]').onclick=()=>{const a=q('.lba');a.innerHTML=`<span style="align-self:center">Eliminar aquest fitxer?</span><button class="btn sm pri" data-y>Elimina</button><button class="btn sm" data-n>Cancel·la</button>`;
       a.querySelector('[data-n]').onclick=show;a.querySelector('[data-y]').onclick=async()=>{await delFile(m);list.splice(i,1);if(!list.length)return close();i=Math.min(i,list.length-1);show()}};
     if(isImg(m)){const u=await FILES.url(m);const im=q('.lbi img');if(im&&u)im.src=u}
@@ -1356,7 +1356,17 @@ const csvCell=v=>{v=v==null?'':String(v);return /[";\n\r]/.test(v)?'"'+v.replace
 const csvNum=n=>(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',');
 const csvDate=d=>d?d.split('-').reverse().join('/'):'';
 function makeCSV(head,rows){return '\ufeff'+[head,...rows].map(r=>r.map(csvCell).join(';')).join('\r\n')}
-function downloadText(name,text,type='text/csv;charset=utf-8'){
+async function claudeSave(name,data){
+  // Dins de Claude (artefacte) les descàrregues passen pel permís «downloads»; a l'app de l'equip no hi és.
+  if(!(window.claude&&window.claude.use))return false;
+  let d=null;try{d=await window.claude.use('downloads')}catch(e){}
+  if(!d)return false;
+  try{await d.save({filename:name,data});toast('Descarregat: '+name)}
+  catch(e){const c=e&&e.code;toast(c==='declined'?'Descàrrega cancel·lada':c==='rate_limited'?'Espera un moment i torna-ho a provar':'No s\'ha pogut descarregar aquí')}
+  return true;
+}
+async function downloadText(name,text,type='text/csv;charset=utf-8'){
+  if(await claudeSave(name,text))return;
   try{const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descarregat: '+name)}
   catch(e){copyText(text.replace(/^\ufeff/,''),'No s\'ha pogut descarregar: s\'ha copiat')}
 }
