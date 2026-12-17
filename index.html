@@ -750,7 +750,7 @@ const QSTAT={esborrany:{n:'Esborrany',c:''},enviat:{n:'Enviat',c:'y'},acceptat:{
 const quotes=()=>store.get('quotes',[]);
 async function nextQuoteNo(){const r=await SB.rpc('next_quote');if(r.error)throw r.error;return r.data}
 const compoRate=()=>+(store.get('settings',{}).compoHora)||40;
-const qLine=(c)=>{const l=Object.assign({id:uid(),k:'altres',nom:'',t:'directe',f:'sub',v:0,c:'',b:100,w:100,h:100,q:1,mat:(tariffs()[0]||{}).id,hr:1,r:35},clone(c||{}));l.id=uid();if(l.k==='compo'){l.t='hores';if(!c||c.r==null)l.r=compoRate()}return l};
+const qLine=(c)=>{const l=Object.assign({id:uid(),k:'altres',nom:'',t:'directe',f:'sub',v:0,c:'',b:100,w:100,h:100,q:1,mat:(tariffs()[0]||{}).id,hr:1,r:35},clone(c||{}));l.id=uid();if(l.k==='compo'){if(l.t==='m2')l.t='hores';if(!c||c.r==null)l.r=compoRate()}return l};
 function qOpt(nom,src){return {id:uid(),nom,units:(src&&src.units)||1,mode:(src&&src.mode)||'unit',round:5,lines:((src&&src.lines)||[]).map(qLine)}}
 function qBlank(){return {id:null,num:null,ref:'',created:0,client:'',contacte:'',tel:'',poblacio:'',data:localISO(new Date()),desc:'',status:'esborrany',ziclope:'',factura:'',chosen:null,detail:false,opts:[qOpt('Opció A')],cur:0,dirty:false}}
 function qm2(l,t){return Math.max((+l.w||0)*(+l.h||0)/10000,(t&&t.min)||0)*(Math.max(1,+l.q||1))}
@@ -784,7 +784,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     if(l.t==='hores')f=numField('Hores','hr',l.hr)+numField('Preu per hora (€)','r',l.r);
     if(l.t==='m2'){const t=qTar(l);f=`<div class="qbrk"></div><div class="fld" style="flex:2;min-width:170px"><label>Material</label><select class="inp" data-f="mat">${T.map(x=>`<option value="${x.id}" ${t&&x.id===t.id?'selected':''}>${esc(x.nom)} · ${eur(x.preu)}/m²</option>`).join('')}</select></div>`+numField('Ample (cm)','w',l.w)+numField('Alt (cm)','h',l.h)+numField('Peces','q',l.q)}
     return `<div class="ql" data-l="${l.id}"><div class="qlh"><input class="inp" data-f="nom" value="${esc(l.nom)}" list="qcatl" aria-label="Concepte" placeholder="Nom del concepte"><span class="qp" data-p>${eur(lPrice(l))}</span><button class="wbtn" data-dl aria-label="Treu ${esc(l.nom)}" title="Treu el concepte">${ICONS.trash}</button></div>
-      <div class="qlb">${l.k==='compo'&&l.t==='hores'?'<span class="pill" style="align-self:flex-end;margin-bottom:9px">Sempre per hores</span>':`<div class="seg" role="group" aria-label="Com es calcula">${SEGS.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${l.t===k}">${n}</button>`).join('')}</div>`}${f}</div>
+      <div class="qlb"><div class="seg" role="group" aria-label="Com es calcula">${(l.k==='compo'?[SEGS[3],SEGS[0],SEGS[2]]:SEGS).map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${l.t===k}">${n}</button>`).join('')}</div>${f}</div>
       <div class="qfoot"><span data-i>${lineHint(l)}</span><button class="lnk" data-mv>${l.f==='col'?'Mou a subministrament':'Mou a col·locació'}</button></div></div>`;
   }
   function secHTML(o,f,nom,hint){
@@ -874,7 +874,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
       <li><b>Preu fix:</b> el preu que hi poses (col·locació, ports…). Si en saps el cost, posa'l i sabràs què hi guanyes.</li>
       <li><b>Per m²:</b> ample × alt (amb el mínim de la tarifa) × peces × preu del material a Tarifes.</li>
       <li><b>Cost + %:</b> el que et cobra el proveïdor més el benefici. Un 100 % vol dir «× 2».</li>
-      <li><b>Per hores:</b> hores × preu per hora. La composició es cobra sempre així, amb el preu per hora de Tarifes.</li></ul>
+      <li><b>Per hores:</b> hores × preu per hora. La composició es cobra així per defecte, amb el preu per hora de Tarifes; també pot anar a preu fix o a cost + %, però no per m², perquè no és un material.</li></ul>
       <h3>2. Subministrament i col·locació</h3><p>Cada concepte va a Subministrament (material i taller) o a Col·locació (muntatge a lloc). Se sumen per separat, com al «Sub 680 / Col 115» del quadern.</p>
       <h3>3. Unitats</h3><p>Si poses més d'una unitat, tries si els preus de dalt són <b>d'una unitat</b> (es multipliquen: «× 2») o <b>del total</b> (es reparteixen per saber el preu per unitat: «67,50 c/u»).</p>
       <h3>4. Arrodoniment i IVA</h3><p>Total sense IVA = (Subministrament + Col·locació) × unitats, arrodonit. L'IVA del 21 % s'afegeix a part.</p>
@@ -917,7 +917,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     $$('[data-addsec]',b).forEach(x=>x.onclick=()=>{addOpen=addOpen===x.dataset.addsec?null:x.dataset.addsec;draw()});
     $$('[data-add]',b).forEach(x=>x.onclick=()=>{const c=QCAT.find(y=>y.k===x.dataset.add),l=qLine(Object.assign({},c,{f:addOpen||c.f}));O().lines.push(l);addOpen=null;save();draw();focusLine(l.id)});
     $$('.ql',b).forEach(row=>{const l=O().lines.find(y=>y.id===row.dataset.l);if(!l)return;
-      $$('[data-t]',row).forEach(s=>s.onclick=()=>{if(l.t===s.dataset.t)return;l.t=s.dataset.t;save();draw();focusLine(l.id)});
+      $$('[data-t]',row).forEach(s=>s.onclick=()=>{if(l.t===s.dataset.t||(l.k==='compo'&&s.dataset.t==='m2'))return;l.t=s.dataset.t;if(l.k==='compo'&&l.t==='hores'&&!(+l.r))l.r=compoRate();save();draw();focusLine(l.id)});
       row.querySelector('[data-mv]').onclick=()=>{l.f=l.f==='col'?'sub':'col';save();draw();toast(l.nom+' → '+(l.f==='col'?'Col·locació':'Subministrament'))};
       row.querySelector('[data-dl]').onclick=()=>{const L=O().lines,i=L.indexOf(l);L.splice(i,1);save();draw();
         toastUndo('Concepte tret',()=>{O().lines.splice(i,0,l);save();draw()})};
@@ -994,7 +994,7 @@ APPS.preview={title:'Vista del pressupost',icon:'print',desc:'',w:760,h:640,rend
 APPS.tariff={title:'Tarifes',icon:'tariff',desc:'Preus i costos per m² dels materials',w:620,h:520,render(b){
   function draw(){
     const T=tariffs();
-    b.innerHTML=`<div class="pad"><div class="card" style="margin-bottom:18px"><div class="row" style="align-items:flex-end;justify-content:space-between"><div style="flex:1;min-width:200px"><b>Composició</b><p class="muted" style="margin:4px 0 0;font-size:13px">Sempre es cobra per hores. Aquest preu s'aplica a la composició dels pressupostos nous.</p></div>
+    b.innerHTML=`<div class="pad"><div class="card" style="margin-bottom:18px"><div class="row" style="align-items:flex-end;justify-content:space-between"><div style="flex:1;min-width:200px"><b>Composició</b><p class="muted" style="margin:4px 0 0;font-size:13px">Per defecte es cobra per hores (també es pot posar a preu fix o cost + %). Aquest preu per hora s'aplica a la composició dels pressupostos nous.</p></div>
         <div class="fld" style="width:150px;margin:0"><label for="tch">Preu per hora (€)</label><input id="tch" class="inp" type="number" min="0" step="0.5" inputmode="decimal" value="${compoRate()}" style="text-align:right"></div></div></div>
       <h2 class="h">Tarifes per m²</h2><p class="sub">Valors d'exemple: ajusta'ls als preus reals del taller. El mínim facturable s'aplica per peça. El cost és opcional i serveix per calcular el marge.</p>
       <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Material</th><th class="num">Preu €/m²</th><th class="num">Cost €/m²</th><th class="num">Mín. m²</th><th></th></tr></thead><tbody>
