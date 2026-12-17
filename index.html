@@ -707,7 +707,7 @@ const APPS={};
    import directe, material per m², compra a proveïdor (cost × (1 + benefici)) i hores × preu/hora.
    Cada línia és de Subministrament o de Col·locació. Total = arrodoniment(Σ línies × unitats) + IVA. */
 const QCAT=[
-  {k:'compo',nom:'Composició',t:'directe',f:'sub',v:40},
+  {k:'compo',nom:'Composició',t:'hores',f:'sub',hr:1},
   {k:'m2',nom:'Material per m²',t:'m2',f:'sub'},
   {k:'compra',nom:'Compra a proveïdor',t:'compra',f:'sub',b:100},
   {k:'corp',nom:'Lletra corpòria',t:'compra',f:'sub',b:65},
@@ -725,17 +725,18 @@ const QCAT=[
 const L=(k,o={})=>Object.assign({},QCAT.find(c=>c.k===k),o);
 const QTPL=[
   {id:'rcomp',nom:'Rètol de composite amb vinil',lines:[L('compo'),L('compra',{nom:'Composite',c:40}),L('vinil',{nom:'Vinil de tall',v:80}),L('altres',{nom:'Marc',v:120}),L('tacs',{v:25}),L('col'),L('portes')]},
-  {id:'lona',nom:'Lona amb col·locació',lines:[L('compo',{v:80}),L('m2',{nom:'Lona impresa',w:1400,h:200,q:1}),L('tacs',{v:100}),L('col',{v:400}),L('portes',{v:30})]},
+  {id:'lona',nom:'Lona amb col·locació',lines:[L('compo',{hr:2}),L('m2',{nom:'Lona impresa',w:1400,h:200,q:1}),L('tacs',{v:100}),L('col',{v:400}),L('portes',{v:30})]},
   {id:'corp',nom:'Lletres corpòries amb sòcol',lines:[L('compo'),L('corp',{c:969}),L('compra',{nom:'Sòcol alumini + pintura',c:583,b:72}),L('estr',{nom:'Tub 40×40',c:50}),L('altres',{nom:'Mà d\'obra ferro',v:50}),L('altres',{nom:'Tallar i muntar lletres',v:150}),L('vinil',{nom:'Vinil i aplicació',v:60}),L('col',{v:250}),L('portes',{v:50})]},
-  {id:'band',nom:'Banderola lluminosa',lines:[L('compo',{v:30}),L('vinil',{nom:'Composite',v:50}),L('corp',{c:394,b:47}),L('vinil',{nom:'Vinil text i logo',v:30}),L('vinil',{nom:'Fons de vinil',v:65}),L('altres',{nom:'Tub 30×90',v:50}),L('altres',{nom:'Mà d\'obra ferro',v:50}),L('col',{v:60}),L('portes',{v:30}),L('tacs',{v:15})]},
+  {id:'band',nom:'Banderola lluminosa',lines:[L('compo',{hr:.75}),L('vinil',{nom:'Composite',v:50}),L('corp',{c:394,b:47}),L('vinil',{nom:'Vinil text i logo',v:30}),L('vinil',{nom:'Fons de vinil',v:65}),L('altres',{nom:'Tub 30×90',v:50}),L('altres',{nom:'Mà d\'obra ferro',v:50}),L('col',{v:60}),L('portes',{v:30}),L('tacs',{v:15})]},
   {id:'vidre',nom:'Vinil a vidre (per unitat)',units:2,mode:'unit',lines:[L('compo'),L('vinil',{nom:'Vinil glace',v:100}),L('col',{v:80}),L('portes',{v:30})]},
   {id:'subm',nom:'Subministrament de material',lines:[L('compra',{nom:'Material (preu net proveïdor)',c:0,b:100}),L('portes',{v:30})]},
-  {id:'remolc',nom:'Rotulació de vehicle o remolc',lines:[L('compo',{v:50}),L('vinil',{nom:'Composite',v:350}),L('vinil',{nom:'Vinil',v:230}),L('eng',{v:50}),L('tacs',{nom:'Cargols i reblons',v:15}),L('col',{v:80}),L('elev',{v:20})]}
+  {id:'remolc',nom:'Rotulació de vehicle o remolc',lines:[L('compo',{hr:1.25}),L('vinil',{nom:'Composite',v:350}),L('vinil',{nom:'Vinil',v:230}),L('eng',{v:50}),L('tacs',{nom:'Cargols i reblons',v:15}),L('col',{v:80}),L('elev',{v:20})]}
 ];
 const QSTAT={esborrany:{n:'Esborrany',c:''},enviat:{n:'Enviat',c:'y'},acceptat:{n:'Acceptat',c:'g'},facturat:{n:'Facturat',c:'g'},rebutjat:{n:'Rebutjat',c:'r'}};
 const quotes=()=>store.get('quotes',[]);
 async function nextQuoteNo(){const r=await SB.rpc('next_quote');if(r.error)throw r.error;return r.data}
-const qLine=(c)=>{const l=Object.assign({id:uid(),k:'altres',nom:'',t:'directe',f:'sub',v:0,c:'',b:100,w:100,h:100,q:1,mat:(tariffs()[0]||{}).id,hr:1,r:35},clone(c||{}));l.id=uid();return l};
+const compoRate=()=>+(store.get('settings',{}).compoHora)||40;
+const qLine=(c)=>{const l=Object.assign({id:uid(),k:'altres',nom:'',t:'directe',f:'sub',v:0,c:'',b:100,w:100,h:100,q:1,mat:(tariffs()[0]||{}).id,hr:1,r:35},clone(c||{}));l.id=uid();if(l.k==='compo'){l.t='hores';if(!c||c.r==null)l.r=compoRate()}return l};
 function qOpt(nom,src){return {id:uid(),nom,units:(src&&src.units)||1,mode:(src&&src.mode)||'unit',round:5,lines:((src&&src.lines)||[]).map(qLine)}}
 function qBlank(){return {id:null,num:null,ref:'',created:0,client:'',contacte:'',tel:'',poblacio:'',data:localISO(new Date()),desc:'',status:'esborrany',ziclope:'',factura:'',chosen:null,detail:false,opts:[qOpt('Opció A')],cur:0,dirty:false}}
 function qm2(l,t){return Math.max((+l.w||0)*(+l.h||0)/10000,(t&&t.min)||0)*(Math.max(1,+l.q||1))}
@@ -769,7 +770,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     if(l.t==='hores')f=numField('Hores','hr',l.hr)+numField('Preu per hora (€)','r',l.r);
     if(l.t==='m2'){const t=qTar(l);f=`<div class="qbrk"></div><div class="fld" style="flex:2;min-width:170px"><label>Material</label><select class="inp" data-f="mat">${T.map(x=>`<option value="${x.id}" ${t&&x.id===t.id?'selected':''}>${esc(x.nom)} · ${eur(x.preu)}/m²</option>`).join('')}</select></div>`+numField('Ample (cm)','w',l.w)+numField('Alt (cm)','h',l.h)+numField('Peces','q',l.q)}
     return `<div class="ql" data-l="${l.id}"><div class="qlh"><input class="inp" data-f="nom" value="${esc(l.nom)}" list="qcatl" aria-label="Concepte" placeholder="Nom del concepte"><span class="qp" data-p>${eur(lPrice(l))}</span><button class="wbtn" data-dl aria-label="Treu ${esc(l.nom)}" title="Treu el concepte">${ICONS.trash}</button></div>
-      <div class="qlb"><div class="seg" role="group" aria-label="Com es calcula">${SEGS.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${l.t===k}">${n}</button>`).join('')}</div>${f}</div>
+      <div class="qlb">${l.k==='compo'&&l.t==='hores'?'<span class="pill" style="align-self:flex-end;margin-bottom:9px">Sempre per hores</span>':`<div class="seg" role="group" aria-label="Com es calcula">${SEGS.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${l.t===k}">${n}</button>`).join('')}</div>`}${f}</div>
       <div class="qfoot"><span data-i>${lineHint(l)}</span><button class="lnk" data-mv>${l.f==='col'?'Mou a subministrament':'Mou a col·locació'}</button></div></div>`;
   }
   function secHTML(o,f,nom,hint){
@@ -856,10 +857,10 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
   function drawHow(){
     return `<div class="pad doc"><h2 class="h">Com calcula</h2><p class="sub">El mateix mètode del quadern, fet explícit.</p>
       <h3>1. Preu de cada concepte</h3><ul>
-      <li><b>Preu fix:</b> el preu que hi poses (composició, col·locació, ports…). Si en saps el cost, posa'l i sabràs què hi guanyes.</li>
+      <li><b>Preu fix:</b> el preu que hi poses (col·locació, ports…). Si en saps el cost, posa'l i sabràs què hi guanyes.</li>
       <li><b>Per m²:</b> ample × alt (amb el mínim de la tarifa) × peces × preu del material a Tarifes.</li>
       <li><b>Cost + %:</b> el que et cobra el proveïdor més el benefici. Un 100 % vol dir «× 2».</li>
-      <li><b>Per hores:</b> hores × preu per hora.</li></ul>
+      <li><b>Per hores:</b> hores × preu per hora. La composició es cobra sempre així, amb el preu per hora de Tarifes.</li></ul>
       <h3>2. Subministrament i col·locació</h3><p>Cada concepte va a Subministrament (material i taller) o a Col·locació (muntatge a lloc). Se sumen per separat, com al «Sub 680 / Col 115» del quadern.</p>
       <h3>3. Unitats</h3><p>Si poses més d'una unitat, tries si els preus de dalt són <b>d'una unitat</b> (es multipliquen: «× 2») o <b>del total</b> (es reparteixen per saber el preu per unitat: «67,50 c/u»).</p>
       <h3>4. Arrodoniment i IVA</h3><p>Total sense IVA = (Subministrament + Col·locació) × unitats, arrodonit. L'IVA del 21 % s'afegeix a part.</p>
@@ -907,7 +908,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
       row.querySelector('[data-dl]').onclick=()=>{const L=O().lines,i=L.indexOf(l);L.splice(i,1);save();draw();
         toastUndo('Concepte tret',()=>{O().lines.splice(i,0,l);save();draw()})};
       $$('[data-f]',row).forEach(inp=>{const f=inp.dataset.f,sel=inp.tagName==='SELECT';inp.addEventListener(sel?'change':'input',()=>{
-        if(f==='nom'){l.nom=inp.value;const c=QCAT.find(y=>y.nom===inp.value);if(c&&c.t!==l.t){Object.assign(l,{k:c.k,t:c.t},c.b!=null?{b:c.b}:{});save();draw();return}}
+        if(f==='nom'){l.nom=inp.value;const c=QCAT.find(y=>y.nom===inp.value);if(c&&(c.t!==l.t||c.k!==l.k)&&(c.t!==l.t||c.k==='compo')){Object.assign(l,{k:c.k,t:c.t},c.b!=null?{b:c.b}:{});if(c.k==='compo'){l.r=compoRate();l.hr=+l.hr||1}save();draw();return}}
         else if(f==='mat'){l[f]=inp.value;save();draw();return}
         else l[f]=inp.value===''&&f==='c'?'':(+inp.value||0);
         save();row.querySelector('[data-p]').textContent=eur(lPrice(l));row.querySelector('[data-i]').textContent=lineHint(l);drawTotals()})})});
@@ -979,7 +980,9 @@ APPS.preview={title:'Vista del pressupost',icon:'print',desc:'',w:760,h:640,rend
 APPS.tariff={title:'Tarifes',icon:'tariff',desc:'Preus i costos per m² dels materials',w:620,h:520,render(b){
   function draw(){
     const T=tariffs();
-    b.innerHTML=`<div class="pad"><h2 class="h">Tarifes per m²</h2><p class="sub">Valors d'exemple: ajusta'ls als preus reals del taller. El mínim facturable s'aplica per peça. El cost és opcional i serveix per calcular el marge.</p>
+    b.innerHTML=`<div class="pad"><div class="card" style="margin-bottom:18px"><div class="row" style="align-items:flex-end;justify-content:space-between"><div style="flex:1;min-width:200px"><b>Composició</b><p class="muted" style="margin:4px 0 0;font-size:13px">Sempre es cobra per hores. Aquest preu s'aplica a la composició dels pressupostos nous.</p></div>
+        <div class="fld" style="width:150px;margin:0"><label for="tch">Preu per hora (€)</label><input id="tch" class="inp" type="number" min="0" step="0.5" inputmode="decimal" value="${compoRate()}" style="text-align:right"></div></div></div>
+      <h2 class="h">Tarifes per m²</h2><p class="sub">Valors d'exemple: ajusta'ls als preus reals del taller. El mínim facturable s'aplica per peça. El cost és opcional i serveix per calcular el marge.</p>
       <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Material</th><th class="num">Preu €/m²</th><th class="num">Cost €/m²</th><th class="num">Mín. m²</th><th></th></tr></thead><tbody>
       ${T.map((t,i)=>`<tr data-i="${i}"><td><input class="inp" data-k="nom" value="${esc(t.nom)}"></td>
       <td class="num"><input class="inp" type="number" min="0" data-k="preu" value="${t.preu}" style="width:90px;text-align:right"></td>
@@ -988,6 +991,7 @@ APPS.tariff={title:'Tarifes',icon:'tariff',desc:'Preus i costos per m² dels mat
       <td><button class="wbtn" data-del="${i}" aria-label="Elimina ${esc(t.nom)}">${ICONS.trash}</button></td></tr>`).join('')}</tbody></table></div>
       <div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn" id="tadd">${ICONS.plus} Afegeix un material</button><button class="btn ghost" id="treset">Restaura els valors d'exemple</button></div></div>`;
     $$('[data-k]',b).forEach(x=>x.oninput=()=>{const T=tariffs();const i=+x.closest('tr').dataset.i;T[i][x.dataset.k]=x.dataset.k==='nom'?x.value:(x.dataset.k==='cost'&&x.value===''?null:+x.value);store.set('tariffs',T);bus.emit('tariffs')});
+    $('#tch',b).onchange=()=>{const v=+$('#tch',b).value;if(!(v>0))return toast('Posa un preu per hora vàlid');const S=store.get('settings',{});S.compoHora=v;store.set('settings',S);toast('Composició: '+eur(v)+' per hora')};
     $$('[data-del]',b).forEach(x=>x.onclick=()=>{const T=tariffs();if(T.length<2)return toast('Cal mantenir almenys un material');T.splice(+x.dataset.del,1);store.set('tariffs',T);bus.emit('tariffs');draw()});
     $('#tadd',b).onclick=()=>{const T=tariffs();T.push({id:uid(),nom:'Material nou',preu:0,min:0});store.set('tariffs',T);bus.emit('tariffs');draw()};
     $('#treset',b).onclick=()=>{store.set('tariffs',DEFAULT_TARIFFS);bus.emit('tariffs');draw();toast('Tarifes restaurades')};
