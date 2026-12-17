@@ -189,17 +189,64 @@ textarea.inp{resize:vertical;min-height:80px}
 hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
 /* Pressupostos */
-.ql{background:var(--win2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px}
-.qlh{display:flex;gap:6px;align-items:center}
-.qlh .inp[data-f=nom]{flex:1;min-width:0;font-weight:600;min-height:36px}
-.qp{min-width:78px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-.qlb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:flex-end}
-.qlb .fld{min-width:84px;flex:1}
-.qlb .qi{flex-basis:100%;font-size:12px;color:var(--tx2)}
-.qlb .qi:empty{display:none}
-.fz{flex-shrink:0;border:1px solid var(--line2);background:#101014;border-radius:6px;font-size:10.5px;font-weight:800;padding:0 7px;height:30px;color:var(--tx2)}
-.fz.col{color:#7cc4ff;border-color:rgba(40,160,255,.45)}
-.qsec{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;font-weight:800}
+.qapp{container-type:inline-size}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.qside{position:sticky;top:60px;display:flex;flex-direction:column;gap:12px}
+.qside .btn{width:100%}
+.qstep{margin-bottom:22px}
+.qstep>h3,.qh3{display:flex;align-items:center;gap:10px;font-size:15px;margin:0 0 10px}
+.qn{width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:800;flex-shrink:0}
+.qgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.qtabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.qtab{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 12px;border-radius:9px;border:1px solid var(--line2);background:#17171c;color:var(--tx);text-align:left;min-width:110px}
+.qtab small{color:var(--tx2);font-variant-numeric:tabular-nums;font-size:12px}
+.qtab.on{border-color:var(--red);background:rgba(255,0,0,.1)}
+.qtpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.qtpl{text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--win2);color:var(--tx)}
+.qtpl:hover{border-color:#666}
+.qtpl b{display:block;margin-bottom:4px}
+.qtpl small{color:var(--tx2);font-size:12px;line-height:1.4;display:block}
+.qtpl.blank{border-style:dashed;background:none}
+.qsec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 0 8px;font-weight:800}
+.qsec:first-of-type{margin-top:4px}
+.qsec [data-sec]{font-variant-numeric:tabular-nums}
+.qaddp{background:#101014;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.ql{background:var(--win2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.qlh{display:flex;gap:8px;align-items:center}
+.qlh .inp[data-f=nom]{flex:1;min-width:0;font-weight:600}
+.qp{min-width:84px;text-align:right;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qlb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:flex-end}
+.qlb .fld{min-width:90px;flex:1}
+.qbrk{flex-basis:100%;height:0}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;flex-shrink:0;align-self:flex-end}
+.seg button{border:0;border-right:1px solid var(--line2);background:#101014;color:var(--tx2);padding:0 10px;height:36px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:#2c2c35;color:var(--tx);box-shadow:inset 0 -2px 0 var(--red)}
+.qfoot{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:12px;color:var(--tx2);align-items:center;min-height:18px}
+.lnk{border:0;background:none;color:var(--tx2);text-decoration:underline;text-underline-offset:2px;font-size:12px;padding:2px 0;margin-left:auto;white-space:nowrap}
+.lnk:hover{color:var(--tx)}
+.qqty{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding:12px;border:1px solid var(--line);border-radius:10px;background:#101014;margin-top:16px}
+.qbig{font-size:30px;font-weight:800;color:var(--yel);font-variant-numeric:tabular-nums;line-height:1.15;margin:2px 0 8px}
+.qrow{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0;font-variant-numeric:tabular-nums}
+.qdet{margin-top:8px;font-size:13px}.qdet summary{color:var(--tx2);cursor:pointer;font-size:12.5px;margin-bottom:4px}
+.qmarg{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2)}
+.qbarm{height:6px;border-radius:3px;background:#24242c;overflow:hidden;margin:6px 0}.qbarm i{display:block;height:100%;background:var(--ok)}
+.qcmp{display:flex;justify-content:space-between;text-align:left;align-items:center;gap:8px;width:100%;padding:8px 10px;margin-top:6px;border-radius:8px;border:1px solid var(--line2);background:#101014;color:var(--tx);font-variant-numeric:tabular-nums}
+.qcmp.on{border-color:var(--red)}
+.qlbl{font-size:12px;color:var(--tx2);font-weight:600;margin:12px 0 6px}
+.qsteps{display:flex;flex-wrap:wrap;gap:5px}
+.qchk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12.5px;color:var(--tx2)}
+.qchk input{width:17px;height:17px;accent-color:var(--red)}
+.qmob{display:none}
+@container (max-width:760px){
+  .qwrap{grid-template-columns:1fr}.qside{position:static}
+  .qgrid{grid-template-columns:1fr 1fr}.qgrid .wide{grid-column:1/-1}
+  .qmob{display:flex;position:sticky;bottom:0;margin:16px -18px -18px;padding:10px 18px;gap:12px;align-items:center;justify-content:space-between;background:var(--bar);border-top:1px solid var(--line);z-index:2}
+  .qmob b{display:block;font-size:18px;color:var(--yel);font-variant-numeric:tabular-nums}
+  .qmob .btn{min-width:110px}
+  .seg{width:100%}.seg button{flex:1;padding:0 4px}
+}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line2);background:#17171c;border-radius:16px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--tx)}
 .chip.on{border-color:var(--red);background:rgba(255,0,0,.12)}
@@ -274,6 +321,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
 #toast{z-index:99995!important;position:fixed;left:50%;bottom:calc(var(--tb) + 14px);transform:translateX(-50%) translateY(20px);background:#1d1d24;border:1px solid var(--line2);padding:10px 16px;border-radius:9px;opacity:0;transition:.2s;z-index:9500;pointer-events:none;font-weight:600}
 #toast.on{opacity:1;transform:translateX(-50%)}
+#toast.on.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px}
 
 
 @media (max-width:760px){
@@ -438,7 +486,7 @@ function subscribe(){
   }).on('postgres_changes',{event:'*',schema:'public',table:'profiles'},p=>{profileChanged(p)}).subscribe();
 }
 const bus={l:{},on(e,f){(this.l[e]=this.l[e]||[]).push(f)},emit(e){(this.l[e]||[]).forEach(f=>f())}};
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('act');t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
 const isMobile=()=>matchMedia('(max-width:760px)').matches;
 
 /* =================== Icones =================== */
@@ -590,6 +638,7 @@ function renderTasks(){
   });
 }
 
+function toastUndo(m,fn){const t=$('#toast');t.innerHTML='<span></span><button class="btn sm">Desfés</button>';t.firstChild.textContent=m;t.querySelector('button').onclick=()=>{t.classList.remove('on','act');fn()};t.classList.add('on','act');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on','act'),5000)}
 /* =================== APPS =================== */
 const APPS={};
 
@@ -613,7 +662,6 @@ const QCAT=[
   {k:'neteja',nom:'Neteja',t:'directe',f:'col',v:20},
   {k:'altres',nom:'Altres',t:'directe',f:'sub',v:0}
 ];
-const QTYPES={directe:'Import directe',m2:'Material per m²',compra:'Cost + benefici',hores:'Hores × preu/hora'};
 const L=(k,o={})=>Object.assign({},QCAT.find(c=>c.k===k),o);
 const QTPL=[
   {id:'rcomp',nom:'Rètol de composite amb vinil',lines:[L('compo'),L('compra',{nom:'Composite',c:40}),L('vinil',{nom:'Vinil de tall',v:80}),L('altres',{nom:'Marc',v:120}),L('tacs',{v:25}),L('col'),L('portes')]},
@@ -641,76 +689,90 @@ function oCalc(o){
   const base=m?Math.round(raw/m)*m:Math.round(raw*100)/100,adj=base-raw;
   return {sub:sub*k,col:col*k,raw,adj,base,cu:base/U,U,iva:base*.21,total:base*1.21,cost:cost*k,margeC:(pk-cost)*k+adj,unk,n:o.lines.length,pk:pk*k};
 }
-APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions i registre de pressupostos',w:900,h:680,render(b,win){
+APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions i registre de pressupostos',w:1000,h:680,minH:560,render(b,win){
   let q=store.get('quoteDraft',null);if(!q||!q.opts)q=qBlank();
   let tab='ed',flt='tots',srch='';
   const O=()=>q.opts[Math.min(q.cur,q.opts.length-1)];
   const save=(dirty=true)=>{if(dirty)q.dirty=true;store.set('quoteDraft',q)};
   const numField=(lbl,f,val,extra='')=>`<div class="fld"><label>${lbl}</label><input class="inp" type="number" inputmode="decimal" step="any" data-f="${f}" value="${esc(val)}" ${extra}></div>`;
+  let addOpen=null,amenu=false;const blankOk=new Set();
+  const SEGS=[['directe','Preu fix'],['m2','Per m²'],['compra','Cost + %'],['hores','Per hores']];
+  function lineHint(l){const p=lPrice(l),c=lCost(l),t=qTar(l);
+    return (l.t==='m2'&&t?`${qm2(l,t).toFixed(2).replace('.',',')} m² × ${eur(t.preu)}/m²`:l.t==='compra'?`${eur(+l.c||0)} + ${+l.b||0} % de benefici`:l.t==='hores'?`${+l.hr||0} h × ${eur(+l.r||0)}`:'')+(c!=null&&p?`${l.t==='directe'?'':' · '}guanyes ${eur(p-c)} (${Math.round((p-c)/p*100)} %)`:'')}
   function lineHTML(l){
-    const T=tariffs(),p=lPrice(l),c=lCost(l);
-    let body=`<div class="fld" style="flex:1.4;min-width:130px"><label>Càlcul</label><select class="inp" data-f="t">${Object.entries(QTYPES).map(([k,n])=>`<option value="${k}" ${l.t===k?'selected':''}>${n}</option>`).join('')}</select></div>`;
-    if(l.t==='directe')body+=numField('Preu €','v',l.v)+numField('Cost € (opcional)','c',l.c,'placeholder="—"');
-    if(l.t==='compra')body+=numField('Cost net €','c',l.c)+numField('Benefici %','b',l.b);
-    if(l.t==='hores')body+=numField('Hores','hr',l.hr)+numField('€/hora','r',l.r);
-    if(l.t==='m2'){const t=qTar(l);body+=`<div class="fld" style="flex:1.4;min-width:130px"><label>Material</label><select class="inp" data-f="mat">${T.map(x=>`<option value="${x.id}" ${t&&x.id===t.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></div>`+numField('Ample cm','w',l.w)+numField('Alt cm','h',l.h)+numField('Peces','q',l.q)}
-    const info=l.t==='m2'?(()=>{const t=qTar(l);return t?`${qm2(l,t).toFixed(2)} m² × ${eur(t.preu)}`:''})():l.t==='compra'?`${eur(+l.c||0)} × ${(1+(+l.b||0)/100).toFixed(2).replace('.',',')}`:'';
-    return `<div class="ql" data-l="${l.id}"><div class="qlh"><button class="fz ${l.f==='col'?'col':''}" data-fase title="Canvia entre Subministrament i Col·locació">${l.f==='col'?'COL':'SUB'}</button>
-      <input class="inp" data-f="nom" value="${esc(l.nom)}" list="qcatl" aria-label="Concepte"><span class="qp" data-p>${eur(p)}</span><button class="wbtn" data-dl aria-label="Elimina ${esc(l.nom)}">${ICONS.trash}</button></div>
-      <div class="qlb">${body}<span class="qi" data-i>${info}${c!=null&&p?` · marge ${Math.round((p-c)/p*100)} %`:''}</span></div></div>`;
+    const T=tariffs();let f='';
+    if(l.t==='directe')f=numField('Preu (€)','v',l.v)+numField('Cost (€, si el saps)','c',l.c,'placeholder="—"');
+    if(l.t==='compra')f=numField('Cost del proveïdor (€)','c',l.c)+numField('Benefici (%)','b',l.b);
+    if(l.t==='hores')f=numField('Hores','hr',l.hr)+numField('Preu per hora (€)','r',l.r);
+    if(l.t==='m2'){const t=qTar(l);f=`<div class="qbrk"></div><div class="fld" style="flex:2;min-width:170px"><label>Material</label><select class="inp" data-f="mat">${T.map(x=>`<option value="${x.id}" ${t&&x.id===t.id?'selected':''}>${esc(x.nom)} · ${eur(x.preu)}/m²</option>`).join('')}</select></div>`+numField('Ample (cm)','w',l.w)+numField('Alt (cm)','h',l.h)+numField('Peces','q',l.q)}
+    return `<div class="ql" data-l="${l.id}"><div class="qlh"><input class="inp" data-f="nom" value="${esc(l.nom)}" list="qcatl" aria-label="Concepte" placeholder="Nom del concepte"><span class="qp" data-p>${eur(lPrice(l))}</span><button class="wbtn" data-dl aria-label="Treu ${esc(l.nom)}" title="Treu el concepte">${ICONS.trash}</button></div>
+      <div class="qlb"><div class="seg" role="group" aria-label="Com es calcula">${SEGS.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${l.t===k}">${n}</button>`).join('')}</div>${f}</div>
+      <div class="qfoot"><span data-i>${lineHint(l)}</span><button class="lnk" data-mv>${l.f==='col'?'Mou a subministrament':'Mou a col·locació'}</button></div></div>`;
+  }
+  function secHTML(o,f,nom,hint){
+    const ls=o.lines.filter(l=>(l.f==='col')===(f==='col')),cat=QCAT.filter(c=>c.f===f||c.k==='altres');
+    return `<div class="qsec"><span>${nom} <small class="muted" style="font-weight:600">${hint}</small></span><span data-sec="${f}"></span></div>
+      ${ls.map(lineHTML).join('')||`<p class="muted" style="font-size:12.5px;margin:0 0 8px">Encara no hi ha cap concepte.</p>`}
+      <button class="btn sm ${addOpen===f?'':'ghost'} qadd" data-addsec="${f}" aria-expanded="${addOpen===f}">${ICONS.plus} Afegeix un concepte</button>
+      ${addOpen===f?`<div class="qaddp"><div class="chips">${cat.map(c=>`<button class="chip" data-add="${c.k}">${esc(c.nom)}</button>`).join('')}</div></div>`:''}`;
   }
   function drawEditor(){
-    const o=O(),C=store.get('clients',[]);
-    const sec=(f,nom)=>{const ls=o.lines.filter(l=>(l.f==='col')===(f==='col'));return `<div class="qsec"><span>${nom}</span><span data-sec="${f}" class="muted"></span></div>${ls.map(lineHTML).join('')||`<p class="muted" style="font-size:12.5px;margin:4px 0 8px">Cap concepte.</p>`}`};
-    return `<div class="pad">
-      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><div><h2 class="h" style="margin:0">${q.ref?esc(q.ref):'Pressupost nou'} <span class="pill ${QSTAT[q.status].c}">${QSTAT[q.status].n}</span></h2>${q.dirty?'<small class="muted">Canvis sense desar</small>':''}</div>
-        <button class="btn sm" id="qnew">${ICONS.plus} Nou</button></div>
-      <div class="card" style="margin-bottom:12px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
-        <div class="fld"><label for="qc">Client / negoci</label><input id="qc" class="inp" data-h="client" value="${esc(q.client)}" list="qcl"></div>
-        <div class="fld"><label>Contacte</label><input class="inp" data-h="contacte" value="${esc(q.contacte)}"></div>
-        <div class="fld"><label>Telèfon</label><input class="inp" type="tel" data-h="tel" value="${esc(q.tel)}"></div>
-        <div class="fld"><label>Població</label><input class="inp" data-h="poblacio" value="${esc(q.poblacio)}"></div>
-        <div class="fld"><label>Data</label><input class="inp" type="date" data-h="data" value="${esc(q.data)}"></div></div>
-        <div class="fld" style="margin-top:10px"><label>Feina (descripció i mides)</label><textarea class="inp" data-h="desc" style="min-height:60px" placeholder="p. ex. Banderola lluminosa, perfil blanc, 2 logos corporis, 44×38 cm">${esc(q.desc)}</textarea></div>
+    const o=O(),C=store.get('clients',[]),multi=q.opts.length>1,empty=!o.lines.length&&!blankOk.has(o.id);
+    return `<div class="pad qapp"><div class="qtop"><div><h2 class="h" style="margin:0">${q.ref?esc(q.ref):'Pressupost nou'} <span class="pill ${QSTAT[q.status].c}">${QSTAT[q.status].n}</span></h2><small class="muted" id="qdirty"></small></div>
+        <button class="btn sm" id="qnew">${ICONS.plus} Pressupost nou</button></div>
+      <div class="qwrap"><div class="qmain">
+      <section class="qstep"><h3><span class="qn">1</span>Per a qui i què</h3><div class="card">
+        <div class="qgrid">
+          <div class="fld wide"><label for="qc">Client / negoci</label><input id="qc" class="inp" data-h="client" value="${esc(q.client)}" list="qcl" placeholder="Escriu o tria un client"></div>
+          <div class="fld"><label>Telèfon</label><input class="inp" type="tel" data-h="tel" value="${esc(q.tel)}"></div>
+          <div class="fld"><label>Data</label><input class="inp" type="date" data-h="data" value="${esc(q.data)}"></div>
+          <div class="fld wide"><label>Persona de contacte</label><input class="inp" data-h="contacte" value="${esc(q.contacte)}"></div>
+          <div class="fld" style="grid-column:span 2"><label>Població</label><input class="inp" data-h="poblacio" value="${esc(q.poblacio)}"></div></div>
+        <div class="fld" style="margin-top:10px"><label>Feina (el que veurà el client)</label><textarea class="inp" data-h="desc" style="min-height:56px" placeholder="p. ex. Banderola lluminosa, perfil blanc, 2 logos corporis, 44×38 cm">${esc(q.desc)}</textarea></div>
         <datalist id="qcl">${C.map(c=>`<option value="${esc(c.empresa||c.nom)}">`).join('')}</datalist>
-        <datalist id="qcatl">${QCAT.map(c=>`<option value="${esc(c.nom)}">`).join('')}</datalist></div>
-      <div class="chips" style="margin-bottom:10px">${q.opts.map((x,i)=>`<button class="chip ${i===q.cur?'on':''}" data-o="${i}">${esc(x.nom)} · ${eur(oCalc(x).base)}</button>`).join('')}<button class="chip" id="qoadd">${ICONS.plus.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} Opció</button></div>
-      <div class="card" style="margin-bottom:12px"><div class="row">
-        <div class="fld" style="flex:2;min-width:120px"><label>Nom de l'opció</label><input class="inp" data-o-f="nom" value="${esc(o.nom)}"></div>
-        <div class="fld" style="width:80px"><label>Unitats</label><input class="inp" type="number" min="1" inputmode="numeric" data-o-f="units" value="${o.units}"></div>
-        <div class="fld" style="flex:1.5;min-width:140px"><label>Els imports són</label><select class="inp" data-o-f="mode"><option value="unit" ${o.mode==='unit'?'selected':''}>per unitat (× unitats)</option><option value="total" ${o.mode==='total'?'selected':''}>del total (÷ per c/u)</option></select></div>
-        <div class="fld" style="width:110px"><label>Arrodonir a</label><select class="inp" data-o-f="round">${[[0,'Cèntim'],[1,'1 €'],[5,'5 €'],[10,'10 €'],[50,'50 €']].map(([v,n])=>`<option value="${v}" ${+o.round===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
-        <div class="row" style="margin-top:10px"><button class="btn sm" id="qodup">Duplica l'opció</button>${q.opts.length>1?'<button class="btn sm ghost" id="qodel">Elimina l\'opció</button>':''}
-          <select class="inp" id="qtpl" style="width:auto;flex:1;min-width:180px"><option value="">Afegeix des d'una plantilla…</option>${QTPL.map(t=>`<option value="${t.id}">${esc(t.nom)}</option>`).join('')}</select></div></div>
-      ${sec('sub','Subministrament')}${sec('col','Col·locació')}
-      <div class="chips" style="margin:10px 0 14px">${QCAT.map(c=>`<button class="chip" data-add="${c.k}">+ ${esc(c.nom)}</button>`).join('')}</div>
-      <div class="card" id="qtot"></div>
-      <div id="qcmp"></div>
-      ${q.num?`<div class="card" style="margin-top:12px"><b>Seguiment</b><div class="row" style="margin-top:8px">
-        <div class="fld" style="min-width:130px"><label>Estat</label><select class="inp" data-h="status">${Object.entries(QSTAT).map(([k,s])=>`<option value="${k}" ${q.status===k?'selected':''}>${s.n}</option>`).join('')}</select></div>
-        <div class="fld" style="min-width:120px"><label>Nº pressupost Ziclope</label><input class="inp" data-h="ziclope" value="${esc(q.ziclope)}"></div>
-        <div class="fld" style="min-width:120px"><label>Nº factura</label><input class="inp" data-h="factura" value="${esc(q.factura)}"></div>
-        ${q.opts.length>1?`<div class="fld" style="min-width:130px"><label>Opció acceptada</label><select class="inp" data-h="chosen"><option value="">—</option>${q.opts.map(x=>`<option value="${x.id}" ${q.chosen===x.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></div>`:''}</div></div>`:''}
-      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" data-h="detail" ${q.detail?'checked':''} style="width:18px;height:18px;accent-color:var(--red)"> Mostra el preu de cada concepte a la vista del client</label>
-      <div class="row" style="justify-content:flex-end;margin-top:12px">
-        <button class="btn" id="qsave">${q.num?'Desa els canvis':'Desa al registre'}</button>
-        <button class="btn" id="qprint">${ICONS.print} Vista del pressupost</button>
-        <button class="btn pri" id="qorder">${ICONS.send} Acceptat: crea la comanda</button></div></div>`;
+        <datalist id="qcatl">${QCAT.map(c=>`<option value="${esc(c.nom)}">`).join('')}</datalist></div></section>
+      <section class="qstep"><h3><span class="qn">2</span>Conceptes i preu</h3>
+        <div class="qtabs">${multi?q.opts.map((x,i)=>`<button class="qtab ${i===q.cur?'on':''}" data-o="${i}"><b>${esc(x.nom)}</b><small>${eur(oCalc(x).base)}</small></button>`).join(''):''}
+          <button class="btn sm ghost" id="qoadd" aria-expanded="${amenu}">${ICONS.plus} ${multi?'Una altra opció':'Afegeix una alternativa per comparar'}</button></div>
+        ${amenu?`<div class="qaddp" style="margin:-2px 0 12px"><div class="muted" style="font-size:12.5px;margin-bottom:8px">Una alternativa és una altra versió del pressupost (un altre material, una altra mida…). El client en tria una.</div><div class="chips">
+          ${o.lines.length?`<button class="chip" id="qodup">Còpia de «${esc(o.nom)}»</button>`:''}<button class="chip" id="qoblank">En blanc</button>${QTPL.map(t=>`<button class="chip" data-tplnew="${t.id}">${esc(t.nom)}</button>`).join('')}</div></div>`:''}
+        ${multi?`<div class="row" style="margin-bottom:12px;align-items:flex-end"><div class="fld" style="flex:1;min-width:160px"><label>Nom d'aquesta opció</label><input class="inp" data-o-f="nom" value="${esc(o.nom)}"></div><span id="qodelw"><button class="btn sm ghost" id="qodel">${ICONS.trash} Treu aquesta opció</button></span></div>`:''}
+        ${empty?`<p class="muted" style="margin:0 0 10px;font-size:13px">Comença amb una feina semblant i ajusta els preus, o des de zero.</p><div class="qtpls">${QTPL.map(t=>`<button class="qtpl" data-tpl="${t.id}"><b>${esc(t.nom)}</b><small>${t.lines.slice(0,4).map(l=>esc(l.nom)).join(' · ')}${t.lines.length>4?' …':''}</small></button>`).join('')}<button class="qtpl blank" id="qblank"><b>${ICONS.plus.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')} En blanc</b><small>Afegeix els conceptes un a un.</small></button></div>`
+        :`${secHTML(o,'sub','Subministrament','material i feina de taller')}${secHTML(o,'col','Col·locació','muntatge a lloc')}
+        <div class="qqty"><div class="fld" style="width:90px"><label>Unitats</label><input class="inp" type="number" min="1" inputmode="numeric" data-o-f="units" value="${o.units}"></div>
+          <div class="fld" data-modewrap style="flex:1;min-width:180px;${(+o.units||1)>1?'':'display:none'}"><label>Els preus de dalt són</label><select class="inp" data-o-f="mode"><option value="unit" ${o.mode==='unit'?'selected':''}>d'una unitat (es multipliquen)</option><option value="total" ${o.mode==='total'?'selected':''}>del total (es reparteixen)</option></select></div>
+          <div class="fld" style="width:120px"><label>Arrodonir a</label><select class="inp" data-o-f="round">${[[0,'Cèntim'],[1,'1 €'],[5,'5 €'],[10,'10 €'],[50,'50 €']].map(([v,n])=>`<option value="${v}" ${+o.round===v?'selected':''}>${n}</option>`).join('')}</select></div></div>`}
+      </section></div>
+      <aside class="qside"><div class="card" id="qtot"></div><div id="qcmp"></div>
+        <div class="card"><h3 class="qh3"><span class="qn">3</span>Desa i envia</h3>
+          <button class="btn" id="qsave">Desa</button>
+          <button class="btn" id="qprint" style="margin-top:8px">${ICONS.print} Vista per al client</button>
+          <label class="qchk"><input type="checkbox" data-h="detail" ${q.detail?'checked':''}> Mostra el preu de cada concepte</label>
+          ${q.num?`<div class="qlbl">Estat</div><div class="qsteps">${Object.entries(QSTAT).map(([k,s])=>`<button class="chip ${q.status===k?'on':''}" data-st="${k}" aria-pressed="${q.status===k}">${s.n}</button>`).join('')}</div>
+          ${multi?`<div class="fld" style="margin-top:10px"><label>Opció que ha triat el client</label><select class="inp" data-h="chosen"><option value="">Encara no ho sap</option>${q.opts.map(x=>`<option value="${x.id}" ${q.chosen===x.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></div>`:''}
+          <div class="row" style="margin-top:10px"><div class="fld" style="flex:1;min-width:100px"><label>Nº a Ziclope</label><input class="inp" data-h="ziclope" value="${esc(q.ziclope)}"></div><div class="fld" style="flex:1;min-width:100px"><label>Nº factura</label><input class="inp" data-h="factura" value="${esc(q.factura)}"></div></div>`:`<p class="muted" style="font-size:12px;margin:10px 0 0">En desar-lo rep un número (P-${new Date().getFullYear()}-…) i el podràs seguir al Registre.</p>`}
+          <button class="btn ${q.status==='acceptat'?'pri':''}" id="qorder" style="margin-top:12px">${ICONS.send} ${q.status==='acceptat'||q.status==='facturat'?'Crea la comanda':'Acceptat: crea la comanda'}</button></div>
+      </aside></div>
+      <div class="qmob"><div><small class="muted">Total sense IVA</small><b id="qmobt"></b></div><button class="btn pri" id="qsave2">Desa</button></div></div>`;
   }
   function drawTotals(){
     const o=O(),c=oCalc(o),T=$('#qtot',b);if(!T)return;
     $$('[data-sec]',b).forEach(s=>{const f=s.dataset.sec,v=o.lines.filter(l=>(l.f==='col')===(f==='col')).reduce((a,l)=>a+lPrice(l),0);s.textContent=eur(v)});
-    const k=o.mode==='unit'&&c.U>1;
-    T.innerHTML=`<div class="total" style="max-width:none">
-      <span class="muted">Subministrament${k?` × ${c.U}`:''}</span><span>${eur(c.sub)}</span>
-      <span class="muted">Col·locació${k?` × ${c.U}`:''}</span><span>${eur(c.col)}</span>
-      ${Math.abs(c.adj)>.004?`<span class="muted">Arrodoniment</span><span>${c.adj>0?'+':'−'}${eur(Math.abs(c.adj))}</span>`:''}
-      <b>Total sense IVA</b><span class="big">${eur(c.base)}</span>
-      ${c.U>1?`<span class="muted">Preu per unitat</span><span>${eur(c.cu)}</span>`:''}
-      <span class="muted">IVA 21 %</span><span>${eur(c.iva)}</span><span class="muted">Total amb IVA</span><span>${eur(c.total)}</span></div>
-      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line2);font-size:13px">${c.pk?`<span style="color:var(--ok);font-weight:700">Marge sobre el que té cost conegut: ${eur(c.margeC)}${c.pk?` (${Math.round(c.margeC/c.pk*100)} %)`:''}</span><br>`:''}<span class="muted">${c.unk?`${c.unk} ${c.unk===1?'concepte no té':'conceptes no tenen'} cost: el marge real és menor.`:'Tots els conceptes tenen cost.'}</span></div>`;
-    const cm=$('#qcmp',b);if(q.opts.length>1){cm.innerHTML=`<div class="card" style="margin-top:12px"><b>Comparació d'opcions</b><table class="tbl" style="margin-top:6px"><thead><tr><th>Opció</th><th class="num">Sense IVA</th><th class="num">c/u</th><th class="num">Amb IVA</th></tr></thead><tbody>${q.opts.map(x=>{const y=oCalc(x);return `<tr${x===o?' style="font-weight:700"':''}><td>${esc(x.nom)}</td><td class="num">${eur(y.base)}</td><td class="num">${y.U>1?eur(y.cu):'—'}</td><td class="num">${eur(y.total)}</td></tr>`}).join('')}</tbody></table></div>`}else cm.innerHTML='';
-    $$('[data-o]',b).forEach(ch=>{const x=q.opts[+ch.dataset.o];ch.textContent=x.nom+' · '+eur(oCalc(x).base)});
+    const k=o.mode==='unit'&&c.U>1,mp=c.pk?Math.round(c.margeC/c.pk*100):0;
+    T.innerHTML=`<div class="muted" style="font-size:12.5px">${q.opts.length>1?esc(o.nom)+' · ':''}Total sense IVA</div><div class="qbig">${eur(c.base)}</div>
+      ${c.U>1?`<div class="qrow" style="font-weight:700"><span>${c.U} unitats</span><span>${eur(c.cu)} c/u</span></div>`:''}
+      <div class="qrow"><span class="muted">IVA 21 %</span><span>${eur(c.iva)}</span></div><div class="qrow"><b>Total amb IVA</b><b>${eur(c.total)}</b></div>
+      <details class="qdet"><summary>Com surt</summary><div class="qrow"><span class="muted">Subministrament${k?` × ${c.U}`:''}</span><span>${eur(c.sub)}</span></div><div class="qrow"><span class="muted">Col·locació${k?` × ${c.U}`:''}</span><span>${eur(c.col)}</span></div>${Math.abs(c.adj)>.004?`<div class="qrow"><span class="muted">Arrodoniment</span><span>${c.adj>0?'+':'−'}${eur(Math.abs(c.adj))}</span></div>`:''}</details>
+      <div class="qmarg">${c.pk?`<div class="qrow"><span>Benefici estimat</span><b style="color:var(--ok)">${eur(c.margeC)} · ${mp} %</b></div><div class="qbarm"><i style="width:${Math.max(0,Math.min(100,mp))}%"></i></div>`:'<div class="qrow"><span>Benefici estimat</span><span class="muted">—</span></div>'}
+      <small class="muted">${!c.n?'Afegeix conceptes per veure el preu.':c.unk?`${c.unk===c.n?'Cap concepte té':c.unk===1?'1 concepte no té':c.unk+' conceptes no tenen'} cost: el benefici real serà menor.`:'Tots els conceptes tenen cost.'}</small></div>`;
+    const cm=$('#qcmp',b);cm.innerHTML=q.opts.length>1?`<div class="card"><div class="qlbl" style="margin-top:0">Comparació</div>${q.opts.map((x,i)=>{const y=oCalc(x);return `<button class="qcmp ${x===o?'on':''}" data-oc="${i}"><span>${q.chosen===x.id?'✓ ':''}${esc(x.nom)}</span><b>${eur(y.base)}</b></button>`}).join('')}</div>`:'';
+    $$('[data-oc]',cm).forEach(x=>x.onclick=()=>{q.cur=+x.dataset.oc;save(false);draw()});
+    $$('[data-o]',b).forEach(ch=>{const x=q.opts[+ch.dataset.o];ch.querySelector('small').textContent=eur(oCalc(x).base);ch.querySelector('b').textContent=x.nom});
+    const mt=$('#qmobt',b);if(mt)mt.textContent=eur(c.base)+(c.U>1?' · '+eur(c.cu)+' c/u':'');
+    const sv=$('#qsave',b),lab=!q.num?'Desa al registre':q.dirty?'Desa els canvis':'Desat';
+    sv.textContent=lab;sv.className='btn'+(q.dirty||!q.num?' pri':'');const s2=$('#qsave2',b);s2.textContent=q.dirty||!q.num?'Desa':'Desat';s2.className='btn'+(q.dirty||!q.num?' pri':'');
+    $('#qdirty',b).textContent=q.dirty?'Canvis sense desar':q.num?'Tot desat':'';
+    const mw=$('[data-modewrap]',b);if(mw)mw.style.display=(+o.units||1)>1?'':'none';
   }
   function drawRegistre(){
     const Q=quotes().sort((a,c)=>(c.created||0)-(a.created||0));
@@ -731,19 +793,19 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
   function drawHow(){
     return `<div class="pad doc"><h2 class="h">Com calcula</h2><p class="sub">El mateix mètode del quadern, fet explícit.</p>
       <h3>1. Preu de cada concepte</h3><ul>
-      <li><b>Import directe:</b> el preu que hi poses (composició, col·locació, portes…).</li>
-      <li><b>Material per m²:</b> màx(ample × alt, mínim) × peces × tarifa €/m².</li>
-      <li><b>Cost + benefici:</b> cost net del proveïdor × (1 + benefici %). Un 100 % és «× 2».</li>
-      <li><b>Hores:</b> hores × preu/hora.</li></ul>
-      <h3>2. Subministrament i col·locació</h3><p>Cada concepte és de SUB o COL. Se sumen per separat, com al «Sub 680 / Col 115».</p>
-      <h3>3. Unitats</h3><p>Si els imports són <b>per unitat</b>, el total es multiplica per les unitats («× 2»). Si són <b>del total</b>, es divideix per calcular el preu per unitat («67,50 c/u»).</p>
-      <h3>4. Arrodoniment i IVA</h3><p>Total sense IVA = arrodoniment((SUB + COL) × unitats). L'IVA del 21 % s'afegeix a part («+ IVA»).</p>
-      <h3>5. Marge</h3><p>Marge = preu − cost dels conceptes que tenen cost (compres, materials amb cost a Tarifes i imports directes amb cost). La mà d'obra sense cost no hi compta.</p>
-      <h3>6. Opcions</h3><p>Cada columna del quadern és una opció. Quan el client tria, la marques i en surt la comanda.</p></div>`;
+      <li><b>Preu fix:</b> el preu que hi poses (composició, col·locació, ports…). Si en saps el cost, posa'l i sabràs què hi guanyes.</li>
+      <li><b>Per m²:</b> ample × alt (amb el mínim de la tarifa) × peces × preu del material a Tarifes.</li>
+      <li><b>Cost + %:</b> el que et cobra el proveïdor més el benefici. Un 100 % vol dir «× 2».</li>
+      <li><b>Per hores:</b> hores × preu per hora.</li></ul>
+      <h3>2. Subministrament i col·locació</h3><p>Cada concepte va a Subministrament (material i taller) o a Col·locació (muntatge a lloc). Se sumen per separat, com al «Sub 680 / Col 115» del quadern.</p>
+      <h3>3. Unitats</h3><p>Si poses més d'una unitat, tries si els preus de dalt són <b>d'una unitat</b> (es multipliquen: «× 2») o <b>del total</b> (es reparteixen per saber el preu per unitat: «67,50 c/u»).</p>
+      <h3>4. Arrodoniment i IVA</h3><p>Total sense IVA = (Subministrament + Col·locació) × unitats, arrodonit. L'IVA del 21 % s'afegeix a part.</p>
+      <h3>5. Benefici</h3><p>Benefici = preu − cost dels conceptes que tenen cost (compres, materials amb cost a Tarifes i preus fixos amb cost). La mà d'obra sense cost no hi compta, per això és una estimació.</p>
+      <h3>6. Alternatives</h3><p>Cada columna del quadern és una alternativa. Quan el client en tria una, la marques i en surt la comanda.</p></div>`;
   }
   function draw(){
     const n=quotes().length;
-    b.innerHTML=`<div class="tabs"><button class="tab ${tab==='ed'?'on':''}" data-qt="ed">Pressupost</button><button class="tab ${tab==='reg'?'on':''}" data-qt="reg">Registre (${n})</button><button class="tab ${tab==='how'?'on':''}" data-qt="how">Com calcula</button></div>`+(tab==='ed'?drawEditor():tab==='reg'?drawRegistre():drawHow());
+    b.innerHTML=`<div class="tabs"><button class="tab ${tab==='ed'?'on':''}" data-qt="ed">Pressupost</button><button class="tab ${tab==='reg'?'on':''}" data-qt="reg">Registre (${n})</button><button class="tab ${tab==='how'?'on':''}" data-qt="how">Com es calcula</button></div>`+(tab==='ed'?drawEditor():tab==='reg'?drawRegistre():drawHow());
     $$('[data-qt]',b).forEach(x=>x.onclick=()=>{tab=x.dataset.qt;draw();b.scrollTop=0});
     if(tab==='reg'){
       const sr=$('#qsr',b);sr.oninput=e=>{srch=e.target.value;const p=sr.selectionStart;draw();const n=$('#qsr',b);n.focus();n.setSelectionRange(p,p)};
@@ -753,37 +815,43 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     }
     if(tab!=='ed')return;
     drawTotals();
-    // capçalera
+    const focusLine=id=>{const el=b.querySelector(`.ql[data-l="${id}"]`);if(!el)return;el.scrollIntoView({block:'center'});if(!matchMedia('(pointer:coarse)').matches){const i=el.querySelector('.qlb input');if(i){i.focus();i.select()}}};
+    // 1 · client i feina
     $$('[data-h]',b).forEach(x=>{const ev=x.type==='checkbox'||x.tagName==='SELECT'?'change':'input';x.addEventListener(ev,()=>{const k=x.dataset.h;q[k]=x.type==='checkbox'?x.checked:x.value;
       if(k==='client'){const c=findClient(x.value);if(c){if(!q.tel)q.tel=c.tel||'';if(!q.contacte)q.contacte=c.nom||'';if(!q.poblacio)q.poblacio=c.poblacio||''}}
-      if(k==='status'&&(x.value==='acceptat'||x.value==='facturat')&&!q.chosen)q.chosen=O().id;
-      save();if(k==='client'&&ev==='input')return;if(k==='status'||k==='chosen'){persist();draw()}})});
-    $('#qc',b).addEventListener('change',()=>draw());
-    // opció
+      save();if(k==='chosen'){persist();draw()}else drawTotals()})});
+    $('#qc',b).addEventListener('change',()=>{['tel','contacte','poblacio'].forEach(k=>{const i=b.querySelector(`[data-h=${k}]`);if(i&&i!==document.activeElement&&i.value!==q[k])i.value=q[k]||''})});
+    // 2 · opcions
     $$('[data-o-f]',b).forEach(x=>{const ev=x.tagName==='SELECT'?'change':'input';x.addEventListener(ev,()=>{const o=O(),k=x.dataset.oF;o[k]=k==='nom'||k==='mode'?x.value:(+x.value||0);save();drawTotals()})});
-    $$('[data-o]',b).forEach(x=>x.onclick=()=>{q.cur=+x.dataset.o;save(false);draw()});
-    $('#qoadd',b).onclick=()=>{q.opts.push(qOpt('Opció '+String.fromCharCode(65+q.opts.length)));q.cur=q.opts.length-1;save();draw()};
-    $('#qodup',b).onclick=()=>{const o=O(),d=qOpt(o.nom+' (còpia)',o);d.round=o.round;q.opts.splice(q.cur+1,0,d);q.cur++;save();draw()};
-    const od=$('#qodel',b);if(od)od.onclick=()=>{od.outerHTML=`<span class="row" style="align-items:center"><span>Eliminar «${esc(O().nom)}»?</span><button class="btn sm pri" id="qody">Elimina</button><button class="btn sm" id="qodn">Cancel·la</button></span>`;
-      $('#qody',b).onclick=()=>{q.opts.splice(q.cur,1);q.cur=Math.max(0,q.cur-1);save();draw()};$('#qodn',b).onclick=draw};
-    $('#qtpl',b).onchange=e=>{const t=QTPL.find(x=>x.id===e.target.value);if(!t)return;const o=O();
-      if(o.lines.length){const n=qOpt(t.nom,t);q.opts.push(n);q.cur=q.opts.length-1;toast('Plantilla afegida com a opció nova')}else{Object.assign(o,{units:t.units||1,mode:t.mode||'unit',lines:t.lines.map(qLine)});if(/^Opció [A-Z]$/.test(o.nom))o.nom=t.nom}
-      if(!q.desc)q.desc=t.nom;save();draw()};
-    // línies
-    $$('[data-add]',b).forEach(x=>x.onclick=()=>{const c=QCAT.find(y=>y.k===x.dataset.add);O().lines.push(qLine(c));save();draw();const ls=$$('.ql',b);const last=ls.find(e=>e.dataset.l===O().lines[O().lines.length-1].id);if(last){last.scrollIntoView({block:'center'});const i=last.querySelector('[data-f=nom]');if(!matchMedia('(pointer:coarse)').matches)i.select()}});
+    $$('[data-o]',b).forEach(x=>x.onclick=()=>{q.cur=+x.dataset.o;addOpen=null;save(false);draw()});
+    $('#qoadd',b).onclick=()=>{amenu=!amenu;draw()};
+    const newOpt=o=>{q.opts.push(o);q.cur=q.opts.length-1;amenu=false;addOpen=null;save();draw()};
+    const nm=()=>'Opció '+String.fromCharCode(65+q.opts.length);
+    if(amenu){const d=$('#qodup',b);if(d)d.onclick=()=>{const o=O(),n=qOpt(nm(),o);n.round=o.round;newOpt(n)};
+      $('#qoblank',b).onclick=()=>{const n=qOpt(nm());blankOk.add(n.id);newOpt(n)};
+      $$('[data-tplnew]',b).forEach(x=>x.onclick=()=>{const t=QTPL.find(y=>y.id===x.dataset.tplnew);newOpt(qOpt(t.nom,t));toast('Alternativa afegida: '+t.nom)})}
+    const od=$('#qodel',b);if(od)od.onclick=()=>{$('#qodelw',b).innerHTML=`<span class="row" style="align-items:center"><span>Treure «${esc(O().nom)}»?</span><button class="btn sm pri" id="qody">Treu-la</button><button class="btn sm" id="qodn">Cancel·la</button></span>`;
+      $('#qody',b).onclick=()=>{const g=O();if(q.chosen===g.id)q.chosen=null;q.opts.splice(q.cur,1);q.cur=Math.max(0,q.cur-1);save();draw()};$('#qodn',b).onclick=draw};
+    // plantilles (opció buida)
+    $$('[data-tpl]',b).forEach(x=>x.onclick=()=>{const t=QTPL.find(y=>y.id===x.dataset.tpl),o=O();Object.assign(o,{units:t.units||1,mode:t.mode||'unit',lines:t.lines.map(qLine)});if(/^Opció [A-Z]$/.test(o.nom))o.nom=t.nom;if(!q.desc)q.desc=t.nom;save();draw();toast('Plantilla aplicada: ajusta els preus')});
+    const bl=$('#qblank',b);if(bl)bl.onclick=()=>{blankOk.add(O().id);addOpen='sub';draw()};
+    // conceptes
+    $$('[data-addsec]',b).forEach(x=>x.onclick=()=>{addOpen=addOpen===x.dataset.addsec?null:x.dataset.addsec;draw()});
+    $$('[data-add]',b).forEach(x=>x.onclick=()=>{const c=QCAT.find(y=>y.k===x.dataset.add),l=qLine(Object.assign({},c,{f:addOpen||c.f}));O().lines.push(l);addOpen=null;save();draw();focusLine(l.id)});
     $$('.ql',b).forEach(row=>{const l=O().lines.find(y=>y.id===row.dataset.l);if(!l)return;
-      row.querySelector('[data-fase]').onclick=()=>{l.f=l.f==='col'?'sub':'col';save();draw()};
-      row.querySelector('[data-dl]').onclick=()=>{O().lines=O().lines.filter(y=>y!==l);save();draw()};
+      $$('[data-t]',row).forEach(s=>s.onclick=()=>{if(l.t===s.dataset.t)return;l.t=s.dataset.t;save();draw();focusLine(l.id)});
+      row.querySelector('[data-mv]').onclick=()=>{l.f=l.f==='col'?'sub':'col';save();draw();toast(l.nom+' → '+(l.f==='col'?'Col·locació':'Subministrament'))};
+      row.querySelector('[data-dl]').onclick=()=>{const L=O().lines,i=L.indexOf(l);L.splice(i,1);save();draw();
+        toastUndo('Concepte tret',()=>{O().lines.splice(i,0,l);save();draw()})};
       $$('[data-f]',row).forEach(inp=>{const f=inp.dataset.f,sel=inp.tagName==='SELECT';inp.addEventListener(sel?'change':'input',()=>{
-        if(f==='nom'){l.nom=inp.value;const c=QCAT.find(y=>y.nom===inp.value);if(c&&c.t!==l.t){Object.assign(l,{k:c.k,t:c.t,f:c.f},c.b!=null?{b:c.b}:{});save();draw();return}}
-        else if(f==='t'||f==='mat'){l[f]=inp.value;save();draw();return}
+        if(f==='nom'){l.nom=inp.value;const c=QCAT.find(y=>y.nom===inp.value);if(c&&c.t!==l.t){Object.assign(l,{k:c.k,t:c.t},c.b!=null?{b:c.b}:{});save();draw();return}}
+        else if(f==='mat'){l[f]=inp.value;save();draw();return}
         else l[f]=inp.value===''&&f==='c'?'':(+inp.value||0);
-        save();const p=lPrice(l),c=lCost(l);row.querySelector('[data-p]').textContent=eur(p);
-        const inf=row.querySelector('[data-i]');if(inf){const t=qTar(l);inf.textContent=(l.t==='m2'&&t?`${qm2(l,t).toFixed(2)} m² × ${eur(t.preu)}`:l.t==='compra'?`${eur(+l.c||0)} × ${(1+(+l.b||0)/100).toFixed(2).replace('.',',')}`:'')+(c!=null&&p?` · marge ${Math.round((p-c)/p*100)} %`:'')}
-        drawTotals()})})});
-    // accions
-    $('#qnew',b).onclick=()=>{const go=()=>{q=qBlank();save(false);draw()};if(q.dirty&&!confirmSwitch(go))return;go()};
-    $('#qsave',b).onclick=()=>persist(true);
+        save();row.querySelector('[data-p]').textContent=eur(lPrice(l));row.querySelector('[data-i]').textContent=lineHint(l);drawTotals()})})});
+    // 3 · desa i envia
+    $('#qnew',b).onclick=()=>{const go=()=>{q=qBlank();addOpen=null;amenu=false;save(false);draw()};if(q.dirty&&!confirmSwitch(go))return;go()};
+    $('#qsave',b).onclick=()=>persist(true);$('#qsave2',b).onclick=()=>persist(true);
+    $$('[data-st]',b).forEach(x=>x.onclick=async()=>{q.status=x.dataset.st;if((q.status==='acceptat'||q.status==='facturat')&&!q.chosen)q.chosen=O().id;save();await persist(false);toast('Estat: '+QSTAT[q.status].n);draw()});
     $('#qprint',b).onclick=()=>{if(!q.opts.some(o=>o.lines.length))return toast('Afegeix almenys un concepte');preview()};
     $('#qorder',b).onclick=async()=>{const o=q.opts.find(x=>x.id===q.chosen)||O();if(!o.lines.length)return toast('Aquesta opció no té conceptes');
       q.chosen=o.id;if(q.status==='esborrany'||q.status==='enviat'||q.status==='rebutjat')q.status='acceptat';if(!(await persist(false)))return;
