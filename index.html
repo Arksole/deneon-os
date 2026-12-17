@@ -205,8 +205,8 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .chip.on{border-color:var(--red);background:rgba(255,0,0,.12)}
 
 /* Kanban */
-.kb{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:10px;padding:14px;min-width:max-content;height:100%}
-.kcol{background:#101014;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;width:220px}
+.kb{display:grid;grid-template-columns:repeat(5,minmax(168px,1fr));gap:10px;padding:14px;min-width:908px;height:100%}
+.kcol{background:#101014;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
 .kcol>header{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px}
 .kcol .kl{padding:8px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1}
 .kcard{background:var(--win2);border:1px solid var(--line2);border-radius:8px;padding:10px;font-size:13px}
@@ -536,8 +536,30 @@ function openApp(id){
   el.querySelector('.tbar').addEventListener('dblclick',e=>{if(!e.target.closest('.wbtn'))el.classList.toggle('max')});
   dragify(el,el.querySelector('.tbar'));resizify(el,el.querySelector('.rsz'));
   A.render(el.querySelector('.wbody'),win);
+  fitWin(el,A,n);
   focusWin(win);
   return win;
+}
+/* Mida de la finestra a mida del contingut: sense barres si cap a la pantalla */
+function overflowX(body){
+  let over=body.scrollWidth-body.clientWidth;
+  body.querySelectorAll('*').forEach(e=>{const ox=getComputedStyle(e).overflowX;if((ox==='auto'||ox==='scroll')&&e.clientWidth>0){const d=e.scrollWidth-e.clientWidth;if(d>over)over=d}});
+  return over;
+}
+function fitWin(el,A,n=0){
+  if(isMobile()||el.classList.contains('max'))return;
+  const D=$('#desktop').getBoundingClientRect(),maxW=Math.floor(D.width-20),maxH=Math.floor(D.height-20),body=el.querySelector('.wbody');
+  // 1) amplada: creix fins que no hi hagi desbordament horitzontal
+  for(let i=0;i<4;i++){const o=overflowX(body);if(o<=1||el.offsetWidth>=maxW)break;el.style.width=Math.min(maxW,el.offsetWidth+o+2)+'px'}
+  // 2) alçada: la natural del contingut, amb un mínim per a les apps que omplen la finestra
+  el.style.height='auto';const nat=el.offsetHeight;
+  el.style.height=Math.min(maxH,Math.max(A.minH||200,nat))+'px';
+  // 3) si ara hi ha barra vertical, pot haver robat amplada: es torna a comprovar
+  const o=overflowX(body);if(o>1)el.style.width=Math.min(maxW,el.offsetWidth+o+2)+'px';
+  // 4) centrada, en cascada si n'hi ha més d'una, sempre dins de l'escriptori
+  const w=el.offsetWidth,h=el.offsetHeight;
+  el.style.left=Math.round(Math.max(10,Math.min(D.width-w-10,(D.width-w)/2+n*28-(n?40:0))))+'px';
+  el.style.top=Math.round(Math.max(10,Math.min(D.height-h-10,(D.height-h)/2+n*26-(n?30:0))))+'px';
 }
 function closeWin(w){if(w.cleanup)w.cleanup();w.el.remove();WINS.delete(w.id);const top=[...WINS.values()].filter(x=>!x.el.classList.contains('min')).sort((x,y)=>(+y.el.style.zIndex)-(+x.el.style.zIndex))[0];if(top)focusWin(top);else renderTasks()}
 function dragify(el,h){
@@ -837,7 +859,7 @@ APPS.tariff={title:'Tarifes',icon:'tariff',desc:'Preus i costos per m² dels mat
 }};
 
 /* ---- Comandes (tauler) ---- */
-APPS.board={title:'Comandes',icon:'board',desc:'Tauler de feines, de l\'entrada a l\'entrega',w:1180,h:600,render(b){
+APPS.board={minH:560,title:'Comandes',icon:'board',desc:'Tauler de feines, de l\'entrada a l\'entrega',w:1180,h:600,render(b){
   function draw(){
     const O=orders();
     b.innerHTML=`<div style="display:flex;flex-direction:column;height:100%">
@@ -977,7 +999,7 @@ APPS.guide={title:'Guia d\'arxius',icon:'guide',desc:'Com preparar els arxius pe
 }};
 
 /* ---- Notes ---- */
-APPS.notes={title:'Notes',icon:'notes',desc:'Apunts ràpids del taller',w:760,h:500,render(b){
+APPS.notes={minH:460,title:'Notes',icon:'notes',desc:'Apunts ràpids del taller',w:760,h:500,render(b){
   let N=store.get('notes',[{id:uid(),t:'Benvinguts a Deneon OS\n\nAquí pots apuntar mides, trucades pendents o qualsevol cosa del dia.',d:Date.now()}]);let cur=N[0]?.id;
   function draw(){
     b.innerHTML=`<div class="notes"><div class="nlist"><button class="btn sm" id="nnew" style="width:100%;margin-bottom:8px">${ICONS.plus} Nota nova</button>
