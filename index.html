@@ -299,6 +299,12 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .zmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
 @media (max-width:700px){.ocmp{grid-template-columns:1fr}.lbi{padding:0 8px 12px}}
 
+#survey{position:fixed;right:16px;top:calc(16px + env(safe-area-inset-top,0px));z-index:9000;background:var(--win);border:1px solid var(--red);border-radius:12px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px;max-width:min(340px,calc(100vw - 32px));animation:svin .25s ease-out}
+#survey b{display:block}#survey span{font-size:12.5px;color:var(--tx2)}
+#survey.mini{padding:0;border:0;background:none;box-shadow:none}#survey.mini .btn{border-color:var(--red);box-shadow:0 6px 20px rgba(0,0,0,.45)}#survey.mini svg{width:15px;height:15px}
+@keyframes svin{from{opacity:0;transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){#survey{animation:none}}
+
 /* Kanban */
 .kb{display:grid;grid-template-columns:repeat(5,minmax(168px,1fr));gap:10px;padding:14px;min-width:908px;height:100%}
 .kcol{background:#101014;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -1734,24 +1740,50 @@ function distaxia(sc,E){
   if(g('cort')!=null&&t5!=null&&g('cort')>=2.34&&t5>=.6)F.push({capa:'cort',t:`La relació amb l'exterior es percep sòlida, però el ${Math.round(t5*100)} % de l'import depèn de cinc clients.`});
   return F;
 }
+function hasAnswered(rid){return !!ME&&store.get('dans',[]).some(x=>x.round===rid&&x.uid===ME.id)}
+function saveSurvey(rid,a,com){const R=resps();R.push({id:uid()+uid(),round:rid,a,com});store.set('dresps',R);
+  const DA=store.get('dans',[]);DA.push({id:rid+':'+ME.id,round:rid,uid:ME.id});store.set('dans',DA);bus.emit('survey')}
+function surveyFormHTML(rid){const Q=questions(),r=rounds().find(x=>x.id===rid);return `<h2 class="h">${esc(r?r.nom:'Enquesta')}</h2><p class="sub">${Q.length} preguntes · uns 3 minuts · anònima. Tria la situació que s'assembla més a com funciona Deneon avui, no a com hauria de funcionar.</p><form id="dform">`+
+  CAPES.map(c=>`<h3 style="color:var(--yel);font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 4px">${c.nom}</h3><p class="muted" style="margin:0 0 10px;font-size:12.5px">${c.sub}</p>`+
+    Q.filter(q=>q.capa===c.id).map(q=>{const ord=[0,1,2].sort(()=>Math.random()-.5);return `<fieldset class="msg" style="margin-bottom:10px"><legend style="font-weight:700;padding:0 4px">${esc(q.t)}</legend>
+      ${ord.map(i=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-radius:8px;cursor:pointer"><input type="radio" name="${q.id}" value="${i+1}" required style="width:20px;height:20px;accent-color:var(--red);flex-shrink:0;margin-top:1px"> <span>${esc(q.o[i])}</span></label>`).join('')}</fieldset>`}).join('')).join('')+
+  `<div class="fld" style="margin-top:14px"><label for="dcom">Comentari (opcional)</label><textarea id="dcom" class="inp" placeholder="Què milloraries primer?"></textarea></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri">Envia la resposta</button></div></form>`}
+function readSurvey(f){const a={};questions().forEach(q=>{const v=f.querySelector(`[name="${q.id}"]:checked`);if(v)a[q.id]=+v.value});return a}
+/* ---- Avís d'enquesta pendent ---- */
+let SURVEY_LATER=null,SURVEY_CUR=null;
+function pendingSurvey(){if(!ME)return null;return rounds().filter(r=>!r.closed).find(r=>!hasAnswered(r.id))||null}
+function checkSurvey(){
+  let el=$('#survey');const r=pendingSurvey(),open=[...WINS.values()].some(w=>w.app==='enquesta');
+  if(!r||open){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='survey';el.setAttribute('role','status');document.body.appendChild(el)}
+  const mini=SURVEY_LATER===r.id,key=r.id+(mini?'m':'f');if(el.dataset.k===key)return;el.dataset.k=key;el.className=mini?'mini':'';
+  el.innerHTML=mini?`<button class="btn sm" data-sgo>${ICONS.diag} Tens una enquesta pendent</button>`
+    :`<div><b>Enquesta de funcionament</b><span>${esc(r.nom)} · 3 minuts · anònima</span></div><div class="row"><button class="btn sm pri" data-sgo>Respon ara</button><button class="btn sm" data-slater>Més tard</button></div>`;
+  el.querySelector('[data-sgo]').onclick=()=>{SURVEY_CUR=r.id;el.remove();openApp('enquesta')};
+  const l=el.querySelector('[data-slater]');if(l)l.onclick=()=>{SURVEY_LATER=r.id;checkSurvey()};
+}
+APPS.enquesta={title:'Enquesta',icon:'diag',desc:'',w:760,h:680,minH:520,render(b,win){
+  const rid=SURVEY_CUR||(pendingSurvey()||{}).id;
+  if(!rid||hasAnswered(rid)){b.innerHTML='<div class="pad"><div class="empty"><b>No tens cap enquesta pendent</b>Gràcies!</div></div>';return}
+  b.innerHTML=`<div class="pad">${surveyFormHTML(rid)}</div>`;
+  $('#dform',b).onsubmit=e=>{e.preventDefault();saveSurvey(rid,readSurvey(e.target),$('#dcom',b).value.trim());SURVEY_LATER=null;
+    b.innerHTML='<div class="pad"><div class="empty" style="margin-top:20px"><b>Gràcies, resposta desada</b>Les respostes són anònimes.<div style="margin-top:14px"><button class="btn pri" id="dok">Tanca</button></div></div></div>';
+    $('#dok',b).onclick=()=>closeWin(win);checkSurvey()};
+}};
+setInterval(checkSurvey,4000);['survey','drounds:view','dans:view','dq:view'].forEach(e=>bus.on(e,checkSurvey));
 APPS.diag={title:'Diagnosi',icon:'diag',desc:'Enquestes M1 · M2 · M3 per capes i indicadors',w:900,h:660,render(b){
-  let tab=can('diag')?'res':'ans',sel=null,answering=null,thanks=false;
+  let tab='res',sel=null,answering=null,thanks=false;
   function draw(){
     const Rd=rounds();if(!sel&&Rd.length)sel=Rd[Rd.length-1].id;
-    if(!can('diag'))tab='ans';
     const tabs=can('diag')?`<div class="tabs" role="tablist"><button class="tab ${tab==='res'?'on':''}" data-t="res">Resultats</button><button class="tab ${tab==='ans'?'on':''}" data-t="ans">Respon</button><button class="tab ${tab==='evo'?'on':''}" data-t="evo">Evolució</button><button class="tab ${tab==='q'?'on':''}" data-t="q">Preguntes</button></div>`:'';
     let body='';
     if(tab==='ans'){
       const open=Rd.filter(r=>!r.closed);
-      if(thanks)body=`<div class="empty" style="margin-top:20px"><b>Gràcies, resposta desada</b>Les respostes són anònimes. Cada persona respon des del seu compte.<div style="margin-top:14px"><button class="btn pri" id="dlogout">Tanca la sessió</button></div></div>`;
+      if(thanks)body=`<div class="empty" style="margin-top:20px"><b>Gràcies, resposta desada</b>Les respostes són anònimes. Cada persona rep l'avís de l'enquesta quan entra amb el seu compte.</div>`;
       else if(!answering)body=`<h2 class="h">Respon l'enquesta</h2><p class="sub">Tria la situació que s'assembla més a com funciona Deneon avui, no a com hauria de funcionar.</p>
-        ${open.length?open.map(r=>{const done=store.get('dans',[]).some(x=>x.round===r.id&&x.uid===(ME&&ME.id));return `<button class="sitem card" data-go="${r.id}" ${done?'disabled style="margin-bottom:8px;opacity:.55"':'style="margin-bottom:8px"'}><span><b>${esc(r.nom)}</b><small>${done?'Ja hi has respost':resps().filter(x=>x.round===r.id).length+' respostes fins ara'}</small></span></button>`}).join(''):'<div class="empty"><b>No hi ha cap ronda oberta</b>Crea\'n una a Resultats.</div>'}`;
-      else{const Q=questions();body=`<h2 class="h">${esc(Rd.find(r=>r.id===answering)?.nom||'')}</h2><p class="sub">${Q.length} preguntes · uns 3 minuts · anònima</p><form id="dform">`+
-        CAPES.map(c=>`<h3 style="color:var(--yel);font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 4px">${c.nom}</h3><p class="muted" style="margin:0 0 10px;font-size:12.5px">${c.sub}</p>`+
-          Q.filter(q=>q.capa===c.id).map(q=>{const ord=[0,1,2].sort(()=>Math.random()-.5);return `<fieldset class="msg" style="margin-bottom:10px"><legend style="font-weight:700;padding:0 4px">${esc(q.t)}</legend>
-            ${ord.map(i=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 6px;border-radius:8px;cursor:pointer"><input type="radio" name="${q.id}" value="${i+1}" required style="width:20px;height:20px;accent-color:var(--red);flex-shrink:0;margin-top:1px"> <span>${esc(q.o[i])}</span></label>`).join('')}</fieldset>`}).join('')).join('')+
-        `<div class="fld" style="margin-top:14px"><label for="dcom">Comentari (opcional)</label><textarea id="dcom" class="inp" placeholder="Què milloraries primer?"></textarea></div>
-        <div class="row" style="justify-content:space-between;margin-top:14px"><button type="button" class="btn ghost" id="dcancel">Cancel·la</button><button class="btn pri">Envia la resposta</button></div></form>`}
+        ${open.length?open.map(r=>{const done=hasAnswered(r.id);return `<button class="sitem card" data-go="${r.id}" ${done?'disabled style="margin-bottom:8px;opacity:.55"':'style="margin-bottom:8px"'}><span><b>${esc(r.nom)}</b><small>${done?'Ja hi has respost':resps().filter(x=>x.round===r.id).length+' respostes fins ara'}</small></span></button>`}).join(''):'<div class="empty"><b>No hi ha cap ronda oberta</b>Crea\'n una a Resultats.</div>'}`;
+      else body=surveyFormHTML(answering).replace('<div class="row" style="justify-content:flex-end;margin-top:14px">','<div class="row" style="justify-content:space-between;margin-top:14px"><button type="button" class="btn ghost" id="dcancel">Cancel·la</button>')
     }else if(tab==='res'){
       const r=Rd.find(x=>x.id===sel);
       body=`<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:14px"><div class="fld" style="min-width:200px;flex:1">
@@ -1787,14 +1819,12 @@ APPS.diag={title:'Diagnosi',icon:'diag',desc:'Enquestes M1 · M2 · M3 per capes
     $$('[data-t]',b).forEach(x=>x.onclick=()=>{tab=x.dataset.t;answering=null;thanks=false;draw()});
     const on=(sel,ev,f)=>{const e=$(sel,b);if(e)e[ev]=f};
     on('#dsel','onchange',e=>{sel=e.target.value;draw()});
-    on('#dnew','onclick',()=>{const d=new Date(),q=Math.floor(d.getMonth()/3)+1;const Rd=rounds();const id=uid();Rd.push({id,nom:`Ronda T${q} ${d.getFullYear()}`+(Rd.some(r=>r.nom===`Ronda T${q} ${d.getFullYear()}`)?` (${Rd.length+1})`:''),d:Date.now(),closed:false});store.set('drounds',Rd);sel=id;toast('Ronda creada');draw()});
+    on('#dnew','onclick',()=>{const d=new Date(),q=Math.floor(d.getMonth()/3)+1;const Rd=rounds();const id=uid();Rd.push({id,nom:`Ronda T${q} ${d.getFullYear()}`+(Rd.some(r=>r.nom===`Ronda T${q} ${d.getFullYear()}`)?` (${Rd.length+1})`:''),d:Date.now(),closed:false});store.set('drounds',Rd);sel=id;toast('Ronda creada: l\'equip rebrà un avís per respondre');draw();bus.emit('survey')});
     on('#dclose','onclick',()=>{const Rd=rounds();const r=Rd.find(x=>x.id===sel);r.closed=!r.closed;store.set('drounds',Rd);draw()});
     $$('[data-go]',b).forEach(x=>x.onclick=()=>{answering=x.dataset.go;draw();b.scrollTop=0});
     on('#dcancel','onclick',()=>{answering=null;draw()});
     on('#dlogout','onclick',()=>logout());
-    on('#dform','onsubmit',e=>{e.preventDefault();const f=e.target,a={};questions().forEach(q=>{const v=f.querySelector(`[name="${q.id}"]:checked`);if(v)a[q.id]=+v.value});
-      const R=resps();R.push({id:uid()+uid(),round:answering,a,com:$('#dcom',b).value.trim()});store.set('dresps',R);
-      const DA=store.get('dans',[]);DA.push({id:answering+':'+ME.id,round:answering,uid:ME.id});store.set('dans',DA);answering=null;thanks=true;draw();b.scrollTop=0});
+    on('#dform','onsubmit',e=>{e.preventDefault();saveSurvey(answering,readSurvey(e.target),$('#dcom',b).value.trim());answering=null;thanks=true;draw();b.scrollTop=0});
     $$('.msg[data-i] input',b).forEach(inp=>inp.addEventListener('input',()=>{const Q=questions();const q=Q[+inp.closest('.msg').dataset.i];if(inp.dataset.o!=null)q.o[+inp.dataset.o]=inp.value;else q[inp.dataset.k]=inp.value;store.set('dq',Q)}));
     on('#dqreset','onclick',()=>{store.set('dq',DEFAULT_Q);draw();toast('Preguntes restaurades')});
   }
@@ -1803,10 +1833,10 @@ APPS.diag={title:'Diagnosi',icon:'diag',desc:'Enquestes M1 · M2 · M3 per capes
 
 /* ---- Usuaris i sessió (Supabase Auth) ---- */
 const ROLES={admin:{nom:'Administració',d:'Tot, inclosos usuaris i resultats de la diagnosi',perms:['prices','admin','diag','auto','clients','quote']},
-  oficina:{nom:'Oficina',d:'Pressupostos, clients, preus i automatitzacions',perms:['prices','diag','auto','clients','quote']},
+  oficina:{nom:'Oficina',d:'Pressupostos, clients, preus i automatitzacions',perms:['prices','auto','clients','quote']},
   taller:{nom:'Taller',d:'Comandes sense imports, arxius i notes',perms:[]}};
 const ROLE_NAMES={admin:'Administració',oficina:'Oficina',taller:'Taller',pendent:'Pendent d\'aprovar',baixa:'Donat de baixa'};
-const APP_PERM={quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'quote'};
+const APP_PERM={quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'quote',diag:'diag'};
 const teamNames=()=>PROFILES.filter(p=>['taller','oficina','admin'].includes(p.role)).map(p=>p.nom||p.email);
 const AVC=['#d10000','#0a7cff','#1f8f4e','#9b51e0','#e67e22','#16a085','#c2185b','#5d6d7e'];
 let ME=null,PROFILES=[];
