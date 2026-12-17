@@ -1353,6 +1353,7 @@ async function logout(){resetSession();showLogin('login');try{await SB.auth.sign
 function profileChanged(p){
   const n=p.new&&p.new.id?p.new:null,id=(n||p.old||{}).id;if(!id)return;
   PROFILES=PROFILES.filter(x=>x.id!==id);if(n)PROFILES.push(n);PROFILES.sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+  if(ME&&id===ME.id&&!n&&p.eventType==='DELETE'){resetSession();showLogin('login','Aquest compte s\'ha eliminat.');try{SB.auth.signOut()}catch(e){}return}
   if(ME&&id===ME.id&&n){if(!ROLES[n.role]){resetSession();showLogin('pending',n.role);return}
     const roleChanged=n.role!==ME.role;ME=toMe(n);refreshUserUI();if(roleChanged){[...WINS.values()].filter(w=>!allowed(w.app)).forEach(closeWin);loadAll().then(()=>{bus.emit('orders:view');bus.emit('outbox')});toast('El teu rol ara és '+ROLE_NAMES[n.role])}}
   if(n&&p.eventType==='INSERT'&&n.role==='pendent'&&can('admin'))toast('Compte nou per aprovar: '+(n.nom||n.email));
@@ -1370,11 +1371,12 @@ APPS.users={title:'Usuaris',icon:'ukey',desc:'Aprovar comptes nous, rols i accé
     b.innerHTML=`<div class="pad"><h2 class="h">Usuaris</h2><p class="sub">Qui es registra queda pendent i no veu res fins que l'aproves aquí.</p>
       ${pend.length?`<h3 class="h" style="font-size:15px;color:var(--yel);margin:4px 0 8px">Pendents d'aprovar (${pend.length})</h3>
       ${pend.map(u=>`<div class="msg" data-p="${u.id}" style="border-color:rgba(255,230,0,.55)"><div style="display:flex;align-items:center;gap:12px">${avatar(toMe(u))}<div style="flex:1;min-width:0"><b>${esc(u.nom||u.email)}</b><div class="muted" style="font-size:12px;word-break:break-all">${esc(u.email||'')} · registrat el ${new Date(u.created_at||Date.now()).toLocaleDateString('ca-ES')}</div></div></div>
-        <div class="acts" style="margin-top:10px"><span class="muted" style="font-size:12.5px;align-self:center;flex-basis:100%">Aprova amb el rol:</span>${['taller','oficina','admin'].map(r=>`<button class="btn sm ${r==='taller'?'pri':''}" data-ap="${r}">${ROLES[r].nom}</button>`).join('')}<button class="btn sm ghost" data-ap="baixa">Rebutja</button></div></div>`).join('')}`
+        <div class="acts" style="margin-top:10px"><span class="muted" style="font-size:12.5px;align-self:center;flex-basis:100%">Aprova amb el rol:</span>${['taller','oficina','admin'].map(r=>`<button class="btn sm ${r==='taller'?'pri':''}" data-ap="${r}">${ROLES[r].nom}</button>`).join('')}<button class="btn sm ghost" data-ap="baixa">Rebutja</button><button class="btn sm ghost" data-pdel>${ICONS.trash} Elimina</button></div></div>`).join('')}`
       :`<div class="empty" style="margin-bottom:14px;padding:14px"><b>Cap compte pendent</b>Quan algú es registri, apareixerà aquí i rebràs un avís.</div>`}
       <h3 class="h" style="font-size:15px;margin:18px 0 8px">Equip</h3>
       ${rest.map(u=>`<div class="msg" data-id="${u.id}"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${avatar(toMe(u))}<div style="flex:1;min-width:140px"><b>${esc(u.nom||u.email)}</b>${u.id===ME.id?' <span class="pill">tu</span>':''}<div class="muted" style="font-size:12px;word-break:break-all">${esc(u.email||'')}</div></div>
-        <select class="inp" data-role style="width:auto" aria-label="Rol de ${esc(u.nom||u.email)}" ${u.role==='admin'&&admins<2?'disabled title="Ha d\'haver-hi almenys un administrador"':''}>${Object.entries(ROLE_NAMES).filter(([k])=>k!=='pendent').map(([k,n])=>`<option value="${k}" ${u.role===k?'selected':''}>${n}</option>`).join('')}</select></div></div>`).join('')}
+        <select class="inp" data-role style="width:auto" aria-label="Rol de ${esc(u.nom||u.email)}" ${u.role==='admin'&&admins<2?'disabled title="Ha d\'haver-hi almenys un administrador"':''}>${Object.entries(ROLE_NAMES).filter(([k])=>k!=='pendent').map(([k,n])=>`<option value="${k}" ${u.role===k?'selected':''}>${n}</option>`).join('')}</select></div>
+        ${u.id!==ME.id&&!(u.role==='admin'&&admins<2)?`<div class="acts" style="margin-top:8px"><button class="btn sm ghost" data-del>${ICONS.trash} Elimina el compte</button></div>`:''}</div>`).join('')}
       <div class="card" style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">Per convidar algú, envia-li l'enllaç de l'app: <b style="word-break:break-all">${esc(location.origin+location.pathname)}</b></span><button class="btn sm" id="ucopy">${ICONS.copy} Copia l'enllaç</button></div>
       <div class="card" style="margin-top:12px">${Object.values(ROLES).map(r=>`<div style="padding:4px 0"><b>${r.nom}</b> <span class="muted">· ${r.d}</span></div>`).join('')}<div style="padding:4px 0"><b>Pendent / Donat de baixa</b> <span class="muted">· Sense accés</span></div></div>
       <div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px"><b>Còpia de seguretat</b><br><span class="muted" style="font-size:12.5px">Descarrega totes les dades en un fitxer. Fes-ho de tant en tant.</span></span><button class="btn sm" id="ubak">Descarrega la còpia</button></div>
@@ -1385,8 +1387,16 @@ APPS.users={title:'Usuaris',icon:'ukey',desc:'Aprovar comptes nous, rols i accé
     $$('[data-p]',b).forEach(card=>{const id=card.dataset.p,u=PROFILES.find(x=>x.id===id);
       $$('[data-ap]',card).forEach(x=>x.onclick=()=>{const r=x.dataset.ap;if(r!=='baixa')return setRole(id,r,(u.nom||u.email)+' aprovat com a '+ROLES[r].nom);
         const a=x.parentElement;a.innerHTML=`<span style="flex-basis:100%">Rebutjar ${esc(u.nom||u.email)}? No podrà entrar.</span><button class="btn sm pri" data-y>Rebutja</button><button class="btn sm" data-n>Cancel·la</button>`;
-        a.querySelector('[data-y]').onclick=()=>setRole(id,'baixa','Compte rebutjat');a.querySelector('[data-n]').onclick=draw})});
-    $$('.msg[data-id]',b).forEach(card=>{$('[data-role]',card).onchange=e=>setRole(card.dataset.id,e.target.value)});
+        a.querySelector('[data-y]').onclick=()=>setRole(id,'baixa','Compte rebutjat');a.querySelector('[data-n]').onclick=draw});
+      const pd=$('[data-pdel]',card);if(pd)pd.onclick=()=>{const a=pd.parentElement;a.innerHTML=`<span style="flex-basis:100%">Eliminar el compte de ${esc(u.nom||u.email)}? No es pot desfer.</span><button class="btn sm pri" data-y>Elimina definitivament</button><button class="btn sm" data-n>Cancel·la</button>`;
+        a.querySelector('[data-n]').onclick=draw;a.querySelector('[data-y]').onclick=async()=>{const r=await SB.rpc('delete_user',{target:id});if(r.error){toast(r.error.message.includes('function')?'Falta actualitzar la base de dades (schema.sql)':'No s\'ha pogut eliminar');draw();return}PROFILES=PROFILES.filter(x=>x.id!==id);userBadge();toast('Compte eliminat');draw()}}});
+    $$('.msg[data-id]',b).forEach(card=>{const id=card.dataset.id;$('[data-role]',card).onchange=e=>setRole(id,e.target.value);
+      const del=$('[data-del]',card);if(del)del.onclick=()=>{const u=PROFILES.find(x=>x.id===id),a=del.parentElement,nm=esc(u.nom||u.email);
+        a.innerHTML=`<div style="flex-basis:100%;font-size:13px;margin-bottom:6px"><b>Eliminar el compte de ${nm}?</b><br><span class="muted">Ja no podrà entrar. Les comandes, pressupostos i altres dades que hagi creat passen a ser teves; les seves notes personals s'esborren. No es pot desfer.</span></div><button class="btn sm pri" data-y>Elimina definitivament</button><button class="btn sm" data-n>Cancel·la</button>`;
+        a.querySelector('[data-n]').onclick=draw;
+        a.querySelector('[data-y]').onclick=async()=>{const r=await SB.rpc('delete_user',{target:id});
+          if(r.error){toast(r.error.message.includes('administrador')?'Ha d\'haver-hi almenys un administrador':r.error.message.includes('function')?'Falta actualitzar la base de dades (schema.sql)':'No s\'ha pogut eliminar');draw();return}
+          PROFILES=PROFILES.filter(x=>x.id!==id);await loadAll();bus.emit('orders:view');userBadge();toast('Compte eliminat');draw()}}});
   }
   draw();const re=()=>{if(b.isConnected)draw()};bus.on('profiles',re);
 }};
