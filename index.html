@@ -451,7 +451,6 @@ const ICONS={
   guide:I('<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path d="M8 7h8M8 11h6"/>'),
   tariff:I('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>'),
   notes:I('<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8.5 12h7M8.5 16h5"/>'),
-  web:I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"/>'),
   ext:I('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
   bolt:I('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
   wa:I('<path d="M4 20l1.3-4A8 8 0 1 1 8.4 19z"/><path d="M9 9.5c.3 2 2.2 4 4.5 4.6l1.2-1.1 1.8.9c-.3 1.3-1.2 1.8-2.2 1.7C11 15.3 8.5 12.8 8.2 10.4c-.1-1 .5-2 1.7-2.2l.9 1.8z"/>'),
@@ -1013,46 +1012,6 @@ APPS.notes={minH:460,title:'Notes',icon:'notes',desc:'Apunts ràpids del taller'
   draw();
 }};
 
-/* ---- Navegador ---- */
-const DEFAULT_BM=[
-  {n:'Deneon',u:'https://www.deneon.es'},{n:'Google',u:'https://www.google.com'},{n:'Google Maps',u:'https://maps.google.com'},
-  {n:'Gmail',u:'https://mail.google.com'},{n:'WhatsApp Web',u:'https://web.whatsapp.com'},{n:'Roland DG',u:'https://www.rolanddg.eu'}
-];
-function toURL(q){q=q.trim();if(!q)return null;
-  if(/^https?:\/\//i.test(q))return {u:q,search:false};
-  if(/^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(q))return {u:'https://'+q,search:false};
-  return {u:'https://www.google.com/search?q='+encodeURIComponent(q),search:true};}
-const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
-APPS.web={title:'Navegador',icon:'web',desc:'Adreces, cerques i preferits',w:720,h:560,render(b){
-  let res=null;
-  function draw(){
-    const B=store.get('bookmarks',DEFAULT_BM),H=store.get('history',[]);
-    b.innerHTML=`<form id="wf" style="display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line);background:var(--bar);position:sticky;top:0;z-index:1">
-        <input id="wq" class="inp" style="flex:1;font-size:16px" placeholder="Escriu una adreça o cerca a Google" aria-label="Adreça o cerca" autocomplete="off" autocapitalize="off" enterkeyhint="go">
-        <button class="btn pri">Vés</button></form>
-      <div class="pad">
-      ${res?`<a class="card" href="${esc(res.u)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--tx);border-color:var(--red);margin-bottom:18px">
-        <span style="color:var(--red)">${ICONS.ext.replace('<svg','<svg style="width:22px;height:22px"')}</span>
-        <span style="min-width:0"><b style="display:block">${res.search?'Cerca «'+esc(res.q)+'» a Google':'Obre '+esc(host(res.u))}</b><small class="muted" style="word-break:break-all">${esc(res.u)}</small></span></a>`:''}
-      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2 class="h" style="font-size:15px;margin:0">Preferits</h2>
-        ${res&&!res.search&&!B.some(x=>x.u===res.u)?`<button class="btn sm" id="wadd">${ICONS.plus} Afegeix als preferits</button>`:''}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
-        ${B.map((x,i)=>`<div class="card" style="padding:0;display:flex;align-items:stretch"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="flex:1;min-width:0;padding:12px;color:var(--tx);text-decoration:none">
-          <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.n)}</b><small class="muted">${esc(host(x.u))}</small></a>
-          <button class="wbtn" data-rb="${i}" aria-label="Treu ${esc(x.n)} dels preferits" style="height:auto;width:40px">${ICONS.close}</button></div>`).join('')}
-      </div>
-      ${H.length?`<div class="row" style="justify-content:space-between;align-items:center;margin:20px 0 8px"><h2 class="h" style="font-size:15px;margin:0">Recents</h2><button class="btn sm ghost" id="wclr">Esborra</button></div>
-        ${H.map(h=>`<a href="${esc(h.u)}" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);color:var(--tx);text-decoration:none"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h.t)}</span><small class="muted" style="flex-shrink:0">${esc(host(h.u))}</small></a>`).join('')}`:''}
-      <p class="muted" style="font-size:12.5px;margin-top:18px">Les webs s'obren en una pestanya a part: per seguretat, les pàgines d'altres llocs no es poden mostrar dins de Deneon OS.</p></div>`;
-    $('#wf',b).onsubmit=e=>{e.preventDefault();const q=$('#wq',b).value;const r=toURL(q);if(!r)return;res={...r,q:q.trim()};
-      const H=store.get('history',[]).filter(h=>h.u!==r.u);H.unshift({u:r.u,t:r.search?'Cerca: '+q.trim():host(r.u)});store.set('history',H.slice(0,12));draw()};
-    const add=$('#wadd',b);if(add)add.onclick=()=>{const B=store.get('bookmarks',DEFAULT_BM);B.push({n:host(res.u),u:res.u});store.set('bookmarks',B);draw();toast('Afegit als preferits')};
-    $$('[data-rb]',b).forEach(x=>x.onclick=()=>{const B=store.get('bookmarks',DEFAULT_BM);const n=B.splice(+x.dataset.rb,1)[0];store.set('bookmarks',B);draw();toast(n.n+' tret dels preferits')});
-    const c=$('#wclr',b);if(c)c.onclick=()=>{store.set('history',[]);draw()};
-  }
-  draw();
-}};
-
 /* ---- Automatitzacions ---- */
 async function copyText(t,ok='Copiat'){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy')}catch(_){}ta.remove();toast(r?ok:'No s\'ha pogut copiar')}}
 function findClient(n){n=(n||'').trim().toLowerCase();if(!n)return null;return store.get('clients',[]).find(c=>(c.empresa||'').toLowerCase()===n||(c.nom||'').toLowerCase()===n)||null}
@@ -1414,7 +1373,7 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
 }};
 
 /* =================== Escriptori i menú =================== */
-const ORDER=['quote','board','auto','diag','clients','web','dpi','guide','tariff','notes','info','users'];
+const ORDER=['quote','board','auto','diag','clients','dpi','guide','tariff','notes','info','users'];
 /* ---- Escriptori: carpetes ----
    Model: cada app és exactament a una carpeta (o a «Sense carpeta») i en un ordre.
    La posició a la pantalla es calcula sempre a partir del model: no hi ha posicions lliures. */
@@ -1423,7 +1382,7 @@ const FOLD_DEF=[
   {id:'com',nom:'Comercial',fc:'255,70,70',apps:['quote','clients','tariff']},
   {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','dpi','guide']},
   {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['auto','diag','users']},
-  {id:'eines',nom:'Eines',fc:'40,200,120',apps:['web','notes','info']}
+  {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info']}
 ];
 const CW_=96,CH_=100,FH=32,FP=6,GAP=12,PAD=12,PER=3,IW=92,IH=100,SNAP=8;
 function blockers(L){
