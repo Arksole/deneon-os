@@ -315,6 +315,14 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .umi.danger{color:#ff7b7b}.umi.danger svg{color:#ff7b7b}
 .umf{padding:10px;margin-top:4px;border-top:1px solid var(--line)}.umerr{color:#ff7b7b;font-size:12.5px;margin:8px 0 0;min-height:0}.umerr:empty{display:none}
 
+.hfil{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}.hfil .fld{flex:1;min-width:130px;margin:0}
+.hday{font-size:12px;font-weight:800;color:var(--tx2);margin:16px 0 6px}.hday::first-letter{text-transform:uppercase}
+.hrow{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--win2);margin-bottom:6px;font-size:13px}
+.hrow input{width:18px;height:18px;margin-top:1px;accent-color:var(--red);flex-shrink:0}.hrow.done{opacity:.55}
+.hmain{flex:1;min-width:0}.hact{flex-shrink:0}
+.hdiff{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--tx2)}.hdiff li{overflow:hidden;text-overflow:ellipsis}.hdiff span{color:var(--tx)}.hdiff s{color:#ff8a8a}
+.hbar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:var(--bar);border-top:1px solid var(--line)}
+
 /* Kanban */
 .kb{display:grid;grid-template-columns:repeat(5,minmax(168px,1fr));gap:10px;padding:14px;min-width:908px;height:100%}
 .kcol{background:#101014;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -583,6 +591,7 @@ const ICONS={
   file:I('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'),
   edit:I('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
   lock:I('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  hist:I('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>'),
   key:I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'),
   power:I('<path d="M12 3v9"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/>')
 };
@@ -610,7 +619,7 @@ const DEFAULT_TARIFFS=[
   {id:'comp',nom:'Composite d\'alumini 3 mm',preu:60,min:.25},
   {id:'led',nom:'Rètol lluminós LED',preu:320,min:.5}
 ];
-const tariffs=()=>store.get('tariffs',DEFAULT_TARIFFS);
+const tariffs=()=>store.get('tariffs',null)||clone(DEFAULT_TARIFFS);
 const orders=()=>store.get('orders',[]);
 const COLS=['Entrada','Disseny','Producció','Instal·lació','Entregat'];
 const localISO=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
@@ -1499,6 +1508,116 @@ function watchAnswers(){
 }
 bus.on('quotes:view',watchAnswers);bus.on('orders:view',watchAnswers);
 
+/* =================== Historial de canvis =================== */
+const HCOL={orders:'Comanda',orderPrice:'Import de comanda',clients:'Client',quotes:'Pressupost',tariffs:'Tarifa',rules:'Automatització',outbox:'Missatge',agenda:'Visita',
+  work:'Feina apuntada',files:'Fitxer',settings:'Configuració',factures:'Factura',drounds:'Ronda d\'enquesta',dq:'Pregunta de l\'enquesta',zicDone:'Passat a Ziclope',phaseLog:'Canvi de fase',users:'Usuari'};
+const HFAM=c=>c==='orderPrice'?'orders':c;
+const HFL={client:'Client',desc:'Feina',col:'Fase',entrega:'Entrega',import:'Import',resp:'Responsable',adreca:'Adreça',tel:'Telèfon',email:'Correu',status:'Estat',nom:'Nom',empresa:'Empresa',
+  preu:'Preu',cost:'Cost',min:'Mínim',ref:'Referència',factura:'Nº factura',ziclope:'Nº Ziclope',date:'Dia',hora:'Hora',fet:'Feta',qui:'Equip',rec:'Recursos',notes:'Notes',h:'Hores',
+  task:'Tasca',qty:'Quantitat',poblacio:'Població',nif:'NIF',role:'Rol',on:'Activa',chosen:'Opció triada',opts:'Conceptes i preus',disseny:'Disseny',base:'Base',total:'Total',num:'Número',
+  data:'Data',closed:'Tancada',costHora:'Cost hora',compoHora:'Preu hora composició',v:'Valor',est:'Previsió',tipus:'Tipus'};
+const HSKIP=new Set(['id','created','d','updated_at','whoId','h_pin','c','len']);
+function hVal(k,v){
+  if(v==null||v==='')return '—';
+  if(k==='col'&&typeof v==='number')return COLS[v]||String(v);
+  if(k==='status'&&QSTAT[v])return QSTAT[v].n;
+  if(k==='role'&&typeof ROLES!=='undefined'&&ROLES[v])return ROLES[v].nom;
+  if(typeof v==='boolean')return v?'Sí':'No';
+  if(typeof v==='number')return (k==='import'||k==='preu'||k==='cost'||k==='base'||k==='total')?eur(v):String(Math.round(v*100)/100).replace('.',',');
+  if(Array.isArray(v))return v.length&&typeof v[0]!=='object'?v.join(', '):v.length+' elements';
+  if(typeof v==='object')return '(canviat)';
+  const s=String(v);return s.length>60?s.slice(0,57)+'…':s;
+}
+function hDiff(o,n){
+  o=o&&typeof o==='object'&&!Array.isArray(o)?o:{v:o};n=n&&typeof n==='object'&&!Array.isArray(n)?n:{v:n};
+  const ks=[...new Set([...Object.keys(o),...Object.keys(n)])].filter(k=>!HSKIP.has(k)&&!(k==='h'&&typeof (n.h??o.h)==='string'));
+  return ks.filter(k=>JSON.stringify(o[k])!==JSON.stringify(n[k])).map(k=>({k,l:HFL[k]||k,a:hVal(k,o[k]),b:hVal(k,n[k])}));
+}
+function hLabel(col,d){if(!d||typeof d!=='object')return '';return d.client||d.empresa||d.nom||d.ref||d.num||d.name||d.desc||d.task||''}
+/* ---- Historial local (artefacte): es registra en aquest dispositiu ---- */
+const HKEYS=new Set(['orders','clients','quotes','tariffs','rules','outbox','agenda','work','files','settings','factures','drounds','dq','zicDone','users']);
+let HMUTE=0,HREV=null;
+function hItems(v){const m=new Map();if(Array.isArray(v))v.forEach((x,i)=>{if(x&&typeof x==='object')m.set(String(x.id??i),x);else m.set(String(x),true)});else if(v&&typeof v==='object')Object.entries(v).forEach(([k,x])=>m.set(k,x));return m}
+function histHook(k,ov,nv){
+  if(!HKEYS.has(k)||HMUTE||!ME)return;
+  const A=hItems(ov),B=hItems(nv),L=store.get('hist',[]),now=Date.now(),who=ME?ME.id:'',ch=[];
+  B.forEach((x,id)=>{if(!A.has(id))ch.push(['INSERT',id,null,x]);else if(JSON.stringify(A.get(id))!==JSON.stringify(x))ch.push(['UPDATE',id,A.get(id),x])});
+  A.forEach((x,id)=>{if(!B.has(id))ch.push(['DELETE',id,x,null])});
+  if(!ch.length)return;
+  let seq=store.get('histSeq',0);
+  ch.forEach(([op,id,o,n])=>{
+    if(op==='UPDATE'&&!HREV){const last=[...L].reverse().find(h=>h.col===k&&h.item===id);if(last&&(last.op==='INSERT'||last.op==='UPDATE')&&last.actor===who&&now-last.t<120000&&!last.reverted_at&&!last.revert_of){last.new_data=n;last.t=now;return}}
+    L.push({id:++seq,t:now,actor:who,op,col:k,item:id,old_data:o,new_data:n,revert_of:HREV});
+  });
+  store.set('histSeq',seq);HMUTE++;try{store.set('hist',L.slice(-3000))}finally{HMUTE--}
+}
+let HIST={
+  remote:true,
+  async list(){const out=[];for(let f=0;f<3000;f+=1000){const r=await SB.from('item_history').select('*').order('id',{ascending:false}).range(f,f+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)break}
+    const P=new Map(PROFILES.map(p=>[p.id,p.nom||p.email]));return out.map(h=>({...h,who:h.actor?(P.get(h.actor)||'Usuari esborrat'):'Client (per enllaç)'}))},
+  async revert(ids,force){const r=await SB.rpc('revert_changes',{ids,force:!!force});if(r.error)throw r.error;return r.data}
+};
+APPS.hist={title:'Historial de canvis',icon:'hist',desc:'Qui ha canviat què, i desfer canvis',w:960,h:680,minH:540,render(b){
+  let rows=[],groups=[],sel=new Set(),f={who:'',col:'',since:'',q:''},lim=150,ask=null,loading=true;
+  async function load(){loading=true;try{rows=await HIST.list()}catch(e){console.error(e);rows=[]}loading=false;build();draw()}
+  function build(){
+    const R=rows.filter(h=>(!f.who||h.who===f.who)&&(!f.col||HFAM(h.col)===f.col)&&(!f.since||h.at.slice(0,10)>=f.since));
+    groups=[];R.forEach(h=>{const g=groups[groups.length-1],t=new Date(h.at).getTime();
+      if(g&&g.actor===h.actor&&g.fam===HFAM(h.col)&&g.item===h.item&&Math.abs(g.t-t)<5000&&!!g.revert_of===!!h.revert_of){g.rows.push(h);return}
+      groups.push({actor:h.actor,who:h.who,fam:HFAM(h.col),item:h.item,t,at:h.at,revert_of:h.revert_of,rows:[h]})});
+    groups.forEach(g=>{const o={},n={};let op=null,lab='';g.rows.slice().reverse().forEach(h=>{Object.assign(o,h.old_data&&typeof h.old_data==='object'&&!Array.isArray(h.old_data)?h.old_data:h.old_data!=null?{v:h.old_data}:{});Object.assign(n,h.new_data&&typeof h.new_data==='object'&&!Array.isArray(h.new_data)?h.new_data:h.new_data!=null?{v:h.new_data}:{});
+        if(h.col===g.fam)op=h.op;lab=lab||hLabel(h.col,h.new_data)||hLabel(h.col,h.old_data)});
+      g.op=op||g.rows[0].op;g.label=lab;g.diff=g.op==='UPDATE'?hDiff(o,n):[];g.done=g.rows.every(h=>h.reverted_at);g.ids=g.rows.map(h=>h.id);
+      g.txt=(g.who+' '+(HCOL[g.fam]||g.fam)+' '+g.label+' '+g.diff.map(d=>d.l+' '+d.a+' '+d.b).join(' ')).toLowerCase()});
+    if(f.q){const q=f.q.toLowerCase();groups=groups.filter(g=>g.txt.includes(q))}
+  }
+  const opTxt=g=>g.revert_of?'Ha desfet un canvi a':g.op==='INSERT'?'Ha creat':g.op==='DELETE'?'Ha esborrat':'Ha modificat';
+  function draw(){
+    const people=[...new Set(rows.map(h=>h.who))].sort(),cols=[...new Set(rows.map(h=>HFAM(h.col)))].sort((a,b)=>(HCOL[a]||a).localeCompare(HCOL[b]||b));
+    const G=groups.slice(0,lim);let day='';
+    const live=groups.filter(g=>!g.done),selN=[...sel].filter(id=>rows.some(h=>h.id===id&&!h.reverted_at)).length;
+    b.innerHTML=`<div class="pad"><div class="hfil">
+        <div class="fld"><label for="hw">Qui</label><select id="hw" class="inp"><option value="">Tothom</option>${people.map(p=>`<option ${f.who===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+        <div class="fld"><label for="hc">Què</label><select id="hc" class="inp"><option value="">Tot</option>${cols.map(c=>`<option value="${c}" ${f.col===c?'selected':''}>${esc(HCOL[c]||c)}</option>`).join('')}</select></div>
+        <div class="fld"><label for="hs">Des de</label><input id="hs" class="inp" type="date" value="${esc(f.since)}"></div>
+        <div class="fld" style="flex:2;min-width:160px"><label for="hq">Cerca</label><input id="hq" class="inp" type="search" value="${esc(f.q)}" placeholder="Client, camp, valor…"></div></div>
+      ${!HIST.remote?'<p class="muted" style="font-size:12.5px;margin:0 0 12px">En aquesta versió l\'historial només recull els canvis fets en aquest dispositiu.</p>':''}
+      ${live.length?`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><span class="muted" style="font-size:13px">${groups.length} canvis${groups.length>lim?' (es mostren els '+lim+' més recents)':''}</span><button class="lnk" id="hall">Selecciona tots els d'aquest filtre (${live.length})</button></div>`:''}
+      ${loading?'<p class="muted">Carregant…</p>':G.length?G.map(g=>{const d=g.at.slice(0,10),hd=d!==day?(day=d,`<div class="hday">${new Date(d+'T12:00').toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`):'';
+        const on=g.ids.every(id=>sel.has(id));
+        return hd+`<div class="hrow ${g.done?'done':''}"><input type="checkbox" data-g="${g.ids.join(',')}" ${on?'checked':''} ${g.done?'disabled':''} aria-label="Selecciona aquest canvi">
+          <div class="hmain"><div><span class="muted">${new Date(g.at).toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'})}</span> · <b>${esc(g.who)}</b> ${opTxt(g)} <b>${esc(HCOL[g.fam]||g.fam)}</b>${g.label?' · '+esc(g.label):''}</div>
+            ${g.diff.length?`<ul class="hdiff">${g.diff.slice(0,5).map(x=>`<li><span>${esc(x.l)}:</span> <s>${esc(x.a)}</s> → ${esc(x.b)}</li>`).join('')}${g.diff.length>5?`<li class="muted">… i ${g.diff.length-5} camps més</li>`:''}</ul>`:''}</div>
+          <div class="hact">${g.done?'<span class="pill">Desfet</span>':`<button class="btn sm" data-undo="${g.ids.join(',')}">Desfés</button>`}</div></div>`}).join('')+(groups.length>lim?`<button class="btn" id="hmore" style="margin-top:12px">Mostra'n més</button>`:'')
+        :`<div class="empty"><b>${rows.length?'Cap canvi amb aquests filtres':'Encara no hi ha canvis'}</b>${rows.length?'Prova de treure algun filtre.':'Aquí sortirà cada canvi de comandes, pressupostos, clients, tarifes i la resta de dades.'}</div>`}
+      </div>
+      ${selN||ask?`<div class="hbar">${ask?ask.html:`<span><b>${selN}</b> ${selN===1?'canvi seleccionat':'canvis seleccionats'}</span><div class="row"><button class="btn pri" id="hgo">Desfés-los</button><button class="btn" id="hclr">Treu la selecció</button></div>`}</div>`:''}`;
+    const fl=(id,k,ev='change')=>{const e=$('#'+id,b);e.addEventListener(ev,()=>{f[k]=e.value;lim=150;build();draw();if(ev==='input'){const n=$('#'+id,b);n.focus();n.setSelectionRange(n.value.length,n.value.length)}})};
+    fl('hw','who');fl('hc','col');fl('hs','since');fl('hq','q','input');
+    $$('[data-g]',b).forEach(x=>x.onchange=()=>{x.dataset.g.split(',').map(Number).forEach(id=>x.checked?sel.add(id):sel.delete(id));draw()});
+    $$('[data-undo]',b).forEach(x=>x.onclick=()=>confirmRevert(x.dataset.undo.split(',').map(Number)));
+    const all=$('#hall',b);if(all)all.onclick=()=>{live.forEach(g=>g.ids.forEach(id=>sel.add(id)));draw()};
+    const more=$('#hmore',b);if(more)more.onclick=()=>{lim+=150;draw()};
+    const go=$('#hgo',b);if(go)go.onclick=()=>confirmRevert([...sel]);
+    const cl=$('#hclr',b);if(cl)cl.onclick=()=>{sel.clear();draw()};
+    if(ask)ask.wire();
+  }
+  function confirmRevert(ids,force){
+    const n=new Set(groups.filter(g=>g.ids.some(id=>ids.includes(id))).map(g=>g)).size||ids.length;
+    ask={html:`<span>${force?'Hi ha elements que s\'han tornat a canviar després. Desfer-los igualment esborrarà aquells canvis posteriors.':`Desfer ${n===1?'aquest canvi':n+' canvis'}? Les dades tornaran a com eren abans.`}</span><div class="row"><button class="btn pri" id="hy">${force?'Desfés igualment':'Desfés'}</button><button class="btn" id="hn">Cancel·la</button></div>`,
+      wire(){$('#hn',b).onclick=()=>{ask=null;draw()};$('#hy',b).onclick=async()=>{$('#hy',b).disabled=true;let r;try{r=await HIST.revert(ids,!!force)}catch(e){console.error(e);ask=null;draw();return toast('No s\'ha pogut desfer')}
+        ask=null;ids.forEach(id=>sel.delete(id));const later=(r.skipped||[]).filter(s=>s.why==='later').map(s=>s.id),files=(r.skipped||[]).filter(s=>s.why==='file').length;
+        await load();
+        if(r.done)toast(r.done===1?'Canvi desfet':r.done+' canvis desfets');
+        if(files)setTimeout(()=>toast('Els fitxers esborrats no es poden recuperar'),r.done?2300:0);
+        if(later.length)confirmRevert(later,true)}}};
+    draw();
+  }
+  load();['hist:view','orders:view','quotes:view','clients:view','work:view','agenda:view','files:view','tariffs','profiles'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b)&&!ask)load()}));
+}};
+
+window.HISTHOOK_LOCAL={want:k=>HKEYS.has(k)&&!HMUTE&&!!ME,fn:histHook,def:k=>clone(({tariffs:DEFAULT_TARIFFS,rules:DEFAULT_RULES,dq:DEFAULT_Q})[k])};
+
 /* ---- Clients ---- */
 APPS.clients={title:'Clients',icon:'clients',desc:'Fitxa de primer contacte i llistat',w:900,h:600,render(b){
   let mode='list',q='',editId=null;
@@ -1714,7 +1833,7 @@ const DEFAULT_Q=[
   {id:'k3',capa:'cort',rama:'Federativa',t:'Com es gestionen proveïdors i col·laboradors?',o:['Es busquen quan cal','Els contactes són d\'una persona','Estan registrats amb condicions i preus']},
   {id:'k4',capa:'cort',rama:'Militar',t:'Com es coneix el mercat i la competència?',o:['No se\'n parla','Una persona ho sap per intuïció','Es revisa amb dades periòdicament']}
 ];
-const questions=()=>store.get('dq',DEFAULT_Q);
+const questions=()=>store.get('dq',null)||clone(DEFAULT_Q);
 const rounds=()=>store.get('drounds',[]);
 const resps=()=>store.get('dresps',[]);
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -1854,7 +1973,7 @@ const ROLES={admin:{nom:'Administració',d:'Tot, inclosos usuaris i resultats de
   oficina:{nom:'Oficina',d:'Pressupostos, clients, preus i automatitzacions',perms:['prices','auto','clients','quote']},
   taller:{nom:'Taller',d:'Comandes sense imports, arxius i notes',perms:[]}};
 const ROLE_NAMES={admin:'Administració',oficina:'Oficina',taller:'Taller',pendent:'Pendent d\'aprovar',baixa:'Donat de baixa'};
-const APP_PERM={quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'quote',diag:'diag'};
+const APP_PERM={quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'quote',diag:'diag',hist:'admin'};
 const teamNames=()=>PROFILES.filter(p=>['taller','oficina','admin'].includes(p.role)).map(p=>p.nom||p.email);
 const AVC=['#d10000','#0a7cff','#1f8f4e','#9b51e0','#e67e22','#16a085','#c2185b','#5d6d7e'];
 let ME=null,PROFILES=[];
@@ -2011,15 +2130,15 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
 }};
 
 /* =================== Escriptori i menú =================== */
-const ORDER=['quote','board','agenda','arxiu','auto','diag','rend','zic','clients','dpi','guide','tariff','notes','info','users'];
+const ORDER=['quote','board','agenda','arxiu','auto','diag','rend','zic','clients','dpi','guide','tariff','notes','info','users','hist'];
 /* ---- Escriptori: carpetes ----
    Model: cada app és exactament a una carpeta (o a «Sense carpeta») i en un ordre.
    La posició a la pantalla es calcula sempre a partir del model: no hi ha posicions lliures. */
-const LABELS={arxiu:'Arxiu de feines',auto:'Automatit­zacions',dpi:'Comprovador d’arxius',info:'Horari i contacte'};
+const LABELS={arxiu:'Arxiu de feines',hist:'Historial',auto:'Automatit­zacions',dpi:'Comprovador d’arxius',info:'Horari i contacte'};
 const FOLD_DEF=[
   {id:'com',nom:'Comercial',fc:'255,70,70',apps:['quote','clients','tariff']},
   {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','dpi','guide']},
-  {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users']},
+  {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','hist']},
   {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info']}
 ];
 const CW_=96,CH_=100,FH=32,FP=6,GAP=12,PAD=12,PER=3,IW=92,IH=100,SNAP=8;
