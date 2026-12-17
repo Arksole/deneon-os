@@ -1281,7 +1281,9 @@ const toMe=p=>({id:p.id,nom:p.nom||p.email||'',email:p.email,role:p.role,c:p.col
 let LGMODE='loading',LGMSG='';
 function lgClock(){const d=new Date();$('#lgTime').textContent=d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});const t=d.toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'});$('#lgDate').textContent=t.charAt(0).toUpperCase()+t.slice(1)}
 setInterval(()=>{if($('#login').classList.contains('on'))lgClock()},20000);
-function showLogin(mode,msg){LGMODE=mode||'login';LGMSG=msg||'';$('#login').classList.add('on');closeStart();lgClock();renderLogin()}
+let PENDT=null;
+function showLogin(mode,msg){LGMODE=mode||'login';LGMSG=msg||'';clearInterval(PENDT);
+  if(LGMODE==='pending'&&msg!=='baixa')PENDT=setInterval(async()=>{try{const u=(await SB.auth.getUser()).data.user;if(!u)return;const r=await SB.from('profiles').select('role').eq('id',u.id).maybeSingle();if(r.data&&ROLES[r.data.role]){clearInterval(PENDT);afterAuth(u)}}catch(e){}},15000);$('#login').classList.add('on');closeStart();lgClock();renderLogin()}
 const authErr=e=>{const m=(e&&e.message||'').toLowerCase();
   if(m.includes('invalid login'))return 'Correu o contrasenya incorrectes.';
   if(m.includes('email not confirmed'))return 'Encara no has confirmat el correu. Revisa la safata d\'entrada.';
@@ -1301,7 +1303,7 @@ function renderLogin(){
   if(LGMODE==='forgot')B.innerHTML=`<h2 class="h">Recupera la contrasenya</h2><p class="sub">T'enviarem un enllaç per posar-ne una de nova.</p><form id="lgF" style="display:grid;gap:12px">${field('le','Correu','email','required autocomplete="email"')}${err}<button class="btn pri" style="height:44px">Envia l'enllaç</button></form><div style="margin-top:10px">${link('login','Torna a l\'inici')}</div>`;
   if(LGMODE==='sent')B.innerHTML=`<h2 class="h">Revisa el correu</h2><p class="sub">${esc(LGMSG)}</p>${link('login','Torna a l\'inici')}`;
   if(LGMODE==='newpass')B.innerHTML=`<h2 class="h">Contrasenya nova</h2><form id="lgF" style="display:grid;gap:12px;margin-top:10px">${field('lp','Contrasenya nova (mínim 8 caràcters)','password','required minlength="8" autocomplete="new-password"')}${field('lp2','Repeteix-la','password','required minlength="8" autocomplete="new-password"')}${err}<button class="btn pri" style="height:44px">Desa i entra</button></form>`;
-  if(LGMODE==='pending'){const p=LGMSG;B.innerHTML=`<h2 class="h">${p==='baixa'?'Compte donat de baixa':'Compte pendent d\'aprovar'}</h2><p class="sub">${p==='baixa'?'Aquest compte ja no té accés a Deneon OS. Si és un error, parla amb un administrador.':'El teu compte s\'ha creat. Quan un administrador t\'assigni un rol, podràs entrar.'}</p><div class="row"><button class="btn pri" id="lgRe">Torna-ho a comprovar</button><button class="btn" id="lgOut">Tanca la sessió</button></div>`;
+  if(LGMODE==='pending'){const p=LGMSG;B.innerHTML=`<h2 class="h">${p==='baixa'?'Compte donat de baixa':'Compte pendent d\'aprovar'}</h2><p class="sub">${p==='baixa'?'Aquest compte ja no té accés a Deneon OS. Si és un error, parla amb un administrador.':'El teu compte s\'ha creat. Un administrador l\'ha d\'aprovar abans que puguis entrar. Pots deixar aquesta pantalla oberta: entraràs automàticament quan estigui aprovat.'}</p><div class="row"><button class="btn pri" id="lgRe">Torna-ho a comprovar</button><button class="btn" id="lgOut">Tanca la sessió</button></div>`;
     $('#lgRe').onclick=async()=>{const u=(await SB.auth.getUser()).data.user;if(u)afterAuth(u)};$('#lgOut').onclick=()=>logout()}
   $$('[data-m]',B).forEach(x=>x.onclick=()=>showLogin(x.dataset.m));
   const F=$('#lgF');if(!F)return;
@@ -1338,7 +1340,8 @@ async function afterAuth(user){
   try{showLogin('loading');await loadAll();const pr=await SB.from('profiles').select('*').order('nom');PROFILES=pr.data||[];subscribe()}
   catch(e){console.error(e);ME=prev;return showLogin('login','No s\'han pogut carregar les dades. Torna-ho a provar.')}
   if(!prev||prev.id!==ME.id)[...WINS.values()].forEach(closeWin);
-  $('#login').classList.remove('on');refreshUserUI();afterEnter();toast('Hola, '+ME.nom.split(' ')[0]);
+  $('#login').classList.remove('on');refreshUserUI();afterEnter();userBadge();
+  const pn=can('admin')?PROFILES.filter(x=>x.role==='pendent').length:0;toast(pn?`Hola, ${ME.nom.split(' ')[0]}. Tens ${pn===1?'1 compte':pn+' comptes'} per aprovar a Usuaris`:'Hola, '+ME.nom.split(' ')[0]);
 }
 function refreshUserUI(){
   buildIcons();buildStart();renderTasks();
@@ -1352,29 +1355,38 @@ function profileChanged(p){
   PROFILES=PROFILES.filter(x=>x.id!==id);if(n)PROFILES.push(n);PROFILES.sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
   if(ME&&id===ME.id&&n){if(!ROLES[n.role]){resetSession();showLogin('pending',n.role);return}
     const roleChanged=n.role!==ME.role;ME=toMe(n);refreshUserUI();if(roleChanged){[...WINS.values()].filter(w=>!allowed(w.app)).forEach(closeWin);loadAll().then(()=>{bus.emit('orders:view');bus.emit('outbox')});toast('El teu rol ara és '+ROLE_NAMES[n.role])}}
-  bus.emit('profiles');
+  if(n&&p.eventType==='INSERT'&&n.role==='pendent'&&can('admin'))toast('Compte nou per aprovar: '+(n.nom||n.email));
+  userBadge();bus.emit('profiles');
 }
+function userBadge(){const ic=$('.dicon[data-app=users]');if(!ic)return;const n=can('admin')?PROFILES.filter(p=>p.role==='pendent').length:0;let bd=ic.querySelector('.badge');
+  if(n){if(!bd){bd=document.createElement('span');bd.className='badge';ic.appendChild(bd)}bd.textContent=n;ic.title='Usuaris · '+n+' per aprovar'}else if(bd)bd.remove()}
 
-APPS.users={title:'Usuaris',icon:'ukey',desc:'Rols i accés de l\'equip',w:660,h:620,render(b){
+APPS.users={title:'Usuaris',icon:'ukey',desc:'Aprovar comptes nous, rols i accés de l\'equip',w:680,h:640,render(b){
+  const setRole=async(id,role,okMsg)=>{const r=await SB.rpc('set_role',{target:id,new_role:role});
+    if(r.error){toast(r.error.message.includes('administrador')?'Ha d\'haver-hi almenys un administrador':'No s\'ha pogut canviar el rol');draw();return}
+    const p=PROFILES.find(x=>x.id===id);if(p)p.role=role;toast(okMsg||'Rol actualitzat');userBadge();draw()};
   function draw(){
-    const P=[...PROFILES].sort((a,b)=>(a.role==='pendent'?0:1)-(b.role==='pendent'?0:1)),admins=P.filter(u=>u.role==='admin').length;
-    const pend=P.filter(u=>u.role==='pendent').length;
-    b.innerHTML=`<div class="pad"><h2 class="h">Usuaris</h2><p class="sub">Cada persona crea el seu compte des de la pantalla d'inici i tu li assignes el rol aquí.</p>
-      <div class="card" style="margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">Per convidar algú, envia-li l'enllaç de l'app: <b style="word-break:break-all">${esc(location.origin+location.pathname)}</b></span><button class="btn sm" id="ucopy">${ICONS.copy} Copia l'enllaç</button></div>
-      ${pend?`<p style="color:var(--yel);font-weight:700;margin:0 0 8px">${pend===1?'1 compte espera':pend+' comptes esperen'} que li assignis un rol</p>`:''}
-      ${P.map(u=>`<div class="msg" data-id="${u.id}" ${u.role==='pendent'?'style="border-color:rgba(255,230,0,.5)"':''}><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${avatar(toMe(u))}<div style="flex:1;min-width:140px"><b>${esc(u.nom||u.email)}</b>${u.id===ME.id?' <span class="pill">tu</span>':''}<div class="muted" style="font-size:12px;word-break:break-all">${esc(u.email||'')}</div></div>
-        <select class="inp" data-role style="width:auto" aria-label="Rol de ${esc(u.nom||u.email)}" ${u.role==='admin'&&admins<2?'disabled title="Ha d\'haver-hi almenys un administrador"':''}>${Object.entries(ROLE_NAMES).map(([k,n])=>`<option value="${k}" ${u.role===k?'selected':''}>${n}</option>`).join('')}</select></div></div>`).join('')}
-      <div class="card" style="margin-top:16px">${Object.values(ROLES).map(r=>`<div style="padding:4px 0"><b>${r.nom}</b> <span class="muted">· ${r.d}</span></div>`).join('')}<div style="padding:4px 0"><b>Pendent / Donat de baixa</b> <span class="muted">· Sense accés</span></div></div>
-      <div class="card" style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px"><b>Còpia de seguretat</b><br><span class="muted" style="font-size:12.5px">Descarrega totes les dades en un fitxer. Fes-ho de tant en tant.</span></span><button class="btn sm" id="ubak">Descarrega la còpia</button></div>
+    const P=[...PROFILES],pend=P.filter(u=>u.role==='pendent'),rest=P.filter(u=>u.role!=='pendent'),admins=P.filter(u=>u.role==='admin').length;
+    b.innerHTML=`<div class="pad"><h2 class="h">Usuaris</h2><p class="sub">Qui es registra queda pendent i no veu res fins que l'aproves aquí.</p>
+      ${pend.length?`<h3 class="h" style="font-size:15px;color:var(--yel);margin:4px 0 8px">Pendents d'aprovar (${pend.length})</h3>
+      ${pend.map(u=>`<div class="msg" data-p="${u.id}" style="border-color:rgba(255,230,0,.55)"><div style="display:flex;align-items:center;gap:12px">${avatar(toMe(u))}<div style="flex:1;min-width:0"><b>${esc(u.nom||u.email)}</b><div class="muted" style="font-size:12px;word-break:break-all">${esc(u.email||'')} · registrat el ${new Date(u.created_at||Date.now()).toLocaleDateString('ca-ES')}</div></div></div>
+        <div class="acts" style="margin-top:10px"><span class="muted" style="font-size:12.5px;align-self:center;flex-basis:100%">Aprova amb el rol:</span>${['taller','oficina','admin'].map(r=>`<button class="btn sm ${r==='taller'?'pri':''}" data-ap="${r}">${ROLES[r].nom}</button>`).join('')}<button class="btn sm ghost" data-ap="baixa">Rebutja</button></div></div>`).join('')}`
+      :`<div class="empty" style="margin-bottom:14px;padding:14px"><b>Cap compte pendent</b>Quan algú es registri, apareixerà aquí i rebràs un avís.</div>`}
+      <h3 class="h" style="font-size:15px;margin:18px 0 8px">Equip</h3>
+      ${rest.map(u=>`<div class="msg" data-id="${u.id}"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${avatar(toMe(u))}<div style="flex:1;min-width:140px"><b>${esc(u.nom||u.email)}</b>${u.id===ME.id?' <span class="pill">tu</span>':''}<div class="muted" style="font-size:12px;word-break:break-all">${esc(u.email||'')}</div></div>
+        <select class="inp" data-role style="width:auto" aria-label="Rol de ${esc(u.nom||u.email)}" ${u.role==='admin'&&admins<2?'disabled title="Ha d\'haver-hi almenys un administrador"':''}>${Object.entries(ROLE_NAMES).filter(([k])=>k!=='pendent').map(([k,n])=>`<option value="${k}" ${u.role===k?'selected':''}>${n}</option>`).join('')}</select></div></div>`).join('')}
+      <div class="card" style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">Per convidar algú, envia-li l'enllaç de l'app: <b style="word-break:break-all">${esc(location.origin+location.pathname)}</b></span><button class="btn sm" id="ucopy">${ICONS.copy} Copia l'enllaç</button></div>
+      <div class="card" style="margin-top:12px">${Object.values(ROLES).map(r=>`<div style="padding:4px 0"><b>${r.nom}</b> <span class="muted">· ${r.d}</span></div>`).join('')}<div style="padding:4px 0"><b>Pendent / Donat de baixa</b> <span class="muted">· Sense accés</span></div></div>
+      <div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px"><b>Còpia de seguretat</b><br><span class="muted" style="font-size:12.5px">Descarrega totes les dades en un fitxer. Fes-ho de tant en tant.</span></span><button class="btn sm" id="ubak">Descarrega la còpia</button></div>
       <p class="muted" style="font-size:12.5px;margin-top:12px">Els permisos els comprova el servidor: encara que algú manipuli l'app, no pot llegir ni canviar el que el seu rol no permet.</p></div>`;
     $('#ucopy',b).onclick=()=>copyText(location.origin+location.pathname,'Enllaç copiat');
     $('#ubak',b).onclick=async()=>{const out=[];for(let f=0;;f+=1000){const r=await SB.from('items').select('col,id,data,owner,updated_at').order('col').order('id').range(f,f+999);if(r.error)return toast('No s\'ha pogut fer la còpia');out.push(...r.data);if(r.data.length<1000)break}
       const blob=new Blob([JSON.stringify({app:'Deneon OS',data:new Date().toISOString(),usuaris:PROFILES,elements:out},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='deneon-copia-'+localISO(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Còpia descarregada')};
-    $$('.msg[data-id]',b).forEach(card=>{const id=card.dataset.id;
-      $('[data-role]',card).onchange=async e=>{const r=await SB.rpc('set_role',{target:id,new_role:e.target.value});
-        if(r.error){toast(r.error.message.includes('administrador')?'Ha d\'haver-hi almenys un administrador':'No s\'ha pogut canviar el rol');draw();return}
-        const p=PROFILES.find(x=>x.id===id);if(p)p.role=e.target.value;toast('Rol actualitzat');draw()};
-    });
+    $$('[data-p]',b).forEach(card=>{const id=card.dataset.p,u=PROFILES.find(x=>x.id===id);
+      $$('[data-ap]',card).forEach(x=>x.onclick=()=>{const r=x.dataset.ap;if(r!=='baixa')return setRole(id,r,(u.nom||u.email)+' aprovat com a '+ROLES[r].nom);
+        const a=x.parentElement;a.innerHTML=`<span style="flex-basis:100%">Rebutjar ${esc(u.nom||u.email)}? No podrà entrar.</span><button class="btn sm pri" data-y>Rebutja</button><button class="btn sm" data-n>Cancel·la</button>`;
+        a.querySelector('[data-y]').onclick=()=>setRole(id,'baixa','Compte rebutjat');a.querySelector('[data-n]').onclick=draw})});
+    $$('.msg[data-id]',b).forEach(card=>{$('[data-role]',card).onchange=e=>setRole(card.dataset.id,e.target.value)});
   }
   draw();const re=()=>{if(b.isConnected)draw()};bus.on('profiles',re);
 }};
@@ -1552,6 +1564,7 @@ function buildIcons(){
     x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openApp(me)}};
   });
   if(typeof badge==='function')badge();
+  if(typeof userBadge==='function')userBadge();
 }
 let _rz;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(placeIcons,120)});
 function buildStart(f=''){
