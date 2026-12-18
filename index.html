@@ -343,6 +343,18 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .hday2{display:flex;gap:8px;align-items:center;width:120px;font-weight:700;font-size:14px}.hday2 input{width:18px;height:18px;accent-color:var(--red)}
 .htrs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1}.htr{display:inline-flex;gap:6px;align-items:center}.htr .inp{width:126px;height:36px}
 
+#dresp{position:fixed;inset:0;z-index:99980;background:var(--bg,#0c0c0f);display:flex;flex-direction:column}
+.drh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bar)}.drh small{display:block;color:var(--tx2);font-size:12px}
+.drb{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;padding:14px;overflow:auto}
+@media (max-width:820px){.drb{grid-template-columns:1fr}}
+.drs{display:flex;justify-content:center;align-items:flex-start;padding:16px;border-radius:12px;background-color:#fff;background-image:linear-gradient(45deg,#ececec 25%,transparent 25%),linear-gradient(-45deg,#ececec 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ececec 75%),linear-gradient(-45deg,transparent 75%,#ececec 75%);background-size:22px 22px;background-position:0 0,0 11px,11px -11px,-11px 0}
+.dra{position:relative;display:inline-block;max-width:100%;line-height:0}.dra img{max-width:100%;max-height:72vh;display:block}
+.drr{position:absolute;border:2px solid #1a6bff;background:rgba(26,107,255,.1);border-radius:3px;cursor:pointer}.drr.hi{background:rgba(26,107,255,.25);box-shadow:0 0 0 4px rgba(26,107,255,.3)}
+.drr b{position:absolute;left:-2px;top:-22px;min-width:20px;height:20px;padding:0 5px;border-radius:6px 6px 6px 0;background:#1a6bff;color:#fff;font:700 12px/20px system-ui;text-align:center}
+.drn{display:flex;gap:10px;align-items:flex-start;padding:8px;margin-top:8px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.drn.hi{border-color:#1a6bff;background:rgba(26,107,255,.12)}
+.drn span{width:22px;height:22px;border-radius:6px;background:#1a6bff;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:800;flex-shrink:0}.drn p{margin:0;font-size:13.5px;white-space:pre-wrap}
+.drsw{display:inline-block;width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.25)}
+
 /* Kanban */
 .kb{display:grid;grid-template-columns:repeat(5,minmax(168px,1fr));gap:10px;padding:14px;min-width:908px;height:100%}
 .kcol{background:#101014;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -1100,6 +1112,87 @@ function confirmInline(card,msg,yes){
   return false;
 }
 
+/*DC-START*/
+/* ---- Colors del disseny: paleta, estils guiats i substitució dins de l'SVG (servidor, oficina i pàgina del client) ---- */
+var DC=(function(){
+  var NAMED={white:'#ffffff',black:'#000000',red:'#ff0000',green:'#008000',blue:'#0000ff',yellow:'#ffff00',orange:'#ffa500',gray:'#808080',grey:'#808080',silver:'#c0c0c0',navy:'#000080',maroon:'#800000',purple:'#800080',lime:'#00ff00',aqua:'#00ffff',teal:'#008080',olive:'#808000',fuchsia:'#ff00ff',gold:'#ffd700',pink:'#ffc0cb',brown:'#a52a2a'};
+  // només en contextos de color: atributs fill/stroke/stop-color/… i declaracions CSS
+  var CTX=/((?:fill|stroke|stop-color|flood-color|lighting-color|color)\s*(?:=\s*["']\s*|:\s*))(#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|rgba?\([^)]*\)|[a-zA-Z]+)/g;
+  function norm(c){
+    c=String(c||'').trim().toLowerCase();if(NAMED[c])return NAMED[c];
+    var m=c.match(/^#([0-9a-f]{3})$/);if(m)return '#'+m[1].split('').map(function(x){return x+x}).join('');
+    if(/^#[0-9a-f]{6}$/.test(c))return c;
+    m=c.match(/^rgba?\(\s*(\d+(?:\.\d+)?)(%?)[\s,]+(\d+(?:\.\d+)?)(%?)[\s,]+(\d+(?:\.\d+)?)(%?)/);
+    if(m){var v=[[m[1],m[2]],[m[3],m[4]],[m[5],m[6]]].map(function(p){var n=+p[0];if(p[1])n=n*2.55;return Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0')});return '#'+v.join('')}
+    return null;
+  }
+  function palette(svg,max){var n={};svg.replace(CTX,function(a,p,c){var h=norm(c);if(h)n[h]=(n[h]||0)+1;return a});
+    return Object.keys(n).sort(function(a,b){return n[b]-n[a]}).slice(0,max||12)}
+  function apply(svg,fn){return svg.replace(CTX,function(a,pre,col){var h=norm(col);if(!h)return a;var r=fn(h);return r&&r!==h?pre+r:a})}
+  function rgb(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]}
+  function hex(r,g,b){return '#'+[r,g,b].map(function(v){return Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')}).join('')}
+  function lum(h){var c=rgb(h).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+  function toHsl(h){var c=rgb(h).map(function(v){return v/255}),mx=Math.max.apply(0,c),mn=Math.min.apply(0,c),l=(mx+mn)/2,s=0,hh=0,d=mx-mn;
+    if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);hh=mx===c[0]?((c[1]-c[2])/d+(c[1]<c[2]?6:0)):mx===c[1]?((c[2]-c[0])/d+2):((c[0]-c[1])/d+4);hh*=60}return [hh,s,l]}
+  function fromHsl(h,s,l){h=((h%360)+360)%360/360;if(!s)return hex(l*255,l*255,l*255);var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+    function f(t){t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p}return hex(f(h+1/3)*255,f(h)*255,f(h-1/3)*255)}
+  var DARK='#1d1d1b',LIGHT='#ffffff';
+  function accent(hue){return function(h){var x=toHsl(h);return x[1]>.25&&x[2]>.08&&x[2]<.92?fromHsl(hue,Math.max(.55,x[1]),x[2]):h}}
+  var STYLES=[
+    {id:'orig',n:'Original',d:'Els colors del disseny',f:function(h){return h}},
+    {id:'inv',n:'Invertit',d:'Clars i foscos intercanviats',f:function(h){var x=toHsl(h);return fromHsl(x[0],x[1],1-x[2])}},
+    {id:'negre',n:'Una tinta negra',d:'Tot en negre sobre blanc',f:function(h){return lum(h)<.6?DARK:LIGHT}},
+    {id:'blanc',n:'Una tinta blanca',d:'Tot en blanc sobre fosc',f:function(h){return lum(h)<.6?LIGHT:DARK}},
+    {id:'gris',n:'Escala de grisos',d:'Sense color',f:function(h){var v=Math.round(Math.pow(lum(h),1/2.2)*255);return hex(v,v,v)}},
+    {id:'vermell',n:'Accent vermell',d:'El color principal, en vermell',f:accent(355)},
+    {id:'blau',n:'Accent blau',d:'El color principal, en blau',f:accent(212)},
+    {id:'verd',n:'Accent verd',d:'El color principal, en verd',f:accent(140)},
+    {id:'groc',n:'Accent groc',d:'El color principal, en groc',f:accent(46)}];
+  var SWATCHES=[['Blanc','#ffffff'],['Crema','#f3e7c9'],['Gris clar','#c6c6c6'],['Plata','#a5a7a8'],['Gris fosc','#575756'],['Negre','#1d1d1b'],
+    ['Groc','#ffd500'],['Taronja','#ef7d00'],['Vermell','#e30613'],['Granat','#8a1538'],['Rosa','#e6007e'],['Lila','#662483'],
+    ['Blau cel','#36a9e1'],['Blau','#0069b4'],['Blau marí','#1d2d5c'],['Turquesa','#00a19a'],['Verd clar','#95c11f'],['Verd','#009640'],
+    ['Verd fosc','#0b5e33'],['Marró','#6b3e26'],['Or','#b5985a'],['Coure','#b87333']];
+  function styleOf(id){for(var i=0;i<STYLES.length;i++)if(STYLES[i].id===id)return STYLES[i];return STYLES[0]}
+  // edits = {style:'orig', map:{'#original':'#nou'}} (el mapa té prioritat sobre l'estil)
+  function fnFor(e){e=e||{};var st=styleOf(e.style),m=e.map||{};return function(h){return m[h]||st.f(h)}}
+  function clean(e){e=e||{};var o={style:styleOf(e.style).id,map:{}};var ks=Object.keys(e.map||{}).slice(0,24);
+    ks.forEach(function(k){var a=norm(k),b=norm(e.map[k]);if(a&&b)o.map[a]=b});return o}
+  function isEmpty(e){return !e||((!e.style||e.style==='orig')&&!Object.keys(e.map||{}).length)}
+  function swName(h){for(var i=0;i<SWATCHES.length;i++)if(SWATCHES[i][1]===h)return SWATCHES[i][0];return h}
+  return {norm:norm,palette:palette,apply:apply,STYLES:STYLES,SWATCHES:SWATCHES,fnFor:fnFor,clean:clean,isEmpty:isEmpty,lum:lum,swName:swName};
+})();
+/*DC-END*/
+
+/* ---- Imatges per al client: sempre rasteritzades (WebP transparent); el vector no surt mai ---- */
+function loadScript(src){return new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('script '+src));document.head.appendChild(s)})}
+function svgDims(txt){const vb=(txt.match(/viewBox\s*=\s*["']\s*([-\d.eE]+)[\s,]+([-\d.eE]+)[\s,]+([\d.eE]+)[\s,]+([\d.eE]+)/)||[]);const W=+vb[3],H=+vb[4];if(W>0&&H>0)return [W,H];
+  const w=parseFloat((txt.match(/<svg[^>]*\swidth\s*=\s*["']([\d.]+)/)||[])[1]),h=parseFloat((txt.match(/<svg[^>]*\sheight\s*=\s*["']([\d.]+)/)||[])[1]);return w>0&&h>0?[w,h]:[1200,800]}
+async function canvasOut(c){const b=await new Promise(r=>c.toBlob(r,'image/webp',.9));if(b&&b.type==='image/webp')return {blob:b,ext:'webp',w:c.width,h:c.height};
+  const p=await new Promise(r=>c.toBlob(r,'image/png'));return {blob:p,ext:'png',w:c.width,h:c.height}}
+async function rasterToWebp(blob,max=2000,dims){
+  const u=URL.createObjectURL(blob);
+  try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('imatge'));i.src=u});
+    let w=dims?dims[0]:im.naturalWidth,h=dims?dims[1]:im.naturalHeight;if(!(w>0&&h>0)){w=1200;h=800}
+    const s=dims?max/Math.max(w,h):Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return await canvasOut(c)}
+  finally{URL.revokeObjectURL(u)}
+}
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+async function pdfToWebp(blob,max=2000){
+  if(!window.pdfjsLib){await loadScript(PDFJS+'pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}
+  const doc=await window.pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise,pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:max/Math.max(v0.width,v0.height)});
+  const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
+  await pg.render({canvasContext:c.getContext('2d',{alpha:true}),viewport:v,background:'rgba(0,0,0,0)'}).promise;return await canvasOut(c)
+}
+const isSvgFile=m=>/svg/.test(m.type||'')||/\.svg$/i.test(m.name||'');
+const isPdfFile=m=>/pdf|illustrator|postscript/.test(m.type||'')||/\.(pdf|ai)$/i.test(m.name||'');
+async function clientPreview(m,blob){// → {blob,ext,w,h,type,palette?}
+  if(isSvgFile(m)){const txt=await blob.text();const o=await rasterToWebp(new Blob([txt],{type:'image/svg+xml'}),2000,svgDims(txt));return {...o,type:'svg',palette:DC.palette(txt)}}
+  if(/^image\//.test(m.type||'')){const o=await rasterToWebp(blob,2000);return {...o,type:'img'}}
+  if(isPdfFile(m)){const o=await pdfToWebp(blob,2000);return {...o,type:'img'}}
+  return null;
+}
+
 /* =================== Comanda: feina, fitxers, instal·lació =================== */
 const typing=b=>{const a=document.activeElement;return !!a&&b.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'};
 const work=()=>store.get('work',[]);
@@ -1139,12 +1232,16 @@ const FILES={remote:true,_u:new Map(),
 let SHARE={
   url:t=>new URL('aprova.html?t='+t,location.href).href,
   async create(kind,ref,payload,priv,files=[]){
-    const t=[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,'0')).join('');payload=clone(payload);const paths=[];
-    if(files.length){payload.files=[];for(const [i,m] of files.entries()){const bl=await FILES.blob(m),p=t+'/'+i+'-'+m.name.replace(/[^\w.-]+/g,'_');
-      const r=await SB.storage.from('aprovacions').upload(p,bl,{contentType:m.type,upsert:false});if(r.error)throw r.error;paths.push(p);
-      payload.files.push({url:SB.storage.from('aprovacions').getPublicUrl(p).data.publicUrl,name:m.name,type:m.type})}}
-    const r=await SB.from('shares').insert({token:t,kind,ref,payload,priv,files:paths,created_by:ME.id});if(r.error)throw r.error;return {token:t,url:SHARE.url(t)}},
-  async list(ref){const r=await SB.from('shares').select('token,kind,created_at,expires_at,answer,answered_at').eq('ref',ref).order('created_at',{ascending:false});return r.data||[]}
+    const t=[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,'0')).join('');payload=clone(payload);priv=clone(priv||{});const paths=[],skipped=[];
+    if(files.length){payload.files=[];priv.svgs={};priv.src={};let i=0;
+      for(const m of files){let pv=null;try{pv=await clientPreview(m,await FILES.blob(m))}catch(e){console.warn(e)}
+        if(!pv||!pv.blob){skipped.push(m.name);continue}
+        const p=t+'/'+i+'.'+pv.ext,r=await SB.storage.from('aprovacions').upload(p,pv.blob,{contentType:pv.blob.type,upsert:false});if(r.error)throw r.error;paths.push(p);
+        payload.files.push({name:m.name,type:pv.type,url:SB.storage.from('aprovacions').getPublicUrl(p).data.publicUrl,w:pv.w,h:pv.h,...(pv.palette?{palette:pv.palette}:{})});
+        if(pv.type==='svg')priv.svgs[i]=FILES.p(m);priv.src[i]=m.id;i++}
+      if(!payload.files.length){const e=new Error('none');e.userMsg='Cap d\'aquests fitxers es pot mostrar al client (cal SVG, PDF, AI o imatge).';throw e}}
+    const r=await SB.from('shares').insert({token:t,kind,ref,payload,priv,files:paths,created_by:ME.id});if(r.error)throw r.error;return {token:t,url:SHARE.url(t),skipped}},
+  async list(ref){const r=await SB.from('shares').select('token,kind,created_at,expires_at,answer,answered_at,payload,priv').eq('ref',ref).order('created_at',{ascending:false});return r.data||[]}
 };
 async function shrinkImage(file,max,q=.86){
   if(!/^image\/(jpeg|png|webp)$/.test(file.type))return null;
@@ -1200,7 +1297,38 @@ function linkPanel(url,tel,text){
 }
 function shareRows(L){return L.map(s=>{const a=s.answer,exp=new Date(s.expires_at)<new Date();
   return `<div class="shr"><span>Enviat el ${new Date(s.created_at).toLocaleDateString('ca-ES')}</span>${a?(a.ok?`<span class="pill g">${s.kind==='quote'?'Acceptat':'Aprovat'}${a.nom?' per '+esc(a.nom):''}</span>`:`<span class="pill y">${s.kind==='quote'?'Vol parlar-ne':'Demana canvis'}${a.nom?' · '+esc(a.nom):''}</span>`):exp?'<span class="pill">Caducat</span>':'<span class="pill">Pendent de resposta</span>'}
-    ${a&&a.com?`<div class="muted" style="flex-basis:100%;font-size:12.5px">«${esc(a.com)}»</div>`:''}<button class="lnk" data-shcopy="${esc(s.token)}">Copia l'enllaç</button></div>`}).join('')}
+    ${a&&a.com?`<div class="muted" style="flex-basis:100%;font-size:12.5px">«${esc(a.com)}»</div>`:''}
+    ${a&&s.kind==='design'&&((a.notes||[]).length||Object.keys(a.edits||{}).length)?`<span class="muted" style="font-size:12.5px">${(a.notes||[]).length?(a.notes.length===1?'1 nota':a.notes.length+' notes'):''}${(a.notes||[]).length&&Object.keys(a.edits||{}).length?' · ':''}${Object.keys(a.edits||{}).length?'canvis de color':''}</span>`:''}
+    ${a&&s.kind==='design'?`<button class="btn sm" data-shview="${esc(s.token)}">Mostra la resposta</button>`:''}<button class="lnk" data-shcopy="${esc(s.token)}">Copia l'enllaç</button></div>`}).join('')}
+/* ---- Resposta del client a una prova de disseny: zones marcades, notes i colors ---- */
+async function showDesignAnswer(sh){
+  const P=sh.payload||{},F=P.files||[],A=sh.answer||{},N=(A.notes||[]).map((n,i)=>({...n,i})),E=A.edits||{},src=(sh.priv||{}).src||{};let f=0;
+  let el=$('#dresp');if(el)el.remove();el=document.createElement('div');el.id='dresp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Resposta del client');document.body.appendChild(el);
+  const cache={};
+  async function svgFor(i){const m=fmeta().find(x=>x.id===src[i]);if(!m)return null;const bl=await FILES.blob(m);if(!bl)return null;return {m,txt:DC.apply(await bl.text(),DC.fnFor(DC.clean(E[i])))}}
+  async function imgFor(i){if(cache[i])return cache[i];const x=F[i]||{};if(x.type==='svg'&&!DC.isEmpty(E[i])){try{const r=await svgFor(i);if(r){cache[i]=URL.createObjectURL(new Blob([r.txt],{type:'image/svg+xml'}));return cache[i]}}catch(e){console.error(e)}}return x.url}
+  const close=()=>{el.remove();document.removeEventListener('keydown',key);Object.values(cache).forEach(u=>u.startsWith('blob:')&&URL.revokeObjectURL(u))};
+  const key=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',key);
+  async function draw(){const x=F[f]||{},e=DC.clean(E[f]),here=N.filter(n=>n.f===f),st=DC.STYLES.find(y=>y.id===e.style);
+    el.innerHTML=`<div class="drh"><div style="min-width:0"><b>Resposta de ${esc(A.nom||'el client')}</b><small>${A.ok?'Ha aprovat el disseny':'Demana canvis'} · ${A.at?new Date(A.at).toLocaleString('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</small></div><button class="btn sm" data-dx>${ICONS.close} Tanca</button></div>
+      <div class="drb"><div class="drv">${F.length>1?`<div class="row" style="margin-bottom:10px">${F.map((y,i)=>`<button class="chip ${i===f?'on':''}" data-df="${i}">${esc(y.name)}${N.some(n=>n.f===i)?' · '+N.filter(n=>n.f===i).length:''}</button>`).join('')}</div>`:''}
+        <div class="drs"><div class="dra"><img alt="${esc(x.name||'')}">${here.map(n=>`<div class="drr" data-ri="${n.i}" style="left:${n.x*100}%;top:${n.y*100}%;width:${n.w*100}%;height:${n.h*100}%"><b>${n.i+1}</b></div>`).join('')}</div></div></div>
+      <div class="drp">${!DC.isEmpty(e)?`<div class="card" style="margin-bottom:12px"><b>Colors proposats</b><p class="muted" style="margin:4px 0 8px;font-size:13px">Estil: ${esc(st?st.n:'Original')}</p>
+          ${Object.entries(e.map).map(([a2,b2])=>`<div class="row" style="align-items:center;gap:8px;margin:4px 0"><i class="drsw" style="background:${a2}"></i>→<i class="drsw" style="background:${b2}"></i><span style="font-size:13px">${esc(DC.swName(b2))}</span></div>`).join('')}
+          ${x.type==='svg'?`<div class="row" style="margin-top:10px"><button class="btn sm" data-dsvg>${ICONS.upload} Descarrega l'SVG amb aquests colors</button><button class="btn sm" data-dsave>${ICONS.plus} Desa'l a la comanda</button></div>`:''}</div>`:''}
+        <div class="card"><b>Notes${N.length?' ('+N.length+')':''}</b>${N.length?N.map(n=>`<div class="drn" data-ni="${n.i}"><span>${n.i+1}</span><p>${esc(n.t)}${F.length>1?`<small class="muted"> · ${esc((F[n.f]||{}).name||'')}</small>`:''}</p></div>`).join(''):'<p class="muted" style="font-size:13px;margin:6px 0 0">Sense notes.</p>'}
+          ${A.com?`<p style="margin:10px 0 0;font-size:13.5px">«${esc(A.com)}»</p>`:''}</div></div></div>`;
+    el.querySelector('[data-dx]').onclick=close;
+    $$('[data-df]',el).forEach(b=>b.onclick=()=>{f=+b.dataset.df;draw()});
+    $$('[data-ni]',el).forEach(d=>d.onclick=()=>{const n=N[+d.dataset.ni];if(n.f!==f){f=n.f;draw().then(()=>hi(n.i))}else hi(n.i)});
+    const hi=i=>{$$('.drr',el).forEach(r=>r.classList.toggle('hi',+r.dataset.ri===i));$$('.drn',el).forEach(r=>r.classList.toggle('hi',+r.dataset.ni===i))};
+    $$('.drr',el).forEach(r=>r.onclick=()=>hi(+r.dataset.ri));
+    const ds=el.querySelector('[data-dsvg]');if(ds)ds.onclick=async()=>{const r=await svgFor(f);if(!r)return toast('No trobo l\'SVG original a la comanda');downloadText(r.m.name.replace(/\.svg$/i,'')+' (colors client).svg',r.txt,'image/svg+xml')};
+    const sv=el.querySelector('[data-dsave]');if(sv)sv.onclick=async()=>{const r=await svgFor(f);if(!r)return toast('No trobo l\'SVG original a la comanda');sv.disabled=true;await addFiles(r.m.order,'disseny',[new File([r.txt],r.m.name.replace(/\.svg$/i,'')+' (colors client).svg',{type:'image/svg+xml'})]);sv.textContent='Desat a la comanda'};
+    const im=el.querySelector('.dra img');im.src=await imgFor(f);
+  }
+  draw();
+}
 
 let ORD_CUR=null,ORD_TAB=null;
 function openOrder(id,tab){ORD_CUR=id;ORD_TAB=tab||null;const w=[...WINS.values()].find(x=>x.app==='order');if(w){w.rerender();focusWin(w);return w}return openApp('order')}
@@ -1249,7 +1377,7 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
           ${o.disseny&&o.disseny.com?`<p style="margin:8px 0 0">«${esc(o.disseny.com)}»${o.disseny.nom?' — '+esc(o.disseny.nom):''}</p>`:''}
           ${!SHARE?`<p class="muted" style="font-size:13px;margin:8px 0 0">Enviar un enllaç perquè el client aprovi el disseny funciona a l'app de l'equip (necessita el servidor). Aquí només es guarda en aquest dispositiu.</p>`
           :pick?`<p class="muted" style="font-size:13px;margin:8px 0">Toca els dissenys que vols enviar (${pick.size} triats).</p><div class="row"><button class="btn pri" id="shgo" ${pick.size?'':'disabled'}>${ICONS.send} Crea l'enllaç</button><button class="btn" id="shno">Cancel·la</button></div>`
-          :`<p class="muted" style="font-size:13px;margin:8px 0">El client veurà les imatges en un enllaç i podrà aprovar-les o demanar canvis.</p><button class="btn" id="shpick">${ICONS.send} Envia el disseny per aprovar</button>`}
+          :`<p class="muted" style="font-size:13px;margin:8px 0">El client veurà el disseny com a imatge (mai el vector original). Si és un SVG, podrà provar estils de color; en tots podrà marcar zones amb notes de canvis.</p><button class="btn" id="shpick">${ICONS.send} Envia el disseny per aprovar</button>`}
           ${shareOut?linkPanel(shareOut,o.tel,`Hola! Aquí teniu la prova de disseny de Deneon per revisar-la i aprovar-la:`):''}<div id="shlist"></div></div>`:''}`;
     }
     if(tab==='inst'){
@@ -1291,14 +1419,15 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
       $$('.fth',b).forEach(t=>t.onclick=()=>{const m=F.find(f=>f.id===t.dataset.fid);if(pick&&t.hasAttribute('data-pick')){pick.has(m.id)?pick.delete(m.id):pick.add(m.id);draw();return}
         const L=F.filter(f=>f.kind===m.kind);lightbox(L,L.indexOf(m))});
       fillThumbs(b);
-      const sp=$('#shpick',b);if(sp)sp.onclick=()=>{pick=new Set(F.filter(f=>f.kind==='disseny').map(f=>f.id));draw()};
+      const sp=$('#shpick',b);if(sp)sp.onclick=()=>{pick=new Set(F.filter(f=>f.kind==='disseny'&&(isSvgFile(f)||isPdfFile(f)||/^image\//.test(f.type))).map(f=>f.id));draw()};
       const sn=$('#shno',b);if(sn)sn.onclick=()=>{pick=null;draw()};
       const sg=$('#shgo',b);if(sg)sg.onclick=async()=>{sg.disabled=true;sg.textContent='Preparant l\'enllaç…';
         try{const files=F.filter(f=>pick.has(f.id));const r=await SHARE.create('design',o.id,{ref:o.ref||'',client:o.client,desc:o.desc},{},files);
-          const O=orders(),y=O.find(z=>z.id===o.id);y.disseny={estat:'enviat',at:new Date().toISOString()};store.set('orders',O);pick=null;shareOut=r.url;draw();bus.emit('orders')}
-        catch(e){console.error(e);toast('No s\'ha pogut crear l\'enllaç');sg.disabled=false}};
+          const O=orders(),y=O.find(z=>z.id===o.id);y.disseny={estat:'enviat',at:new Date().toISOString()};store.set('orders',O);pick=null;shareOut=r.url;draw();bus.emit('orders');
+          if(r.skipped&&r.skipped.length)setTimeout(()=>toast('No s\'han pogut mostrar al client: '+r.skipped.join(', ')),600)}
+        catch(e){console.error(e);toast(e&&e.userMsg||'No s\'ha pogut crear l\'enllaç');sg.disabled=false;sg.textContent='Crea l\'enllaç'}};
       const lc=$('[data-lcopy]',b);if(lc)lc.onclick=()=>copyText(shareOut,'Enllaç copiat');
-      const sl=$('#shlist',b);if(sl&&SHARE)SHARE.list(o.id).then(L=>{if(!sl.isConnected||!L.length)return;sl.innerHTML=`<div class="qlbl">Enllaços enviats</div>`+shareRows(L);$$('[data-shcopy]',sl).forEach(x=>x.onclick=()=>copyText(SHARE.url(x.dataset.shcopy),'Enllaç copiat'))});
+      const sl=$('#shlist',b);if(sl&&SHARE)SHARE.list(o.id).then(L=>{if(!sl.isConnected||!L.length)return;sl.innerHTML=`<div class="qlbl">Enllaços enviats</div>`+shareRows(L);$$('[data-shcopy]',sl).forEach(x=>x.onclick=()=>copyText(SHARE.url(x.dataset.shcopy),'Enllaç copiat'));$$('[data-shview]',sl).forEach(x=>x.onclick=()=>showDesignAnswer(L.find(s=>s.token===x.dataset.shview)))});
     }
     if(tab==='inst'){const g=$('#oag',b);if(g)g.onclick=()=>openAgenda({order:o.id});$$('[data-ev]',b).forEach(x=>x.onclick=()=>openAgenda({edit:x.dataset.ev}))}
     if(tab==='dades'){$('#oform',b).onsubmit=e=>{e.preventDefault();const O=orders(),y=O.find(z=>z.id===o.id);$$('[data-of]',b).forEach(i=>{const k=i.dataset.of;y[k]=k==='import'?(+i.value||0):i.value.trim()});store.set('orders',O);bus.emit('orders');draw();toast('Comanda desada')}}
@@ -2399,6 +2528,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.13',d:'2026-12-18',c:['Nova pàgina perquè el client revisi el disseny: el veu en gran (fons transparent, clar o fosc), pot provar estils de color i canviar colors de la carta, i marca zones amb un requadre blau per afegir notes de canvis.','El client sempre rep imatges WebP; el vector original no surt mai del servidor.','A l\'oficina es veu la resposta amb les zones i les notes, i es pot descarregar o desar l\'SVG amb els colors triats.']},
   {v:'2.12',d:'2026-12-18',c:['El temps fins a obrir o tancar mostra només dues unitats: dies i hores, o hores i minuts.','L\'administració pot editar l\'horari habitual de cada dia (amb un o més trams) a «Horari i contacte».','També pot afegir dies especials: festius o vacances tancats, o dies amb un horari diferent.']},
   {v:'2.11',d:'2026-12-18',c:['A la barra de sota, sota d\'Obert / Tancat, surt quant falta per tancar o per obrir, en dies, hores i minuts (p. ex. 1 D 12 H 45 M).']},
   {v:'2.10',d:'2026-12-18',c:['La versió apareix a sobre del rellotge; en tocar-la es mostra aquest registre de canvis.']},
