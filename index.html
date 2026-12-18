@@ -337,6 +337,12 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .clv ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.45;color:var(--tx)}.clv li{margin:3px 0}
 .clv:not(.cur) ul{color:var(--tx2)}
 
+.hweek{display:grid;gap:2px;margin-top:8px}.hweek>div{display:flex;justify-content:space-between;gap:10px;padding:5px 8px;border-radius:7px;font-size:14px}.hweek>div.today{background:#1d1d24}.hweek b{font-variant-numeric:tabular-nums}
+.hexr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}.hexr:last-child{border-bottom:0}.yel{color:var(--yel)}
+.hed{padding:4px 14px}.hedr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}.hedr:last-child{border-bottom:0}
+.hday2{display:flex;gap:8px;align-items:center;width:120px;font-weight:700;font-size:14px}.hday2 input{width:18px;height:18px;accent-color:var(--red)}
+.htrs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1}.htr{display:inline-flex;gap:6px;align-items:center}.htr .inp{width:126px;height:36px}
+
 /* Kanban */
 .kb{display:grid;grid-template-columns:repeat(5,minmax(168px,1fr));gap:10px;padding:14px;min-width:908px;height:100%}
 .kcol{background:#101014;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -500,7 +506,7 @@ const SHARED={
   notes:{kind:'bag',sort:'-d'},drounds:{kind:'bag',sort:'d'},quotes:{kind:'bag',sort:'-created'},
   tariffs:{kind:'list'},rules:{kind:'list'},dq:{kind:'list'},
   zicDone:{kind:'idset'},phaseLog:{kind:'map'},
-  work:{kind:'bag',sort:'d'},files:{kind:'bag',sort:'d'},agenda:{kind:'bag'},settings:{kind:'map'},factures:{kind:'bag'}
+  work:{kind:'bag',sort:'d'},files:{kind:'bag',sort:'d'},agenda:{kind:'bag'},settings:{kind:'map'},factures:{kind:'bag'},horari:{kind:'map'}
 };
 const ROWS={};let COLR={};
 const rowsOf=c=>ROWS[c]||(ROWS[c]=new Map());
@@ -612,19 +618,29 @@ const ICONS={
 };
 
 /* =================== Horari =================== */
+// Horari habitual per dia de la setmana (0=diumenge) en trams de minuts, i dies especials (tancat o horari diferent).
+const DEFAULT_HORARI={week:{0:[],1:[[510,930]],2:[[510,930]],3:[[510,930]],4:[[510,930]],5:[[510,930]],6:[]},ex:[]};
+const DIES=['Diumenge','Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte'];
+function horari(){const h=store.get('horari',null);return h&&h.week?{week:h.week,ex:h.ex||[]}:clone(DEFAULT_HORARI)}
+const hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const toMin=t=>{const [h,m]=String(t||'').split(':');return +h*60+(+m||0)};
+function exFor(iso,H){return (H||horari()).ex.find(e=>iso>=e.from&&iso<=(e.to||e.from))||null}
+function tramsFor(d,H){H=H||horari();const iso=localISO(d),e=exFor(iso,H);if(e)return e.tancat?[]:(e.trams||[]);return H.week[d.getDay()]||[]}
 function shopStatus(d=new Date()){
-  const day=d.getDay(), m=d.getHours()*60+d.getMinutes();
-  const open=day>=1&&day<=5&&m>=510&&m<930;
-  let next='';
-  if(open){next='Tanca a les 15:30'}
-  else if(day>=1&&day<=5&&m<510){next='Obre avui a les 8:30'}
-  else if(day>=1&&day<=4){next='Obre demà a les 8:30'}
-  else next='Obre dilluns a les 8:30';
-  // minuts fins al proper canvi (obrir o tancar)
-  let left;if(open)left=930-m;else{let k=0;const t=new Date(d);for(;k<8;k++){const dd=(day+k)%7;if(dd>=1&&dd<=5&&(k>0||m<510))break}left=k*1440+510-m}
-  return {open,next,left:Math.max(0,Math.ceil(left))};
+  const H=horari(),m=d.getHours()*60+d.getMinutes(),T=tramsFor(d,H),cur=T.find(([a,b])=>m>=a&&m<b);
+  const day0=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);
+  if(cur){// tanca al final del tram (si el següent tram comença just aleshores, s'hi suma)
+    let end=cur[1];for(const t of T)if(t[0]===end&&t[1]>end)end=t[1];
+    return {open:true,left:end-m,next:'Tanca a les '+hm(end)};
+  }
+  for(let k=0;k<400;k++){const dd=new Date(day0);dd.setDate(dd.getDate()+k);const L=tramsFor(dd,H).filter(([a])=>k>0||a>m).sort((x,y)=>x[0]-y[0]);
+    if(L.length){const a=L[0][0];const when=k===0?'avui':k===1?'demà':k<7?DIES[dd.getDay()].toLowerCase():'el '+dd.toLocaleDateString('ca-ES',{day:'numeric',month:'long'});
+      return {open:false,left:k*1440+a-m,next:`Obre ${when} a les ${hm(a)}`}}}
+  return {open:false,left:0,next:'Sense horari d\'obertura'};
 }
-function fmtDHM(min){const D=Math.floor(min/1440),H=Math.floor(min%1440/60),M=min%60;return D?`${D} D ${H} H ${M} M`:H?`${H} H ${M} M`:`${M} M`}
+function fmtDHM(min){min=Math.max(0,Math.ceil(min));const D=Math.floor(min/1440),H=Math.floor(min%1440/60),M=min%60;return D?`${D} D ${H} H`:`${H} H ${M} M`}
+function horariText(H){H=H||horari();const g=[];for(const i of [1,2,3,4,5,6,0]){const t=(H.week[i]||[]).map(([a,b])=>hm(a)+'–'+hm(b)).join(' i ');const l=g[g.length-1];if(l&&l.t===t)l.to=i;else g.push({from:i,to:i,t})}
+  return g.filter(x=>x.t).map(x=>(x.from===x.to?DIES[x.from]:DIES[x.from]+' a '+DIES[x.to].toLowerCase())+': '+x.t).join(' · ')||'Sense horari fixat'}
 
 /* =================== Dades =================== */
 const DEFAULT_TARIFFS=[
@@ -996,7 +1012,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     const html=`<div style="background:#000;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><svg viewBox="0 0 1200 245" style="width:200px"><use href="#logo"/></svg><div style="color:#fff;text-align:right;font-size:10pt">rètols i impressió digital<br>Carrer Carboners 45 · El Vendrell<br>977 66 28 67 · retols@deneon.es</div></div>
       <div style="padding:24px 28px"><h1 style="font-size:20pt;margin:0">Pressupost ${esc(ref)}</h1><p>Client: <b>${esc(q.client||'—')}</b>${q.contacte?' · '+esc(q.contacte):''}${q.poblacio?' · '+esc(q.poblacio):''}<br>Data: ${q.data?new Date(q.data+'T12:00').toLocaleDateString('ca-ES'):''}</p>
       ${q.desc?`<p style="white-space:pre-wrap;border-left:3px solid #ff0000;padding-left:10px">${esc(q.desc)}</p>`:''}${opts.map(block).join('')}
-      <p style="font-size:9pt;color:#555;margin-top:30px">Pressupost vàlid durant 30 dies. Preus sense IVA llevat que s'indiqui. Horari: de dilluns a divendres, de 8:30 a 15:30 h.</p></div>`;
+      <p style="font-size:9pt;color:#555;margin-top:30px">Pressupost vàlid durant 30 dies. Preus sense IVA llevat que s'indiqui. Horari: ${esc(horariText())}.</p></div>`;
     const txt=[`DENEON · rètols i impressió digital`,`Pressupost ${ref} · ${q.data?new Date(q.data+'T12:00').toLocaleDateString('ca-ES'):''}`,`Client: ${q.client||'—'}`,q.desc?`Feina: ${q.desc}`:'',''].concat(...opts.map(o=>{const c=oCalc(o);return [opts.length>1?`— ${o.nom} —`:'',...o.lines.map(l=>`· ${l.nom}${q.detail?': '+eur(lPrice(l)*(o.mode==='unit'?c.U:1)):''}`),c.U>1?`${c.U} unitats · ${eur(c.cu)} c/u`:'',`Total: ${eur(c.base)} + IVA (${eur(c.total)} IVA inclòs)`,'']})).concat(['Vàlid 30 dies · 977 66 28 67 · retols@deneon.es']).filter(x=>x!=='').join('\n');
     PREVIEW={html,txt,title:'Pressupost '+ref,client:q.client};
     const w=[...WINS.values()].find(w=>w.app==='preview');if(w)closeWin(w);openApp('preview');
@@ -1527,7 +1543,7 @@ function watchAnswers(){
 bus.on('quotes:view',watchAnswers);bus.on('orders:view',watchAnswers);
 
 /* =================== Historial de canvis =================== */
-const HCOL={orders:'Comanda',orderPrice:'Import de comanda',clients:'Client',quotes:'Pressupost',tariffs:'Tarifa',rules:'Automatització',outbox:'Missatge',agenda:'Visita',
+const HCOL={horari:'Horari',orders:'Comanda',orderPrice:'Import de comanda',clients:'Client',quotes:'Pressupost',tariffs:'Tarifa',rules:'Automatització',outbox:'Missatge',agenda:'Visita',
   work:'Feina apuntada',files:'Fitxer',settings:'Configuració',factures:'Factura',drounds:'Ronda d\'enquesta',dq:'Pregunta de l\'enquesta',zicDone:'Passat a Ziclope',phaseLog:'Canvi de fase',users:'Usuari'};
 const HFAM=c=>c==='orderPrice'?'orders':c;
 const HFL={client:'Client',desc:'Feina',col:'Fase',entrega:'Entrega',import:'Import',resp:'Responsable',adreca:'Adreça',tel:'Telèfon',email:'Correu',status:'Estat',nom:'Nom',empresa:'Empresa',
@@ -1553,7 +1569,7 @@ function hDiff(o,n){
 }
 function hLabel(col,d){if(!d||typeof d!=='object')return '';return d.client||d.empresa||d.nom||d.ref||d.num||d.name||d.desc||d.task||''}
 /* ---- Historial local (artefacte): es registra en aquest dispositiu ---- */
-const HKEYS=new Set(['orders','clients','quotes','tariffs','rules','outbox','agenda','work','files','settings','factures','drounds','dq','zicDone','users']);
+const HKEYS=new Set(['horari','orders','clients','quotes','tariffs','rules','outbox','agenda','work','files','settings','factures','drounds','dq','zicDone','users']);
 let HMUTE=0,HREV=null;
 function hItems(v){const m=new Map();if(Array.isArray(v))v.forEach((x,i)=>{if(x&&typeof x==='object')m.set(String(x.id??i),x);else m.set(String(x),true)});else if(v&&typeof v==='object')Object.entries(v).forEach(([k,x])=>m.set(k,x));return m}
 function histHook(k,ov,nv){
@@ -2137,14 +2153,67 @@ APPS.users={title:'Usuaris',icon:'ukey',desc:'Aprovar comptes nous, rols i accé
 
 
 /* ---- Horari i contacte ---- */
-APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dades de contacte',w:520,h:500,render(b,win){
-  const draw=()=>{const s=shopStatus();b.innerHTML=`<div style="background:#000;padding:26px 24px 18px;border-bottom:1px solid var(--line)"><svg viewBox="0 0 1200 245" style="width:100%;max-width:300px;display:block"><use href="#logo"/></svg><div style="font-weight:700;margin-top:6px;color:#ddd">rètols i impressió digital</div></div>
-    <div class="pad"><div class="status ${s.open?'open':'closed'}" style="margin:0 0 16px;font-size:15px"><i></i>${s.open?'Obert ara':'Tancat ara'} · <span class="muted" style="font-weight:500">${s.next}</span></div>
-    <div class="card" style="margin-bottom:12px"><div class="muted" style="font-size:12px;font-weight:600">HORARI</div><div style="font-size:18px;font-weight:800;margin-top:4px">Dilluns a divendres</div><div style="font-size:18px;font-weight:800">de <span style="color:var(--yel)">8:30</span> a <span style="color:var(--yel)">15:30</span> h</div></div>
+APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dades de contacte',w:620,h:560,render(b,win){
+  let mode='view',H=null,exEd=null,err='';
+  const trs=T=>T.length?T.map(([a,c])=>`${hm(a)}–${hm(c)}`).join(' i '):'Tancat';
+  const fDate=d=>new Date(d+'T12:00').toLocaleDateString('ca-ES',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const exTxt=e=>`${fDate(e.from)}${e.to&&e.to!==e.from?' – '+fDate(e.to):''}`;
+  function view(){const s=shopStatus(),HH=horari(),t=todayISO(),up=HH.ex.filter(e=>(e.to||e.from)>=t).sort((x,y)=>x.from.localeCompare(y.from));
+    b.innerHTML=`<div style="background:#000;padding:26px 24px 18px;border-bottom:1px solid var(--line)"><svg viewBox="0 0 1200 245" style="width:100%;max-width:300px;display:block"><use href="#logo"/></svg><div style="font-weight:700;margin-top:6px;color:#ddd">rètols i impressió digital</div></div>
+    <div class="pad"><div class="status ${s.open?'open':'closed'}" style="margin:0 0 16px;font-size:15px"><i></i>${s.open?'Obert ara':'Tancat ara'} · <span class="muted" style="font-weight:500">${s.next} (${fmtDHM(s.left)})</span></div>
+    <div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><div class="muted" style="font-size:12px;font-weight:600">HORARI HABITUAL</div>${can('admin')?`<button class="btn sm" id="hedit">${ICONS.edit} Edita l'horari</button>`:''}</div>
+      <div class="hweek">${[1,2,3,4,5,6,0].map(i=>`<div class="${new Date().getDay()===i?'today':''}"><span>${DIES[i]}</span><b class="${(HH.week[i]||[]).length?'':'muted'}">${trs(HH.week[i]||[])}</b></div>`).join('')}</div></div>
+    ${up.length?`<div class="card" style="margin-bottom:12px"><div class="muted" style="font-size:12px;font-weight:600">PROPERS DIES ESPECIALS</div>${up.slice(0,6).map(e=>`<div class="hexr"><span>${exTxt(e)}${e.nota?` · <span class="muted">${esc(e.nota)}</span>`:''}</span><b class="${e.tancat?'':'yel'}">${e.tancat?'Tancat':trs(e.trams||[])}</b></div>`).join('')}</div>`:''}
     <div class="card" style="display:grid;gap:8px"><div><span class="muted">Adreça</span><br><b>Carrer Carboners, 45</b> · El Vendrell</div><div><span class="muted">Telèfon i WhatsApp</span><br><a href="tel:+34977662867" style="color:var(--yel);font-weight:700">977 66 28 67</a></div>
     <div><span class="muted">Correu</span><br><a href="mailto:retols@deneon.es" style="color:var(--tx)">retols@deneon.es</a></div><div><span class="muted">Web</span><br><a href="https://www.deneon.es" target="_blank" rel="noopener" style="color:var(--tx)">www.deneon.es</a></div></div>
-    <p class="muted" style="font-size:12.5px;margin-top:14px">Rètols lluminosos · Impressió digital · Retolació de vehicles · Pancartes · Tanques publicitàries · LED i neó</p></div>`};
-  draw();const t=setInterval(draw,60000);win.cleanup=()=>clearInterval(t);
+    <p class="muted" style="font-size:12.5px;margin-top:14px">Rètols lluminosos · Impressió digital · Retolació de vehicles · Pancartes · Tanques publicitàries · LED i neó</p></div>`;
+    const e=$('#hedit',b);if(e)e.onclick=()=>{H=horari();mode='edit';exEd=null;err='';draw()};
+  }
+  const trRow=(T,key)=>T.map(([a,c],j)=>`<span class="htr"><input class="inp" type="time" value="${hm(a).padStart(5,'0')}" data-k="${key}" data-j="${j}" data-p="0" aria-label="Obre"><span>a</span><input class="inp" type="time" value="${hm(c).padStart(5,'0')}" data-k="${key}" data-j="${j}" data-p="1" aria-label="Tanca"><button type="button" class="wbtn" data-rm="${key}" data-j="${j}" aria-label="Treu el tram">${ICONS.close}</button></span>`).join('');
+  function check(T){const S=T.slice().sort((x,y)=>x[0]-y[0]);for(let i=0;i<S.length;i++){if(!(S[i][1]>S[i][0]))return 'Cada tram ha de tancar més tard del que obre.';if(i&&S[i][0]<S[i-1][1])return 'Hi ha trams que se solapen.'}return ''}
+  function edit(){const t=todayISO(),EX=H.ex.slice().sort((x,y)=>x.from.localeCompare(y.from)),fut=EX.filter(e=>(e.to||e.from)>=t),past=EX.filter(e=>(e.to||e.from)<t);
+    b.innerHTML=`<div class="pad"><button class="btn sm ghost" id="hback">${ICONS.left} Torna sense desar</button>
+      <h2 class="h" style="margin:12px 0 4px">Horari habitual</h2><p class="muted" style="font-size:13px;margin:0 0 10px">Cada dia pot tenir un o més trams (p. ex. matí i tarda).</p>
+      <div class="card hed">${[1,2,3,4,5,6,0].map(i=>{const T=H.week[i]||[];return `<div class="hedr"><label class="hday2"><input type="checkbox" data-open="${i}" ${T.length?'checked':''}> ${DIES[i]}</label><div class="htrs">${T.length?trRow(T,'w'+i)+`<button type="button" class="lnk" data-add="w${i}">+ tram</button>`:'<span class="muted">Tancat</span>'}</div></div>`}).join('')}</div>
+      <h2 class="h" style="margin:22px 0 4px">Dies especials</h2><p class="muted" style="font-size:13px;margin:0 0 10px">Festius, vacances o dies amb un horari diferent. Passen per davant de l'horari habitual.</p>
+      ${exEd?exForm():`<button class="btn" id="exnew">${ICONS.plus} Afegeix un dia especial</button>`}
+      ${fut.length?`<div class="card" style="margin-top:10px;padding:4px 14px">${fut.map(e=>exRow(e)).join('')}</div>`:(!exEd?'<p class="muted" style="font-size:13px">No n\'hi ha cap de previst.</p>':'')}
+      ${past.length?`<details style="margin-top:10px"><summary class="muted" style="cursor:pointer;font-size:13px">Passats (${past.length})</summary><div class="card" style="margin-top:8px;padding:4px 14px">${past.reverse().map(e=>exRow(e)).join('')}</div></details>`:''}
+      <p class="umerr" role="alert" style="margin-top:14px">${esc(err)}</p>
+      <div class="row" style="margin-top:14px"><button class="btn pri" id="hsave">Desa l'horari</button><button class="btn" id="hcancel">Cancel·la</button></div></div>`;
+    wire();
+  }
+  const exRow=e=>`<div class="hexr"><span>${exTxt(e)}${e.nota?` · <span class="muted">${esc(e.nota)}</span>`:''}</span><span class="row" style="align-items:center;gap:6px"><b class="${e.tancat?'':'yel'}">${e.tancat?'Tancat':trs(e.trams||[])}</b><button type="button" class="wbtn" data-exe="${e.id}" aria-label="Edita">${ICONS.edit}</button><button type="button" class="wbtn" data-exd="${e.id}" aria-label="Elimina">${ICONS.trash}</button></span></div>`;
+  function exForm(){const e=exEd;return `<div class="card" id="exf"><div class="row"><div class="fld" style="flex:1;min-width:140px"><label for="exa">Des de</label><input id="exa" class="inp" type="date" value="${esc(e.from)}"></div><div class="fld" style="flex:1;min-width:140px"><label for="exb">Fins a (opcional)</label><input id="exb" class="inp" type="date" value="${esc(e.to||'')}"></div></div>
+      <div class="seg" role="group" aria-label="Tipus" style="margin-top:10px"><button type="button" data-ext="1" aria-pressed="${!!e.tancat}">Tancat</button><button type="button" data-ext="0" aria-pressed="${!e.tancat}">Horari especial</button></div>
+      ${e.tancat?'':`<div class="htrs" style="margin-top:10px">${trRow(e.trams,'x')}<button type="button" class="lnk" data-add="x">+ tram</button></div>`}
+      <div class="fld" style="margin-top:10px"><label for="exn">Nota (opcional)</label><input id="exn" class="inp" value="${esc(e.nota||'')}" placeholder="p. ex. Nadal, vacances, inventari"></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn sm pri" id="exok">${e.id?'Desa el dia':'Afegeix el dia'}</button><button type="button" class="btn sm" id="exno">Cancel·la</button></div></div>`}
+  function syncEx(){if(!exEd)return;exEd.from=$('#exa',b).value;exEd.to=$('#exb',b).value;exEd.nota=$('#exn',b).value.trim()}
+  function wire(){
+    $('#hback',b).onclick=$('#hcancel',b).onclick=()=>{mode='view';draw()};
+    $$('[data-open]',b).forEach(x=>x.onchange=()=>{syncEx();const i=x.dataset.open;H.week[i]=x.checked?[[510,930]]:[];draw()});
+    $$('input[data-k]',b).forEach(x=>x.onchange=()=>{const k=x.dataset.k,T=k==='x'?exEd.trams:H.week[k.slice(1)];T[+x.dataset.j][+x.dataset.p]=toMin(x.value)});
+    $$('[data-rm]',b).forEach(x=>x.onclick=()=>{syncEx();const k=x.dataset.rm,T=k==='x'?exEd.trams:H.week[k.slice(1)];T.splice(+x.dataset.j,1);draw()});
+    $$('[data-add]',b).forEach(x=>x.onclick=()=>{syncEx();const k=x.dataset.add,T=k==='x'?exEd.trams:H.week[k.slice(1)],l=T[T.length-1];T.push(l?[Math.min(1380,l[1]+60),Math.min(1439,l[1]+240)]:[510,930]);draw()});
+    const n=$('#exnew',b);if(n)n.onclick=()=>{exEd={id:null,from:todayISO(),to:'',tancat:true,trams:[[510,930]],nota:''};err='';draw()};
+    $$('[data-ext]',b).forEach(x=>x.onclick=()=>{syncEx();exEd.tancat=x.dataset.ext==='1';if(!exEd.tancat&&!exEd.trams.length)exEd.trams=[[510,930]];draw()});
+    const no=$('#exno',b);if(no)no.onclick=()=>{exEd=null;err='';draw()};
+    const okb=$('#exok',b);if(okb)okb.onclick=()=>{syncEx();const e=exEd;
+      if(!e.from){err='Tria la data.';return draw()}if(e.to&&e.to<e.from){err='La data final ha de ser posterior a la inicial.';return draw()}
+      if(!e.tancat){if(!e.trams.length){err='Afegeix almenys un tram o marca el dia com a tancat.';return draw()}const c=check(e.trams);if(c){err=c;return draw()}}
+      const clash=H.ex.find(x=>x.id!==e.id&&!(((e.to||e.from)<x.from)||(e.from>(x.to||x.from))));if(clash){err='Aquestes dates coincideixen amb un altre dia especial ('+exTxt(clash)+').';return draw()}
+      const v={id:e.id||uid(),from:e.from,to:e.to&&e.to!==e.from?e.to:'',tancat:!!e.tancat,trams:e.tancat?[]:e.trams.slice().sort((x,y)=>x[0]-y[0]),nota:e.nota};
+      const i=H.ex.findIndex(x=>x.id===v.id);if(i>=0)H.ex[i]=v;else H.ex.push(v);exEd=null;err='';draw()};
+    $$('[data-exe]',b).forEach(x=>x.onclick=()=>{exEd=clone(H.ex.find(e=>e.id===x.dataset.exe));if(!exEd.trams||!exEd.trams.length)exEd.trams=[[510,930]];err='';draw()});
+    $$('[data-exd]',b).forEach(x=>x.onclick=()=>{H.ex=H.ex.filter(e=>e.id!==x.dataset.exd);draw()});
+    $('#hsave',b).onclick=()=>{if(exEd){err='Desa o cancel·la primer el dia especial que estàs editant.';return draw()}
+      for(const i of [0,1,2,3,4,5,6]){const c=check(H.week[i]||[]);if(c){err=DIES[i]+': '+c;return draw()}H.week[i]=(H.week[i]||[]).slice().sort((x,y)=>x[0]-y[0])}
+      store.set('horari',{week:H.week,ex:H.ex});bus.emit('horari');mode='view';draw();tick();toast('Horari desat')};
+  }
+  function draw(){mode==='edit'&&can('admin')?edit():view()}
+  draw();const t=setInterval(()=>{if(mode==='view')draw()},60000);win.cleanup=()=>clearInterval(t);
+  bus.on('horari:view',()=>{if(b.isConnected&&mode==='view')draw()});bus.on('horari',()=>{if(b.isConnected&&mode==='view')draw()});
 }};
 
 /* =================== Escriptori i menú =================== */
@@ -2330,6 +2399,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.12',d:'2026-12-18',c:['El temps fins a obrir o tancar mostra només dues unitats: dies i hores, o hores i minuts.','L\'administració pot editar l\'horari habitual de cada dia (amb un o més trams) a «Horari i contacte».','També pot afegir dies especials: festius o vacances tancats, o dies amb un horari diferent.']},
   {v:'2.11',d:'2026-12-18',c:['A la barra de sota, sota d\'Obert / Tancat, surt quant falta per tancar o per obrir, en dies, hores i minuts (p. ex. 1 D 12 H 45 M).']},
   {v:'2.10',d:'2026-12-18',c:['La versió apareix a sobre del rellotge; en tocar-la es mostra aquest registre de canvis.']},
   {v:'2.9',d:'2026-12-17',c:['Historial de canvis: qui ha canviat què i quan, amb filtres i cerca (només administració).','Desfer canvis d\'un en un o molts alhora, amb avís si s\'han fet canvis posteriors.','Correcció: editar les tarifes i preguntes d\'exemple ja no modifica els valors d\'origen.']},
@@ -2401,7 +2471,7 @@ function tick(){
   $('#wStatus span').textContent=(s.open?'Obert':'Tancat')+' · '+s.next;
 }
 function badge(){$('#wMsgBox').style.display=can('auto')?'':'none';const n=can('auto')?outbox().filter(x=>!x.sent).length:0;$('#wMsg').textContent=n;$('#wMsgBox').classList.toggle('alert',n>0);const ic=$('.dicon[data-app=auto]');if(ic){let bd=ic.querySelector('.badge');if(n){if(!bd){bd=document.createElement('span');bd.className='badge';ic.appendChild(bd)}bd.textContent=n}else if(bd)bd.remove()}}
-bus.on('outbox',badge);
+bus.on('outbox',badge);bus.on('horari',tick);bus.on('horari:view',tick);
 function stats(){const O=orders();$('#wActive').textContent=O.filter(o=>o.col<4).length;const l=O.filter(isLate).length;$('#wLate').textContent=l;$('#wLateBox').classList.toggle('alert',l>0)}
 bus.on('orders',stats);bus.on('orders:view',stats);bus.on('orders',watchOrders);bus.on('orders',watchLate);
 $('#wMsgBox').onclick=()=>openApp('auto');
