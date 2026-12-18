@@ -323,6 +323,18 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .hdiff{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--tx2)}.hdiff li{overflow:hidden;text-overflow:ellipsis}.hdiff span{color:var(--tx)}.hdiff s{color:#ff8a8a}
 .hbar{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:var(--bar);border-top:1px solid var(--line)}
 
+#ver{position:absolute;right:14px;bottom:10px;z-index:1;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 4px;font-size:12px;font-weight:600;color:rgba(255,255,255,.45);letter-spacing:.02em}
+#ver:hover,#ver:focus-visible,#ver[aria-expanded=true]{color:#fff}
+#ver i{width:7px;height:7px;border-radius:50%;background:var(--red)}
+#changelog{position:fixed;right:10px;bottom:calc(var(--tb) + 44px);z-index:9600;width:min(400px,calc(100vw - 20px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--win);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);animation:umin .16s ease-out}
+@media (prefers-reduced-motion:reduce){#changelog{animation:none}}
+.clh{display:flex;justify-content:space-between;align-items:center;padding:12px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.clb{overflow:auto;padding:4px 16px 14px}
+.clv{padding:12px 0;border-bottom:1px solid var(--line)}.clv:last-child{border-bottom:0}
+.clt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px}.clt b{font-size:15px}
+.clv ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.45;color:var(--tx)}.clv li{margin:3px 0}
+.clv:not(.cur) ul{color:var(--tx2)}
+
 /* Kanban */
 .kb{display:grid;grid-template-columns:repeat(5,minmax(168px,1fr));gap:10px;padding:14px;min-width:908px;height:100%}
 .kcol{background:#101014;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
@@ -436,6 +448,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   <svg id="wallLogo" viewBox="0 0 1200 245"><use href="#logo"/></svg>
   <div id="wallTag">rètols i impressió digital</div>
   <div id="icons"></div>
+  <button id="ver" aria-haspopup="dialog" aria-expanded="false"></button>
   <aside id="widget" aria-label="Resum del dia">
     <div class="time" id="wTime">--:--</div>
     <div class="date" id="wDate"></div>
@@ -2213,7 +2226,7 @@ function placeIcons(){
     if(empty&&!fe)d.insertAdjacentHTML('beforeend','<div class="fe">Arrossega apps aquí</div>');else if(!empty&&fe)fe.remove();
   });
   $$('.dicon',host).forEach(x=>{const p=DL.icons[x.dataset.app];if(!p){x.style.display='none';return}x.style.display='';x.style.left=p.x+'px';x.style.top=p.y+'px'});
-  let sp=$('#iconSpacer');if(!sp){sp=document.createElement('div');sp.id='iconSpacer';sp.style.cssText='position:absolute;left:0;width:1px;height:1px;pointer-events:none';host.appendChild(sp)}sp.style.top=DL.height+'px';
+  let sp=$('#iconSpacer');if(!sp){sp=document.createElement('div');sp.id='iconSpacer';sp.style.cssText='position:absolute;left:0;width:1px;height:1px;pointer-events:none';host.appendChild(sp)}sp.style.top=(DL.height+(isMobile()?44:0))+'px';
 }
 /* ---- arrossegar (ratolí: moure 5 px; dit: mantenir 380 ms) ---- */
 function hostXY(e){const h=$('#icons'),r=h.getBoundingClientRect();return {x:e.clientX-r.left+h.scrollLeft,y:e.clientY-r.top+h.scrollTop}}
@@ -2310,6 +2323,42 @@ document.addEventListener('keydown',e=>{
 });
 $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);placeIcons();closeStart();toast('Carpetes restaurades')};
 $('#powerOff').onclick=()=>{closeStart();logout()};
+/* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
+const CHANGELOG=[
+  {v:'2.10',d:'2026-12-18',c:['La versió apareix a sobre del rellotge; en tocar-la es mostra aquest registre de canvis.']},
+  {v:'2.9',d:'2026-12-17',c:['Historial de canvis: qui ha canviat què i quan, amb filtres i cerca (només administració).','Desfer canvis d\'un en un o molts alhora, amb avís si s\'han fet canvis posteriors.','Correcció: editar les tarifes i preguntes d\'exemple ja no modifica els valors d\'origen.']},
+  {v:'2.8',d:'2026-12-17',c:['Composició: per hores per defecte, també a preu fix o cost + % (mai per m²).']},
+  {v:'2.7',d:'2026-12-17',c:['Menú d\'usuari en tocar el nom de baix a la dreta: canviar el nom, la contrasenya o el PIN, bloquejar i tancar la sessió.']},
+  {v:'2.6',d:'2026-12-17',c:['La composició es cobra per hores, amb el preu per hora a Tarifes.']},
+  {v:'2.5',d:'2026-12-17',c:['Diagnosi només per a l\'administració.','Quan s\'obre una enquesta, a l\'equip li surt un avís per respondre-la; un cop resposta, desapareix.']},
+  {v:'2.4',d:'2026-12-17',c:['Fitxa de cada comanda: hores i material apuntats, cost i benefici reals, fitxers i fotos, instal·lació.','Agenda d\'instal·lacions amb equip i recursos, i avís si una persona ja té una altra visita.','Arxiu de feines, Rendiment (pressupostat vs real) i Ziclope (exportar CSV i importar factures).','Enllaços perquè el client accepti un pressupost o aprovi un disseny (app de l\'equip).']},
+  {v:'2.3',d:'2026-12-17',c:['Pressupost redissenyat: tres passos, total sempre visible, plantilles, alternatives per comparar i desfer en treure un concepte.']},
+  {v:'2.2',d:'2026-12-17',c:['Es treu el navegador.','L\'administració pot eliminar comptes; les seves dades passen a qui l\'elimina.']},
+  {v:'2.1',d:'2026-12-17',c:['Els comptes nous han de ser aprovats per l\'administració.']},
+  {v:'2.0',d:'2026-12-17',c:['App de l\'equip amb servidor: comptes, rols, permisos i canvis en temps real.','Calculadora de pressupostos amb numeració, registre i estats.','Les finestres s\'obren a la mida del contingut.']},
+  {v:'1.6',c:['Carpetes de l\'escriptori refetes i icones que es poden deixar lliures.']},
+  {v:'1.5',c:['Inici de sessió amb PIN i rols.']},
+  {v:'1.4',c:['Diagnosi M1, M2 i M3 amb enquestes i indicadors per capes basal, conjuntiva i cortical.']},
+  {v:'1.3',c:['Automatitzacions entre comandes, WhatsApp, correu i Ziclope.']},
+  {v:'1.2',c:['Icones mòbils, casella de benefici al pressupost i marges al menú d\'inici.']},
+  {v:'1.1',c:['Correccions al mòbil: tancar finestres i tocs que no responien.']},
+  {v:'1.0',c:['Primera versió de Deneon OS: escriptori, finestres, pressupostos, comandes, clients, tarifes i notes.']}];
+const VERSION=CHANGELOG[0].v;
+function drawVer(){const b=$('#ver');if(!b)return;const seen=store.get('seenVer','')===VERSION;b.innerHTML=`Deneon OS ${VERSION}${seen?'':'<i aria-hidden="true"></i>'}`;b.setAttribute('aria-label',`Versió ${VERSION}${seen?'':', amb novetats'}. Mostra el registre de canvis`)}
+function openChangelog(){
+  if($('#changelog')){closeChangelog();return}
+  closeStart();if(typeof closeUserMenu==='function')closeUserMenu();
+  const m=document.createElement('div');m.id='changelog';m.setAttribute('role','dialog');m.setAttribute('aria-label','Registre de canvis');
+  m.innerHTML=`<div class="clh"><b>Registre de canvis</b><button class="wbtn" data-clx aria-label="Tanca">${ICONS.close}</button></div><div class="clb">${CHANGELOG.map((r,i)=>`<section class="clv ${i===0?'cur':''}"><div class="clt"><b>${r.v}</b>${i===0?'<span class="pill g">Actual</span>':''}${r.d?`<span class="muted">${new Date(r.d+'T12:00').toLocaleDateString('ca-ES',{day:'numeric',month:'long',year:'numeric'})}</span>`:''}</div><ul>${r.c.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`;
+  document.body.appendChild(m);m.querySelector('[data-clx]').onclick=closeChangelog;
+  setTimeout(()=>document.addEventListener('pointerdown',clOut,true));document.addEventListener('keydown',clKey);
+  $('#ver').setAttribute('aria-expanded','true');store.set('seenVer',VERSION);drawVer();
+}
+function closeChangelog(){const m=$('#changelog');if(m)m.remove();document.removeEventListener('pointerdown',clOut,true);document.removeEventListener('keydown',clKey);const b=$('#ver');if(b)b.setAttribute('aria-expanded','false')}
+function clOut(e){if(!e.target.closest('#changelog,#ver'))closeChangelog()}
+function clKey(e){if(e.key==='Escape'){closeChangelog();$('#ver').focus()}}
+$('#ver').onclick=e=>{e.stopPropagation();openChangelog()};drawVer();
+
 /* ---- Menú d'usuari (nom de baix a la dreta) ---- */
 function openUserMenu(){
   if($('#userMenu')){closeUserMenu();return}
