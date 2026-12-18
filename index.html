@@ -111,8 +111,9 @@ a.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
 .task.active{background:#1d1d24;border-color:var(--line2);color:var(--tx)}
 .task.active::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--red)}
 #tray{display:flex;align-items:center;gap:12px;padding:0 6px;color:var(--tx2);font-size:12.5px;white-space:nowrap}
-#tray .status{margin:0;font-size:12px;font-variant-numeric:tabular-nums}
-#tray .status em{font-style:normal;color:var(--tx2)}#tray .status b{display:none;font-weight:600}
+#tray .status{margin:0;font-size:12px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.2}
+#tray .status .st1{display:flex;align-items:center;gap:6px}
+#tLeft{display:block;color:var(--tx2);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums;padding-left:14px}
 #clock{text-align:right;line-height:1.2;color:var(--tx)}
 #clock small{display:block;color:var(--tx2);font-size:11px}
 
@@ -423,7 +424,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .wbtn svg{width:18px;height:18px}
   .task span{display:none}
   .task{padding:0 12px}
-  #tray .status span{display:inline;font-size:11.5px}#tray .status span{font-size:0}#tray .status span b{display:inline;font-size:11.5px;color:var(--tx2)}
+  #tray .status span{display:none}#tray .status{align-items:center}#tLeft{padding-left:0}
   #userChip span.nm{display:none}
   #userChip{padding:0 6px}
   .notes{grid-template-columns:1fr;grid-template-rows:140px 1fr}
@@ -467,7 +468,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   <div id="tasks" role="toolbar" aria-label="Finestres obertes"></div>
   <div id="tray">
     <button id="userChip" aria-label="Usuari"><span class="av"></span><span class="nm"></span></button>
-    <div class="status" id="tStatus"><i></i><span></span></div>
+    <div class="status" id="tStatus"><div class="st1"><i></i><span></span></div><small id="tLeft"></small></div>
     <div id="clock"><span id="tTime"></span><small id="tDate"></small></div>
   </div>
 </nav>
@@ -2329,7 +2330,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
-  {v:'2.11',d:'2026-12-18',c:['A la barra de sota, al costat d\'Obert / Tancat, surt quant falta per tancar o per obrir, en dies, hores i minuts (p. ex. «obre en 1 D 12 H 45 M»).']},
+  {v:'2.11',d:'2026-12-18',c:['A la barra de sota, sota d\'Obert / Tancat, surt quant falta per tancar o per obrir, en dies, hores i minuts (p. ex. 1 D 12 H 45 M).']},
   {v:'2.10',d:'2026-12-18',c:['La versió apareix a sobre del rellotge; en tocar-la es mostra aquest registre de canvis.']},
   {v:'2.9',d:'2026-12-17',c:['Historial de canvis: qui ha canviat què i quan, amb filtres i cerca (només administració).','Desfer canvis d\'un en un o molts alhora, amb avís si s\'han fet canvis posteriors.','Correcció: editar les tarifes i preguntes d\'exemple ja no modifica els valors d\'origen.']},
   {v:'2.8',d:'2026-12-17',c:['Composició: per hores per defecte, també a preu fix o cost + % (mai per m²).']},
@@ -2396,7 +2397,7 @@ function tick(){
   $('#tTime').textContent=hm;$('#tDate').textContent=d.toLocaleDateString('ca-ES',{day:'numeric',month:'short'});
   $('#wTime').textContent=hm;$('#wDate').textContent=d.toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'});
   for(const id of ['#wStatus','#tStatus']){const el=$(id);el.className='status '+(s.open?'open':'closed');el.querySelector('span').textContent=s.open?'Obert':'Tancat'}
-  {const t=$('#tStatus'),iv=fmtDHM(s.left),txt=(s.open?'tanca en ':'obre en ')+iv;t.querySelector('span').innerHTML=`${s.open?'Obert':'Tancat'}<em> · ${txt}</em><b>${iv}</b>`;t.title=(s.open?'Obert':'Tancat')+' · '+txt+' ('+s.next.toLowerCase()+')';t.setAttribute('aria-label',t.title)}
+  {const t=$('#tStatus'),iv=fmtDHM(s.left);$('#tLeft').textContent=iv;t.title=(s.open?'Obert · tanca en ':'Tancat · obre en ')+iv+' ('+s.next.toLowerCase()+')';t.setAttribute('aria-label',t.title)}
   $('#wStatus span').textContent=(s.open?'Obert':'Tancat')+' · '+s.next;
 }
 function badge(){$('#wMsgBox').style.display=can('auto')?'':'none';const n=can('auto')?outbox().filter(x=>!x.sent).length:0;$('#wMsg').textContent=n;$('#wMsgBox').classList.toggle('alert',n>0);const ic=$('.dicon[data-app=auto]');if(ic){let bd=ic.querySelector('.badge');if(n){if(!bd){bd=document.createElement('span');bd.className='badge';ic.appendChild(bd)}bd.textContent=n}else if(bd)bd.remove()}}
