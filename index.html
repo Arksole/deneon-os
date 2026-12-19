@@ -449,6 +449,36 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .nlist{border-right:0;border-bottom:1px solid var(--line)}
   .hide-m{display:none}
 }
+/* Comprovador d'arxius */
+.dchk{container-type:inline-size}
+.dcdrop{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--line2);border-radius:12px;cursor:pointer;color:var(--tx2);transition:border-color .15s,background .15s}
+.dcdrop:hover,.dcdrop:focus-visible,.dcdrop.over{border-color:var(--red);background:rgba(255,0,0,.05)}
+.dcdrop svg{width:28px;height:28px;flex-shrink:0;color:var(--tx)}.dcdrop span{display:flex;flex-direction:column;gap:3px}.dcdrop b{color:var(--tx);font-size:14.5px}.dcdrop small{font-size:12.5px}
+.dchk.dhas .dcdrop{display:none}
+.dcsec{margin-top:16px}.dcsec>h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--tx2);margin:0 0 8px}
+.dcfile{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:16px;align-items:start}
+.dcprev{border-radius:12px;border:1px solid var(--line2);overflow:hidden;display:grid;place-items:center;aspect-ratio:1;background:repeating-conic-gradient(#2a2a32 0 25%,#1d1d23 0 50%) 0 0/18px 18px}
+.dcprev img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.dcprev.none{background:var(--bg2,#18181d);color:var(--tx2);gap:6px;align-content:center}.dcprev.none svg{width:34px;height:34px;opacity:.6}
+.dcname{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}.dcname b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.dcname .lnk{flex-shrink:0}
+.dctiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dct{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-width:0;background:rgba(255,255,255,.02)}
+.dct span{font-size:11.5px;color:var(--tx2)}.dct b{font-size:15px;overflow-wrap:anywhere}.dct small{font-size:11.5px;color:var(--tx2)}
+.dct.dkey{border-color:rgba(64,160,255,.45);background:rgba(64,160,255,.07)}.dct.dwarn{border-color:rgba(255,176,32,.45)}.dct.dwarn b{color:var(--yel)}.dct.dmut b{color:var(--tx2)}
+.dctab td{padding:6px 10px}.dctab tr.on td{color:var(--tx);font-weight:700;background:rgba(64,160,255,.08)}.dctab tr.dd td{color:var(--tx2)}.dctab tr.dd:first-of-type td,.dctab tr:not(.dd)+tr.dd td{border-top:1px solid var(--line2)}
+.dcform{display:grid;grid-template-columns:1fr auto 1fr 1fr 1fr;gap:10px;align-items:end}
+.dcdist{grid-column:1/-1}.dclock{height:38px;width:38px;margin-bottom:1px;opacity:.55}.dclock.on{opacity:1;color:var(--yel)}.dclock svg{width:18px;height:18px}
+.dchk.dvec .dcpx{display:none}.dchk.dvec .dcform{grid-template-columns:1fr auto 1fr}
+#dres{margin-top:12px}
+.dcres{border-width:1.5px}.dcres.l0{border-color:rgba(255,0,0,.5)}.dcres.l1{border-color:rgba(255,176,32,.5)}.dcres.l2,.dcres.l3{border-color:rgba(46,204,113,.5)}
+.dcrh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.dcrh>div{display:flex;flex-direction:column}.dcrh .muted{font-size:12px}.dcrh b{font-size:26px;font-weight:800}.dcppp{text-align:right}
+.dcres.l0 .dcrh>div:first-child b{color:#ff5a5a}.dcres.l1 .dcrh>div:first-child b{color:var(--yel)}.dcres.l2 .dcrh>div:first-child b,.dcres.l3 .dcrh>div:first-child b{color:var(--ok)}
+.dcbar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:12px}.dcbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#ff5a5a}
+.dcres.l1 .dcbar i{background:var(--yel)}.dcres.l2 .dcbar i,.dcres.l3 .dcbar i{background:var(--ok)}.dcbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx);border-radius:1px}
+.dcleg{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin:6px 0 0}
+.dcwarn{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.dcwarn li{font-size:13px;padding:8px 10px 8px 30px;border-radius:8px;background:rgba(255,176,32,.08);position:relative}
+.dcwarn li::before{content:"!";position:absolute;left:10px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--yel);color:#000;font:800 10px/14px system-ui;text-align:center}
+@container (max-width:600px){.dcfile{grid-template-columns:1fr}.dcprev{aspect-ratio:auto;max-height:240px;min-height:120px}.dcform{grid-template-columns:1fr auto 1fr}.dcpx{grid-column:span 1}.dcform .dcpx:first-of-type{grid-column:1/2}.dcppp{text-align:left}}
 /* ---- Mòbil: estil Nova Launcher ---- */
 #nova,#nStatus,#nNav,#nDrawer,#nFolder,#nRecents,#nDropX{display:none}
 @media (max-width:760px){
@@ -1918,40 +1948,203 @@ APPS.clients={title:'Clients',icon:'clients',desc:'Fitxa de primer contacte i ll
 }};
 
 /* ---- Resolució ---- */
-APPS.dpi={title:'Comprovador d\'arxius',icon:'dpi',desc:'Resolució efectiva segons mida i distància',w:760,h:600,render(b){
-  const st={w:300,h:100,px:3543,py:1181,dist:'3',name:''};
+/* ---- Comprovador d'arxius: lectura de metadades ---- */
+const IMGINFO=(()=>{
+  const u16=(d,o,le)=>le?d[o]|d[o+1]<<8:d[o]<<8|d[o+1];
+  const u32=(d,o,le)=>(le?(d[o]|d[o+1]<<8|d[o+2]<<16|d[o+3]<<24):(d[o]<<24|d[o+1]<<16|d[o+2]<<8|d[o+3]))>>>0;
+  const str=(d,o,n)=>{let s='';for(let i=0;i<n&&o+i<d.length;i++)s+=String.fromCharCode(d[o+i]);return s};
+  const STD=[16,11,12,14,12,10,16,14,13,14,18,17,16,19,24,40,26,24,22,22,24,49,35,37,29,40,58,51,61,60,57,51,56,55,64,72,92,78,64,68,87,69,55,56,80,109,81,87,95,98,103,104,103,62,77,113,121,112,100,120,92,101,103,99];// taula de luminància en ordre zig-zag
+  function iccInfo(d){try{const cs=str(d,16,4).trim(),n=u32(d,128);let name='';
+    for(let i=0;i<n&&i<80;i++){const t=132+i*12;if(str(d,t,4)!=='desc')continue;const off=u32(d,t+4),typ=str(d,off,4);
+      if(typ==='desc'){const l=u32(d,off+8);name=str(d,off+12,Math.min(Math.max(0,l-1),90))}
+      else if(typ==='mluc'&&u32(d,off+8)){const L=u32(d,off+20),O=u32(d,off+24);for(let k=0;k<L&&k<180;k+=2)name+=String.fromCharCode(u16(d,off+O+k))}}
+    return {cs,name:name.replace(/\0/g,'').trim()}}catch(e){return {cs:'',name:''}}}
+  function tiff(d,base){const le=str(d,base,2)==='II',T={},ifd=base+u32(d,base+4,le),n=u16(d,ifd,le);
+    for(let i=0;i<n&&i<400;i++){const e=ifd+2+i*12,tag=u16(d,e,le),type=u16(d,e+2,le),cnt=u32(d,e+4,le),sz=({1:1,2:1,3:2,4:4,5:8,7:1,9:4,10:8})[type]||1,vo=sz*cnt>4?base+u32(d,e+8,le):e+8;
+      T[tag]=type===3?u16(d,vo,le):type===4||type===9?u32(d,vo,le):type===5||type===10?u32(d,vo,le)/(u32(d,vo+4,le)||1):type===7||type===1?{off:vo,len:cnt}:u32(d,vo,le)}
+    return T}
+  const resOf=T=>{if(!(T[282]>0))return null;const f=T[296]===3?2.54:T[296]===1?0:1;return f?[T[282]*f,(T[283]||T[282])*f]:null};
+  function jpeg(d){const r={fmt:'JPEG',kind:'raster'},icc=[];let o=2,jf=null,ex=null;
+    while(o<d.length-4){if(d[o]!==0xFF){o++;continue}const m=d[o+1];if(m===0xFF){o++;continue}if(m===0xD8||m===0x01||(m>=0xD0&&m<=0xD7)){o+=2;continue}
+      const len=u16(d,o+2),s=o+4;
+      if(m===0xE0&&str(d,s,5)==='JFIF\0'){const un=d[s+7],x=u16(d,s+8),y=u16(d,s+10);if(un===1)jf=[x,y];else if(un===2)jf=[x*2.54,y*2.54]}
+      else if(m===0xE1&&str(d,s,6)==='Exif\0\0'){try{ex=resOf(tiff(d,s+6))}catch(e){}}
+      else if(m===0xE2&&str(d,s,12)==='ICC_PROFILE\0')icc.push({n:d[s+12],b:d.subarray(s+14,o+2+len)});
+      else if(m===0xEE&&str(d,s,5)==='Adobe')r.adobe=d[s+11];
+      else if(m===0xDB){let p=s;while(p<o+2+len){const pq=d[p]>>4,id=d[p]&15,q=[];for(let i=0;i<64;i++)q.push(pq?u16(d,p+1+i*2):d[p+1+i]);if(id===0)r.q0=q;p+=1+64*(pq?2:1)}}
+      else if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC){r.bits=d[s];r.h=u16(d,s+1);r.w=u16(d,s+3);r.comp=d[s+5];r.prog=m===0xC2}
+      if(m===0xDA)break;o+=2+len}
+    r.dpi=jf&&jf[0]>1?jf:ex;
+    r.color=r.comp===1?'Escala de grisos':r.comp===4?'CMYK':'RGB';r.depth=(r.bits||8)+' bits per canal';
+    if(icc.length){icc.sort((a,b)=>a.n-b.n);const t=new Uint8Array(icc.reduce((s,x)=>s+x.b.length,0));let p=0;icc.forEach(x=>{t.set(x.b,p);p+=x.b.length});r.icc=iccInfo(t)}
+    if(r.q0){const S=100*r.q0.reduce((a,b)=>a+b,0)/STD.reduce((a,b)=>a+b,0);r.quality=Math.max(1,Math.min(100,Math.round(S<=100?(200-S)/2:5000/S)))}
+    r.compr=r.prog?'Amb pèrdua · progressiu':'Amb pèrdua';return r}
+  function png(d){const r={fmt:'PNG',kind:'raster',w:u32(d,16),h:u32(d,20),bits:d[24],ct:d[25]};let o=8;
+    while(o<d.length-12){const len=u32(d,o),t=str(d,o+4,4),s=o+8;
+      if(t==='pHYs'&&d[s+8]===1)r.dpi=[u32(d,s)*.0254,u32(d,s+4)*.0254];
+      else if(t==='iCCP'){let e=s;while(d[e]&&e<s+80)e++;r.icc={cs:'',name:str(d,s,e-s)}}
+      else if(t==='sRGB')r.icc={cs:'RGB',name:'sRGB'};else if(t==='tRNS')r.trns=true;
+      if(t==='IDAT'||t==='IEND')break;o+=12+len}
+    r.color={0:'Escala de grisos',2:'RGB',3:'Paleta de colors (indexat)',4:'Escala de grisos',6:'RGB'}[r.ct]||'RGB';
+    r.alphaCh=r.ct===4||r.ct===6||!!r.trns;r.depth=r.ct===3?'Fins a 256 colors':r.bits+' bits per canal';r.compr='Sense pèrdua';return r}
+  function webp(d){const r={fmt:'WebP',kind:'raster',color:'RGB',depth:'8 bits per canal'};let o=12;
+    while(o<d.length-8&&o<4096){const t=str(d,o,4),len=u32(d,o+4,true);
+      if(t==='VP8X'){const f=d[o+8];r.alphaCh=!!(f&16);if(f&32)r.icc={cs:'',name:'Incrustat'}}
+      if(t==='VP8L'){r.compr='Sense pèrdua';break}if(t==='VP8 '){r.compr='Amb pèrdua';break}o+=8+len+(len&1)}
+    return r}
+  function tif(d){const T=tiff(d,0),ph=T[262],spp=T[277]||1,r={fmt:'TIFF',kind:'raster',w:T[256],h:T[257],dpi:resOf(T)};
+    r.color=ph===5?'CMYK':ph===0||ph===1?'Escala de grisos':ph===3?'Paleta de colors (indexat)':'RGB';
+    r.alphaCh=(ph===2&&spp>3)||(ph===5&&spp>4);r.depth=(typeof T[258]==='number'?T[258]:8)+' bits per canal';
+    r.compr=({1:'Sense compressió',5:'LZW (sense pèrdua)',7:'JPEG',8:'ZIP (sense pèrdua)',32773:'PackBits'})[T[259]]||'Altres';
+    if(T[34675]&&T[34675].off)r.icc=iccInfo(d.subarray(T[34675].off,T[34675].off+T[34675].len));return r}
+  const UNIT={px:2.54/96,pt:2.54/72,pc:2.54/6,mm:.1,cm:1,in:2.54};
+  function svg(txt){const r={fmt:'SVG',kind:'vector',color:'RGB'};const tag=(txt.match(/<svg[\s\S]*?>/i)||[''])[0];
+    const dim=a=>{const m=tag.match(new RegExp('\\s'+a+'\\s*=\\s*["\']\\s*([\\d.]+)\\s*(px|pt|pc|mm|cm|in)?','i'));return m?+m[1]*UNIT[(m[2]||'px').toLowerCase()]:0};
+    const [vw,vh]=svgDims(txt);let cw=dim('width'),ch=dim('height');if(!(cw>0&&ch>0)){cw=vw*UNIT.px;ch=vh*UNIT.px}
+    r.cm=[cw,ch];r.ratio=vw/vh;r.images=(txt.match(/<image\b/gi)||[]).length;r.texts=(txt.match(/<text\b/gi)||[]).length;return r}
+  function eps(d){const r={fmt:'EPS',kind:'vector',color:'—'};let o=0;if(u32(d,0)===0xC5D0D3C6)o=u32(d,4,true);
+    const head=str(d,o,Math.min(20000,d.length-o)),bb=head.match(/%%(?:HiRes)?BoundingBox:\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)/);
+    if(bb){const w=(bb[3]-bb[1])*UNIT.pt,h=(bb[4]-bb[2])*UNIT.pt;r.cm=[w,h];r.ratio=w/h}
+    const cr=head.match(/%%Creator:\s*(.+)/);if(cr)r.creator=cr[1].trim().slice(0,60);return r}
+  async function pdf(file){const r={fmt:'PDF',kind:'pdf'};
+    if(!window.pdfjsLib){await loadScript(PDFJS+'pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}
+    const doc=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pg=await doc.getPage(1),v=pg.getViewport({scale:1});
+    r.pages=doc.numPages;r.cm=[v.width*UNIT.pt,v.height*UNIT.pt];r.ratio=v.width/v.height;
+    try{const info=await doc.getMetadata();r.creator=((info&&info.info&&(info.info.Creator||info.info.Producer))||'').slice(0,60)}catch(e){}
+    const O=window.pdfjsLib.OPS,ol=await pg.getOperatorList(),st=[];let m=[1,0,0,1,0,0];r.imgs=[];r.vec=0;r.txt=0;
+    const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+    for(let i=0;i<ol.fnArray.length;i++){const f=ol.fnArray[i],a=ol.argsArray[i];
+      if(f===O.save)st.push(m);else if(f===O.restore)m=st.pop()||m;else if(f===O.transform)m=mul(m,a);
+      else if(f===O.paintFormXObjectBegin){st.push(m);if(a&&a[0])m=mul(m,a[0])}else if(f===O.paintFormXObjectEnd)m=st.pop()||m;
+      else if(f===O.constructPath)r.vec++;else if(f===O.showText)r.txt++;
+      else if(f===O.paintImageXObject||f===O.paintInlineImageXObject||f===O.paintImageMaskXObject){
+        const w=typeof a[1]==='number'?a[1]:a[0]&&a[0].width,h=typeof a[2]==='number'?a[2]:a[0]&&a[0].height,dw=Math.hypot(m[0],m[1]),dh=Math.hypot(m[2],m[3]);
+        if(w&&h&&dw>14&&dh>14)r.imgs.push({w,h,cmW:dw*UNIT.pt,cmH:dh*UNIT.pt,ppp:Math.min(w/(dw/72),h/(dh/72))})}}
+    r.minPpp=r.imgs.length?Math.min(...r.imgs.map(x=>x.ppp)):null;r.color='—';return r}
+  async function read(file){
+    const big=file.size>400*1024*1024,d=new Uint8Array(await (big?file.slice(0,32*1024*1024):file).arrayBuffer()),h=str(d,0,12),name=(file.name||'').toLowerCase();
+    let r;
+    if(d[0]===0xFF&&d[1]===0xD8)r=jpeg(d);
+    else if(h.startsWith('\x89PNG'))r=png(d);
+    else if(h.startsWith('RIFF')&&h.slice(8)==='WEBP')r=webp(d);
+    else if(h.startsWith('GIF8'))r={fmt:'GIF',kind:'raster',w:u16(d,6,true),h:u16(d,8,true),color:'Paleta de colors (indexat)',depth:'Fins a 256 colors',compr:'Sense pèrdua'};
+    else if(h.startsWith('II*\0')||h.startsWith('MM\0*'))r=tif(d);
+    else if(h.startsWith('BM'))r={fmt:'BMP',kind:'raster',w:u32(d,18,true),h:Math.abs(u32(d,22,true)|0),color:'RGB',compr:'Sense compressió',dpi:u32(d,38,true)?[u32(d,38,true)*.0254,u32(d,42,true)*.0254]:null};
+    else if(h.startsWith('%PDF'))r=await pdf(file);
+    else if(h.startsWith('%!PS')||u32(d,0)===0xC5D0D3C6)r=eps(d);
+    else if(/<svg/i.test(str(d,0,4000))||name.endsWith('.svg'))r=svg(new TextDecoder().decode(d));
+    else return null;
+    if(name.endsWith('.ai')&&r.fmt==='PDF')r.fmt='AI (compatible amb PDF)';
+    if(r.dpi&&!(r.dpi[0]>1&&r.dpi[0]<20000))r.dpi=null;
+    r.size=file.size;r.name=file.name;return r}
+  return {read}
+})();
+
+/* ---- Comprovador d'arxius ---- */
+APPS.dpi={title:'Comprovador d\'arxius',icon:'dpi',desc:'Dades de l\'arxiu, mida en cm i qualitat d\'impressió',w:820,h:680,render(b){
+  const st={w:300,h:100,px:3543,py:1181,dist:'3',lock:true,info:null,prev:null,alpha:null};
   const NEED={'0.5':150,'1':120,'3':72,'10':40,'30':20};
-  b.innerHTML=`<div class="pad"><h2 class="h">Comprovador d'arxius</h2><p class="sub">Arrossega una imatge o introdueix-ne els píxels per saber si aguanta la mida d'impressió.</p>
-    <label id="drop" class="empty" style="display:block;cursor:pointer;margin-bottom:14px">${ICONS.upload.replace('<svg','<svg style="width:26px;height:26px;margin-bottom:6px"')}<b>Tria o deixa anar una imatge</b><span id="fname">JPG, PNG o WebP. L'arxiu no surt del teu dispositiu.</span><input type="file" accept="image/*" id="file" hidden></label>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
-      <div class="fld"><label for="dw">Ample final (cm)</label><input id="dw" class="inp" type="number" min="1" value="${st.w}"></div>
-      <div class="fld"><label for="dh">Alt final (cm)</label><input id="dh" class="inp" type="number" min="1" value="${st.h}"></div>
-      <div class="fld"><label for="dpx">Ample imatge (px)</label><input id="dpx" class="inp" type="number" min="1" value="${st.px}"></div>
-      <div class="fld"><label for="dpy">Alt imatge (px)</label><input id="dpy" class="inp" type="number" min="1" value="${st.py}"></div>
-      <div class="fld" style="grid-column:1/-1"><label for="dd">Distància de visió</label><select id="dd" class="inp">
-        <option value="0.5">A tocar (menys d'1 m): adhesius, punt de venda</option><option value="1">1–3 m: aparadors, vinil interior</option>
-        <option value="3" selected>3–10 m: rètol de façana, lona a peu de carrer</option><option value="10">10–30 m: lona gran, tanca</option><option value="30">Més de 30 m: tanca de carretera</option></select></div>
-    </div><div id="dres" style="margin-top:16px"></div></div>`;
-  const calc=()=>{
-    st.w=+$('#dw',b).value;st.h=+$('#dh',b).value;st.px=+$('#dpx',b).value;st.py=+$('#dpy',b).value;st.dist=$('#dd',b).value;
-    const need=NEED[st.dist];
-    if(!(st.w>0&&st.h>0&&st.px>0&&st.py>0)){$('#dres',b).innerHTML='<div class="empty">Omple les quatre mides per veure el resultat.</div>';return}
-    const dx=st.px/(st.w/2.54),dy=st.py/(st.h/2.54),eff=Math.min(dx,dy);
-    const ok=eff>=need,mid=eff>=need*.7;
-    const arI=st.px/st.py,arP=st.w/st.h,arDiff=Math.abs(arI-arP)/arP;
-    const maxW=st.px/need*2.54,maxH=st.py/need*2.54;
-    $('#dres',b).innerHTML=`<div class="card" style="border-color:${ok?'rgba(46,204,113,.5)':mid?'rgba(255,176,32,.5)':'rgba(255,0,0,.5)'}">
-      <div class="row" style="justify-content:space-between;align-items:center"><div><div class="muted" style="font-size:12px">Resolució efectiva</div><div style="font-size:30px;font-weight:800">${Math.round(eff)} ppp</div></div>
-      <span class="pill ${ok?'g':mid?'y':'r'}" style="font-size:13px;padding:5px 12px">${ok?'Apte per imprimir':mid?'Justa: es pot notar de prop':'Insuficient'}</span></div>
-      <p style="margin:10px 0 0">Per a aquesta distància recomanem almenys <b>${need} ppp</b>. Amb aquesta imatge, la mida màxima recomanada és <b>${Math.floor(maxW)} × ${Math.floor(maxH)} cm</b>.</p>
-      ${arDiff>.02?`<p style="margin:8px 0 0;color:var(--yel)">La proporció de la imatge (${arI.toFixed(2)}) no coincideix amb la de la peça (${arP.toFixed(2)}): caldrà retallar o deixar marges.</p>`:''}
-      ${Math.abs(dx-dy)>1&&arDiff<=.02?'':''}</div>
-      <p class="muted" style="font-size:12.5px;margin-top:10px">Recorda: envia l'arxiu en RGB (sRGB). El RIP de les Roland fa la conversió de color.</p>`;
-  };
-  $$('input,select',b).forEach(x=>{if(x.type!=='file')x.oninput=calc});
-  const load=f=>{if(!f||!f.type.startsWith('image/'))return toast('Aquest arxiu no és una imatge');const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{$('#dpx',b).value=im.naturalWidth;$('#dpy',b).value=im.naturalHeight;$('#fname',b).textContent=`${f.name} · ${im.naturalWidth} × ${im.naturalHeight} px`;URL.revokeObjectURL(u);calc()};im.onerror=()=>toast('No s\'ha pogut llegir la imatge');im.src=u};
-  $('#file',b).onchange=e=>load(e.target.files[0]);
-  const d=$('#drop',b);d.ondragover=e=>{e.preventDefault();d.style.borderColor='var(--red)'};d.ondragleave=()=>d.style.borderColor='';d.ondrop=e=>{e.preventDefault();d.style.borderColor='';load(e.dataTransfer.files[0])};
+  const fB=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1).replace('.',',')+' MB':(n/1073741824).toFixed(2).replace('.',',')+' GB';
+  const fC=x=>x>=100?Math.round(x).toLocaleString('ca-ES'):x.toFixed(1).replace('.',',');
+  const cmAt=(px,ppp)=>px/ppp*2.54;
+  b.innerHTML=`<div class="pad dchk"><h2 class="h">Comprovador d'arxius</h2><p class="sub">Puja un arxiu per veure'n les dades, la mida en cm i si té prou qualitat per imprimir-lo.</p>
+    <label id="drop" class="dcdrop" tabindex="0">${ICONS.upload}<span><b>Tria o deixa anar un arxiu</b><small>JPG, PNG, WebP, TIFF, GIF, PDF, AI, EPS o SVG. L'arxiu no surt del teu dispositiu.</small></span><input type="file" id="file" accept="image/*,.tif,.tiff,.pdf,.ai,.eps,.svg" hidden></label>
+    <div id="dinfo"></div>
+    <section class="dcsec"><h3>Comprovació d'impressió</h3>
+      <div class="dcform">
+        <div class="fld"><label for="dw">Ample final (cm)</label><input id="dw" class="inp" type="number" min="1" step="any" value="${st.w}"></div>
+        <button class="wbtn dclock on" id="dlock" aria-pressed="true" aria-label="Mantén la proporció" title="Mantén la proporció"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+        <div class="fld"><label for="dh">Alt final (cm)</label><input id="dh" class="inp" type="number" min="1" step="any" value="${st.h}"></div>
+        <div class="fld dcpx"><label for="dpx">Ample (px)</label><input id="dpx" class="inp" type="number" min="1" value="${st.px}"></div>
+        <div class="fld dcpx"><label for="dpy">Alt (px)</label><input id="dpy" class="inp" type="number" min="1" value="${st.py}"></div>
+        <div class="fld dcdist"><label for="dd">Distància de visió</label><select id="dd" class="inp">
+          <option value="0.5">A tocar (menys d'1 m): adhesius, punt de venda</option><option value="1">1–3 m: aparadors, vinil interior</option>
+          <option value="3" selected>3–10 m: rètol de façana, lona a peu de carrer</option><option value="10">10–30 m: lona gran, tanca</option><option value="30">Més de 30 m: tanca de carretera</option></select></div>
+      </div><div id="dres"></div></section></div>`;
+  const I_=id=>$('#'+id,b);
+  const ratio=()=>{const i=st.info;return i&&i.kind!=='raster'&&i.ratio?i.ratio:st.px/st.py};
+  const tile=(k,v,sub,cls='')=>`<div class="dct ${cls}"><span>${k}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+  function drawInfo(){const i=st.info,el=I_('dinfo');if(!i){el.innerHTML='';$('.dchk',b).classList.remove('dhas');return}$('.dchk',b).classList.add('dhas');
+    const T=[],R=[];T.push(tile('Format',esc(i.fmt),i.compr?esc(i.compr):i.pages?i.pages+(i.pages===1?' pàgina':' pàgines'):''),tile('Pes',fB(i.size)));
+    if(i.kind==='raster'){
+      T.push(tile('Píxels',`${i.w.toLocaleString('ca-ES')} × ${i.h.toLocaleString('ca-ES')}`,(i.w*i.h/1e6).toFixed(1).replace('.',',')+' megapíxels'));
+      T.push(i.dpi?tile('Resolució',Math.round(i.dpi[0])+(Math.abs(i.dpi[0]-i.dpi[1])>1?' × '+Math.round(i.dpi[1]):'')+' ppp','punts per polzada desats a l\'arxiu'):tile('Resolució','No indicada','l\'arxiu no porta ppp','dwarn'));
+      if(i.dpi)T.push(tile('Mida a '+Math.round(i.dpi[0])+' ppp',`${fC(cmAt(i.w,i.dpi[0]))} × ${fC(cmAt(i.h,i.dpi[1]))} cm`,'mida real de l\'arxiu','dkey'));
+      T.push(tile('Color',esc(i.color),esc(i.depth||''),i.color==='CMYK'?'dwarn':''));
+      T.push(tile('Perfil de color',i.icc?esc(i.icc.name||i.icc.cs||'Incrustat'):'Cap','',i.icc?'':'dmut'));
+      T.push(tile('Transparència',st.alpha==null?(i.alphaCh?'Canal alfa':'No'):st.alpha?'Sí':(i.alphaCh?'Canal alfa buit':'No')));
+      if(i.quality)T.push(tile('Qualitat JPEG','≈ '+i.quality+' %',i.quality>=85?'compressió lleugera':i.quality>=70?'compressió mitjana':'compressió forta',i.quality<70?'dwarn':''));
+      R.push(...[300,150,100,72].map(p=>`<tr${i.dpi&&Math.abs(i.dpi[0]-p)<1?' class="on"':''}><td>${p} ppp</td><td class="num">${fC(cmAt(i.w,p))} × ${fC(cmAt(i.h,p))} cm</td></tr>`));
+      Object.entries({'0.5':'A tocar','1':'1–3 m','3':'3–10 m','10':'10–30 m','30':'+30 m'}).forEach(([k,l])=>R.push(`<tr class="dd"><td>Màxim per a ${l}</td><td class="num">${fC(cmAt(i.w,NEED[k]))} × ${fC(cmAt(i.h,NEED[k]))} cm</td></tr>`));
+    }else{
+      if(i.cm)T.push(tile('Mida del document',`${fC(i.cm[0])} × ${fC(i.cm[1])} cm`,i.kind==='pdf'?'mida de la primera pàgina':'mida del dibuix','dkey'));
+      if(i.kind==='pdf'){T.push(tile('Contingut',i.imgs.length?(i.vec>5||i.txt?'Vectors i imatges':'Imatges'):'Vectorial',(i.imgs.length?i.imgs.length+(i.imgs.length===1?' imatge':' imatges'):'sense imatges')+(i.txt?' · amb text':'')));
+        if(i.minPpp)T.push(tile('Imatge més fluixa',Math.round(i.minPpp)+' ppp','a la mida del document',i.minPpp<100?'dwarn':''))}
+      else T.push(tile('Contingut','Vectorial',i.images?i.images+' imatges incrustades':'es pot ampliar sense perdre qualitat'));
+      if(i.creator)T.push(tile('Creat amb',esc(i.creator)));
+    }
+    el.innerHTML=`<section class="dcsec dcfile"><div class="dcprev${st.prev?'':' none'}">${st.prev?`<img src="${st.prev}" alt="Previsualització de ${esc(i.name)}">`:`${ICONS.dpi}<small>Sense previsualització</small>`}</div>
+      <div class="dcdata"><div class="dcname"><b title="${esc(i.name)}">${esc(i.name)}</b><button class="lnk" id="dchg">Canvia l'arxiu</button></div><div class="dctiles">${T.join('')}</div></div></section>
+      ${R.length?`<section class="dcsec"><h3>Mides en cm segons la resolució</h3><table class="tbl dctab"><tbody>${R.join('')}</tbody></table></section>`:''}`;
+    I_('dchg').onclick=()=>I_('file').click();
+  }
+  function calc(){
+    st.w=+I_('dw').value;st.h=+I_('dh').value;st.px=+I_('dpx').value;st.py=+I_('dpy').value;st.dist=I_('dd').value;
+    const i=st.info,need=NEED[st.dist],res=I_('dres'),warn=[];
+    $('.dchk',b).classList.toggle('dvec',!!i&&i.kind!=='raster');
+    if(!(st.w>0&&st.h>0)){res.innerHTML='<div class="empty">Indica l\'ample i l\'alt final per veure el resultat.</div>';return}
+    let eff=null,note='';
+    if(!i||i.kind==='raster'){if(!(st.px>0&&st.py>0)){res.innerHTML='<div class="empty">Indica els píxels de la imatge o puja-la.</div>';return}
+      eff=Math.min(st.px/(st.w/2.54),st.py/(st.h/2.54))}
+    else if(i.kind==='pdf'&&i.minPpp){eff=i.minPpp*Math.min(i.cm[0]/st.w,i.cm[1]/st.h);note=' (de la imatge més fluixa del PDF)'}
+    let lvl;
+    if(eff==null)lvl=3;else lvl=eff>=need*1.5?3:eff>=need?2:eff>=need*.7?1:0;
+    if(i&&i.quality&&i.quality<50&&lvl>0){lvl--;warn.push('La compressió JPEG és molt forta (≈ '+i.quality+' %): es poden veure quadrets i soroll en ampliar-la.')}
+    else if(i&&i.quality&&i.quality<70)warn.push('La compressió JPEG és forta (≈ '+i.quality+' %): demana l\'original si és possible.');
+    if(i&&i.color==='CMYK')warn.push('L\'arxiu és en CMYK. Recomanem RGB (sRGB): el RIP de les Roland fa la conversió de color i n\'aprofita millor la gamma.');
+    if(i&&i.kind==='raster'&&!i.icc&&i.color!=='Escala de grisos')warn.push('No porta perfil de color incrustat: s\'interpretarà com a sRGB.');
+    if(i&&i.color&&/indexat/.test(i.color))warn.push('Té una paleta limitada de colors: els degradats poden sortir amb bandes.');
+    if(i&&i.kind==='raster'&&!i.dpi)warn.push('L\'arxiu no indica resolució: la mida que mostren altres programes pot variar. Aquí es calcula a la mida final que indiquis.');
+    if(i&&i.kind==='pdf'&&i.pages>1)warn.push('El PDF té '+i.pages+' pàgines: només s\'analitza la primera.');
+    if(i&&i.fmt==='SVG'&&i.texts)warn.push('L\'SVG conté textos: convertiu-los a corbes perquè no canviï la tipografia.');
+    if(i&&i.fmt==='EPS')warn.push('No es pot previsualitzar l\'EPS aquí; comprova que els textos estiguin convertits a corbes.');
+    const ar=ratio(),arP=st.w/st.h,arD=Math.abs(ar-arP)/arP;
+    if(arD>.02)warn.push(`La proporció de l'arxiu (${ar.toFixed(2).replace('.',',')}) no coincideix amb la de la peça (${arP.toFixed(2).replace('.',',')}): caldrà retallar o deixar marges.`);
+    const L=[['Insuficient','r','Es veurà pixelat a aquesta mida.'],['Justa','y','Es pot notar de prop.'],['Bona','g','Apta per imprimir.'],['Alta','g','Apta per imprimir amb marge.']][lvl];
+    const pct=eff==null?100:Math.max(4,Math.min(100,eff/(need*1.5)*100));
+    const max=(!i||i.kind==='raster')?`Amb aquest arxiu, la mida màxima recomanada a aquesta distància és <b>${fC(cmAt(st.px,need))} × ${fC(cmAt(st.py,need))} cm</b>.`:i.kind==='pdf'&&i.minPpp?`La imatge més fluixa aguanta fins a <b>${fC(i.cm[0]*i.minPpp/need)} × ${fC(i.cm[1]*i.minPpp/need)} cm</b> a aquesta distància.`:'És vectorial: es pot imprimir a qualsevol mida sense perdre qualitat.';
+    res.innerHTML=`<div class="card dcres l${lvl}"><div class="dcrh"><div><span class="muted">Qualitat d'impressió</span><b>${L[0]}</b></div>
+      <div class="dcppp"><span class="muted">Resolució efectiva${note}</span><b>${eff==null?'Vectorial':Math.round(eff)+' ppp'}</b></div></div>
+      <div class="dcbar" role="meter" aria-label="Resolució respecte al recomanat" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i><em style="left:${100/1.5}%"></em></div>
+      <p class="dcleg"><span>${L[2]}</span><span>Recomanat: ${need} ppp</span></p><p style="margin:10px 0 0">${max}</p></div>
+      ${warn.length?`<ul class="dcwarn">${warn.map(w=>`<li>${w}</li>`).join('')}</ul>`:''}`;
+  }
+  const keep=src=>{if(!st.lock)return;const r=ratio();if(!(r>0))return;if(src==='w')I_('dh').value=+(+I_('dw').value/r).toFixed(1);else I_('dw').value=+(+I_('dh').value*r).toFixed(1)};
+  I_('dw').oninput=()=>{keep('w');calc()};I_('dh').oninput=()=>{keep('h');calc()};
+  I_('dpx').oninput=I_('dpy').oninput=()=>{keep('w');calc()};I_('dd').onchange=calc;
+  I_('dlock').onclick=()=>{st.lock=!st.lock;I_('dlock').classList.toggle('on',st.lock);I_('dlock').setAttribute('aria-pressed',st.lock);if(st.lock){keep('w');calc()}};
+  async function load(f){if(!f)return;
+    I_('dinfo').innerHTML='<div class="empty">Llegint l\'arxiu…</div>';
+    let i=null;try{i=await IMGINFO.read(f)}catch(e){console.warn(e)}
+    if(!i){I_('dinfo').innerHTML='';drawInfo();return toast('No es pot llegir aquest tipus d\'arxiu')}
+    if(st.prev)URL.revokeObjectURL(st.prev);st.prev=null;st.alpha=null;
+    try{let o=null;if(i.kind==='pdf')o=await pdfToWebp(f,900);
+      else if(i.fmt==='SVG'){const t=await f.text();o=await rasterToWebp(new Blob([t],{type:'image/svg+xml'}),900,svgDims(t))}
+      else if(i.kind==='raster'&&i.fmt!=='TIFF'){const u=URL.createObjectURL(f);const im=await new Promise((ok,ko)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=ko;x.src=u});
+        if(!i.w){i.w=im.naturalWidth;i.h=im.naturalHeight}
+        const s=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+        const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+        if(i.alphaCh||i.fmt==='GIF'){try{const D=x.getImageData(0,0,c.width,c.height).data;let a=false;for(let k=3;k<D.length;k+=4)if(D[k]<250){a=true;break}st.alpha=a}catch(e){}}
+        o=await canvasOut(c)}
+      if(o)st.prev=URL.createObjectURL(o.blob)}catch(e){}
+    st.info=i;
+    if(i.kind==='raster'){I_('dpx').value=i.w;I_('dpy').value=i.h;
+      if(i.dpi&&i.dpi[0]>=20){I_('dw').value=+cmAt(i.w,i.dpi[0]).toFixed(1);I_('dh').value=+cmAt(i.h,i.dpi[1]).toFixed(1)}else{keep('w')}}
+    else if(i.cm){I_('dw').value=+i.cm[0].toFixed(1);I_('dh').value=+i.cm[1].toFixed(1)}
+    drawInfo();calc()}
+  I_('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+  const d=I_('drop');d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();I_('file').click()}};
+  b.ondragover=e=>{e.preventDefault();d.classList.add('over')};b.ondragleave=e=>{if(!b.contains(e.relatedTarget))d.classList.remove('over')};b.ondrop=e=>{e.preventDefault();d.classList.remove('over');load(e.dataTransfer.files[0])};
   calc();
 }};
 
@@ -2618,6 +2811,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.16',d:'2026-12-19',c:['Comprovador d\'arxius renovat: en pujar un arxiu mostra format, pes, píxels, resolució (ppp), mida en cm, color, perfil, transparència i qualitat JPEG.','Taula de mides en cm segons la resolució i mida màxima per a cada distància de visió.','Admet també TIFF, PDF, AI, EPS i SVG; als PDF calcula la resolució de la imatge més fluixa.','Indicador de qualitat d\'impressió amb avisos (CMYK, compressió forta, proporció, sense perfil).']},
   {v:'2.15',d:'2026-12-19',c:['Al mòbil, el botó enrere minimitza l\'aplicació en lloc de tancar-la; les aplicacions es tanquen des del botó quadrat de recents.','Recents mostra una miniatura de cada aplicació oberta o minimitzada; llisca-la cap amunt per tancar-la.','L\'inici del mòbil és personalitzable: mantén premuda una icona i arrossega-la per moure-la, treure-la o posar-la en una carpeta o a la barra inferior.','Des del calaix d\'aplicacions es poden portar aplicacions a l\'inici.','Els menús de pulsació llarga tenen icones a cada acció.']},
   {v:'2.14',d:'2026-12-19',c:['Al mòbil, l\'escriptori té l\'estil de Nova Launcher: barra d\'estat, rellotge gran, cercador, quadrícula d\'icones amb carpetes, barra inferior i calaix d\'aplicacions.','Barra de navegació amb enrere, inici i aplicacions recents.','Pulsació llarga sobre una icona per posar-la a la barra inferior o moure-la de carpeta.']},
   {v:'2.13',d:'2026-12-18',c:['Nova pàgina perquè el client revisi el disseny: el veu en gran (fons transparent, clar o fosc), pot provar estils de color i canviar colors de la carta, i marca zones amb un requadre blau per afegir notes de canvis.','El client sempre rep imatges WebP; el vector original no surt mai del servidor.','A l\'oficina es veu la resposta amb les zones i les notes, i es pot descarregar o desar l\'SVG amb els colors triats.']},
