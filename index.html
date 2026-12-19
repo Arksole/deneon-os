@@ -449,6 +449,11 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .nlist{border-right:0;border-bottom:1px solid var(--line)}
   .hide-m{display:none}
 }
+.axlist{display:flex;flex-direction:column;gap:8px}
+.axo{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);color:var(--tx);cursor:pointer}
+.axo:hover,.axo:focus-visible{border-color:var(--red);background:rgba(255,0,0,.05)}
+.axo>span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}.axo>span:first-child .muted{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.axm{display:flex;align-items:center;gap:10px;flex-shrink:0}.axm svg{width:18px;height:18px;color:var(--tx2)}
 /* Comprovador d'arxius */
 .dchk{container-type:inline-size}
 .dcdrop{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--line2);border-radius:12px;cursor:pointer;color:var(--tx2);transition:border-color .15s,background .15s}
@@ -1401,7 +1406,7 @@ function lightbox(list,i,opts={}){
     const q=s=>el.querySelector(s);
     q('[data-lc]').onclick=close;
     if(q('[data-lp]')){q('[data-lp]').onclick=()=>{i=(i-1+list.length)%list.length;show()};q('[data-ln]').onclick=()=>{i=(i+1)%list.length;show()}}
-    if(q('[data-lo]'))q('[data-lo]').onclick=()=>{close();openOrder(m.order,'fitxers')};
+    if(q('[data-lo]'))q('[data-lo]').onclick=()=>{close();openOrder(m.order,'fitxers',m.kind)};
     q('[data-ld]').onclick=async()=>{if(window.claude&&window.claude.use){try{const bl=await FILES.blob(m);if(bl&&await claudeSave(m.name,bl))return}catch(e){}}const u=await FILES.url(m);if(!u)return toast('No s\'ha pogut obrir');const a=document.createElement('a');a.href=u;a.download=m.name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()};
     if(q('[data-lx]'))q('[data-lx]').onclick=()=>{const a=q('.lba');a.innerHTML=`<span style="align-self:center">Eliminar aquest fitxer?</span><button class="btn sm pri" data-y>Elimina</button><button class="btn sm" data-n>Cancel·la</button>`;
       a.querySelector('[data-n]').onclick=show;a.querySelector('[data-y]').onclick=async()=>{await delFile(m);list.splice(i,1);if(!list.length)return close();i=Math.min(i,list.length-1);show()}};
@@ -1449,11 +1454,11 @@ async function showDesignAnswer(sh){
   draw();
 }
 
-let ORD_CUR=null,ORD_TAB=null;
-function openOrder(id,tab){ORD_CUR=id;ORD_TAB=tab||null;const w=[...WINS.values()].find(x=>x.app==='order');if(w){w.rerender();focusWin(w);return w}return openApp('order')}
+let ORD_CUR=null,ORD_TAB=null,ORD_FK=null;
+function openOrder(id,tab,fk){ORD_CUR=id;ORD_TAB=tab||null;ORD_FK=fk||null;const w=[...WINS.values()].find(x=>x.app==='order');if(w){w.rerender();focusWin(w);return w}return openApp('order')}
 APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,win){
-  let tab=ORD_TAB||'feina',wmode='h',fkind='disseny',pick=null,shareOut=null;ORD_TAB=null;
-  win.rerender=()=>{if(ORD_TAB)tab=ORD_TAB;ORD_TAB=null;pick=null;shareOut=null;draw()};
+  let tab=ORD_TAB||'feina',wmode='h',fkind=ORD_FK||'disseny',pick=null,shareOut=null;ORD_TAB=null;ORD_FK=null;
+  win.rerender=()=>{if(ORD_TAB)tab=ORD_TAB;ORD_TAB=null;if(ORD_FK)fkind=ORD_FK;ORD_FK=null;pick=null;shareOut=null;draw()};
   function draw(){
     const o=orders().find(x=>x.id===ORD_CUR);
     if(!o){b.innerHTML='<div class="pad"><div class="empty"><b>Aquesta comanda ja no existeix</b>Potser l\'han eliminada.</div></div>';return}
@@ -1617,23 +1622,39 @@ APPS.agenda={title:'Agenda',icon:'cal',desc:'Instal·lacions i visites programad
 
 /* ---- Arxiu de feines ---- */
 APPS.arxiu={title:'Arxiu de feines',icon:'cam',desc:'Fotos i dissenys de totes les comandes',w:960,h:640,minH:520,render(b){
-  let k='instal',s='';
+  let k='instal',s='',up=false,us='';
+  const KFOR={instal:'instal',facana:'facana',disseny:'disseny',tot:'instal'};
+  const go=id=>{up=false;us='';openOrder(id,'fitxers',KFOR[k]);draw()};
+  function drawPick(){
+    const O=orders().filter(o=>(o.client+' '+o.desc).toLowerCase().includes(us.toLowerCase())).sort((a,b)=>(a.col===4)-(b.col===4)||(b.created||0)-(a.created||0));
+    b.innerHTML=`<div class="pad"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><div><h2 class="h" style="margin:0">On vols pujar les fotos?</h2><p class="sub" style="margin:4px 0 0">Tria la comanda: s'obrirà a la pestanya Fitxers, a punt per pujar <b>${esc(KINDS[KFOR[k]].toLowerCase())}</b>.</p></div><button class="btn" id="axback">${ICONS.close} Cancel·la</button></div>
+      <div class="fld" style="margin-bottom:12px"><label for="axus">Cerca la comanda</label><input id="axus" class="inp" type="search" value="${esc(us)}" placeholder="Client o feina"></div>
+      ${O.length?`<div class="axlist">${O.map(o=>{const n=fmeta().filter(f=>f.order===o.id).length;return `<button class="axo" data-go="${o.id}"><span><b>${esc(o.client)}</b><span class="muted">${esc(o.desc||'')}</span></span><span class="axm"><span class="pill${o.col===4?'':' g'}">${COLS[o.col]||''}</span>${n?`<small class="muted">${n} ${n===1?'fitxer':'fitxers'}</small>`:''}${ICONS.upload}</span></button>`}).join('')}</div>`
+      :`<div class="empty"><b>${us?'Cap comanda coincideix':'Encara no hi ha comandes'}</b>${us?'Prova amb un altre nom.':'Crea una comanda a Comandes per poder-hi pujar fotos.'}</div>`}</div>`;
+    $('#axback',b).onclick=()=>{up=false;us='';draw()};
+    const si=$('#axus',b);si.oninput=()=>{us=si.value;const p=si.selectionStart;drawPick();const n=$('#axus',b);n.focus();n.setSelectionRange(p,p)};
+    si.onkeydown=e=>{if(e.key==='Enter'){const f=$('[data-go]',b);if(f)f.click()}};
+    $$('[data-go]',b).forEach(x=>x.onclick=()=>go(x.dataset.go));
+    if(!matchMedia('(pointer:coarse)').matches)si.focus();
+  }
   function draw(){
+    if(up)return drawPick();
     const O=new Map(orders().map(o=>[o.id,o]));
     const L=fmeta().filter(m=>(k==='tot'||m.kind===k)&&O.has(m.order)&&(O.get(m.order).client+' '+O.get(m.order).desc+' '+m.name).toLowerCase().includes(s.toLowerCase())).sort((a,b)=>b.d-a.d);
-    b.innerHTML=`<div class="pad"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:14px">
+    const upBtn=`<button class="btn pri" data-up>${ICONS.upload} Puja fotos</button>`;
+    b.innerHTML=`<div class="pad"><div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:10px">
       <div class="seg" role="group" aria-label="Què es mostra">${[['instal','Feines acabades'],['facana','Façanes'],['disseny','Dissenys'],['tot','Tot']].map(([v,n])=>`<button type="button" data-k="${v}" aria-pressed="${k===v}">${n}</button>`).join('')}</div>
-      <div class="fld" style="min-width:200px;flex:0 1 260px;margin:0"><label for="axs">Cerca</label><input id="axs" class="inp" type="search" value="${esc(s)}" placeholder="Client o feina"></div></div>
+      <div class="row" style="gap:10px;align-items:flex-end;flex:0 1 380px;flex-wrap:nowrap"><div class="fld" style="min-width:0;flex:1;margin:0"><label for="axs">Cerca</label><input id="axs" class="inp" type="search" value="${esc(s)}" placeholder="Client o feina"></div>${upBtn}</div></div>
       ${L.length?`<div class="fgrid big">${L.map(m=>thumbHTML(m).replace('<span class="fcap">'+esc(m.name)+'</span>',`<span class="fcap">${esc(O.get(m.order).client)}</span>`)).join('')}</div>`
-      :`<div class="empty"><b>${s?'Cap resultat':'Encara no hi ha fotos'}</b>${s?'Prova amb un altre nom.':'Les fotos que es pugin a cada comanda (pestanya Fitxers) apareixeran aquí. Són un bon arxiu per ensenyar feines a clients nous.'}</div>`}</div>`;
+      :`<div class="empty"><b>${s?'Cap resultat':'Encara no hi ha fotos'}</b>${s?'Prova amb un altre nom.':'Les fotos que es pugin a cada comanda apareixeran aquí. Són un bon arxiu per ensenyar feines a clients nous.'}${s?'':`<div style="margin-top:12px">${upBtn}</div>`}</div>`}</div>`;
     $$('[data-k]',b).forEach(x=>x.onclick=()=>{k=x.dataset.k;draw()});
+    $$('[data-up]',b).forEach(x=>x.onclick=()=>{up=true;us='';draw()});
     const si=$('#axs',b);si.oninput=()=>{s=si.value;const p=si.selectionStart;draw();const n=$('#axs',b);n.focus();n.setSelectionRange(p,p)};
     $$('.fth',b).forEach(t=>t.onclick=()=>lightbox(L,L.findIndex(m=>m.id===t.dataset.fid),{open:true}));
     fillThumbs(b);
   }
-  draw();['files','files:view','orders:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b))draw()}));
+  draw();['files','files:view','orders','orders:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b))draw()}));
 }};
-
 /* ---- Rendiment: pressupostat vs real ---- */
 APPS.rend={title:'Rendiment',icon:'chart',desc:'Benefici real per comanda i per tipus de feina',w:980,h:660,minH:540,render(b){
   let per='any';
@@ -2811,6 +2832,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.17',d:'2026-12-20',c:['L\'Arxiu de feines té un botó «Puja fotos»: tries la comanda i s\'obre directament a la pestanya Fitxers, amb el tipus de foto ja seleccionat.','«Obre la comanda» des del visor de fotos porta també a la pestanya Fitxers.']},
   {v:'2.16',d:'2026-12-19',c:['Comprovador d\'arxius renovat: en pujar un arxiu mostra format, pes, píxels, resolució (ppp), mida en cm, color, perfil, transparència i qualitat JPEG.','Taula de mides en cm segons la resolució i mida màxima per a cada distància de visió.','Admet també TIFF, PDF, AI, EPS i SVG; als PDF calcula la resolució de la imatge més fluixa.','Indicador de qualitat d\'impressió amb avisos (CMYK, compressió forta, proporció, sense perfil).']},
   {v:'2.15',d:'2026-12-19',c:['Al mòbil, el botó enrere minimitza l\'aplicació en lloc de tancar-la; les aplicacions es tanquen des del botó quadrat de recents.','Recents mostra una miniatura de cada aplicació oberta o minimitzada; llisca-la cap amunt per tancar-la.','L\'inici del mòbil és personalitzable: mantén premuda una icona i arrossega-la per moure-la, treure-la o posar-la en una carpeta o a la barra inferior.','Des del calaix d\'aplicacions es poden portar aplicacions a l\'inici.','Els menús de pulsació llarga tenen icones a cada acció.']},
   {v:'2.14',d:'2026-12-19',c:['Al mòbil, l\'escriptori té l\'estil de Nova Launcher: barra d\'estat, rellotge gran, cercador, quadrícula d\'icones amb carpetes, barra inferior i calaix d\'aplicacions.','Barra de navegació amb enrere, inici i aplicacions recents.','Pulsació llarga sobre una icona per posar-la a la barra inferior o moure-la de carpeta.']},
