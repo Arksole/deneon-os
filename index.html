@@ -450,7 +450,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .hide-m{display:none}
 }
 /* ---- Mòbil: estil Nova Launcher ---- */
-#nova,#nStatus,#nNav,#nDrawer,#nFolder,#nRecents{display:none}
+#nova,#nStatus,#nNav,#nDrawer,#nFolder,#nRecents,#nDropX{display:none}
 @media (max-width:760px){
   :root{--tb:48px;--sb:30px}
   #taskbar,#startMenu,#icons,#wallLogo,#wallTag,#dhint{display:none!important}
@@ -472,6 +472,25 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .ngst{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.ngst button{border:0;border-radius:14px;padding:6px 11px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:12.5px;text-shadow:none}.ngst b{font-variant-numeric:tabular-nums}.ngst button.alert{background:rgba(255,60,60,.35)}
   .nsearch{display:flex;align-items:center;gap:10px;width:100%;height:48px;margin:16px 0 14px;padding:0 18px;border:0;border-radius:24px;background:rgba(255,255,255,.92);color:#555;font-size:14.5px;box-shadow:0 4px 14px rgba(0,0,0,.3)}.nsearch svg{width:18px;height:18px}
   .ngrid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:10px;align-content:start}
+  .ngrid.nhome{row-gap:0}
+  .ncell{display:flex;justify-content:center;align-items:flex-start;min-width:0;border-radius:18px;transition:background .12s}
+  body.ndragging .nhome .ncell{outline:1px dashed rgba(255,255,255,.16);outline-offset:-5px}
+  .ncell.nover{background:rgba(255,255,255,.2)}
+  .nic.nsrc,.nsrcc .nic{opacity:.22}
+  .nic.nlift .nsq,.nic.nlift .nfo{transform:scale(1.12)}
+  #nGhost{position:fixed;left:0;top:0;z-index:9800;pointer-events:none;opacity:.95;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  #nDropX{position:fixed;left:0;right:0;top:var(--sb);height:70px;z-index:9750;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:700;font-size:14px;background:rgba(20,20,26,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.12);transition:color .12s,background .12s}
+  #nDropX.on{display:flex}#nDropX svg{width:22px;height:22px}#nDropX.nover{color:#fff;background:rgba(200,40,40,.9)}
+  .nhint{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--mut);font-size:12px;margin:10px 4px 0;text-align:center}.nhint svg{width:15px;height:15px;flex-shrink:0}
+  .ndhint{margin:0 0 4px}
+  .nreset{display:inline-flex;align-items:center;gap:7px}.nreset svg{width:15px;height:15px}
+  .nmi{display:flex;align-items:center;gap:12px}.nmic{display:grid;place-items:center;width:22px;height:22px;flex-shrink:0}.nmic svg{width:19px;height:19px}
+  .nmsep{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px 12px 4px;border-top:1px solid var(--line);margin-top:4px}
+  .nmfold{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 6px}
+  .nmf{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:rgba(var(--c),.16);color:var(--tx);border-radius:14px;padding:6px 10px;font-size:13px}.nmf .nmic{width:16px;height:16px}.nmf svg{width:16px;height:16px;color:rgb(var(--c))}
+  #nMenu .nhint{border-top:1px solid var(--line);margin:4px 0 0;padding:8px 6px 4px}
+  .nmh .nsq{width:34px;height:34px;border-radius:30%;box-shadow:none}.nmh .nsq svg{width:18px;height:18px}
+  .win .tbar .wbtn[data-a=min],.win .tbar .wbtn.close{display:none}
   .nic{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#fff;padding:4px 0;min-width:0;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
   .nic:active .nsq,.nic:active .nfo{transform:scale(.92)}
   .nsq{width:56px;height:56px;border-radius:30%;display:grid;place-items:center;background:linear-gradient(150deg,rgba(var(--c),1),rgba(var(--c),.68));box-shadow:0 4px 12px rgba(0,0,0,.35);position:relative;color:#fff;transition:transform .12s}.nsq svg{width:27px;height:27px}
@@ -480,7 +499,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .nfo{width:56px;height:56px;border-radius:30%;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:transform .12s}
   .nfo i{background:rgba(var(--c),.95);border-radius:30%;display:grid;place-items:center}.nfo svg{width:12px;height:12px;color:#fff}
   #nDots{display:flex;justify-content:center;gap:6px;height:14px;align-items:center}#nDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}#nDots i.on{background:#fff}
-  #nDock{display:grid;grid-template-columns:repeat(5,1fr);margin:6px 10px 10px;padding:10px 4px;border-radius:26px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  #nDock{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;margin:6px 10px 10px;padding:10px 4px;border-radius:26px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
   #nDock .nlb{display:none}.ndr .nsq{background:rgba(255,255,255,.22);box-shadow:none}.ndr .nsq svg{width:22px;height:22px}
   #ver{right:14px;bottom:auto;top:12px;z-index:2;color:rgba(255,255,255,.55)}
   body.napp #ver{display:none}
@@ -498,10 +517,13 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   #nRecents{position:fixed;inset:var(--sb) 0 var(--tb) 0;z-index:9060;background:rgba(10,10,12,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);flex-direction:column;align-items:center;justify-content:center;gap:16px}
   #nRecents.on{display:flex}
   .nrl{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;padding:0 11vw;scrollbar-width:none}
-  .nrc{flex:0 0 78vw;scroll-snap-align:center;height:min(56vh,440px);display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--win);border:1px solid var(--line2)}
-  .nrt{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--bar)}.nrt svg{width:18px;height:18px;flex-shrink:0}.nrt b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .nrp{flex:1;border:0;background:radial-gradient(circle at 50% 40%,#25252e,#121216);display:grid;place-items:center}.nrp .nsq{width:84px;height:84px}.nrp .nsq svg{width:40px;height:40px}
-  .nrempty{color:#ccc}
+  .nrc{flex:0 0 72vw;scroll-snap-align:center;align-self:center;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--win);border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.5);touch-action:pan-x;transition:transform .18s,opacity .18s}
+  .nrt{display:flex;align-items:center;gap:9px;padding:6px 6px 6px 10px;background:var(--bar)}.nrt .nsq{width:28px;height:28px;border-radius:30%;box-shadow:none;flex-shrink:0}.nrt .nsq svg{width:16px;height:16px}.nrt .wbtn svg{width:18px;height:18px}.nrt b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nrp{position:relative;display:block;width:100%;flex:none;border:0;padding:0;overflow:hidden;background:var(--win);max-height:62vh}
+  .nthumb{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.nthumb>.win{display:flex!important;box-shadow:none;animation:none}
+  .nrempty{color:#ccc;display:flex;flex-direction:column;align-items:center;gap:12px}.nrempty svg{width:40px;height:40px;opacity:.6}
+  #nrAll{display:inline-flex;align-items:center;gap:8px}#nrAll svg{width:18px;height:18px}
+  #nRecents .nhint{color:#bbb;margin:0}
   #nMenu{position:fixed;z-index:9700;min-width:230px;max-width:calc(100vw - 16px);background:var(--win);border:1px solid var(--line2);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);padding:6px;animation:umin .14s ease-out}
   .nmh{display:flex;align-items:center;gap:10px;padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}.nmh svg{width:18px;height:18px}
   #userMenu{top:calc(var(--sb) + 6px);bottom:auto}
@@ -526,7 +548,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   <svg id="wallLogo" viewBox="0 0 1200 245"><use href="#logo"/></svg>
   <div id="wallTag">rètols i impressió digital</div>
   <div id="icons"></div>
-  <div id="nova"><div id="nPages"></div><div id="nDots" aria-hidden="true"></div><div id="nDock" role="toolbar" aria-label="Dock"></div></div>
+  <div id="nova"><div id="nPages"></div><div id="nDots" aria-hidden="true"></div><div id="nDock" role="toolbar" aria-label="Barra inferior"></div></div>
   <button id="ver" aria-haspopup="dialog" aria-expanded="false"></button>
   <aside id="widget" aria-label="Resum del dia">
     <div class="time" id="wTime">--:--</div>
@@ -559,8 +581,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
 <div id="nStatus"><span id="nsTime"></span><span class="nsr"><span class="nss" id="nsState" role="status"><i></i><span></span></span><button id="nsUser" aria-label="Opcions d'usuari" aria-haspopup="menu"></button></span></div>
 <nav id="nNav" aria-label="Navegació"><button id="nBack" aria-label="Enrere"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5v14L6 12z"/></svg></button><button id="nHome" aria-label="Inici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></button><button id="nRec" aria-label="Aplicacions recents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></nav>
-<div id="nDrawer" role="dialog" aria-label="Totes les aplicacions"><div class="ndh"><i class="ngrab"></i><div class="row" style="gap:8px;align-items:center"><input id="nQ" class="inp" type="search" placeholder="Cerca aplicacions" aria-label="Cerca aplicacions"><button class="wbtn" id="nDClose" aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="ngrid" id="nDGrid"></div><button class="lnk" id="nDReset">Restaura carpetes i dock</button></div>
+<div id="nDrawer" role="dialog" aria-label="Totes les aplicacions"><div class="ndh"><i class="ngrab"></i><div class="row" style="gap:8px;align-items:center"><input id="nQ" class="inp" type="search" placeholder="Cerca aplicacions" aria-label="Cerca aplicacions"><button class="wbtn" id="nDClose" aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></div></div><p class="nhint ndhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mantén premuda una icona per afegir-la a l'inici o a la barra inferior</p><div class="ngrid" id="nDGrid"></div><button class="lnk nreset" id="nDReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Restaura l'inici i la barra inferior</button></div>
 <div id="nFolder"></div>
+<div id="nDropX" aria-live="polite"></div>
 <div id="nRecents" role="dialog" aria-label="Aplicacions recents"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -2595,7 +2618,8 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
-  {v:'2.14',d:'2026-12-19',c:['Al mòbil, l\'escriptori té l\'estil de Nova Launcher: barra d\'estat, rellotge gran, cercador, quadrícula d\'icones amb carpetes, dock i calaix d\'aplicacions.','Barra de navegació amb enrere, inici i aplicacions recents.','Pulsació llarga sobre una icona per posar-la al dock o moure-la de carpeta.']},
+  {v:'2.15',d:'2026-12-19',c:['Al mòbil, el botó enrere minimitza l\'aplicació en lloc de tancar-la; les aplicacions es tanquen des del botó quadrat de recents.','Recents mostra una miniatura de cada aplicació oberta o minimitzada; llisca-la cap amunt per tancar-la.','L\'inici del mòbil és personalitzable: mantén premuda una icona i arrossega-la per moure-la, treure-la o posar-la en una carpeta o a la barra inferior.','Des del calaix d\'aplicacions es poden portar aplicacions a l\'inici.','Els menús de pulsació llarga tenen icones a cada acció.']},
+  {v:'2.14',d:'2026-12-19',c:['Al mòbil, l\'escriptori té l\'estil de Nova Launcher: barra d\'estat, rellotge gran, cercador, quadrícula d\'icones amb carpetes, barra inferior i calaix d\'aplicacions.','Barra de navegació amb enrere, inici i aplicacions recents.','Pulsació llarga sobre una icona per posar-la a la barra inferior o moure-la de carpeta.']},
   {v:'2.13',d:'2026-12-18',c:['Nova pàgina perquè el client revisi el disseny: el veu en gran (fons transparent, clar o fosc), pot provar estils de color i canviar colors de la carta, i marca zones amb un requadre blau per afegir notes de canvis.','El client sempre rep imatges WebP; el vector original no surt mai del servidor.','A l\'oficina es veu la resposta amb les zones i les notes, i es pot descarregar o desar l\'SVG amb els colors triats.']},
   {v:'2.12',d:'2026-12-18',c:['El temps fins a obrir o tancar mostra només dues unitats: dies i hores, o hores i minuts.','L\'administració pot editar l\'horari habitual de cada dia (amb un o més trams) a «Horari i contacte».','També pot afegir dies especials: festius o vacances tancats, o dies amb un horari diferent.']},
   {v:'2.11',d:'2026-12-18',c:['A la barra de sota, sota d\'Obert / Tancat, surt quant falta per tancar o per obrir, en dies, hores i minuts (p. ex. 1 D 12 H 45 M).']},
@@ -2676,30 +2700,73 @@ bus.on('orders',stats);bus.on('orders:view',stats);bus.on('orders',watchOrders);
 $('#wMsgBox').onclick=()=>openApp('auto');
 
 /* =================== Mòbil: llançador a l'estil Nova Launcher =================== */
-const NOVA={page:0,drawer:false,folder:null,recents:false,menu:null};
-const dockApps=()=>{const v=VIS(),s=store.get('dock',null);let d=(s||['quote','board','agenda','clients']).filter(a=>v.includes(a));
-  if(!s)for(const a of v){if(d.length>=4)break;if(!d.includes(a))d.push(a)}return d.slice(0,4)};
-function appTint(id){const f=FOLD_DEF.find(x=>x.apps.includes(id)),m=deskModel().folders.find(x=>x.apps.includes(id));const fc=(m||f||{}).fc;return fc||'120,120,135'}
-function nIcon(id,extra=''){const a=APPS[id],c=appTint(id);
-  return `<button class="nic" data-app="${id}" ${extra} aria-label="${esc(a.title)}"><span class="nsq" style="--c:${c}">${ICONS[a.icon]}${id==='auto'&&NOVA.msgs?`<i class="nbd">${NOVA.msgs}</i>`:''}</span><span class="nlb">${esc(LABELS[id]||a.title)}</span></button>`}
-function nFolderIcon(f,apps){return `<button class="nic" data-fold="${f.id}" aria-label="Carpeta ${esc(f.nom)}"><span class="nfo" style="--c:${f.fc}">${apps.slice(0,4).map(a=>`<i>${ICONS[APPS[a].icon]}</i>`).join('')}</span><span class="nlb">${esc(f.nom)}</span></button>`}
-function novaItems(){const m=deskModel(),v=new Set(VIS()),it=[];
-  m.folders.forEach(f=>{const A=f.apps.filter(a=>v.has(a));if(A.length>1)it.push({f,apps:A});else if(A.length===1)it.push({app:A[0]})});
-  m.loose.filter(a=>v.has(a)).forEach(a=>it.push({app:a}));return it}
-function novaRender(){
+const NOVA={page:0,drawer:false,folder:null,recents:false,press:null,drag:null,extra:0,g0:250,rowH:100,lpAt:0};
+const NCOLS=4;
+const NI={
+  open:I('<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  home:I('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>'),
+  homeOut:I('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 15h6"/>'),
+  bar:I('<rect x="3" y="15" width="18" height="6" rx="2"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>'),
+  barOut:I('<rect x="3" y="15" width="18" height="6" rx="2"/><path d="M12 11V3M8.5 6.5L12 3l3.5 3.5"/>'),
+  folder:I('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  folderOut:I('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16.5v-6M9.5 13L12 10.5l2.5 2.5"/>'),
+  move:I('<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'),
+  minimize:I('<path d="M5 19h14"/><path d="M12 4v10M8 10l4 4 4-4"/>'),
+  close:I('<path d="M6 6l12 12M18 6L6 18"/>'),
+  closeAll:I('<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/>'),
+  reset:I('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>'),
+  grid:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>'
+};
+const vib=()=>{if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}};
+
+/* ---- Model: inici (pàgines i cel·les) i barra inferior ---- */
+function dockSlots(){const v=VIS(),s=store.get('dock',null);const d=(Array.isArray(s)?s:['quote','board','agenda','clients']).slice(0,4);while(d.length<4)d.push(null);return d.map(a=>a&&APPS[a]&&v.includes(a)?a:null)}
+const dockApps=()=>dockSlots().filter(Boolean);
+function appTint(id){const f=FOLD_DEF.find(x=>x.apps.includes(id)),m=deskModel().folders.find(x=>x.apps.includes(id));return (m||f||{}).fc||'120,120,135'}
+function defHome(){const m=deskModel(),D=dockApps(),it=[];m.folders.forEach(f=>it.push('f:'+f.id));m.loose.forEach(a=>{if(!D.includes(a))it.push('a:'+a)});return {pages:[it.map((k,c)=>({k,c}))]}}
+function homeModel(){const h=store.get('nhome',null);return h&&Array.isArray(h.pages)?h:defHome()}
+function capFor(p){const H=($('#nPages')&&$('#nPages').clientHeight)||innerHeight-200;const rows=Math.max(1,Math.floor((p===0?H-NOVA.g0:H-16)/NOVA.rowH));return {rows,cap:rows*NCOLS}}
+function validK(k,v){if(!k)return false;if(k.startsWith('a:'))return v.has(k.slice(2))&&!!APPS[k.slice(2)];const f=deskModel().folders.find(x=>x.id===k.slice(2));return !!f&&f.apps.some(a=>v.has(a))}
+function layoutHome(H){const v=new Set(VIS()),pages=[],over=[],seen=new Set();
+  for(let p=0;p<Math.max(1,H.pages.length);p++){const arr=Array(capFor(p).cap).fill(null);
+    (H.pages[p]||[]).forEach(e=>{if(!e||seen.has(e.k)||!validK(e.k,v))return;seen.add(e.k);if(e.c>=0&&e.c<arr.length&&!arr[e.c])arr[e.c]=e.k;else over.push(e.k)});pages.push(arr)}
+  over.forEach(k=>placeFree(pages,k,0));
+  for(let p=pages.length-1;p>0;p--)if(pages[p].every(x=>!x))pages.splice(p,1);
+  return pages}
+function placeFree(L,k,from=NOVA.page){const order=[...L.keys()].sort((a,b)=>(a<from)-(b<from)||a-b);
+  for(const p of order){const i=L[p].indexOf(null);if(i>=0){L[p][i]=k;return p}}
+  const arr=Array(capFor(L.length).cap).fill(null);arr[0]=k;L.push(arr);return L.length-1}
+const toModel=L=>({pages:L.map(a=>a.map((k,c)=>k?{k,c}:null).filter(Boolean))});
+function onHome(k){return layoutHome(homeModel()).some(a=>a.includes(k))}
+function commit(L,D,M,msg){store.set('nhome',toModel(L));store.set('dock',D);if(M){store.set('desk',M);if(typeof placeIcons==='function')placeIcons()}
+  novaRender();if(NOVA.folder)openNFolder(NOVA.folder);if(NOVA.drawer)drawDrawer($('#nQ').value);if(msg)toast(msg)}
+
+/* ---- Pintat ---- */
+function nIcon(id,from,attrs=''){const a=APPS[id],c=appTint(id);
+  return `<button class="nic" data-k="a:${id}" data-from="${from}" ${attrs} aria-label="${esc(a.title)}"><span class="nsq" style="--c:${c}">${ICONS[a.icon]}${id==='auto'&&NOVA.msgs?`<i class="nbd">${NOVA.msgs}</i>`:''}</span><span class="nlb">${esc(LABELS[id]||a.title)}</span></button>`}
+function nFolderIcon(f,apps,attrs=''){return `<button class="nic" data-k="f:${f.id}" data-from="home" ${attrs} aria-label="Carpeta ${esc(f.nom)}"><span class="nfo" style="--c:${f.fc}">${apps.slice(0,4).map(a=>`<i>${ICONS[APPS[a].icon]}</i>`).join('')}</span><span class="nlb">${esc(f.nom)}</span></button>`}
+function cellHTML(k,attrs){if(!k)return '';if(k.startsWith('a:'))return nIcon(k.slice(2),'home',attrs);const f=deskModel().folders.find(x=>x.id===k.slice(2)),v=VIS();return nFolderIcon(f,f.apps.filter(a=>v.includes(a)),attrs)}
+function novaRender(again){
   const N=$('#nova');if(!N||!isMobile()||!ME)return;
   NOVA.msgs=outbox().filter(x=>!x.sent).length;
-  const it=novaItems(),H=$('#nPages').clientHeight||innerHeight-200,rowH=104,cols=4;
-  const first=Math.max(1,Math.floor((H-250)/rowH)),rest=Math.max(1,Math.floor((H-24)/rowH));
-  const pages=[];let i=0;pages.push(it.slice(0,first*cols));i=first*cols;while(i<it.length){pages.push(it.slice(i,i+rest*cols));i+=rest*cols}
-  const cell=x=>x.f?nFolderIcon(x.f,x.apps):nIcon(x.app);
-  $('#nPages').innerHTML=pages.map((P,k)=>`<section class="npage" aria-label="Pàgina ${k+1}">${k===0?`<div class="nglance"><div class="ngt" id="nTime"></div><div class="ngd" id="nDate"></div><div class="ngs" id="nState"></div>
+  const L=layoutHome(homeModel());if(NOVA.extra)L.push(Array(capFor(L.length).cap).fill(null));
+  NOVA.page=Math.min(NOVA.page,L.length-1);
+  const S=NOVA.drag&&NOVA.drag.src;
+  const D=dockSlots(),slot=i=>`<div class="ncell ndk${S&&S.from==='dock'&&S.d===i?' nsrcc':''}" data-d="${i}">${D[i]?nIcon(D[i],'dock',`data-d="${i}"`):''}</div>`;
+  $('#nDock').innerHTML=slot(0)+slot(1)+`<div class="ncell"><button class="nic ndr" id="nDrawerBtn" aria-label="Totes les aplicacions"><span class="nsq">${NI.grid}</span></button></div>`+slot(2)+slot(3);
+  $('#nPages').innerHTML=L.map((P,p)=>{const {rows}=capFor(p);return `<section class="npage" aria-label="Pàgina ${p+1}">${p===0?`<div class="nglance"><div class="ngt" id="nTime"></div><div class="ngd" id="nDate"></div><div class="ngs" id="nState"></div>
       <div class="ngst"><button data-app="board"><b id="nAct">0</b> actives</button><button data-app="board" id="nLateB"><b id="nLate">0</b> endarrerides</button><button data-app="auto" id="nMsgB"><b id="nMsg">0</b> per enviar</button></div></div>
-      <button class="nsearch" id="nSearch">${ICONS.search||''}<span>Cerca aplicacions</span></button>`:''}<div class="ngrid">${P.map(cell).join('')}</div></section>`).join('');
-  $('#nDots').innerHTML=pages.length>1?pages.map((_,k)=>`<i class="${k===NOVA.page?'on':''}"></i>`).join(''):'';
-  const D=dockApps();$('#nDock').innerHTML=D.slice(0,2).map(a=>nIcon(a)).join('')+`<button class="nic ndr" id="nDrawerBtn" aria-label="Totes les aplicacions"><span class="nsq">${'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>'}</span></button>`+D.slice(2).map(a=>nIcon(a)).join('');
+      <button class="nsearch" id="nSearch">${ICONS.search}<span>Cerca aplicacions</span></button>`:''}<div class="ngrid nhome" style="grid-template-rows:repeat(${rows},${NOVA.rowH}px)">${P.map((k,c)=>`<div class="ncell${S&&S.from==='home'&&S.p===p&&S.c===c?' nsrcc':''}" data-p="${p}" data-c="${c}">${cellHTML(k,`data-p="${p}" data-c="${c}"`)}</div>`).join('')}</div></section>`}).join('');
+  novaTick();
+  if(!again){const g=$('#nPages .npage .ngrid'),pg=$('#nPages');if(g){const top=g.getBoundingClientRect().top-pg.getBoundingClientRect().top+8;if(Math.abs(top-NOVA.g0)>4){NOVA.g0=top;return novaRender(true)}}}
+  $('#nDots').innerHTML=L.length>1?L.map((_,k)=>`<i class="${k===NOVA.page?'on':''}"></i>`).join(''):'';
+
   const pg=$('#nPages');pg.scrollLeft=NOVA.page*pg.clientWidth;
-  novaWire(N);novaTick();
+  $$('.ngst [data-app]',N).forEach(b=>b.onclick=()=>novaOpen(b.dataset.app));
+  $('#nSearch').onclick=()=>openDrawer(true);$('#nDrawerBtn').onclick=()=>openDrawer(false);
+  pg.onscroll=()=>{const k=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth));if(k!==NOVA.page&&!NOVA.drag){NOVA.page=k;$$('#nDots i').forEach((d,i)=>d.classList.toggle('on',i===k))}};
+  let y0=null,x0=0;pg.onpointerdown=e=>{y0=e.target.closest('.nic')?null:e.clientY;x0=e.clientX};pg.onpointerup=e=>{if(y0!=null&&!NOVA.drag&&y0-e.clientY>70&&Math.abs(e.clientX-x0)<60)openDrawer(false);y0=null};
+  novaTick();
 }
 function novaTick(){if(!$('#nova')||!isMobile())return;const d=new Date(),s=shopStatus(d),hm2=d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});
   const set=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v};
@@ -2712,81 +2779,158 @@ function novaTick(){if(!$('#nova')||!isMobile())return;const d=new Date(),s=shop
 }
 function novaOpen(id){novaClose();openApp(id)}
 function novaClose(){NOVA.drawer=false;NOVA.folder=null;NOVA.recents=false;$('#nDrawer').classList.remove('on');$('#nFolder').classList.remove('on');$('#nRecents').classList.remove('on');closeNMenu()}
-function longPress(el,fn){let t=null,sx=0,sy=0;
-  el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;t=setTimeout(()=>{t=null;el._lp=Date.now();if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}fn(e)},480)});
-  const cancel=()=>{if(t){clearTimeout(t);t=null}};
-  el.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)cancel()});el.addEventListener('pointerup',cancel);el.addEventListener('pointercancel',cancel);
-  el.addEventListener('contextmenu',e=>e.preventDefault())}
-function wireIcons(root){
-  $$('.nic[data-app]',root).forEach(b=>{b.onclick=()=>{if(Date.now()-(b._lp||0)<600)return;novaOpen(b.dataset.app)};longPress(b,()=>nMenu(b.dataset.app,b))});
-  $$('.nic[data-fold]',root).forEach(b=>{b.onclick=()=>{if(Date.now()-(b._lp||0)<600)return;openNFolder(b.dataset.fold)}});
-}
-function novaWire(N){
-  wireIcons(N);
-  $$('.ngst [data-app]',N).forEach(b=>b.onclick=()=>novaOpen(b.dataset.app));
-  const s=$('#nSearch');if(s)s.onclick=()=>openDrawer(true);
-  $('#nDrawerBtn').onclick=()=>openDrawer(false);
-  const pg=$('#nPages');pg.onscroll=()=>{const k=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth));if(k!==NOVA.page){NOVA.page=k;$$('#nDots i').forEach((d,i)=>d.classList.toggle('on',i===k))}};
-  // lliscar cap amunt obre el calaix d'aplicacions
-  let y0=null,x0=0;pg.onpointerdown=e=>{y0=e.clientY;x0=e.clientX};pg.onpointerup=e=>{if(y0!=null&&y0-e.clientY>70&&Math.abs(e.clientX-x0)<60)openDrawer(false);y0=null};
-}
-function openDrawer(focus){
-  closeNMenu();NOVA.drawer=true;const d=$('#nDrawer');d.classList.add('on');const q=$('#nQ');q.value='';drawDrawer('');
-  if(focus)setTimeout(()=>q.focus(),60);
-}
+
+/* ---- Calaix i carpetes ---- */
+function openDrawer(focus){closeNMenu();NOVA.drawer=true;$('#nDrawer').classList.add('on');const q=$('#nQ');q.value='';drawDrawer('');if(focus)setTimeout(()=>q.focus(),60)}
 function drawDrawer(f){
   const L=VIS().filter(id=>(APPS[id].title+' '+APPS[id].desc).toLowerCase().includes(f.toLowerCase())).sort((a,b)=>APPS[a].title.localeCompare(APPS[b].title,'ca'));
-  const g=$('#nDGrid');g.innerHTML=L.length?L.map(id=>nIcon(id)).join(''):'<p class="muted" style="grid-column:1/-1;text-align:center;padding:30px 0">Cap aplicació coincideix.</p>';wireIcons(g);
-}
-function openNFolder(fid){const m=deskModel(),f=m.folders.find(x=>x.id===fid);if(!f)return;const A=f.apps.filter(a=>VIS().includes(a));NOVA.folder=fid;
-  const el=$('#nFolder');el.innerHTML=`<div class="nfc" role="dialog" aria-label="Carpeta ${esc(f.nom)}" style="--c:${f.fc}"><b>${esc(f.nom)}</b><div class="ngrid">${A.map(a=>nIcon(a)).join('')}</div></div>`;
-  el.classList.add('on');wireIcons(el);el.onclick=e=>{if(e.target===el)novaClose()}}
-function closeNMenu(){const m=$('#nMenu');if(m)m.remove();NOVA.menu=null}
-function nMenu(id,anchor){closeNMenu();const m=deskModel(),inF=m.folders.find(f=>f.apps.includes(id)),D=store.get('dock',null)||dockApps(),inD=dockApps().includes(id);
-  const el=document.createElement('div');el.id='nMenu';el.setAttribute('role','menu');
-  el.innerHTML=`<div class="nmh">${ICONS[APPS[id].icon]}<b>${esc(APPS[id].title)}</b></div>
-    <button class="umi" data-m="open" role="menuitem">Obre</button>
-    <button class="umi" data-m="dock" role="menuitem">${inD?'Treu del dock':'Posa-la al dock'}</button>
-    ${m.folders.filter(f=>f!==inF).map(f=>`<button class="umi" data-m="f:${f.id}" role="menuitem">Mou a «${esc(f.nom)}»</button>`).join('')}
-    ${inF?`<button class="umi" data-m="loose" role="menuitem">Treu de «${esc(inF.nom)}»</button>`:''}`;
-  document.body.appendChild(el);NOVA.menu=id;
-  const r=anchor.getBoundingClientRect(),h=el.offsetHeight;el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.left+r.width/2-el.offsetWidth/2))+'px';el.style.top=(r.top-h-8>40?r.top-h-8:Math.min(innerHeight-h-60,r.bottom+8))+'px';
+  $('#nDGrid').innerHTML=L.length?L.map(id=>nIcon(id,'drawer')).join(''):'<p class="muted" style="grid-column:1/-1;text-align:center;padding:30px 0">Cap aplicació coincideix.</p>'}
+function openNFolder(fid){const f=deskModel().folders.find(x=>x.id===fid);if(!f)return novaClose();const A=f.apps.filter(a=>VIS().includes(a));NOVA.folder=fid;
+  const el=$('#nFolder');el.innerHTML=`<div class="nfc" role="dialog" aria-label="Carpeta ${esc(f.nom)}" style="--c:${f.fc}"><b>${esc(f.nom)}</b><div class="ngrid">${A.map(a=>nIcon(a,'folder',`data-fid="${fid}"`)).join('')}</div><p class="nhint">${NI.move}Mantén premuda una icona per moure-la</p></div>`;
+  el.classList.add('on');el.onclick=e=>{if(e.target===el)novaClose()}}
+
+/* ---- Menú de pulsació llarga (amb icones) ---- */
+function closeNMenu(){const m=$('#nMenu');if(m)m.remove()}
+function nMenu(src,anchor){closeNMenu();
+  const k=src.k,isApp=k.startsWith('a:'),id=k.slice(2),M=deskModel(),D=dockSlots(),inD=isApp&&D.includes(id),home=onHome(k);
+  const it=(m,ic,t,cls='')=>`<button class="umi nmi ${cls}" data-m="${m}" role="menuitem"><span class="nmic">${ic}</span><span>${t}</span></button>`;
+  let h='',title,head;
+  if(isApp){const inF=M.folders.find(f=>f.apps.includes(id));title=APPS[id].title;head=`<span class="nsq" style="--c:${appTint(id)}">${ICONS[APPS[id].icon]}</span>`;
+    h+=it('open',NI.open,'Obre');
+    if(src.from==='home')h+=it('unhome',NI.homeOut,'Treu de l\'inici');
+    else if(!home&&src.from!=='dock')h+=it('home',NI.home,'Afegeix a l\'inici');
+    h+=inD?it('undock',NI.barOut,'Treu de la barra inferior'):it('dock',NI.bar,'Posa a la barra inferior');
+    if(src.from==='folder'&&inF)h+=it('unfold',NI.folderOut,`Treu de «${esc(inF.nom)}»`);
+    const others=M.folders.filter(f=>f!==inF);
+    if(others.length)h+=`<div class="nmsep">Mou a la carpeta</div><div class="nmfold">${others.map(f=>`<button class="nmf" data-m="f:${f.id}" role="menuitem" style="--c:${f.fc}"><span class="nmic">${NI.folder}</span>${esc(f.nom)}</button>`).join('')}</div>`;
+  }else{const f=M.folders.find(x=>x.id===id);title=f.nom;head=`<span class="nsq" style="--c:${f.fc}">${NI.folder}</span>`;
+    h+=it('open',NI.folder,'Obre la carpeta')+it('unhome',NI.homeOut,'Treu de l\'inici');}
+  const el=document.createElement('div');el.id='nMenu';el.setAttribute('role','menu');el.setAttribute('aria-label',title);
+  el.innerHTML=`<div class="nmh">${head}<b>${esc(title)}</b></div>${h}<p class="nhint">${NI.move}${src.from==='drawer'?'Arrossega-la per posar-la a l\'inici':'Arrossega-la per moure-la'}</p>`;
+  document.body.appendChild(el);
+  const r=anchor.getBoundingClientRect(),hh=el.offsetHeight,top=r.top-hh-8;
+  el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.left+r.width/2-el.offsetWidth/2))+'px';
+  el.style.top=Math.max(34,top>34?top:Math.min(innerHeight-hh-56,r.bottom+8))+'px';
   setTimeout(()=>document.addEventListener('pointerdown',function o(e){if(!e.target.closest('#nMenu')){closeNMenu();document.removeEventListener('pointerdown',o,true)}},true));
-  $$('[data-m]',el).forEach(b=>b.onclick=()=>{const k=b.dataset.m;closeNMenu();
-    if(k==='open')return novaOpen(id);
-    if(k==='dock'){let d=dockApps();if(inD)d=d.filter(a=>a!==id);else{d=[...d.filter(a=>a!==id)];if(d.length>=4)d.pop();d.push(id)}store.set('dock',d);toast(inD?'Tret del dock':'Afegit al dock');return novaRender()}
-    const M=deskModel();M.folders.forEach(f=>f.apps=f.apps.filter(a=>a!==id));M.loose=M.loose.filter(a=>a!==id);
-    if(k==='loose')M.loose.push(id);else M.folders.find(f=>f.id===k.slice(2)).apps.push(id);
-    store.set('desk',M);if(typeof placeIcons==='function')placeIcons();novaRender();if(NOVA.folder)openNFolder(NOVA.folder);if(NOVA.drawer)drawDrawer($('#nQ').value);toast('Fet')});
+  $$('[data-m]',el).forEach(b=>b.onclick=()=>{closeNMenu();menuAct(b.dataset.m,src)});
 }
+function menuAct(m,src){const k=src.k,id=k.slice(2),L=layoutHome(homeModel()),D=dockSlots();
+  const offHome=()=>L.forEach(a=>a.forEach((x,i)=>{if(x===k)a[i]=null})),offDock=()=>D.forEach((x,i)=>{if(x===id)D[i]=null});
+  if(m==='open')return k.startsWith('a:')?novaOpen(id):openNFolder(id);
+  if(m==='unhome'){offHome();return commit(L,D,null,k.startsWith('f:')?'Carpeta treta de l\'inici (segueix al calaix)':'Tret de l\'inici · segueix al calaix d\'aplicacions')}
+  if(m==='home'){offDock();const p=placeFree(L,k,0);NOVA.page=p;return commit(L,D,null,'Afegida a l\'inici')}
+  if(m==='undock'){offDock();return commit(L,D,null,'Treta de la barra inferior')}
+  if(m==='dock'){const i=D.indexOf(null);if(i<0)return toast('La barra inferior és plena: treu-ne una o arrossega-hi aquesta a sobre');offHome();D[i]=id;return commit(L,D,null,'Posada a la barra inferior')}
+  const M=deskModel();M.folders.forEach(f=>f.apps=f.apps.filter(a=>a!==id));M.loose=M.loose.filter(a=>a!==id);
+  if(m==='unfold'){M.loose.push(id);if(!L.some(a=>a.includes(k))&&!D.includes(id))placeFree(L,k,0);return commit(L,D,M,'Treta de la carpeta')}
+  const f=M.folders.find(x=>x.id===m.slice(2));f.apps.push(id);offHome();offDock();commit(L,D,M,`Mou a «${f.nom}»`)}
+
+/* ---- Arrossegar: moure, treure i portar des del calaix ---- */
+function srcOf(b){const d=b.dataset;return {k:d.k,from:d.from,p:d.p!=null?+d.p:null,c:d.c!=null?+d.c:null,d:d.d!=null?+d.d:null,fid:d.fid||null}}
+function onDown(e){if(!isMobile()||e.button>0)return;const b=e.target.closest('.nic[data-k]');if(!b)return;
+  try{if(b.hasPointerCapture&&b.hasPointerCapture(e.pointerId))b.releasePointerCapture(e.pointerId)}catch(x){}
+  const P={b,src:srcOf(b),x:e.clientX,y:e.clientY,id:e.pointerId,armed:false};
+  P.t=setTimeout(()=>{if(NOVA.press!==P)return;P.armed=true;b.classList.add('nlift');vib();nMenu(P.src,b)},450);NOVA.press=P}
+function onMove(e){const P=NOVA.press;if(!P||e.pointerId!==P.id)return;const d=Math.hypot(e.clientX-P.x,e.clientY-P.y);
+  if(!P.armed){if(d>10){clearTimeout(P.t);NOVA.press=null}return}
+  if(!NOVA.drag&&d>12)beginDrag(P);if(NOVA.drag)dragMove(e)}
+function onUp(e,cancel){const P=NOVA.press;if(!P||e.pointerId!==P.id)return;clearTimeout(P.t);NOVA.press=null;P.b.classList.remove('nlift');if(P.armed)NOVA.lpAt=Date.now();
+  if(NOVA.drag){const D=NOVA.drag,t=cancel?null:D.over;cleanupDrag();if(t)dropOn(D.src,t);else{novaRender();if(D.src.from==='folder'&&D.src.fid)openNFolder(D.src.fid)}}}
+function beginDrag(P){closeNMenu();const s=P.src;NOVA.drag={src:s,over:null,edge:0,edgeT:null};document.body.classList.add('ndragging');
+  const g=P.b.querySelector('.nsq,.nfo').cloneNode(true);g.id='nGhost';document.body.appendChild(g);P.b.classList.add('nsrc');
+  if(s.from==='drawer'||s.from==='folder'){NOVA.drawer=false;NOVA.folder=null;$('#nDrawer').classList.remove('on');$('#nFolder').classList.remove('on')}
+  const lab={home:['Treu de l\'inici',NI.homeOut],dock:['Treu de la barra inferior',NI.barOut],folder:['Treu de la carpeta',NI.folderOut],drawer:['Deixa-la anar aquí per cancel·lar',NI.close]}[s.from];
+  const x=$('#nDropX');x.innerHTML=lab[1]+'<span>'+lab[0]+'</span>';x.classList.add('on')}
+function dragMove(e){const D=NOVA.drag,g=$('#nGhost');if(g)g.style.transform=`translate(${e.clientX-30}px,${e.clientY-40}px) scale(1.1)`;
+  const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&(el.closest('#nDropX')||el.closest('.ndk')||el.closest('.nhome .ncell'));
+  if(D.over!==t){if(D.over)D.over.classList.remove('nover');D.over=t;if(t)t.classList.add('nover')}
+  const pr=$('#nPages').getBoundingClientRect(),inP=e.clientY>pr.top+60&&e.clientY<pr.bottom;
+  const edge=inP?(e.clientX<24?-1:e.clientX>innerWidth-24?1:0):0;
+  if(edge!==D.edge){clearTimeout(D.edgeT);D.edge=edge;if(edge){const step=()=>{if(NOVA.drag!==D)return;turnPage(edge);D.edgeT=setTimeout(step,750)};D.edgeT=setTimeout(step,550)}}}
+function turnPage(dir){const n=$$('#nPages .npage').length,p=NOVA.page+dir;if(p<0)return;
+  if(p>=n){if(NOVA.extra)return;NOVA.extra=1}
+  NOVA.page=p;NOVA.drag.over=null;novaRender(true);const pg=$('#nPages');pg.scrollLeft=(p-dir)*pg.clientWidth;pg.scrollTo({left:p*pg.clientWidth,behavior:'smooth'})}
+function cleanupDrag(){const D=NOVA.drag;if(D)clearTimeout(D.edgeT);NOVA.drag=null;NOVA.extra=0;document.body.classList.remove('ndragging');
+  const g=$('#nGhost');if(g)g.remove();$('#nDropX').classList.remove('on');$$('.nover,.nsrc,.nsrcc').forEach(x=>x.classList.remove('nover','nsrc','nsrcc'))}
+function dropOn(s,t){const L=layoutHome(homeModel()),D=dockSlots(),k=s.k,isApp=k.startsWith('a:'),id=k.slice(2);let M=null,msg='';
+  const T=t.id==='nDropX'?{z:'x'}:t.classList.contains('ndk')?{z:'dock',i:+t.dataset.d}:{z:'home',p:+t.dataset.p,c:+t.dataset.c};
+  if(T.z==='home')while(L.length<=T.p)L.push(Array(capFor(L.length).cap).fill(null));
+  const S=s.from==='home'?{z:'home',p:s.p,c:s.c}:s.from==='dock'?{z:'dock',i:s.d}:{z:s.from};
+  const at=l=>l.z==='home'?L[l.p][l.c]:l.z==='dock'?(D[l.i]?'a:'+D[l.i]:null):null;
+  const put=(l,v)=>{if(l.z==='home')L[l.p][l.c]=v;else if(l.z==='dock')D[l.i]=v?v.slice(2):null};
+  const outFolder=()=>{M=deskModel();M.folders.forEach(f=>f.apps=f.apps.filter(a=>a!==id));if(!M.loose.includes(id))M.loose.push(id)};
+  if(T.z==='x'){if(S.z==='drawer')return novaRender();if(S.z==='folder'){outFolder();msg='Treta de la carpeta'}else{put(S,null);msg=S.z==='home'?'Tret de l\'inici · segueix al calaix d\'aplicacions':'Treta de la barra inferior'}return commit(L,D,M,msg)}
+  if(T.z==='dock'&&!isApp){toast('Les carpetes no poden anar a la barra inferior');return novaRender()}
+  const O=at(T);if(O===k)return novaRender();
+  if(T.z==='home'&&O&&O.startsWith('f:')&&isApp){M=deskModel();const f=M.folders.find(x=>x.id===O.slice(2));M.folders.forEach(x=>x.apps=x.apps.filter(a=>a!==id));M.loose=M.loose.filter(a=>a!==id);f.apps.push(id);
+    if(S.z==='home'||S.z==='dock')put(S,null);return commit(L,D,M,`Afegida a «${f.nom}»`)}
+  if(S.z==='home'||S.z==='dock')put(S,null);else if(S.z==='folder')outFolder();
+  L.forEach(a=>a.forEach((x,i)=>{if(x===k)a[i]=null}));if(isApp)D.forEach((x,i)=>{if(x===id)D[i]=null});
+  put(T,k);
+  if(O){if(S.z==='home'||(S.z==='dock'&&O.startsWith('a:')))put(S,O);else if(T.z==='home')placeFree(L,O,T.p)}
+  if(S.z==='drawer'||S.z==='folder')msg=T.z==='dock'?'Posada a la barra inferior':'Afegida a l\'inici';
+  commit(L,D,M,msg)}
+
+/* ---- Aplicacions recents amb miniatures ---- */
+function winThumb(w,cw){const R=$('#desktop').getBoundingClientRect(),s=cw/R.width,c=w.el.cloneNode(true);
+  c.classList.remove('min','focused','opening');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.removeAttribute('role');
+  const sc=w.el.querySelectorAll('canvas'),dc=c.querySelectorAll('canvas');sc.forEach((x,i)=>{try{dc[i].width=x.width;dc[i].height=x.height;dc[i].getContext('2d').drawImage(x,0,0)}catch(e){}});
+  const si=w.el.querySelectorAll('input,textarea,select'),di=c.querySelectorAll('input,textarea,select');si.forEach((x,i)=>{const d=di[i];if(!d)return;if(x.type==='checkbox'||x.type==='radio')d.checked=x.checked;else if(x.type!=='file')d.value=x.value});
+  const box=document.createElement('div');box.className='nthumb';box.style.cssText=`width:${R.width}px;height:${R.height}px;transform:scale(${s})`;box.appendChild(c);box.inert=true;box.setAttribute('aria-hidden','true');
+  const srcS=[...w.el.querySelectorAll('*')],dstS=[...c.querySelectorAll('*')];
+  return {box,h:R.height*s,fix:()=>srcS.forEach((x,i)=>{if(x.scrollTop&&dstS[i])dstS[i].scrollTop=x.scrollTop})}}
 function drawRecents(){const W=[...WINS.values()].sort((a,b)=>(+b.el.style.zIndex)-(+a.el.style.zIndex)),el=$('#nRecents');
-  el.innerHTML=W.length?`<div class="nrl">${W.map(w=>`<div class="nrc" data-w="${w.id}"><div class="nrt">${ICONS[APPS[w.app].icon]}<b>${esc(w.title)}</b><button class="wbtn" data-x="${w.id}" aria-label="Tanca ${esc(w.title)}">${ICONS.close}</button></div><button class="nrp" data-o="${w.id}" aria-label="Obre ${esc(w.title)}"><span class="nsq" style="--c:${appTint(w.app)}">${ICONS[APPS[w.app].icon]}</span></button></div>`).join('')}</div><button class="btn" id="nrAll">Tanca-ho tot</button>`
-    :'<p class="nrempty">No hi ha cap aplicació oberta.</p>';
-  $$('[data-o]',el).forEach(b=>b.onclick=()=>{const w=WINS.get(+b.dataset.o)||[...WINS.values()].find(x=>String(x.id)===b.dataset.o);novaClose();if(w)focusWin(w)});
-  $$('[data-x]',el).forEach(b=>b.onclick=e=>{e.stopPropagation();const w=[...WINS.values()].find(x=>String(x.id)===b.dataset.x);if(w)closeWin(w);drawRecents()});
-  const all=$('#nrAll',el);if(all)all.onclick=()=>{[...WINS.values()].forEach(closeWin);novaClose()};
-  el.onclick=e=>{if(e.target===el||e.target.classList.contains('nrempty'))novaClose()};
+  if(!W.length){el.innerHTML=`<p class="nrempty">${NI.closeAll}No hi ha cap aplicació oberta ni minimitzada.</p>`;el.onclick=()=>novaClose();return}
+  el.innerHTML=`<div class="nrl">${W.map(w=>`<div class="nrc" data-w="${w.id}"><div class="nrt"><span class="nsq" style="--c:${appTint(w.app)}">${ICONS[APPS[w.app].icon]}</span><b>${esc(w.title)}</b><button class="wbtn" data-x="${w.id}" aria-label="Tanca ${esc(w.title)}">${NI.close}</button></div><button class="nrp" data-o="${w.id}" aria-label="Torna a ${esc(w.title)}"></button></div>`).join('')}</div>
+    <p class="nhint">Llisca una targeta cap amunt o toca ✕ per tancar-la</p><button class="btn" id="nrAll">${NI.closeAll}Tanca-ho tot</button>`;
+  const cw=$('.nrc',el).getBoundingClientRect().width,fx=[];
+  W.forEach(w=>{const p=$(`.nrp[data-o="${w.id}"]`,el),T=winThumb(w,cw);p.style.height=T.h+'px';p.appendChild(T.box);fx.push(T.fix)});fx.forEach(f=>f());
+  const find=v=>[...WINS.values()].find(x=>String(x.id)===String(v));
+  const kill=(card,w)=>{card.style.transform='translateY(-120%)';card.style.opacity='0';setTimeout(()=>{if(w)closeWin(w);if(NOVA.recents)drawRecents()},180)};
+  $$('[data-o]',el).forEach(b=>b.onclick=()=>{const w=find(b.dataset.o);novaClose();if(w)focusWin(w)});
+  $$('[data-x]',el).forEach(b=>b.onclick=e=>{e.stopPropagation();kill(b.closest('.nrc'),find(b.dataset.x))});
+  $$('.nrc',el).forEach(card=>{let y0=null,x0=0,dy=0,v=false;
+    card.addEventListener('pointerdown',e=>{y0=e.clientY;x0=e.clientX;dy=0;v=false});
+    card.addEventListener('pointermove',e=>{if(y0==null)return;const ddy=e.clientY-y0,ddx=e.clientX-x0;if(!v&&Math.abs(ddy)>12&&Math.abs(ddy)>Math.abs(ddx))v=true;if(v){dy=Math.min(0,ddy);card.style.transform=`translateY(${dy}px)`;card.style.opacity=String(1+dy/400)}});
+    const end=()=>{if(y0==null)return;y0=null;if(v){card._sw=Date.now();if(dy<-110)kill(card,find(card.dataset.w));else{card.style.transform='';card.style.opacity=''}}};
+    card.addEventListener('pointerup',end);card.addEventListener('pointercancel',end);
+    card.addEventListener('click',e=>{if(Date.now()-(card._sw||0)<400){e.stopPropagation();e.preventDefault()}},true)});
+  $('#nrAll',el).onclick=()=>{[...WINS.values()].forEach(closeWin);novaClose();toast('S\'han tancat totes les aplicacions')};
+  el.onclick=e=>{if(e.target===el||e.target.classList.contains('nrl'))novaClose()};
 }
+
+/* ---- Navegació: enrere minimitza, inici, recents tanca ---- */
+function topWin(){return [...WINS.values()].filter(w=>!w.el.classList.contains('min')).sort((a,b)=>(+b.el.style.zIndex)-(+a.el.style.zIndex))[0]}
+function minWin(w){w.el.classList.add('min');w.el.classList.remove('focused');const n=topWin();if(n)focusWin(n);else renderTasks()}
 function novaBack(){
   if($('#nMenu'))return closeNMenu();
   if($('#userMenu'))return closeUserMenu();
   if($('#changelog'))return closeChangelog();
   if(NOVA.folder||NOVA.drawer||NOVA.recents)return novaClose();
-  const top=[...WINS.values()].filter(w=>!w.el.classList.contains('min')).sort((a,b)=>(+b.el.style.zIndex)-(+a.el.style.zIndex))[0];
-  if(top)closeWin(top);
+  const t=topWin();if(t)minWin(t);
 }
-function novaHome(){closeNMenu();closeUserMenu();novaClose();WINS.forEach(w=>{w.el.classList.add('min');w.el.classList.remove('focused')});renderTasks()}
+function novaHome(){closeNMenu();closeUserMenu();novaClose();const had=!!topWin();WINS.forEach(w=>{w.el.classList.add('min');w.el.classList.remove('focused')});renderTasks();
+  if(!had&&NOVA.page){NOVA.page=0;const pg=$('#nPages');pg.scrollTo({left:0,behavior:'smooth'})}}
 function novaInit(){
   $('#nsUser').onclick=e=>{e.stopPropagation();openUserMenu()};
   $('#nBack').onclick=novaBack;$('#nHome').onclick=novaHome;
-  $('#nRec').onclick=()=>{if(NOVA.recents){novaClose();return}novaClose();NOVA.recents=true;drawRecents();$('#nRecents').classList.add('on')};
+  $('#nRec').onclick=()=>{if(NOVA.recents){novaClose();return}novaClose();NOVA.recents=true;$('#nRecents').classList.add('on');drawRecents()};
   $('#nQ').oninput=e=>drawDrawer(e.target.value);
   $('#nQ').onkeydown=e=>{if(e.key==='Enter'){const f=$('#nDGrid .nic');if(f)f.click()}};
-  const dr=$('#nDrawer');let y0=null;dr.addEventListener('pointerdown',e=>{y0=$('#nDGrid').scrollTop<=0?e.clientY:null});dr.addEventListener('pointerup',e=>{if(y0!=null&&e.clientY-y0>90)novaClose();y0=null});
-  $('#nDClose').onclick=novaClose;$('#nDReset').onclick=()=>{store.set('desk',null);store.set('dock',null);if(typeof buildIcons==='function')buildIcons();novaRender();drawDrawer($('#nQ').value);toast('Carpetes i dock restaurats')};
+  const dr=$('#nDrawer');let y0=null;dr.addEventListener('pointerdown',e=>{y0=$('#nDGrid').scrollTop<=0&&!e.target.closest('.nic')?e.clientY:null});dr.addEventListener('pointerup',e=>{if(y0!=null&&e.clientY-y0>90)novaClose();y0=null});
+  $('#nDClose').onclick=novaClose;
+  $('#nDReset').onclick=()=>{store.set('desk',null);store.set('dock',null);store.set('nhome',null);if(typeof buildIcons==='function')buildIcons();novaRender();drawDrawer($('#nQ').value);toast('Inici i barra inferior restaurats')};
+  document.addEventListener('pointerdown',onDown);
+  document.addEventListener('pointermove',onMove);
+  document.addEventListener('pointerup',e=>onUp(e,false));
+  document.addEventListener('pointercancel',e=>onUp(e,true));
+  document.addEventListener('touchmove',e=>{if(NOVA.press&&NOVA.press.armed&&e.cancelable)e.preventDefault()},{passive:false});
+  document.addEventListener('contextmenu',e=>{if(e.target.closest('.nic'))e.preventDefault()});
+  document.addEventListener('click',e=>{const b=e.target.closest('.nic[data-k]');if(!b||!isMobile())return;
+    if(Date.now()-NOVA.lpAt<350){e.preventDefault();return}const k=b.dataset.k;if(k.startsWith('a:'))novaOpen(k.slice(2));else openNFolder(k.slice(2))});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&isMobile()&&(NOVA.drawer||NOVA.folder||NOVA.recents))novaClose()});
-  let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(novaRender,150)});
-  ['outbox','orders','orders:view','outbox:view'].forEach(e=>bus.on(e,()=>{novaTick();const n=outbox().filter(x=>!x.sent).length;if(n!==NOVA.msgs)novaRender()}));
+  let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!NOVA.drag)novaRender()},150)});
+  ['outbox','orders','orders:view','outbox:view'].forEach(e=>bus.on(e,()=>{novaTick();const n=outbox().filter(x=>!x.sent).length;if(n!==NOVA.msgs&&!NOVA.drag)novaRender()}));
   setInterval(novaTick,15000);
 }
 
