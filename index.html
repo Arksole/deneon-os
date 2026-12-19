@@ -581,7 +581,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 
 <div id="nStatus"><span id="nsTime"></span><span class="nsr"><span class="nss" id="nsState" role="status"><i></i><span></span></span><button id="nsUser" aria-label="Opcions d'usuari" aria-haspopup="menu"></button></span></div>
 <nav id="nNav" aria-label="Navegació"><button id="nBack" aria-label="Enrere"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5v14L6 12z"/></svg></button><button id="nHome" aria-label="Inici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></button><button id="nRec" aria-label="Aplicacions recents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></nav>
-<div id="nDrawer" role="dialog" aria-label="Totes les aplicacions"><div class="ndh"><i class="ngrab"></i><div class="row" style="gap:8px;align-items:center"><input id="nQ" class="inp" type="search" placeholder="Cerca aplicacions" aria-label="Cerca aplicacions"><button class="wbtn" id="nDClose" aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></div></div><p class="nhint ndhint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Mantén premuda una icona per afegir-la a l'inici o a la barra inferior</p><div class="ngrid" id="nDGrid"></div><button class="lnk nreset" id="nDReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Restaura l'inici i la barra inferior</button></div>
+<div id="nDrawer" role="dialog" aria-label="Totes les aplicacions"><div class="ndh"><i class="ngrab"></i><div class="row" style="gap:8px;align-items:center"><input id="nQ" class="inp" type="search" placeholder="Cerca aplicacions" aria-label="Cerca aplicacions"><button class="wbtn" id="nDClose" aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="ngrid" id="nDGrid"></div><button class="lnk nreset" id="nDReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Restaura l'inici i la barra inferior</button></div>
 <div id="nFolder"></div>
 <div id="nDropX" aria-live="polite"></div>
 <div id="nRecents" role="dialog" aria-label="Aplicacions recents"></div>
@@ -2786,7 +2786,7 @@ function drawDrawer(f){
   const L=VIS().filter(id=>(APPS[id].title+' '+APPS[id].desc).toLowerCase().includes(f.toLowerCase())).sort((a,b)=>APPS[a].title.localeCompare(APPS[b].title,'ca'));
   $('#nDGrid').innerHTML=L.length?L.map(id=>nIcon(id,'drawer')).join(''):'<p class="muted" style="grid-column:1/-1;text-align:center;padding:30px 0">Cap aplicació coincideix.</p>'}
 function openNFolder(fid){const f=deskModel().folders.find(x=>x.id===fid);if(!f)return novaClose();const A=f.apps.filter(a=>VIS().includes(a));NOVA.folder=fid;
-  const el=$('#nFolder');el.innerHTML=`<div class="nfc" role="dialog" aria-label="Carpeta ${esc(f.nom)}" style="--c:${f.fc}"><b>${esc(f.nom)}</b><div class="ngrid">${A.map(a=>nIcon(a,'folder',`data-fid="${fid}"`)).join('')}</div><p class="nhint">${NI.move}Mantén premuda una icona per moure-la</p></div>`;
+  const el=$('#nFolder');el.innerHTML=`<div class="nfc" role="dialog" aria-label="Carpeta ${esc(f.nom)}" style="--c:${f.fc}"><b>${esc(f.nom)}</b><div class="ngrid">${A.map(a=>nIcon(a,'folder',`data-fid="${fid}"`)).join('')}</div></div>`;
   el.classList.add('on');el.onclick=e=>{if(e.target===el)novaClose()}}
 
 /* ---- Menú de pulsació llarga (amb icones) ---- */
@@ -2806,7 +2806,7 @@ function nMenu(src,anchor){closeNMenu();
   }else{const f=M.folders.find(x=>x.id===id);title=f.nom;head=`<span class="nsq" style="--c:${f.fc}">${NI.folder}</span>`;
     h+=it('open',NI.folder,'Obre la carpeta')+it('unhome',NI.homeOut,'Treu de l\'inici');}
   const el=document.createElement('div');el.id='nMenu';el.setAttribute('role','menu');el.setAttribute('aria-label',title);
-  el.innerHTML=`<div class="nmh">${head}<b>${esc(title)}</b></div>${h}<p class="nhint">${NI.move}${src.from==='drawer'?'Arrossega-la per posar-la a l\'inici':'Arrossega-la per moure-la'}</p>`;
+  el.innerHTML=`<div class="nmh">${head}<b>${esc(title)}</b></div>${h}`;
   document.body.appendChild(el);
   const r=anchor.getBoundingClientRect(),hh=el.offsetHeight,top=r.top-hh-8;
   el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,r.left+r.width/2-el.offsetWidth/2))+'px';
