@@ -485,6 +485,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .csf{font-size:11.5px;color:var(--tx2);padding:6px 10px 4px;border-top:1px solid var(--line);margin-top:2px}
 .kfilled{color:var(--ok);font-size:12.5px;display:flex;align-items:center;gap:5px}.kfilled svg{width:14px;height:14px}
 .knf .kfull{grid-column:1/-1}
+.qdelc{border-color:rgba(255,0,0,.45);margin:0 0 14px}
 /* Comprovador d'arxius */
 .dchk{container-type:inline-size}
 .dcdrop{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--line2);border-radius:12px;cursor:pointer;color:var(--tx2);transition:border-color .15s,background .15s}
@@ -1016,7 +1017,8 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
   function drawEditor(){
     const o=O(),C=store.get('clients',[]),multi=q.opts.length>1,empty=!o.lines.length&&!blankOk.has(o.id);
     return `<div class="pad qapp"><div class="qtop"><div><h2 class="h" style="margin:0">${q.ref?esc(q.ref):'Pressupost nou'} <span class="pill ${QSTAT[q.status].c}">${QSTAT[q.status].n}</span></h2><small class="muted" id="qdirty"></small></div>
-        <button class="btn sm" id="qnew">${ICONS.plus} Pressupost nou</button></div>
+        <div class="row qtopa" style="gap:8px">${q.num?`<button class="btn sm ghost" id="qdel" aria-label="Elimina el pressupost ${esc(q.ref)}">${ICONS.trash} Elimina</button>`:''}<button class="btn sm" id="qnew">${ICONS.plus} Pressupost nou</button></div></div>
+      <div id="qdelc"></div>
       <div class="qwrap"><div class="qmain">
       <section class="qstep"><h3><span class="qn">1</span>Per a qui i què</h3><div class="card">
         <div class="qgrid">
@@ -1146,6 +1148,14 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
         else l[f]=inp.value===''&&f==='c'?'':(+inp.value||0);
         save();row.querySelector('[data-p]').textContent=eur(lPrice(l));row.querySelector('[data-i]').textContent=lineHint(l);drawTotals()})})});
     // 3 · desa i envia
+    const qd=$('#qdel',b);if(qd)qd.onclick=()=>{const box=$('#qdelc',b),won=q.status==='acceptat'||q.status==='facturat',hasOrd=orders().some(x=>x.ref&&x.ref===q.ref);
+      box.innerHTML=`<div class="card qdelc" role="alertdialog" aria-labelledby="qdelt"><b id="qdelt">Eliminar el pressupost ${esc(q.ref)}${q.client?' de '+esc(q.client):''}?</b>
+        <p class="muted" style="margin:6px 0 0;font-size:13px">${won?'Està '+(q.status==='facturat'?'facturat':'acceptat')+'. ':''}${hasOrd?'La comanda que se\'n va crear no s\'esborra. ':''}${SHARE?'Els enllaços enviats al client deixaran de funcionar. ':''}L'administració el pot recuperar des de l'Historial.</p>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" id="qdely">${ICONS.trash} Elimina el pressupost</button><button class="btn" id="qdeln">Cancel·la</button></div></div>`;
+      $('#qdeln',b).onclick=()=>{box.innerHTML='';qd.focus()};$('#qdely',b).focus();
+      $('#qdely',b).onclick=async()=>{const id=q.id,ref=q.ref;store.set('quotes',quotes().filter(x=>x.id!==id));
+        if(SHARE&&SHARE.dropRef)try{await SHARE.dropRef(id)}catch(e){console.warn(e)}
+        q=qBlank();addOpen=null;amenu=false;save(false);bus.emit('quotes:view');draw();toast('S\'ha eliminat el pressupost '+ref)}};
     $('#qnew',b).onclick=()=>{const go=()=>{q=qBlank();addOpen=null;amenu=false;save(false);draw()};if(q.dirty&&!confirmSwitch(go))return;go()};
     $('#qsave',b).onclick=()=>persist(true);$('#qsave2',b).onclick=()=>persist(true);
     $$('[data-st]',b).forEach(x=>x.onclick=async()=>{q.status=x.dataset.st;if((q.status==='acceptat'||q.status==='facturat')&&!q.chosen)q.chosen=O().id;save();await persist(false);toast('Estat: '+QSTAT[q.status].n);draw()});
@@ -1445,6 +1455,7 @@ let SHARE={
         if(pv.type==='svg')priv.svgs[i]=FILES.p(m);priv.src[i]=m.id;i++}
       if(!payload.files.length){const e=new Error('none');e.userMsg='Cap d\'aquests fitxers es pot mostrar al client (cal SVG, PDF, AI o imatge).';throw e}}
     const r=await SB.from('shares').insert({token:t,kind,ref,payload,priv,files:paths,created_by:ME.id});if(r.error)throw r.error;return {token:t,url:SHARE.url(t),skipped}},
+  async dropRef(ref){const r=await SB.from('shares').delete().eq('ref',ref).eq('kind','quote');if(r.error)throw r.error},
   async list(ref){const r=await SB.from('shares').select('token,kind,created_at,expires_at,answer,answered_at,payload,priv').eq('ref',ref).order('created_at',{ascending:false});return r.data||[]}
 };
 async function shrinkImage(file,max,q=.86){
@@ -2939,6 +2950,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.27',d:'2026-12-20',c:['Pressupostos: botó «Elimina» en obrir un pressupost desat, amb confirmació. Els enllaços enviats al client deixen de funcionar i l\'administració el pot recuperar des de l\'Historial.']},
   {v:'2.26',d:'2026-12-20',c:['Nova comanda: en escriure el nom del client surten els clients registrats que coincideixen; en triar-ne un s\'omplen el telèfon, el correu i l\'adreça.','Nova comanda: camp d\'adreça o població.']},
   {v:'2.25',d:'2026-12-20',c:['Pressupostos: el concepte «Portes» ara es diu «Transport», també als pressupostos ja desats.','Pressupostos: l\'opció «En blanc» és la primera.']},
   {v:'2.24',d:'2026-12-20',c:['Mòbil: en arrossegar una icona ja no tremola ni parpelleja; segueix el dit exactament.']},
