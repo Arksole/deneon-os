@@ -942,7 +942,7 @@ const QCAT=[
   {k:'tacs',nom:'Tacs i cargols',t:'directe',f:'col',v:15},
   {k:'col',nom:'Col·locació',t:'directe',f:'col',v:80},
   {k:'elev',nom:'Elevació (tisora / plataforma)',t:'directe',f:'col',v:0},
-  {k:'portes',nom:'Portes',t:'directe',f:'sub',v:30},
+  {k:'portes',nom:'Transport',t:'directe',f:'sub',v:30},
   {k:'neteja',nom:'Neteja',t:'directe',f:'col',v:20},
   {k:'altres',nom:'Altres',t:'directe',f:'sub',v:0}
 ];
@@ -1023,9 +1023,9 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
         <div class="qtabs">${multi?q.opts.map((x,i)=>`<button class="qtab ${i===q.cur?'on':''}" data-o="${i}"><b>${esc(x.nom)}</b><small>${eur(oCalc(x).base)}</small></button>`).join(''):''}
           <button class="btn sm ghost" id="qoadd" aria-expanded="${amenu}">${ICONS.plus} ${multi?'Una altra opció':'Afegeix una alternativa per comparar'}</button></div>
         ${amenu?`<div class="qaddp" style="margin:-2px 0 12px"><div class="muted" style="font-size:12.5px;margin-bottom:8px">Una alternativa és una altra versió del pressupost (un altre material, una altra mida…). El client en tria una.</div><div class="chips">
-          ${o.lines.length?`<button class="chip" id="qodup">Còpia de «${esc(o.nom)}»</button>`:''}<button class="chip" id="qoblank">En blanc</button>${QTPL.map(t=>`<button class="chip" data-tplnew="${t.id}">${esc(t.nom)}</button>`).join('')}</div></div>`:''}
+          <button class="chip" id="qoblank">En blanc</button>${o.lines.length?`<button class="chip" id="qodup">Còpia de «${esc(o.nom)}»</button>`:''}${QTPL.map(t=>`<button class="chip" data-tplnew="${t.id}">${esc(t.nom)}</button>`).join('')}</div></div>`:''}
         ${multi?`<div class="row" style="margin-bottom:12px;align-items:flex-end"><div class="fld" style="flex:1;min-width:160px"><label>Nom d'aquesta opció</label><input class="inp" data-o-f="nom" value="${esc(o.nom)}"></div><span id="qodelw"><button class="btn sm ghost" id="qodel">${ICONS.trash} Treu aquesta opció</button></span></div>`:''}
-        ${empty?`<p class="muted" style="margin:0 0 10px;font-size:13px">Comença amb una feina semblant i ajusta els preus, o des de zero.</p><div class="qtpls">${QTPL.map(t=>`<button class="qtpl" data-tpl="${t.id}"><b>${esc(t.nom)}</b><small>${t.lines.slice(0,4).map(l=>esc(l.nom)).join(' · ')}${t.lines.length>4?' …':''}</small></button>`).join('')}<button class="qtpl blank" id="qblank"><b>${ICONS.plus.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')} En blanc</b><small>Afegeix els conceptes un a un.</small></button></div>`
+        ${empty?`<p class="muted" style="margin:0 0 10px;font-size:13px">Comença en blanc o des d'una feina semblant i ajusta els preus.</p><div class="qtpls"><button class="qtpl blank" id="qblank"><b>${ICONS.plus.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')} En blanc</b><small>Afegeix els conceptes un a un.</small></button>${QTPL.map(t=>`<button class="qtpl" data-tpl="${t.id}"><b>${esc(t.nom)}</b><small>${t.lines.slice(0,4).map(l=>esc(l.nom)).join(' · ')}${t.lines.length>4?' …':''}</small></button>`).join('')}</div>`
         :`${secHTML(o,'sub','Subministrament','material i feina de taller')}${secHTML(o,'col','Col·locació','muntatge a lloc')}
         <div class="qqty"><div class="fld" style="width:90px"><label>Unitats</label><input class="inp" type="number" min="1" inputmode="numeric" data-o-f="units" value="${o.units}"></div>
           <div class="fld" data-modewrap style="flex:1;min-width:180px;${(+o.units||1)>1?'':'display:none'}"><label>Els preus de dalt són</label><select class="inp" data-o-f="mode"><option value="unit" ${o.mode==='unit'?'selected':''}>d'una unitat (es multipliquen)</option><option value="total" ${o.mode==='total'?'selected':''}>del total (es reparteixen)</option></select></div>
@@ -2906,6 +2906,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.25',d:'2026-12-20',c:['Pressupostos: el concepte «Portes» ara es diu «Transport», també als pressupostos ja desats.','Pressupostos: l\'opció «En blanc» és la primera.']},
   {v:'2.24',d:'2026-12-20',c:['Mòbil: en arrossegar una icona ja no tremola ni parpelleja; segueix el dit exactament.']},
   {v:'2.23',d:'2026-12-20',c:['Mòbil: una mateixa aplicació pot estar repetida en diversos llocs de l\'inici i de la barra inferior. Arrossega-la des del calaix o fes servir «Afegeix-la també a l\'inici».']},
   {v:'2.22',d:'2026-12-20',c:['Ziclope només és visible per a l\'administració: l\'aplicació, la pestanya d\'Automatitzacions i el número de Ziclope dels pressupostos.']},
@@ -3253,7 +3254,7 @@ function onRemote(key){
 function afterEnter(){
   // punt de partida: els canvis que han fet altres no disparen automatismes en aquest dispositiu
   const next={};orders().forEach(o=>next[o.id]=o.col);store.set('orderCols',next);
-  stats();badge();watchLate();watchAnswers();
+  stats();badge();watchLate();watchAnswers();if(typeof renameTransport==='function')renameTransport();
 }
 function boot(){const bt=$('#boot');bt.classList.remove('off');startAuth();setTimeout(()=>bt.classList.add('off'),1250)}
 buildIcons();buildStart();tick();setInterval(tick,15000);if(typeof novaInit==='function')novaInit();boot();
