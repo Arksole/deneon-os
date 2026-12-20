@@ -3083,6 +3083,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.36',d:'2026-12-20',c:['Un clic (o un toc) en un espai buit surt del mode d\'edició.']},
   {v:'2.35',d:'2026-12-20',c:['Ordinador: nova distribució «Clústers sense grups», amb totes les apps soltes per l\'escriptori agrupades per tipus. Es tria des de «Distribució» en mode d\'edició.','Ordinador: es poden crear grups nous (amb nom i color) i eliminar-ne; les apps d\'un grup eliminat queden a l\'escriptori.','Mantenir premut o fer clic dret en un espai buit obre el mode d\'edició; des d\'allà s\'afegeixen widgets.','Mòbil: el calaix d\'aplicacions s\'ordena per colors.']},
   {v:'2.34',d:'2026-12-20',c:['Pressupostos: les opcions sempre es veuen a dalt dels conceptes, amb un botó + per afegir-ne una altra.','Pressupostos: «Per a qui i què» comença només amb el cercador de clients; en triar-ne un apareixen la resta de camps.','Pressupostos: botó «Client nou» per crear la fitxa del client sense sortir del pressupost.','Pressupostos: el botó «Afegeix una alternativa per comparar» s\'ha substituït pel + del selector d\'opcions.']},
   {v:'2.33',d:'2026-12-20',c:['Mòbil: la distribució «Per pàgines» posa les icones de baix a l\'última fila, sigui quina sigui la mida de la pantalla.','Mòbil: la versió i el registre de canvis són ara al calaix d\'aplicacions, perquè no tapin les icones.']},
@@ -3328,6 +3329,7 @@ function wInit(){
     if(isMobile())return !!t.closest('#nPages')&&!t.closest('.nic,.wg,button,a,input,textarea');
     return t.id==='desktop'||t.id==='wall'||t.id==='wallLogo'||t.id==='wallTag'||t.id==='icons'||t.id==='widget'||t.closest('#wallLogo,#wallTag')!=null};
   WG.ptr={};
+  document.addEventListener('click',e=>{if(!WG.edit||e.button>0||Date.now()-(WG.lpAt||0)<450)return;if(emptyAt(e.target)&&!$('#wLib'))wEdit(false)});
   document.addEventListener('pointerdown',e=>{WG.ptr={id:e.pointerId,x:e.clientX,y:e.clientY,down:true};if(e.button>0)return;const wg=e.target.closest('#widget .wg,#nPages .wg');
     if(WG.edit&&wg&&!e.target.closest('.wgc,textarea,input')){e.preventDefault();return wDragStart(e.pointerId,e.clientX,e.clientY,wg)}
     const kind=wg&&!e.target.closest('textarea,input')?'wg':emptyAt(e.target)?'empty':null;if(!kind)return;
@@ -3351,7 +3353,7 @@ function wDragStart(pid,x0,y0,wg){if(WG.drag)return;const i=wg.dataset.wi;
     const host=$('#widget'),hr=host.getBoundingClientRect(),r=wg.getBoundingClientRect(),dx=x0-r.left,dy=y0-r.top;WG.drag={i,id:pid};wg.classList.add('wgdrag');
     const mv=e=>{if(e.pointerId!==pid)return;wg.style.left=Math.max(0,Math.min(hr.width-r.width,e.clientX-hr.left-dx))+'px';wg.style.top=Math.max(0,Math.min(hr.height-40,e.clientY-hr.top-dy))+'px'};
     const up=e=>{if(e.pointerId!==pid)return;document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
-      wg.classList.remove('wgdrag');WG.drag=null;const L=wAll('d'),x=L.find(z=>z.i===i);
+      wg.classList.remove('wgdrag');WG.drag=null;const moved=Math.hypot(e.clientX-x0,e.clientY-y0)>4;const L=wAll('d'),x=L.find(z=>z.i===i);if(!moved){wg.style.left=wg.style.left;return}
       if(x){L.forEach(z=>{if(z.x==null){const el=$(`#widget .wg[data-wi="${z.i}"]`);if(el){z.x=parseFloat(el.style.left);z.y=parseFloat(el.style.top)}}});x.x=Math.round(parseFloat(wg.style.left));x.y=Math.round(parseFloat(wg.style.top));wSave(L,'d')}
       WG.lpAt=Date.now();renderWidgets()};
     document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);return}
