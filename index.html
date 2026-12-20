@@ -2903,6 +2903,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.23',d:'2026-12-20',c:['Mòbil: una mateixa aplicació pot estar repetida en diversos llocs de l\'inici i de la barra inferior. Arrossega-la des del calaix o fes servir «Afegeix-la també a l\'inici».']},
   {v:'2.22',d:'2026-12-20',c:['Ziclope només és visible per a l\'administració: l\'aplicació, la pestanya d\'Automatitzacions i el número de Ziclope dels pressupostos.']},
   {v:'2.21',d:'2026-12-20',c:['Mòbil: els camps de data ja no surten de la pantalla.','Mòbil: el navegador ja no fa zoom en tocar un camp per escriure.']},
   {v:'2.20',d:'2026-12-20',c:['Comandes: «Nova comanda» obre el formulari en una finestra pròpia; el tauler queda net. En crear-la, tornes al tauler amb la comanda nova destacada.']},
@@ -3019,9 +3020,9 @@ function defHome(){const m=deskModel(),D=dockApps(),it=[];m.folders.forEach(f=>i
 function homeModel(){const h=store.get('nhome',null);return h&&Array.isArray(h.pages)?h:defHome()}
 function capFor(p){const H=($('#nPages')&&$('#nPages').clientHeight)||innerHeight-200;const rows=Math.max(1,Math.floor((p===0?H-NOVA.g0:H-16)/NOVA.rowH));return {rows,cap:rows*NCOLS}}
 function validK(k,v){if(!k)return false;if(k.startsWith('a:'))return v.has(k.slice(2))&&!!APPS[k.slice(2)];const f=deskModel().folders.find(x=>x.id===k.slice(2));return !!f&&f.apps.some(a=>v.has(a))}
-function layoutHome(H){const v=new Set(VIS()),pages=[],over=[],seen=new Set();
+function layoutHome(H){const v=new Set(VIS()),pages=[],over=[];
   for(let p=0;p<Math.max(1,H.pages.length);p++){const arr=Array(capFor(p).cap).fill(null);
-    (H.pages[p]||[]).forEach(e=>{if(!e||seen.has(e.k)||!validK(e.k,v))return;seen.add(e.k);if(e.c>=0&&e.c<arr.length&&!arr[e.c])arr[e.c]=e.k;else over.push(e.k)});pages.push(arr)}
+    (H.pages[p]||[]).forEach(e=>{if(!e||!validK(e.k,v))return;if(e.c>=0&&e.c<arr.length&&!arr[e.c])arr[e.c]=e.k;else over.push(e.k)});pages.push(arr)}
   over.forEach(k=>placeFree(pages,k,0));
   for(let p=pages.length-1;p>0;p--)if(pages[p].every(x=>!x))pages.splice(p,1);
   return pages}
@@ -3090,8 +3091,8 @@ function nMenu(src,anchor){closeNMenu();
   if(isApp){const inF=M.folders.find(f=>f.apps.includes(id));title=APPS[id].title;head=`<span class="nsq" style="--c:${appTint(id)}">${ICONS[APPS[id].icon]}</span>`;
     h+=it('open',NI.open,'Obre');
     if(src.from==='home')h+=it('unhome',NI.homeOut,'Treu de l\'inici');
-    else if(!home&&src.from!=='dock')h+=it('home',NI.home,'Afegeix a l\'inici');
-    h+=inD?it('undock',NI.barOut,'Treu de la barra inferior'):it('dock',NI.bar,'Posa a la barra inferior');
+    else h+=it('home',NI.home,home?'Afegeix-la també a l\'inici':'Afegeix a l\'inici');
+    h+=src.from==='dock'?it('undock',NI.barOut,'Treu de la barra inferior'):it('dock',NI.bar,inD?'Posa-la també a la barra inferior':'Posa a la barra inferior');
     if(src.from==='folder'&&inF)h+=it('unfold',NI.folderOut,`Treu de «${esc(inF.nom)}»`);
     const others=M.folders.filter(f=>f!==inF);
     if(others.length)h+=`<div class="nmsep">Mou a la carpeta</div><div class="nmfold">${others.map(f=>`<button class="nmf" data-m="f:${f.id}" role="menuitem" style="--c:${f.fc}"><span class="nmic">${NI.folder}</span>${esc(f.nom)}</button>`).join('')}</div>`;
@@ -3107,15 +3108,15 @@ function nMenu(src,anchor){closeNMenu();
   $$('[data-m]',el).forEach(b=>b.onclick=()=>{closeNMenu();menuAct(b.dataset.m,src)});
 }
 function menuAct(m,src){const k=src.k,id=k.slice(2),L=layoutHome(homeModel()),D=dockSlots();
-  const offHome=()=>L.forEach(a=>a.forEach((x,i)=>{if(x===k)a[i]=null})),offDock=()=>D.forEach((x,i)=>{if(x===id)D[i]=null});
+  const offSrc=()=>{if(src.from==='home'&&L[src.p]&&L[src.p][src.c]===k)L[src.p][src.c]=null;else if(src.from==='dock'&&D[src.d]===id)D[src.d]=null};
   if(m==='open')return k.startsWith('a:')?novaOpen(id):openNFolder(id);
-  if(m==='unhome'){offHome();return commit(L,D,null,k.startsWith('f:')?'Carpeta treta de l\'inici (segueix al calaix)':'Tret de l\'inici · segueix al calaix d\'aplicacions')}
-  if(m==='home'){offDock();const p=placeFree(L,k,0);NOVA.page=p;return commit(L,D,null,'Afegida a l\'inici')}
-  if(m==='undock'){offDock();return commit(L,D,null,'Treta de la barra inferior')}
-  if(m==='dock'){const i=D.indexOf(null);if(i<0)return toast('La barra inferior és plena: treu-ne una o arrossega-hi aquesta a sobre');offHome();D[i]=id;return commit(L,D,null,'Posada a la barra inferior')}
+  if(m==='unhome'){offSrc();return commit(L,D,null,k.startsWith('f:')?'Carpeta treta de l\'inici (segueix al calaix)':'Tret de l\'inici · segueix al calaix d\'aplicacions')}
+  if(m==='home'){const p=placeFree(L,k,src.from==='home'?src.p:0);NOVA.page=p;return commit(L,D,null,'Afegida a l\'inici')}
+  if(m==='undock'){offSrc();return commit(L,D,null,'Treta de la barra inferior')}
+  if(m==='dock'){const i=D.indexOf(null);if(i<0)return toast('La barra inferior és plena: treu-ne una o arrossega-hi aquesta a sobre');D[i]=id;return commit(L,D,null,'Posada a la barra inferior')}
   const M=deskModel();M.folders.forEach(f=>f.apps=f.apps.filter(a=>a!==id));M.loose=M.loose.filter(a=>a!==id);
   if(m==='unfold'){M.loose.push(id);if(!L.some(a=>a.includes(k))&&!D.includes(id))placeFree(L,k,0);return commit(L,D,M,'Treta de la carpeta')}
-  const f=M.folders.find(x=>x.id===m.slice(2));f.apps.push(id);offHome();offDock();commit(L,D,M,`Mou a «${f.nom}»`)}
+  const f=M.folders.find(x=>x.id===m.slice(2));f.apps.push(id);offSrc();commit(L,D,M,`Mou a «${f.nom}»`)}
 
 /* ---- Arrossegar: moure, treure i portar des del calaix ---- */
 function srcOf(b){const d=b.dataset;return {k:d.k,from:d.from,p:d.p!=null?+d.p:null,c:d.c!=null?+d.c:null,d:d.d!=null?+d.d:null,fid:d.fid||null}}
@@ -3169,7 +3170,6 @@ function dropOn(s,t){const L=layoutHome(homeModel()),D=dockSlots(),k=s.k,isApp=k
   if(T.z==='home'&&O&&O.startsWith('f:')&&isApp){M=deskModel();const f=M.folders.find(x=>x.id===O.slice(2));M.folders.forEach(x=>x.apps=x.apps.filter(a=>a!==id));M.loose=M.loose.filter(a=>a!==id);f.apps.push(id);
     if(S.z==='home'||S.z==='dock')put(S,null);return commit(L,D,M,`Afegida a «${f.nom}»`)}
   if(S.z==='home'||S.z==='dock')put(S,null);else if(S.z==='folder')outFolder();
-  L.forEach(a=>a.forEach((x,i)=>{if(x===k)a[i]=null}));if(isApp)D.forEach((x,i)=>{if(x===id)D[i]=null});
   put(T,k);
   if(O){if(S.z==='home'||(S.z==='dock'&&O.startsWith('a:')))put(S,O);else if(T.z==='home')placeFree(L,O,T.p)}
   if(S.z==='drawer'||S.z==='folder')msg=T.z==='dock'?'Posada a la barra inferior':'Afegida a l\'inici';
