@@ -535,7 +535,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .ncell.nover{background:rgba(255,255,255,.2)}
   .nic.nsrc,.nsrcc .nic{opacity:.22}
   .nic.nlift .nsq,.nic.nlift .nfo{transform:scale(1.12)}
-  #nGhost{position:fixed;left:0;top:0;z-index:9800;pointer-events:none;opacity:.95;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  #nGhost{position:fixed;left:0;top:0;z-index:9800;pointer-events:none;opacity:.95;box-shadow:0 14px 34px rgba(0,0,0,.55);transition:none!important;animation:none!important;will-change:transform;margin:0}
+  html,body{overscroll-behavior:none}
+  body.ndragging,body.ndragging *{touch-action:none!important;user-select:none;-webkit-user-select:none}
+  body.ndragging .ncell{transition:none}
   #nDropX{position:fixed;left:0;right:0;top:var(--sb);height:70px;z-index:9750;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:700;font-size:14px;background:rgba(20,20,26,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.12);transition:color .12s,background .12s}
   #nDropX.on{display:flex}#nDropX svg{width:22px;height:22px}#nDropX.nover{color:#fff;background:rgba(200,40,40,.9)}
   .nhint{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--mut);font-size:12px;margin:10px 4px 0;text-align:center}.nhint svg{width:15px;height:15px;flex-shrink:0}
@@ -2903,6 +2906,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.24',d:'2026-12-20',c:['Mòbil: en arrossegar una icona ja no tremola ni parpelleja; segueix el dit exactament.']},
   {v:'2.23',d:'2026-12-20',c:['Mòbil: una mateixa aplicació pot estar repetida en diversos llocs de l\'inici i de la barra inferior. Arrossega-la des del calaix o fes servir «Afegeix-la també a l\'inici».']},
   {v:'2.22',d:'2026-12-20',c:['Ziclope només és visible per a l\'administració: l\'aplicació, la pestanya d\'Automatitzacions i el número de Ziclope dels pressupostos.']},
   {v:'2.21',d:'2026-12-20',c:['Mòbil: els camps de data ja no surten de la pantalla.','Mòbil: el navegador ja no fa zoom en tocar un camp per escriure.']},
@@ -3145,7 +3149,7 @@ function beginDrag(P){closeNMenu();const s=P.src;NOVA.drag={src:s,over:null,edge
   if(s.from==='drawer'||s.from==='folder'){NOVA.drawer=false;NOVA.folder=null;$('#nDrawer').classList.remove('on');$('#nFolder').classList.remove('on')}
   const lab={home:['Treu de l\'inici',NI.homeOut],dock:['Treu de la barra inferior',NI.barOut],folder:['Treu de la carpeta',NI.folderOut],drawer:['Deixa-la anar aquí per cancel·lar',NI.close]}[s.from];
   const x=$('#nDropX');x.innerHTML=lab[1]+'<span>'+lab[0]+'</span>';x.classList.add('on')}
-function dragMove(e){const D=NOVA.drag,g=$('#nGhost');if(g)g.style.transform=`translate(${e.clientX-30}px,${e.clientY-40}px) scale(1.1)`;
+function dragMove(e){const D=NOVA.drag,g=$('#nGhost');if(g)g.style.transform=`translate3d(${Math.round(e.clientX-30)}px,${Math.round(e.clientY-40)}px,0) scale(1.1)`;
   const el=document.elementFromPoint(e.clientX,e.clientY);let t=el&&(el.closest('#nDropX')||el.closest('.ndk')||el.closest('.nhome .ncell'));
   if(!t&&el&&el.closest('#nDock')){let best=1e9;$$('#nDock .ndk').forEach(c=>{const r=c.getBoundingClientRect(),dx=Math.abs(r.left+r.width/2-e.clientX);if(dx<best){best=dx;t=c}})}
   if(D.over!==t){if(D.over)D.over.classList.remove('nover');D.over=t;if(t)t.classList.add('nover')}
