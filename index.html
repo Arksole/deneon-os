@@ -875,11 +875,28 @@ function openApp(id){
   });
   el.querySelector('.tbar').addEventListener('dblclick',e=>{if(!e.target.closest('.wbtn'))el.classList.toggle('max')});
   dragify(el,el.querySelector('.tbar'));resizify(el,el.querySelector('.rsz'));
+  keepScroll(el.querySelector('.wbody'));
   A.render(el.querySelector('.wbody'),win);
   fitWin(el,A,n);
   focusWin(win);
   return win;
 }
+/* En redibuixar el contingut d'una finestra, es manté la posició de desplaçament (excepte en canviar de pestanya) */
+const IHTML=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
+function keepScroll(body){
+  Object.defineProperty(body,'innerHTML',{configurable:true,get(){return IHTML.get.call(this)},set(v){
+    const reset=this._resetScroll;this._resetScroll=false;
+    const inner=reset?[]:[...this.querySelectorAll('*')].filter(e=>e.scrollTop>0||e.scrollLeft>0).map(e=>({k:scrollKey(e,this),t:e.scrollTop,l:e.scrollLeft}));
+    const t=this.scrollTop,l=this.scrollLeft;IHTML.set.call(this,v);
+    if(reset){this.scrollTop=0;this.scrollLeft=0;return}
+    this.scrollTop=t;this.scrollLeft=l;
+    inner.forEach(x=>{const e=x.k&&this.querySelector(x.k);if(e){e.scrollTop=x.t;e.scrollLeft=x.l}});
+    // alguns navegadors (sobretot al mòbil) tornen a dalt en perdre el focus del botó tocat: es corregeix després del pintat
+    queueMicrotask(()=>{const want=this.scrollTop;if(want<40)return;const fix=()=>{if(this.isConnected&&this.scrollTop<want-40&&this.scrollTop<40)this.scrollTop=want};requestAnimationFrame(()=>{fix();requestAnimationFrame(fix)});setTimeout(fix,120)})}});
+}
+function scrollKey(e,root){if(e.id)return '#'+CSS.escape(e.id);const c=[...e.classList].filter(x=>!/^(on|open|focused|active)$/.test(x));if(!c.length)return null;const k='.'+c.map(x=>CSS.escape(x)).join('.');return root.querySelectorAll(k).length===1?k:null}
+document.addEventListener('click',e=>{const t=e.target.closest('.tab,[role=tab]');if(!t)return;const b=t.closest('.wbody');if(b&&!t.classList.contains('on')&&t.getAttribute('aria-selected')!=='true')b._resetScroll=true},true);
+
 /* Mida de la finestra a mida del contingut: sense barres si cap a la pantalla */
 function overflowX(body){
   let over=body.scrollWidth-body.clientWidth;
@@ -2954,6 +2971,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.29',d:'2026-12-20',c:['En tocar botons dins d\'una finestra (afegir conceptes, alternatives, hores…) ja no torna a dalt de tot: es manté on eres. En canviar de pestanya sí que comença per dalt.']},
   {v:'2.28',d:'2026-12-20',c:['Els suggeriments de clients registrats surten a tot arreu on s\'escriu un client: pressupostos, nova comanda, dades de la comanda i agenda.']},
   {v:'2.27',d:'2026-12-20',c:['Pressupostos: botó «Elimina» en obrir un pressupost desat, amb confirmació. Els enllaços enviats al client deixen de funcionar i l\'administració el pot recuperar des de l\'Historial.']},
   {v:'2.26',d:'2026-12-20',c:['Nova comanda: en escriure el nom del client surten els clients registrats que coincideixen; en triar-ne un s\'omplen el telèfon, el correu i l\'adreça.','Nova comanda: camp d\'adreça o població.']},
