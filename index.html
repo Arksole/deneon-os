@@ -1036,7 +1036,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
           ${q.num?`<button class="btn" id="qlink" style="margin-top:10px">${ICONS.send} Enllaç perquè l'accepti</button><div id="qlinkp"></div>`:''}
           ${q.num?`<div class="qlbl">Estat</div><div class="qsteps">${Object.entries(QSTAT).map(([k,s])=>`<button class="chip ${q.status===k?'on':''}" data-st="${k}" aria-pressed="${q.status===k}">${s.n}</button>`).join('')}</div>
           ${multi?`<div class="fld" style="margin-top:10px"><label>Opció que ha triat el client</label><select class="inp" data-h="chosen"><option value="">Encara no ho sap</option>${q.opts.map(x=>`<option value="${x.id}" ${q.chosen===x.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></div>`:''}
-          <div class="row" style="margin-top:10px"><div class="fld" style="flex:1;min-width:100px"><label>Nº a Ziclope</label><input class="inp" data-h="ziclope" value="${esc(q.ziclope)}"></div><div class="fld" style="flex:1;min-width:100px"><label>Nº factura</label><input class="inp" data-h="factura" value="${esc(q.factura)}"></div></div>`:`<p class="muted" style="font-size:12px;margin:10px 0 0">En desar-lo rep un número (P-${new Date().getFullYear()}-…) i el podràs seguir al Registre.</p>`}
+          <div class="row" style="margin-top:10px">${can('admin')?`<div class="fld" style="flex:1;min-width:100px"><label>Nº a Ziclope</label><input class="inp" data-h="ziclope" value="${esc(q.ziclope)}"></div>`:''}<div class="fld" style="flex:1;min-width:100px"><label>Nº factura</label><input class="inp" data-h="factura" value="${esc(q.factura)}"></div></div>`:`<p class="muted" style="font-size:12px;margin:10px 0 0">En desar-lo rep un número (P-${new Date().getFullYear()}-…) i el podràs seguir al Registre.</p>`}
           <button class="btn ${q.status==='acceptat'?'pri':''}" id="qorder" style="margin-top:12px">${ICONS.send} ${q.status==='acceptat'||q.status==='facturat'?'Crea la comanda':'Acceptat: crea la comanda'}</button></div>
       </aside></div>
       <div class="qmob"><div><small class="muted">Total sense IVA</small><b id="qmobt"></b></div><button class="btn pri" id="qsave2">Desa</button></div></div>`;
@@ -1073,7 +1073,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
       <div class="chips" style="margin-bottom:12px">${[['tots','Tots']].concat(Object.entries(QSTAT).map(([k,s])=>[k,s.n])).map(([k,n])=>`<button class="chip ${flt===k?'on':''}" data-flt="${k}">${n}${k!=='tots'?' ('+st(k)+')':''}</button>`).join('')}</div>
       <div id="qlist">${L.map(x=>`<button class="msg" data-open="${x.id}" style="display:block;width:100%;text-align:left;color:var(--tx)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(x.ref)} · ${esc(x.client||'Sense client')}</b><span class="pill ${QSTAT[x.status].c}">${QSTAT[x.status].n}</span></div>
         <div class="muted" style="font-size:12.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.desc||'')}</div>
-        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px"><span class="muted">${x.data?new Date(x.data+'T12:00').toLocaleDateString('ca-ES'):''}${x.ziclope?' · Ziclope '+esc(x.ziclope):''}${x.factura?' · Fra. '+esc(x.factura):''}</span><b>${x.opts.length>1&&!x.chosen?x.opts.map(o=>eur(oCalc(o).base)).join(' / '):eur(qTot(x))}</b></div></button>`).join('')||'<div class="empty"><b>Cap pressupost</b>Els que desis apareixeran aquí.</div>'}</div></div>`;
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px"><span class="muted">${x.data?new Date(x.data+'T12:00').toLocaleDateString('ca-ES'):''}${x.ziclope&&can('admin')?' · Ziclope '+esc(x.ziclope):''}${x.factura?' · Fra. '+esc(x.factura):''}</span><b>${x.opts.length>1&&!x.chosen?x.opts.map(o=>eur(oCalc(o).base)).join(' / '):eur(qTot(x))}</b></div></button>`).join('')||'<div class="empty"><b>Cap pressupost</b>Els que desis apareixeran aquí.</div>'}</div></div>`;
   }
   function drawHow(){
     return `<div class="pad doc"><h2 class="h">Com calcula</h2><p class="sub">El mateix mètode del quadern, fet explícit.</p>
@@ -2283,7 +2283,8 @@ APPS.auto={title:'Automatitzacions',icon:'bolt',desc:'Missatges automàtics de W
   let tab='pend';
   function draw(){
     const X=outbox(),P=X.filter(x=>!x.sent),S=X.filter(x=>x.sent).slice(0,15),R=rules();
-    b.innerHTML=`<div class="tabs" role="tablist"><button class="tab ${tab==='pend'?'on':''}" data-t="pend">Per enviar (${P.length})</button><button class="tab ${tab==='rules'?'on':''}" data-t="rules">Regles</button><button class="tab ${tab==='zic'?'on':''}" data-t="zic">Ziclope</button></div><div class="pad">`+
+    if(tab==='zic'&&!can('admin'))tab='pend';
+    b.innerHTML=`<div class="tabs" role="tablist"><button class="tab ${tab==='pend'?'on':''}" data-t="pend">Per enviar (${P.length})</button><button class="tab ${tab==='rules'?'on':''}" data-t="rules">Regles</button>${can('admin')?`<button class="tab ${tab==='zic'?'on':''}" data-t="zic">Ziclope</button>`:''}</div><div class="pad">`+
     (tab==='pend'?`
       ${P.length?P.map(m=>`<div class="msg" data-id="${m.id}"><header><div><span class="pill ${m.ch==='intern'?'y':m.ch==='wa'?'g':''}">${m.ch==='intern'?'Avís intern':m.ch==='wa'?'WhatsApp':'Correu'}</span> <b>${esc(m.client)}</b> <span class="muted">· ${esc(m.rule)}</span></div><small class="muted">${new Date(m.d).toLocaleString('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></header>
         <textarea class="inp" data-k="text" aria-label="Text del missatge">${esc(m.text)}</textarea>
@@ -2483,7 +2484,7 @@ const ROLES={admin:{nom:'Administració',d:'Tot, inclosos usuaris i resultats de
   oficina:{nom:'Oficina',d:'Pressupostos, clients, preus i automatitzacions',perms:['prices','auto','clients','quote']},
   taller:{nom:'Taller',d:'Comandes sense imports, arxius i notes',perms:[]}};
 const ROLE_NAMES={admin:'Administració',oficina:'Oficina',taller:'Taller',pendent:'Pendent d\'aprovar',baixa:'Donat de baixa'};
-const APP_PERM={quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'quote',diag:'diag',hist:'admin'};
+const APP_PERM={quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'admin',diag:'diag',hist:'admin'};
 const teamNames=()=>PROFILES.filter(p=>['taller','oficina','admin'].includes(p.role)).map(p=>p.nom||p.email);
 const AVC=['#d10000','#0a7cff','#1f8f4e','#9b51e0','#e67e22','#16a085','#c2185b','#5d6d7e'];
 let ME=null,PROFILES=[];
@@ -2902,6 +2903,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.22',d:'2026-12-20',c:['Ziclope només és visible per a l\'administració: l\'aplicació, la pestanya d\'Automatitzacions i el número de Ziclope dels pressupostos.']},
   {v:'2.21',d:'2026-12-20',c:['Mòbil: els camps de data ja no surten de la pantalla.','Mòbil: el navegador ja no fa zoom en tocar un camp per escriure.']},
   {v:'2.20',d:'2026-12-20',c:['Comandes: «Nova comanda» obre el formulari en una finestra pròpia; el tauler queda net. En crear-la, tornes al tauler amb la comanda nova destacada.']},
   {v:'2.19',d:'2026-12-20',c:['Mòbil: ja es poden arrossegar aplicacions als forats buits de la barra inferior.','Mòbil: arrossegar amb el dit ja no fa moure la pàgina; es pot canviar de pàgina lliscant també des de sobre una icona.']},
