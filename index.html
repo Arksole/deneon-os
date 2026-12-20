@@ -532,6 +532,44 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .dcwarn{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.dcwarn li{font-size:13px;padding:8px 10px 8px 30px;border-radius:8px;background:rgba(255,176,32,.08);position:relative}
 .dcwarn li::before{content:"!";position:absolute;left:10px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--yel);color:#000;font:800 10px/14px system-ui;text-align:center}
 @container (max-width:600px){.dcfile{grid-template-columns:1fr}.dcprev{aspect-ratio:auto;max-height:240px;min-height:120px}.dcform{grid-template-columns:1fr auto 1fr}.dcpx{grid-column:span 1}.dcform .dcpx:first-of-type{grid-column:1/2}.dcppp{text-align:left}}
+/* ---- Widgets ---- */
+#widget{position:absolute;top:16px;right:16px;width:290px;max-height:calc(100% - 32px);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;scrollbar-width:none;padding:12px 8px 4px;margin:-12px -8px 0 0;background:none;border:0;border-radius:0}
+#widget::-webkit-scrollbar{display:none}
+.wg{position:relative;flex-shrink:0;background:rgba(14,14,18,.9);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--tx);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.wgclock .wgt{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.wgclock .wgd{color:var(--tx2);margin-top:4px}.wgclock .wgd::first-letter{text-transform:uppercase}
+.wgs{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:13px;font-weight:600}.wgs i{width:8px;height:8px;border-radius:50%;background:#ff5a5a;flex-shrink:0}.wgs i.open{background:var(--ok)}
+.wghd{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px}.wghd>svg{width:16px;height:16px;color:var(--tx2)}.wghd b{flex:1}
+.wglink{border:0;background:rgba(255,255,255,.08);color:var(--tx);width:28px;height:28px;border-radius:8px;display:grid;place-items:center;cursor:pointer}.wglink svg{width:15px;height:15px}
+.wgst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wgst button{border:1px solid var(--line);background:#1a1a20;border-radius:10px;padding:8px;text-align:left;color:var(--tx);cursor:pointer;display:flex;flex-direction:column;min-width:0;font:inherit}
+.wgst b{font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wgst span{font-size:11px;color:var(--tx2);line-height:1.2}.wgst .alert{border-color:rgba(255,200,0,.4)}.wgst .alert b{color:var(--yel)}
+.wgrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--tx);text-align:left;cursor:pointer;padding:0;font:inherit}.wgbig b{font-size:30px;font-weight:800;min-width:34px;font-variant-numeric:tabular-nums}.wgrow span{display:flex;flex-direction:column;font-size:13px}.wgrow small{color:var(--tx2);font-size:12px;margin-top:2px}.wgrow.alert b{color:#ff4d4d}
+.wgl{display:flex;flex-direction:column;gap:2px}.wgli{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--tx);text-align:left;padding:7px 8px;margin:0 -8px;border-radius:9px;cursor:pointer;font:inherit}.wgli:hover,.wgli:focus-visible{background:rgba(255,255,255,.06)}
+.wgli span{flex:1;min-width:0;display:flex;flex-direction:column}.wgli b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wgli small{font-size:12px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wgli em{font-style:normal;font-size:12px;color:var(--tx2);white-space:nowrap}.wgli em::first-letter{text-transform:uppercase}.wgli em.late{color:#ff6b6b;font-weight:700}.wgli em.today{color:var(--yel);font-weight:700}
+.wgq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wgq.c3{grid-template-columns:repeat(3,1fr)}.wgq button{display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid var(--line);background:#1a1a20;border-radius:10px;padding:9px 4px;color:var(--tx);cursor:pointer;font-size:11.5px;text-align:center;font-family:inherit;min-width:0}.wgq svg{width:20px;height:20px}.wgq span{line-height:1.2;overflow-wrap:anywhere}
+body.wedit #ver{display:none}
+.wgnote{width:100%;min-height:90px;resize:vertical;background:#101014;border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:9px 10px;font:inherit;font-size:13.5px;display:block}
+.wgempty{color:var(--tx2);font-size:13px;margin:0}
+.wgc{display:none;position:absolute;top:-11px;right:-6px;gap:4px;z-index:2}.wediting .wgc{display:flex}
+.wgcb{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:#26262e;color:var(--tx);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);padding:0}.wgcb svg{width:15px;height:15px}.wgcb.x{background:#c81e1e;border-color:#c81e1e;color:#fff}
+.wediting .wg{outline:1.5px dashed rgba(255,255,255,.4);outline-offset:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;animation:wgjig .28s ease-in-out infinite alternate}
+.wediting .wg:nth-child(odd){animation-delay:.14s}.wediting .wgb{pointer-events:none}
+.wg.wgdrag{opacity:.9;cursor:grabbing;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:none;z-index:3}
+@keyframes wgjig{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
+.wgbar{display:flex;gap:8px;justify-content:flex-end;flex-shrink:0}.wgbar[hidden]{display:none}
+.wgadd{border:1.5px dashed var(--line2);background:rgba(14,14,18,.6);color:var(--tx2);border-radius:14px;padding:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;flex-shrink:0}.wgadd svg{width:16px;height:16px}
+.wg.wgnew{box-shadow:0 0 0 2px var(--yel)}
+#wLib{position:fixed;inset:0;z-index:9850;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .15s}
+#wLib.on{opacity:1}
+.wlc{width:min(560px,100%);max-height:min(760px,100%);display:flex;flex-direction:column;background:var(--win);border:1px solid var(--line2);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.wlh{padding:12px 16px 12px;border-bottom:1px solid var(--line)}.wlh .ngrab{display:none}.wlht{display:flex;align-items:center;gap:10px}.wlht>div{flex:1;display:flex;flex-direction:column}.wlht b{font-size:17px}.wlht span{font-size:13px;color:var(--tx2)}
+.wll{overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.wli{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.02);flex-shrink:0}
+.wlp{padding:16px;background:radial-gradient(circle at 25% 15%,#3a1420,#121217 70%);pointer-events:none}.wlp .wg{max-width:300px;margin:0 auto}.wlp .wg-search .nsearch{margin:0}
+.wlt{display:flex;align-items:center;gap:12px;padding:10px 14px}.wlt>div{flex:1;display:flex;flex-direction:column;min-width:0}.wlt b{font-size:14.5px}.wlt span{font-size:12.5px;color:var(--tx2)}.wlt .btn{flex-shrink:0}
+.wlf{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:center}
+@media (prefers-reduced-motion:reduce){.wediting .wg{animation:none}}
 /* ---- Mòbil: estil Nova Launcher ---- */
 #nova,#nStatus,#nNav,#nDrawer,#nFolder,#nRecents,#nDropX{display:none}
 @media (max-width:760px){
@@ -584,6 +622,17 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .nlb{font-size:12px;line-height:1.2;max-width:84px;hyphens:manual;overflow-wrap:anywhere;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.85);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .nfo{width:56px;height:56px;border-radius:30%;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:transform .12s}
   .nfo i{background:rgba(var(--c),.95);border-radius:30%;display:grid;place-items:center}.nfo svg{width:12px;height:12px;color:#fff}
+  #nWid{display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px}
+  #nWid .wg{background:rgba(22,22,28,.58);border-color:rgba(255,255,255,.1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  #nWid .wg-clock,#nWid .wg-search{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 6px}
+  #nWid .wg-clock .wgt{font-size:58px;font-weight:300;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  #nWid .wg-clock .wgd,#nWid .wg-clock .wgs{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  #nWid .wg-clock .wgd{font-weight:600;font-size:15px;margin-top:6px}
+  #nWid .nsearch,.wlp .nsearch{margin:0}
+  #nWid .wgbar{padding:0 2px}
+  .npage:first-child{overflow-y:auto;scrollbar-width:none}.npage:first-child::-webkit-scrollbar{display:none}
+  #wLib{align-items:flex-end;padding:0}.wlc{width:100%;border-radius:22px 22px 0 0;max-height:88vh;border-bottom:0}.wlh .ngrab{display:block;margin:0 auto 10px}
+  .wlc{transform:translateY(30px);transition:transform .2s ease-out}#wLib.on .wlc{transform:none}
   #nDots{display:flex;justify-content:center;gap:6px;height:14px;align-items:center}#nDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}#nDots i.on{background:#fff}
   #nDock{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;margin:6px 10px 10px;padding:10px 4px;border-radius:26px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
   #nDock .nlb{display:none}
@@ -639,16 +688,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   <div id="icons"></div>
   <div id="nova"><div id="nPages"></div><div id="nDots" aria-hidden="true"></div><div id="nDock" role="toolbar" aria-label="Barra inferior"></div></div>
   <button id="ver" aria-haspopup="dialog" aria-expanded="false"></button>
-  <aside id="widget" aria-label="Resum del dia">
-    <div class="time" id="wTime">--:--</div>
-    <div class="date" id="wDate"></div>
-    <div class="status" id="wStatus"><i></i><span></span></div>
-    <div class="stats">
-      <div class="stat"><b id="wActive">0</b><span>comandes actives</span></div>
-      <div class="stat" id="wLateBox"><b id="wLate">0</b><span>endarrerides</span></div>
-      <button class="stat wide" id="wMsgBox"><b id="wMsg">0</b><span>missatges per enviar</span></button>
-    </div>
-  </aside>
+  <aside id="widget" aria-label="Widgets"></aside>
 </div>
 
 <nav id="taskbar">
@@ -2990,6 +3030,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.31',d:'2026-12-20',c:['Widgets nous a l\'escriptori i al mòbil: rellotge, comandes, missatges, properes entregues, agenda, pressupostos pendents, resum del mes, accions ràpides, notes i contacte.','Biblioteca de widgets: mantén premut (o clic dret a l\'ordinador) en un espai buit de la pantalla.','Mantén premut un widget per organitzar-los: arrossega\'ls per canviar l\'ordre, fes servir les fletxes o treu-los amb la ✕.']},
   {v:'2.30',d:'2026-12-20',c:['Tarifes: al mòbil cada material és una targeta amb el nom a dalt i el preu, el cost i el mínim en camps amples amb etiqueta.','Tarifes: es mostra el marge de cada material quan té cost.']},
   {v:'2.29',d:'2026-12-20',c:['En tocar botons dins d\'una finestra (afegir conceptes, alternatives, hores…) ja no torna a dalt de tot: es manté on eres. En canviar de pestanya sí que comença per dalt.']},
   {v:'2.28',d:'2026-12-20',c:['Els suggeriments de clients registrats surten a tot arreu on s\'escriu un client: pressupostos, nova comanda, dades de la comanda i agenda.']},
@@ -3074,17 +3115,129 @@ function tick(){
   const d=new Date(),s=shopStatus(d);
   const hm=d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});
   $('#tTime').textContent=hm;$('#tDate').textContent=d.toLocaleDateString('ca-ES',{day:'numeric',month:'short'});
-  $('#wTime').textContent=hm;$('#wDate').textContent=d.toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'});
-  for(const id of ['#wStatus','#tStatus']){const el=$(id);el.className='status '+(s.open?'open':'closed');el.querySelector('span').textContent=s.open?'Obert':'Tancat'}
+  for(const id of ['#tStatus']){const el=$(id);el.className='status '+(s.open?'open':'closed');el.querySelector('span').textContent=s.open?'Obert':'Tancat'}
   if(typeof novaTick==='function')novaTick();
   {const t=$('#tStatus'),iv=fmtDHM(s.left);$('#tLeft').textContent=iv;t.title=(s.open?'Obert · tanca en ':'Tancat · obre en ')+iv+' ('+s.next.toLowerCase()+')';t.setAttribute('aria-label',t.title)}
-  $('#wStatus span').textContent=(s.open?'Obert':'Tancat')+' · '+s.next;
+  if(typeof wTick==='function')wTick();
 }
-function badge(){$('#wMsgBox').style.display=can('auto')?'':'none';const n=can('auto')?outbox().filter(x=>!x.sent).length:0;$('#wMsg').textContent=n;$('#wMsgBox').classList.toggle('alert',n>0);const ic=$('.dicon[data-app=auto]');if(ic){let bd=ic.querySelector('.badge');if(n){if(!bd){bd=document.createElement('span');bd.className='badge';ic.appendChild(bd)}bd.textContent=n}else if(bd)bd.remove()}}
+function badge(){const n=can('auto')?outbox().filter(x=>!x.sent).length:0;if(typeof wTick==='function')wTick();const ic=$('.dicon[data-app=auto]');if(ic){let bd=ic.querySelector('.badge');if(n){if(!bd){bd=document.createElement('span');bd.className='badge';ic.appendChild(bd)}bd.textContent=n}else if(bd)bd.remove()}}
 bus.on('outbox',badge);bus.on('horari',tick);bus.on('horari:view',tick);
-function stats(){const O=orders();$('#wActive').textContent=O.filter(o=>o.col<4).length;const l=O.filter(isLate).length;$('#wLate').textContent=l;$('#wLateBox').classList.toggle('alert',l>0)}
+function stats(){if(typeof wTick==='function')wTick()}
 bus.on('orders',stats);bus.on('orders:view',stats);bus.on('orders',watchOrders);bus.on('orders',watchLate);
-$('#wMsgBox').onclick=()=>openApp('auto');
+
+/* =================== Widgets (escriptori i mòbil) =================== */
+const WG={edit:false,drag:null,lp:null};
+const WP=()=>isMobile()?'m':'d';
+const wDay=d=>{const t=todayISO(),n=Math.round((new Date(d+'T12:00')-new Date(t+'T12:00'))/864e5);return n===0?'Avui':n===1?'Demà':n===-1?'Ahir':n<0?`Fa ${-n} dies`:n<7?new Date(d+'T12:00').toLocaleDateString('ca-ES',{weekday:'long'}):new Date(d+'T12:00').toLocaleDateString('ca-ES',{day:'numeric',month:'short'})};
+const wEmpty=t=>`<p class="wgempty">${t}</p>`;
+const WDEF={
+  clock:{t:'Rellotge i horari',d:'Hora, data i si la botiga és oberta o tancada.',
+    r:P=>{const d=new Date(),s=shopStatus(d);return `<div class="wgclock"><div class="wgt">${d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'})}</div><div class="wgd">${d.toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'})}</div><div class="wgs"><i class="${s.open?'open':''}"></i>${s.open?'Obert':'Tancat'} · ${esc(s.next)}</div></div>`}},
+  search:{t:'Cerca',d:'Barra per buscar aplicacions ràpidament.',only:'m',
+    r:()=>`<button class="nsearch" data-wa="search">${ICONS.search}<span>Cerca aplicacions</span></button>`},
+  orders:{app:'board',t:'Comandes',d:'Comandes actives, endarrerides i per entregar aquesta setmana.',
+    r:()=>{const O=orders(),t=todayISO(),w7=addDays(t,7),a=O.filter(o=>o.col<4).length,l=O.filter(isLate).length,wk=O.filter(o=>o.col<4&&o.entrega&&o.entrega>=t&&o.entrega<=w7).length;
+      return `<div class="wghd">${ICONS.board}<b>Comandes</b></div><div class="wgst"><button data-wa="board"><b>${a}</b><span>actives</span></button><button data-wa="board" class="${l?'alert':''}"><b>${l}</b><span>endarrerides</span></button><button data-wa="board"><b>${wk}</b><span>aquesta setmana</span></button></div>`}},
+  msgs:{app:'auto',t:'Missatges per enviar',d:'Avisos i missatges automàtics pendents d\'enviar.',
+    r:()=>{const X=outbox().filter(x=>!x.sent);return `<button class="wgrow wgbig ${X.length?'alert':''}" data-wa="auto"><b>${X.length}</b><span>${X.length===1?'missatge per enviar':'missatges per enviar'}${X[0]?`<small>${esc(X[0].client||'')} · ${esc(X[0].rule||'')}</small>`:''}</span></button>`}},
+  deliv:{app:'board',t:'Properes entregues',d:'Les comandes que s\'han d\'entregar abans, amb els dies que falten.',
+    r:()=>{const L=orders().filter(o=>o.col<4&&o.entrega).sort((a,b)=>a.entrega.localeCompare(b.entrega)).slice(0,4);
+      return `<div class="wghd">${ICONS.cal}<b>Properes entregues</b></div>`+(L.length?`<div class="wgl">${L.map(o=>`<button class="wgli" data-wo="${o.id}"><span><b>${esc(o.client)}</b><small>${esc(o.desc||COLS[o.col])}</small></span><em class="${isLate(o)?'late':o.entrega===todayISO()?'today':''}">${wDay(o.entrega)}</em></button>`).join('')}</div>`:wEmpty('Cap comanda amb data d\'entrega.'))}},
+  agenda:{app:'agenda',t:'Agenda',d:'Les pròximes visites i instal·lacions programades.',
+    r:()=>{const t=todayISO(),L=agenda().filter(e=>!e.fet&&e.date>=t).sort((a,b)=>(a.date+(a.hora||'')).localeCompare(b.date+(b.hora||''))).slice(0,3);
+      return `<div class="wghd">${ICONS.cal}<b>Agenda</b><button class="wglink" data-wa="newvisit" aria-label="Nova visita">${ICONS.plus}</button></div>`+(L.length?`<div class="wgl">${L.map(e=>`<button class="wgli" data-we="${e.id}"><span><b>${esc(e.client||'Visita')}</b><small>${esc(e.adreca||'')}</small></span><em class="${e.date===t?'today':''}">${wDay(e.date)}${e.hora?' · '+esc(e.hora):''}</em></button>`).join('')}</div>`:wEmpty('No hi ha res programat.'))}},
+  quotes:{app:'quote',t:'Pressupostos pendents',d:'Pressupostos enviats que esperen resposta del client.',perm:'quote',
+    r:()=>{const Q=quotes().filter(q=>q.status==='enviat'),sum=can('prices')?Q.reduce((a,q)=>a+qTot(q),0):0;
+      return `<button class="wgrow wgbig" data-wa="quote"><b>${Q.length}</b><span>${Q.length===1?'pressupost espera':'pressupostos esperen'} resposta${sum?`<small>${eur(sum)} sense IVA</small>`:''}</span></button>`}},
+  month:{app:'rend',t:'Resum del mes',d:'Comandes noves i import d\'aquest mes.',perm:'prices',
+    r:()=>{const m=todayISO().slice(0,7),O=orders().filter(o=>o.created&&localISO(new Date(o.created)).slice(0,7)===m),imp=O.reduce((a,o)=>a+(+o.import||0),0),del=orders().filter(o=>o.col===4&&o.created&&localISO(new Date(o.created)).slice(0,7)===m).length;
+      return `<div class="wghd">${ICONS.chart}<b>${new Date().toLocaleDateString('ca-ES',{month:'long'}).replace(/^./,c=>c.toUpperCase())}</b></div><div class="wgst"><button data-wa="rend"><b>${O.length}</b><span>comandes noves</span></button><button data-wa="rend"><b>${eur(imp).replace(',00','')}</b><span>import</span></button><button data-wa="rend"><b>${del}</b><span>entregades</span></button></div>`}},
+  quick:{t:'Accions ràpides',d:'Botons per crear un pressupost, una comanda o una visita.',
+    r:()=>{const A=[['quote','quote','Pressupost'],['neworder','board','Comanda'],['newvisit','cal','Visita'],['dpi','dpi','Comprova arxiu']].filter(([a])=>a==='neworder'||a==='newvisit'?VIS().includes(a==='neworder'?'board':'agenda'):VIS().includes(a));
+      return `<div class="wghd">${ICONS.bolt}<b>Accions ràpides</b></div><div class="wgq">${A.map(([a,ic,t])=>`<button data-wa="${a}">${ICONS[ic]}<span>${t}</span></button>`).join('')}</div>`}},
+  notes:{t:'Nota ràpida',d:'Un bloc de notes per apuntar coses. Se\'n poden posar diversos.',multi:true,
+    r:(P,i)=>`<div class="wghd">${ICONS.notes}<b>Nota</b></div><textarea class="wgnote" data-wn="${i}" aria-label="Nota ràpida" placeholder="Escriu aquí…">${esc(store.get('wnote_'+i,''))}</textarea>`},
+  contact:{t:'Contacte Deneon',d:'Telèfon (WhatsApp), correu i web amb codi QR.',
+    r:()=>`<div class="wghd">${ICONS.info}<b>Contacte</b></div><div class="wgq c3"><button data-wq="wa">${QRI.wa}<span>WhatsApp</span></button><button data-wq="mail">${QRI.mail}<span>Correu</span></button><button data-wq="web">${QRI.web}<span>Web</span></button></div>`}
+};
+const WDEF_DEF={d:['clock','orders','msgs','deliv'],m:['clock','search','orders']};
+function wOk(w,P){const D=WDEF[w];return !!D&&(!D.only||D.only===P)&&(!D.perm||can(D.perm))&&(!D.app||VIS().includes(D.app))}
+function wList(P=WP()){let s=store.get('wid_'+P,null);if(!Array.isArray(s)){s=WDEF_DEF[P].map(w=>({i:'d-'+w,w}));}return s.filter(x=>x&&wOk(x.w,P))}
+function wSave(L,P=WP()){store.set('wid_'+P,L.map(x=>({i:x.i,w:x.w})))}
+function wHTML(x,P){const D=WDEF[x.w];let body='';try{body=D.r(P,x.i)}catch(e){body=wEmpty('No s\'ha pogut carregar.')}
+  return `<section class="wg wg-${x.w}" data-wi="${x.i}" aria-label="${esc(D.t)}"><div class="wgb">${body}</div>
+    <div class="wgc" aria-hidden="${!WG.edit}"><button class="wgcb" data-wup aria-label="Puja ${esc(D.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button><button class="wgcb" data-wdn aria-label="Baixa ${esc(D.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="wgcb x" data-wx aria-label="Treu ${esc(D.t)}">${ICONS.close}</button></div></section>`}
+function wBarHTML(){return `<div class="wgbar" ${WG.edit?'':'hidden'}><button class="btn sm" data-wlib>${ICONS.plus} Afegeix widgets</button><button class="btn sm pri" data-wdone>Fet</button></div>`}
+function wHosts(){return [$('#widget'),$('#nWid')].filter(Boolean)}
+function renderWidgets(){
+  const P=WP(),host=P==='m'?$('#nWid'):$('#widget');if(!host||!ME)return;
+  const a=document.activeElement,keep=a&&a.classList&&a.classList.contains('wgnote')&&host.contains(a)?{i:a.dataset.wn,s:a.selectionStart,e:a.selectionEnd}:null;
+  const L=wList(P);
+  host.innerHTML=wBarHTML()+(L.length?L.map(x=>wHTML(x,P)).join(''):(WG.edit?'':`<button class="wgadd" data-wlib>${ICONS.plus} Afegeix widgets</button>`));
+  host.classList.toggle('wediting',WG.edit);
+  if(keep){const t=host.querySelector(`[data-wn="${keep.i}"]`);if(t){t.focus();try{t.setSelectionRange(keep.s,keep.e)}catch(e){}}}
+  if(P==='d'){const h=host.offsetHeight;if(renderWidgets._h!==undefined&&Math.abs(h-renderWidgets._h)>4&&typeof placeIcons==='function')placeIcons();renderWidgets._h=h}
+}
+function wTick(){const P=WP(),host=P==='m'?$('#nWid'):$('#widget');if(!host||WG.drag||!ME)return;if(!host.querySelector('.wg,.wgadd'))return renderWidgets();
+  const L=wList(P);$$('.wg',host).forEach(el=>{const x=L.find(y=>y.i===el.dataset.wi);if(!x||x.w==='notes')return;const b=el.querySelector('.wgb'),h=(()=>{try{return WDEF[x.w].r(P,x.i)}catch(e){return ''}})();if(b.innerHTML!==h)b.innerHTML=h})}
+function wAct(a){({board:()=>openApp('board'),auto:()=>openApp('auto'),quote:()=>openApp('quote'),rend:()=>openApp('rend'),dpi:()=>openApp('dpi'),neworder:()=>openApp('neworder'),newvisit:()=>openAgenda({order:''}),search:()=>openDrawer(true)}[a]||(()=>{}))()}
+function wEdit(on){WG.edit=on;renderWidgets();if(isMobile()&&typeof novaRender==='function')novaRender();document.body.classList.toggle('wedit',on)}
+function wMove(i,d){const L=wList(),k=L.findIndex(x=>x.i===i),j=k+d;if(k<0||j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];wSave(L);renderWidgets();if(isMobile())novaRender();const el=$(`.wg[data-wi="${i}"] [data-w${d<0?'up':'dn'}]`);if(el)el.focus()}
+function wRemove(i){const L=wList(),x=L.find(y=>y.i===i);wSave(L.filter(y=>y.i!==i));if(x&&x.w==='notes')store.set('wnote_'+i,null);renderWidgets();if(isMobile())novaRender();toast('Widget tret · el pots tornar a afegir des de la biblioteca')}
+function wAdd(w){const P=WP(),L=wList(P),x={i:uid(),w};L.push(x);wSave(L,P);closeWLib();if(!WG.edit)WG.edit=false;
+  if(P==='m'){NOVA.page=0;novaClose();novaRender();const pg=$('#nPages');if(pg)pg.scrollTo({left:0})}else renderWidgets();
+  setTimeout(()=>{const el=$(`.wg[data-wi="${x.i}"]`);if(el){el.scrollIntoView({block:'nearest'});el.classList.add('wgnew');setTimeout(()=>el.classList.remove('wgnew'),1600)}},60);toast('Widget afegit: '+WDEF[w].t)}
+/* ---- Biblioteca de widgets ---- */
+function openWLib(){closeWLib();if(typeof closeNMenu==='function')closeNMenu();const P=WP(),have=new Set(wList(P).map(x=>x.w));
+  const W=Object.keys(WDEF).filter(w=>wOk(w,P));
+  const el=document.createElement('div');el.id='wLib';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','wLibT');
+  el.innerHTML=`<div class="wlc"><div class="wlh"><i class="ngrab" aria-hidden="true"></i><div class="wlht"><div><b id="wLibT">Widgets</b><span>Toca «Afegeix» per posar-lo ${P==='m'?'a la pantalla d\'inici':'a l\'escriptori'}.</span></div><button class="wbtn" id="wLibX" aria-label="Tanca">${ICONS.close}</button></div></div>
+    <div class="wll">${W.map(w=>{const D=WDEF[w],on=have.has(w)&&!D.multi;return `<div class="wli"><div class="wlp" aria-hidden="true" inert><section class="wg wg-${w} wgprev"><div class="wgb">${(()=>{try{return D.r(P,'prev')}catch(e){return ''}})()}</div></section></div>
+      <div class="wlt"><div><b>${esc(D.t)}</b><span>${esc(D.d)}</span></div><button class="btn sm ${on?'':'pri'}" data-wadd="${w}" ${on?'disabled':''}>${on?'Ja hi és':`${ICONS.plus} Afegeix`}</button></div></div>`}).join('')}</div>
+    <div class="wlf"><button class="btn sm" id="wLibOrg">Organitza els widgets</button></div></div>`;
+  document.body.appendChild(el);el._prev=document.activeElement;
+  el.onclick=e=>{if(e.target===el)closeWLib()};$('#wLibX',el).onclick=closeWLib;
+  $('#wLibOrg',el).onclick=()=>{closeWLib();if(P==='m'){NOVA.page=0;const pg=$('#nPages');if(pg)pg.scrollTo({left:0})}wEdit(true)};
+  $$('[data-wadd]',el).forEach(b=>b.onclick=()=>wAdd(b.dataset.wadd));
+  el.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeWLib()}};
+  requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>{const f=$('[data-wadd]:not([disabled])',el)||$('#wLibX',el);f.focus({preventScroll:true})},50)}
+function closeWLib(){const el=$('#wLib');if(!el)return;const p=el._prev;el.remove();if(p&&p.focus&&p.isConnected)try{p.focus({preventScroll:true})}catch(e){}}
+/* ---- Interacció: clics, pulsació llarga, arrossegar per ordenar ---- */
+function wInit(){
+  document.addEventListener('click',e=>{const host=e.target.closest('#widget,#nWid');if(!host)return;
+    if(e.target.closest('[data-wlib]'))return openWLib();
+    if(e.target.closest('[data-wdone]'))return wEdit(false);
+    const wg=e.target.closest('.wg');
+    if(WG.edit&&wg){const i=wg.dataset.wi;if(e.target.closest('[data-wx]'))wRemove(i);else if(e.target.closest('[data-wup]'))wMove(i,-1);else if(e.target.closest('[data-wdn]'))wMove(i,1);return}
+    if(Date.now()-(WG.lpAt||0)<400)return;
+    const a=e.target.closest('[data-wa]'),o=e.target.closest('[data-wo]'),ev=e.target.closest('[data-we]'),q=e.target.closest('[data-wq]');
+    if(a)wAct(a.dataset.wa);else if(o)openOrder(o.dataset.wo);else if(ev)openAgenda({edit:ev.dataset.we});else if(q)qrPop(q.dataset.wq)});
+  document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('wgnote'))return;clearTimeout(t._t);t._t=setTimeout(()=>store.set('wnote_'+t.dataset.wn,t.value),300)});
+  // pulsació llarga: sobre un widget → organitzar; sobre un espai buit → biblioteca
+  const emptyAt=t=>{if(t.closest('.win,#taskbar,#startMenu,#nDock,#nStatus,#nNav,#nDrawer,#nFolder,#nRecents,#wLib,#nMenu,#userMenu,#changelog,#qrPop'))return false;
+    if(isMobile())return !!t.closest('#nPages')&&!t.closest('.nic,.wg,button,a,input,textarea');
+    return t.id==='desktop'||t.id==='wall'||t.id==='wallLogo'||t.id==='wallTag'||t.id==='icons'||t.closest('#wallLogo,#wallTag')!=null};
+  document.addEventListener('pointerdown',e=>{if(e.button>0)return;const wg=e.target.closest('#widget .wg,#nWid .wg');
+    if(WG.edit&&wg&&!e.target.closest('.wgc,textarea,input'))return wDragStart(e,wg);
+    const kind=wg&&!e.target.closest('textarea,input')?'wg':emptyAt(e.target)?'empty':null;if(!kind)return;
+    WG.lp={x:e.clientX,y:e.clientY,id:e.pointerId,t:setTimeout(()=>{WG.lp=null;WG.lpAt=Date.now();if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}if(kind==='wg')wEdit(true);else openWLib()},500)}});
+  const cancel=e=>{const L=WG.lp;if(!L||e.pointerId!==L.id)return;if(e.type!=='pointermove'||Math.hypot(e.clientX-L.x,e.clientY-L.y)>10){clearTimeout(L.t);WG.lp=null}};
+  document.addEventListener('pointermove',cancel);document.addEventListener('pointerup',cancel);document.addEventListener('pointercancel',cancel);
+  document.addEventListener('contextmenu',e=>{if(isMobile()){if(e.target.closest('#nPages,#nWid'))e.preventDefault();return}
+    if(e.target.closest('#widget .wg')){e.preventDefault();wEdit(true);return}if(emptyAt(e.target)){e.preventDefault();openWLib()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&WG.edit&&!$('#wLib')){wEdit(false)}});
+  ['orders','outbox','agenda','quotes','orders:view','outbox:view','quotes:view','horari'].forEach(ev=>bus.on(ev,wTick));
+  setInterval(wTick,15000);
+}
+function wDragStart(e,wg){const host=wg.parentElement;e.preventDefault();WG.drag={wg,host,id:e.pointerId};wg.classList.add('wgdrag');
+  const mv=ev=>{if(ev.pointerId!==WG.drag.id)return;const y=ev.clientY,sib=[...host.querySelectorAll('.wg')].filter(x=>x!==wg);
+    {const hr=host.getBoundingClientRect(),sc=host.closest('.npage')||host;if(y<hr.top+30||y<sc.getBoundingClientRect().top+30)sc.scrollTop-=12;else if(y>sc.getBoundingClientRect().bottom-30)sc.scrollTop+=12}
+    let before=null;for(const s of sib){const r=s.getBoundingClientRect();if(y<r.top+r.height/2){before=s;break}}
+    if(before){if(wg.nextElementSibling!==before)host.insertBefore(wg,before)}else if(host.lastElementChild!==wg)host.appendChild(wg)};
+  const up=ev=>{if(!WG.drag||ev.pointerId!==WG.drag.id)return;document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+    wg.classList.remove('wgdrag');const order=[...host.querySelectorAll('.wg')].map(x=>x.dataset.wi),L=wList();wSave(order.map(i=>L.find(x=>x.i===i)).filter(Boolean));WG.drag=null;
+    if(isMobile())novaRender();else renderWidgets()};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
 
 /* =================== Mòbil: llançador a l'estil Nova Launcher =================== */
 const NOVA={page:0,drawer:false,folder:null,recents:false,press:null,drag:null,extra:0,g0:250,rowH:100,lpAt:0};
@@ -3112,7 +3265,7 @@ const dockApps=()=>dockSlots().filter(Boolean);
 function appTint(id){const f=FOLD_DEF.find(x=>x.apps.includes(id)),m=deskModel().folders.find(x=>x.apps.includes(id));return (m||f||{}).fc||'120,120,135'}
 function defHome(){const m=deskModel(),D=dockApps(),it=[];m.folders.forEach(f=>it.push('f:'+f.id));m.loose.forEach(a=>{if(!D.includes(a))it.push('a:'+a)});return {pages:[it.map((k,c)=>({k,c}))]}}
 function homeModel(){const h=store.get('nhome',null);return h&&Array.isArray(h.pages)?h:defHome()}
-function capFor(p){const H=($('#nPages')&&$('#nPages').clientHeight)||innerHeight-200;const rows=Math.max(1,Math.floor((p===0?H-NOVA.g0:H-16)/NOVA.rowH));return {rows,cap:rows*NCOLS}}
+function capFor(p){const H=($('#nPages')&&$('#nPages').clientHeight)||innerHeight-200;const rows=Math.max(p===0?0:1,Math.floor((p===0?H-NOVA.g0:H-16)/NOVA.rowH));return {rows,cap:rows*NCOLS}}
 function validK(k,v){if(!k)return false;if(k.startsWith('a:'))return v.has(k.slice(2))&&!!APPS[k.slice(2)];const f=deskModel().folders.find(x=>x.id===k.slice(2));return !!f&&f.apps.some(a=>v.has(a))}
 function layoutHome(H){const v=new Set(VIS()),pages=[],over=[];
   for(let p=0;p<Math.max(1,H.pages.length);p++){const arr=Array(capFor(p).cap).fill(null);
@@ -3141,18 +3294,15 @@ function novaRender(again){
   const S=NOVA.drag&&NOVA.drag.src;
   const D=dockSlots(),slot=i=>`<div class="ncell ndk${S&&S.from==='dock'&&S.d===i?' nsrcc':''}" data-d="${i}">${D[i]?nIcon(D[i],'dock',`data-d="${i}"`):''}</div>`;
   $('#nDock').innerHTML=slot(0)+slot(1)+`<div class="ncell"><button class="nic ndr" id="nDrawerBtn" aria-label="Totes les aplicacions"><span class="nsq">${NI.grid}</span></button></div>`+slot(2)+slot(3);
-  $('#nPages').innerHTML=L.map((P,p)=>{const {rows}=capFor(p);return `<section class="npage" aria-label="Pàgina ${p+1}">${p===0?`<div class="nglance"><div class="ngt" id="nTime"></div><div class="ngd" id="nDate"></div><div class="ngs" id="nState"></div>
-      <div class="ngst"><button data-app="board"><b id="nAct">0</b> actives</button><button data-app="board" id="nLateB"><b id="nLate">0</b> endarrerides</button><button data-app="auto" id="nMsgB"><b id="nMsg">0</b> per enviar</button></div></div>
-      <button class="nsearch" id="nSearch">${ICONS.search}<span>Cerca aplicacions</span></button>`:''}<div class="ngrid nhome" style="grid-template-rows:repeat(${rows},${NOVA.rowH}px)">${P.map((k,c)=>`<div class="ncell${S&&S.from==='home'&&S.p===p&&S.c===c?' nsrcc':''}" data-p="${p}" data-c="${c}">${cellHTML(k,`data-p="${p}" data-c="${c}"`)}</div>`).join('')}</div></section>`}).join('');
-  novaTick();
+  $('#nPages').innerHTML=L.map((P,p)=>{const {rows}=capFor(p);return `<section class="npage" aria-label="Pàgina ${p+1}">${p===0?`<div class="nwid" id="nWid"></div>`:''}<div class="ngrid nhome" style="${rows?`grid-template-rows:repeat(${rows},${NOVA.rowH}px)`:'height:0'}">${P.map((k,c)=>`<div class="ncell${S&&S.from==='home'&&S.p===p&&S.c===c?' nsrcc':''}" data-p="${p}" data-c="${c}">${cellHTML(k,`data-p="${p}" data-c="${c}"`)}</div>`).join('')}</div></section>`}).join('');
+  renderWidgets();novaTick();
   if(!again){const g=$('#nPages .npage .ngrid'),pg=$('#nPages');if(g){const top=g.getBoundingClientRect().top-pg.getBoundingClientRect().top+8;if(Math.abs(top-NOVA.g0)>4){NOVA.g0=top;return novaRender(true)}}}
   $('#nDots').innerHTML=L.length>1?L.map((_,k)=>`<i class="${k===NOVA.page?'on':''}"></i>`).join(''):'';
 
   const pg=$('#nPages');pg.scrollLeft=NOVA.page*pg.clientWidth;
-  $$('.ngst [data-app]',N).forEach(b=>b.onclick=()=>novaOpen(b.dataset.app));
-  $('#nSearch').onclick=()=>openDrawer(true);$('#nDrawerBtn').onclick=()=>openDrawer(false);
+  $('#nDrawerBtn').onclick=()=>openDrawer(false);
   pg.onscroll=()=>{const k=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth));if(k!==NOVA.page&&!NOVA.drag){NOVA.page=k;$$('#nDots i').forEach((d,i)=>d.classList.toggle('on',i===k))}};
-  let y0=null,x0=0;pg.onpointerdown=e=>{y0=e.target.closest('.nic')?null:e.clientY;x0=e.clientX};pg.onpointerup=e=>{if(y0!=null&&!NOVA.drag&&y0-e.clientY>70&&Math.abs(e.clientX-x0)<60)openDrawer(false);y0=null};
+  let y0=null,x0=0;pg.onpointerdown=e=>{y0=e.target.closest('.nic')||WG.edit||e.target.closest('.wg textarea')?null:e.clientY;x0=e.clientX};pg.onpointerup=e=>{if(y0!=null&&!NOVA.drag&&y0-e.clientY>70&&Math.abs(e.clientX-x0)<60)openDrawer(false);y0=null};
   novaTick();
 }
 function novaTick(){if(!$('#nova')||!isMobile())return;const d=new Date(),s=shopStatus(d),hm2=d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});
@@ -3301,6 +3451,8 @@ function drawRecents(){const W=[...WINS.values()].sort((a,b)=>(+b.el.style.zInde
 function topWin(){return [...WINS.values()].filter(w=>!w.el.classList.contains('min')).sort((a,b)=>(+b.el.style.zIndex)-(+a.el.style.zIndex))[0]}
 function minWin(w){w.el.classList.add('min');w.el.classList.remove('focused');const n=topWin();if(n)focusWin(n);else renderTasks()}
 function novaBack(){
+  if($('#wLib'))return closeWLib();
+  if(WG.edit)return wEdit(false);
   if($('#nMenu'))return closeNMenu();
   if($('#qrPop'))return closeQrPop();
   if($('#userMenu'))return closeUserMenu();
@@ -3311,6 +3463,7 @@ function novaBack(){
 function novaHome(){closeNMenu();closeUserMenu();novaClose();const had=!!topWin();WINS.forEach(w=>{w.el.classList.add('min');w.el.classList.remove('focused')});renderTasks();
   if(!had&&NOVA.page){NOVA.page=0;const pg=$('#nPages');pg.scrollTo({left:0,behavior:'smooth'})}}
 function novaInit(){
+  wInit();let wp=WP();addEventListener('resize',()=>{if(WP()!==wp){wp=WP();WG.edit=false;renderWidgets()}});
   $('#nsUser').onclick=e=>{e.stopPropagation();openUserMenu()};
   $('#nBack').onclick=novaBack;$('#nHome').onclick=novaHome;
   $('#nRec').onclick=()=>{if(NOVA.recents){novaClose();return}novaClose();NOVA.recents=true;$('#nRecents').classList.add('on');drawRecents()};
