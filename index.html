@@ -547,7 +547,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .nfo i{background:rgba(var(--c),.95);border-radius:30%;display:grid;place-items:center}.nfo svg{width:12px;height:12px;color:#fff}
   #nDots{display:flex;justify-content:center;gap:6px;height:14px;align-items:center}#nDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}#nDots i.on{background:#fff}
   #nDock{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;margin:6px 10px 10px;padding:10px 4px;border-radius:26px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  #nDock .nlb{display:none}.ndr .nsq{background:rgba(255,255,255,.22);box-shadow:none}.ndr .nsq svg{width:22px;height:22px}
+  #nDock .nlb{display:none}
+  #nDock>.ncell{min-height:64px;align-items:center;align-self:stretch}
+  body.ndragging #nDock .ndk:empty{outline:1px dashed rgba(255,255,255,.3);outline-offset:-6px}
+  #nova .nic,#nFolder .nic,#nDock .nic{touch-action:none;-webkit-user-drag:none}#nDGrid .nic{touch-action:pan-y}.ndr .nsq{background:rgba(255,255,255,.22);box-shadow:none}.ndr .nsq svg{width:22px;height:22px}
   #ver{right:14px;bottom:auto;top:12px;z-index:2;color:rgba(255,255,255,.55)}
   body.napp #ver{display:none}
   #nDrawer{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:var(--sb);bottom:var(--tb);z-index:9050;background:rgba(18,18,22,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px 24px 0 0;transform:translateY(102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);visibility:hidden}
@@ -2873,6 +2876,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.19',d:'2026-12-20',c:['Mòbil: ja es poden arrossegar aplicacions als forats buits de la barra inferior.','Mòbil: arrossegar amb el dit ja no fa moure la pàgina; es pot canviar de pàgina lliscant també des de sobre una icona.']},
   {v:'2.18',d:'2026-12-20',c:['A Horari i contacte, el telèfon, el correu i la web obren una finestra amb el codi QR per escanejar-lo amb el mòbil.','El telèfon porta directament a WhatsApp.']},
   {v:'2.17',d:'2026-12-20',c:['L\'Arxiu de feines té un botó «Puja fotos»: tries la comanda i s\'obre directament a la pestanya Fitxers, amb el tipus de foto ja seleccionat.','«Obre la comanda» des del visor de fotos porta també a la pestanya Fitxers.']},
   {v:'2.16',d:'2026-12-19',c:['Comprovador d\'arxius renovat: en pujar un arxiu mostra format, pes, píxels, resolució (ppp), mida en cm, color, perfil, transparència i qualitat JPEG.','Taula de mides en cm segons la resolució i mida màxima per a cada distància de visió.','Admet també TIFF, PDF, AI, EPS i SVG; als PDF calcula la resolució de la imatge més fluixa.','Indicador de qualitat d\'impressió amb avisos (CMYK, compressió forta, proporció, sense perfil).']},
@@ -3090,9 +3094,20 @@ function onDown(e){if(!isMobile()||e.button>0)return;const b=e.target.closest('.
   const P={b,src:srcOf(b),x:e.clientX,y:e.clientY,id:e.pointerId,armed:false};
   P.t=setTimeout(()=>{if(NOVA.press!==P)return;P.armed=true;b.classList.add('nlift');vib();nMenu(P.src,b)},450);NOVA.press=P}
 function onMove(e){const P=NOVA.press;if(!P||e.pointerId!==P.id)return;const d=Math.hypot(e.clientX-P.x,e.clientY-P.y);
-  if(!P.armed){if(d>10){clearTimeout(P.t);NOVA.press=null}return}
+  if(!P.armed){if(d>10){clearTimeout(P.t);
+      const dx=e.clientX-P.x,dy=e.clientY-P.y;
+      if(P.src.from==='home'&&Math.abs(dx)>Math.abs(dy)){const pg=$('#nPages');P.swipe={sl:pg.scrollLeft};pg.style.scrollSnapType='none'}
+      else if((P.src.from==='home'||P.src.from==='dock')&&dy<0)P.up=true;
+      else NOVA.press=null}
+    if(P.swipe){$('#nPages').scrollLeft=P.swipe.sl-(e.clientX-P.x)}
+    return}
   if(!NOVA.drag&&d>12)beginDrag(P);if(NOVA.drag)dragMove(e)}
-function onUp(e,cancel){const P=NOVA.press;if(!P||e.pointerId!==P.id)return;clearTimeout(P.t);NOVA.press=null;P.b.classList.remove('nlift');if(P.armed)NOVA.lpAt=Date.now();
+function onUp(e,cancel){const P=NOVA.press;if(!P||e.pointerId!==P.id)return;clearTimeout(P.t);NOVA.press=null;
+  if(P.swipe||P.up){NOVA.lpAt=Date.now();const pg=$('#nPages'),dx=e.clientX-P.x,dy=e.clientY-P.y;
+    if(P.swipe){const w=pg.clientWidth,n=$$('.npage',pg).length,cur=Math.round(P.swipe.sl/w);let t=Math.abs(dx)>50?cur+(dx<0?1:-1):cur;t=Math.max(0,Math.min(n-1,t));
+      pg.scrollTo({left:t*w,behavior:'smooth'});NOVA.page=t;$$('#nDots i').forEach((d,i)=>d.classList.toggle('on',i===t));setTimeout(()=>pg.style.scrollSnapType='',400)}
+    else if(dy<-70&&Math.abs(dx)<60&&!cancel)openDrawer(false);
+    return}P.b.classList.remove('nlift');if(P.armed)NOVA.lpAt=Date.now();
   if(NOVA.drag){const D=NOVA.drag,t=cancel?null:D.over;cleanupDrag();if(t)dropOn(D.src,t);else{novaRender();if(D.src.from==='folder'&&D.src.fid)openNFolder(D.src.fid)}}}
 function beginDrag(P){closeNMenu();const s=P.src;NOVA.drag={src:s,over:null,edge:0,edgeT:null};document.body.classList.add('ndragging');
   const g=P.b.querySelector('.nsq,.nfo').cloneNode(true);g.id='nGhost';document.body.appendChild(g);P.b.classList.add('nsrc');
@@ -3100,7 +3115,8 @@ function beginDrag(P){closeNMenu();const s=P.src;NOVA.drag={src:s,over:null,edge
   const lab={home:['Treu de l\'inici',NI.homeOut],dock:['Treu de la barra inferior',NI.barOut],folder:['Treu de la carpeta',NI.folderOut],drawer:['Deixa-la anar aquí per cancel·lar',NI.close]}[s.from];
   const x=$('#nDropX');x.innerHTML=lab[1]+'<span>'+lab[0]+'</span>';x.classList.add('on')}
 function dragMove(e){const D=NOVA.drag,g=$('#nGhost');if(g)g.style.transform=`translate(${e.clientX-30}px,${e.clientY-40}px) scale(1.1)`;
-  const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&(el.closest('#nDropX')||el.closest('.ndk')||el.closest('.nhome .ncell'));
+  const el=document.elementFromPoint(e.clientX,e.clientY);let t=el&&(el.closest('#nDropX')||el.closest('.ndk')||el.closest('.nhome .ncell'));
+  if(!t&&el&&el.closest('#nDock')){let best=1e9;$$('#nDock .ndk').forEach(c=>{const r=c.getBoundingClientRect(),dx=Math.abs(r.left+r.width/2-e.clientX);if(dx<best){best=dx;t=c}})}
   if(D.over!==t){if(D.over)D.over.classList.remove('nover');D.over=t;if(t)t.classList.add('nover')}
   const pr=$('#nPages').getBoundingClientRect(),inP=e.clientY>pr.top+60&&e.clientY<pr.bottom;
   const edge=inP?(e.clientX<24?-1:e.clientX>innerWidth-24?1:0):0;
