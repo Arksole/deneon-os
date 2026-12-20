@@ -533,7 +533,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .dcwarn li::before{content:"!";position:absolute;left:10px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--yel);color:#000;font:800 10px/14px system-ui;text-align:center}
 @container (max-width:600px){.dcfile{grid-template-columns:1fr}.dcprev{aspect-ratio:auto;max-height:240px;min-height:120px}.dcform{grid-template-columns:1fr auto 1fr}.dcpx{grid-column:span 1}.dcform .dcpx:first-of-type{grid-column:1/2}.dcppp{text-align:left}}
 /* ---- Widgets ---- */
-#widget{position:absolute;top:16px;right:16px;width:290px;max-height:calc(100% - 32px);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;scrollbar-width:none;padding:12px 8px 4px;margin:-12px -8px 0 0;background:none;border:0;border-radius:0}
+#widget{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:none;border:0;border-radius:0;padding:0;margin:0;width:auto;max-height:none;z-index:1}
+#widget>*{pointer-events:auto}
+#widget>.wg{position:absolute;width:290px}
+#widget>.wgadd{position:absolute;right:16px;top:16px;width:290px}
 #widget::-webkit-scrollbar{display:none}
 .wg{position:relative;flex-shrink:0;background:rgba(14,14,18,.9);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--tx);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .wgclock .wgt{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
@@ -549,13 +552,17 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .wgli em{font-style:normal;font-size:12px;color:var(--tx2);white-space:nowrap}.wgli em::first-letter{text-transform:uppercase}.wgli em.late{color:#ff6b6b;font-weight:700}.wgli em.today{color:var(--yel);font-weight:700}
 .wgq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wgq.c3{grid-template-columns:repeat(3,1fr)}.wgq button{display:flex;flex-direction:column;align-items:center;gap:5px;border:1px solid var(--line);background:#1a1a20;border-radius:10px;padding:9px 4px;color:var(--tx);cursor:pointer;font-size:11.5px;text-align:center;font-family:inherit;min-width:0}.wgq svg{width:20px;height:20px}.wgq span{line-height:1.2;overflow-wrap:anywhere}
 body.wedit #ver{display:none}
+.wediting .wg-notes .wgnote{pointer-events:none}
 .wgnote{width:100%;min-height:90px;resize:vertical;background:#101014;border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:9px 10px;font:inherit;font-size:13.5px;display:block}
 .wgempty{color:var(--tx2);font-size:13px;margin:0}
-.wgc{display:none;position:absolute;top:-11px;right:-6px;gap:4px;z-index:2}.wediting .wgc{display:flex}
+.wgc{display:none;position:absolute;top:-11px;right:-8px;gap:4px;z-index:2}.wediting .wgc{display:flex}
 .wgcb{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:#26262e;color:var(--tx);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);padding:0}.wgcb svg{width:15px;height:15px}.wgcb.x{background:#c81e1e;border-color:#c81e1e;color:#fff}
 .wediting .wg{outline:1.5px dashed rgba(255,255,255,.4);outline-offset:2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;animation:wgjig .28s ease-in-out infinite alternate}
 .wediting .wg:nth-child(odd){animation-delay:.14s}.wediting .wgb{pointer-events:none}
-.wg.wgdrag{opacity:.9;cursor:grabbing;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:none;z-index:3}
+.wg.wgdrag{opacity:.92;cursor:grabbing;box-shadow:0 20px 50px rgba(0,0,0,.6);animation:none;z-index:5}
+#wBar{position:fixed;top:12px;left:50%;transform:translate(-50%,-140%);z-index:9500;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:14px;background:rgba(20,20,26,.95);border:1px solid var(--line2);box-shadow:0 16px 40px rgba(0,0,0,.5);transition:transform .18s,opacity .18s;max-width:calc(100vw - 16px);opacity:0;pointer-events:none;visibility:hidden}
+#wBar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto;visibility:visible}#wBar .wbt{font-size:13px;color:var(--tx2);white-space:nowrap}
+#wGhost{position:fixed;left:0;top:0;z-index:9800;pointer-events:none;margin:0;box-shadow:0 20px 50px rgba(0,0,0,.6);opacity:.95;transition:none!important;animation:none!important}
 @keyframes wgjig{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
 .wgbar{display:flex;gap:8px;justify-content:flex-end;flex-shrink:0}.wgbar[hidden]{display:none}
 .wgadd{border:1.5px dashed var(--line2);background:rgba(14,14,18,.6);color:var(--tx2);border-radius:14px;padding:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;flex-shrink:0}.wgadd svg{width:16px;height:16px}
@@ -603,7 +610,7 @@ body.wedit #ver{display:none}
   html,body{overscroll-behavior:none}
   body.ndragging,body.ndragging *{touch-action:none!important;user-select:none;-webkit-user-select:none}
   body.ndragging .ncell{transition:none}
-  #nDropX{position:fixed;left:0;right:0;top:var(--sb);height:70px;z-index:9750;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:700;font-size:14px;background:rgba(20,20,26,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.12);transition:color .12s,background .12s}
+  #nDropX{position:fixed;left:0;right:0;top:0;height:calc(var(--sb) + 14px);padding-top:4px;z-index:9750;align-items:center;justify-content:center;gap:10px;color:#fff;font-weight:700;font-size:14px;background:rgba(20,20,26,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.12);transition:color .12s,background .12s}
   #nDropX.on{display:flex}#nDropX svg{width:22px;height:22px}#nDropX.nover{color:#fff;background:rgba(200,40,40,.9)}
   .nhint{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--mut);font-size:12px;margin:10px 4px 0;text-align:center}.nhint svg{width:15px;height:15px;flex-shrink:0}
   .ndhint{margin:0 0 4px}
@@ -622,16 +629,24 @@ body.wedit #ver{display:none}
   .nlb{font-size:12px;line-height:1.2;max-width:84px;hyphens:manual;overflow-wrap:anywhere;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.85);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .nfo{width:56px;height:56px;border-radius:30%;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:transform .12s}
   .nfo i{background:rgba(var(--c),.95);border-radius:30%;display:grid;place-items:center}.nfo svg{width:12px;height:12px;color:#fff}
-  #nWid{display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px}
-  #nWid .wg{background:rgba(22,22,28,.58);border-color:rgba(255,255,255,.1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-  #nWid .wg-clock,#nWid .wg-search{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 6px}
-  #nWid .wg-clock .wgt{font-size:58px;font-weight:300;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
-  #nWid .wg-clock .wgd,#nWid .wg-clock .wgs{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-  #nWid .wg-clock .wgd{font-weight:600;font-size:15px;margin-top:6px}
-  #nWid .nsearch,.wlp .nsearch{margin:0}
-  #nWid .wgbar{padding:0 2px}
-  .npage:first-child{overflow-y:auto;scrollbar-width:none}.npage:first-child::-webkit-scrollbar{display:none}
-  #wLib{align-items:flex-end;padding:0}.wlc{width:100%;border-radius:22px 22px 0 0;max-height:88vh;border-bottom:0}.wlh .ngrab{display:block;margin:0 auto 10px}
+  .nlo{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);color:var(--tx);font:inherit;cursor:pointer}
+  .nlo.on{border-color:var(--red);background:rgba(255,0,0,.06)}.nlo>span:last-child{display:flex;flex-direction:column;gap:3px}.nlo small{color:var(--tx2);font-size:12.5px}
+  .nlpv{display:flex;gap:4px;flex-shrink:0}.nlpg{display:grid;grid-template-columns:repeat(4,9px);grid-template-rows:repeat(5,9px);gap:2px;padding:4px;border-radius:6px;background:#22222a}
+  .nlpg em{grid-column:1/-1;border-radius:3px;background:rgba(255,255,255,.25)}.nlpg em.s{background:rgba(255,255,255,.6)}.nlpg b{display:block}.nlpg i{display:block;width:9px;height:9px;border-radius:3px;background:rgb(var(--c,120,120,135))}.nlpg i.f{background:rgba(255,255,255,.45)}
+  .nwcell{display:block;padding:4px 2px}
+  .nwcell>.wg{height:100%;overflow:hidden;background:rgba(22,22,28,.58);border-color:rgba(255,255,255,.1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .nwcell>.wg-clock,.nwcell>.wg-search{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:4px 6px}
+  .nwcell>.wg-search{display:flex;align-items:center}
+  .nwcell .wg-clock .wgt{font-size:58px;font-weight:300;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .nwcell .wg-clock .wgd,.nwcell .wg-clock .wgs{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .nwcell .wg-clock .wgd{font-weight:600;font-size:15px;margin-top:6px}
+  .nwcell .nsearch,.wlp .nsearch{margin:0}
+  .nwcell.nover,.ncell.nover{background:rgba(255,255,255,.16)}
+  .nwcell.nsrcc>.wg{opacity:.25}
+  .wediting .nwcell>.wg-clock,.wediting .nwcell>.wg-search{outline-offset:-2px}
+  #wBar{top:calc(var(--sb) + 8px)}#wBar .wbt{display:none}
+  #wGhost.wg-clock,#wGhost.wg-search{background:rgba(22,22,28,.7)}
+  #wLib{align-items:flex-end;padding:0;inset:var(--sb) 0 var(--tb) 0}.wlc{width:100%;border-radius:22px 22px 0 0;max-height:88vh;border-bottom:0}.wlh .ngrab{display:block;margin:0 auto 10px}
   .wlc{transform:translateY(30px);transition:transform .2s ease-out}#wLib.on .wlc{transform:none}
   #nDots{display:flex;justify-content:center;gap:6px;height:14px;align-items:center}#nDots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}#nDots i.on{background:#fff}
   #nDock{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;margin:6px 10px 10px;padding:10px 4px;border-radius:26px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -710,7 +725,7 @@ body.wedit #ver{display:none}
 
 <div id="nStatus"><span id="nsTime"></span><span class="nsr"><span class="nss" id="nsState" role="status"><i></i><span></span></span><button id="nsUser" aria-label="Opcions d'usuari" aria-haspopup="menu"></button></span></div>
 <nav id="nNav" aria-label="Navegació"><button id="nBack" aria-label="Enrere"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5v14L6 12z"/></svg></button><button id="nHome" aria-label="Inici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></button><button id="nRec" aria-label="Aplicacions recents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></nav>
-<div id="nDrawer" role="dialog" aria-label="Totes les aplicacions"><div class="ndh"><i class="ngrab"></i><div class="row" style="gap:8px;align-items:center"><input id="nQ" class="inp" type="search" placeholder="Cerca aplicacions" aria-label="Cerca aplicacions"><button class="wbtn" id="nDClose" aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="ngrid" id="nDGrid"></div><button class="lnk nreset" id="nDReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Restaura l'inici i la barra inferior</button></div>
+<div id="nDrawer" role="dialog" aria-label="Totes les aplicacions"><div class="ndh"><i class="ngrab"></i><div class="row" style="gap:8px;align-items:center"><input id="nQ" class="inp" type="search" placeholder="Cerca aplicacions" aria-label="Cerca aplicacions"><button class="wbtn" id="nDClose" aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="ngrid" id="nDGrid"></div><button class="lnk nreset" id="nDReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Distribució de l'inici</button></div>
 <div id="nFolder"></div>
 <div id="nDropX" aria-live="polite"></div>
 <div id="nRecents" role="dialog" aria-label="Aplicacions recents"></div>
@@ -2862,7 +2877,7 @@ const CW_=96,CH_=100,FH=32,FP=6,GAP=12,PAD=12,PER=3,IW=92,IH=100,SNAP=8;
 function blockers(L){
   const R=L.folders.map(F=>({x:F.x-6,y:F.y-6,w:F.w+12,h:F.h+12}));
   const w=$('#widget'),host=$('#icons');
-  if(w&&getComputedStyle(w).display!=='none'){const r=w.getBoundingClientRect(),hr=host.getBoundingClientRect();R.push({x:r.left-hr.left-8,y:r.top-hr.top+host.scrollTop-8,w:r.width+16,h:r.height+16})}
+  if(w&&getComputedStyle(w).display!=='none'){const hr=host.getBoundingClientRect();[...w.children].forEach(el=>{const r=el.getBoundingClientRect();if(r.width)R.push({x:r.left-hr.left-8,y:r.top-hr.top+host.scrollTop-8,w:r.width+16,h:r.height+16})})}
   return R;
 }
 const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
@@ -3030,6 +3045,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.32',d:'2026-12-20',c:['Els widgets es poden moure a qualsevol lloc: a l\'ordinador, arrossega\'ls on vulguis de l\'escriptori; al mòbil, a qualsevol fila de qualsevol pàgina, entre les icones.','Mantén premut un widget i, sense aixecar el dit, arrossega\'l.','Mòbil: nova opció «Distribució de l\'inici» al calaix d\'aplicacions, amb dues distribucions: per carpetes i per pàgines.']},
   {v:'2.31',d:'2026-12-20',c:['Widgets nous a l\'escriptori i al mòbil: rellotge, comandes, missatges, properes entregues, agenda, pressupostos pendents, resum del mes, accions ràpides, notes i contacte.','Biblioteca de widgets: mantén premut (o clic dret a l\'ordinador) en un espai buit de la pantalla.','Mantén premut un widget per organitzar-los: arrossega\'ls per canviar l\'ordre, fes servir les fletxes o treu-los amb la ✕.']},
   {v:'2.30',d:'2026-12-20',c:['Tarifes: al mòbil cada material és una targeta amb el nom a dalt i el preu, el cost i el mínim en camps amples amb etiqueta.','Tarifes: es mostra el marge de cada material quan té cost.']},
   {v:'2.29',d:'2026-12-20',c:['En tocar botons dins d\'una finestra (afegir conceptes, alternatives, hores…) ja no torna a dalt de tot: es manté on eres. En canviar de pestanya sí que comença per dalt.']},
@@ -3160,32 +3176,47 @@ const WDEF={
   contact:{t:'Contacte Deneon',d:'Telèfon (WhatsApp), correu i web amb codi QR.',
     r:()=>`<div class="wghd">${ICONS.info}<b>Contacte</b></div><div class="wgq c3"><button data-wq="wa">${QRI.wa}<span>WhatsApp</span></button><button data-wq="mail">${QRI.mail}<span>Correu</span></button><button data-wq="web">${QRI.web}<span>Web</span></button></div>`}
 };
-const WDEF_DEF={d:['clock','orders','msgs','deliv'],m:['clock','search','orders']};
+const WDEF_DEF={d:['clock','orders','msgs','deliv'],m:['clock','search']};
 function wOk(w,P){const D=WDEF[w];return !!D&&(!D.only||D.only===P)&&(!D.perm||can(D.perm))&&(!D.app||VIS().includes(D.app))}
-function wList(P=WP()){let s=store.get('wid_'+P,null);if(!Array.isArray(s)){s=WDEF_DEF[P].map(w=>({i:'d-'+w,w}));}return s.filter(x=>x&&wOk(x.w,P))}
-function wSave(L,P=WP()){store.set('wid_'+P,L.map(x=>({i:x.i,w:x.w})))}
+const WSPAN={clock:2,search:1,orders:2,msgs:1,deliv:3,agenda:3,quotes:1,month:2,quick:2,notes:2,contact:2};
+const wSpan=w=>WSPAN[w]||2;
+function wAll(P){const s=store.get('wid_'+P,null);return Array.isArray(s)?s:WDEF_DEF[P].map(w=>({i:'d-'+w,w}))}
+function wList(P=WP()){return wAll(P).filter(x=>x&&wOk(x.w,P))}
+function wSave(L,P=WP()){store.set('wid_'+P,L.map(x=>{const o={i:x.i,w:x.w};if(x.x!=null){o.x=x.x;o.y=x.y}return o}))}
 function wHTML(x,P){const D=WDEF[x.w];let body='';try{body=D.r(P,x.i)}catch(e){body=wEmpty('No s\'ha pogut carregar.')}
   return `<section class="wg wg-${x.w}" data-wi="${x.i}" aria-label="${esc(D.t)}"><div class="wgb">${body}</div>
-    <div class="wgc" aria-hidden="${!WG.edit}"><button class="wgcb" data-wup aria-label="Puja ${esc(D.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button><button class="wgcb" data-wdn aria-label="Baixa ${esc(D.t)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><button class="wgcb x" data-wx aria-label="Treu ${esc(D.t)}">${ICONS.close}</button></div></section>`}
-function wBarHTML(){return `<div class="wgbar" ${WG.edit?'':'hidden'}><button class="btn sm" data-wlib>${ICONS.plus} Afegeix widgets</button><button class="btn sm pri" data-wdone>Fet</button></div>`}
-function wHosts(){return [$('#widget'),$('#nWid')].filter(Boolean)}
+    <div class="wgc"><button class="wgcb x" data-wx aria-label="Treu ${esc(D.t)}">${ICONS.close}</button></div></section>`}
+function wBar(){let b=$('#wBar');if(!b){b=document.createElement('div');b.id='wBar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','Organitza els widgets');
+  b.innerHTML=`<span class="wbt">Arrossega els widgets per moure'ls</span><button class="btn sm" data-wlib>${ICONS.plus} Afegeix widgets</button><button class="btn sm pri" data-wdone>Fet</button>`;document.body.appendChild(b);
+  b.onclick=e=>{if(e.target.closest('[data-wlib]'))openWLib();else if(e.target.closest('[data-wdone]'))wEdit(false)}}
+  b.classList.toggle('on',WG.edit)}
+/* Escriptori: widgets lliures; els que no s'han mogut mai van en columna a la dreta */
+function wLayoutD(){const host=$('#widget');if(!host)return;const W=host.clientWidth,H=host.clientHeight,L=wList('d');let y=16;
+  $$('.wg',host).forEach(el=>{const x=L.find(z=>z.i===el.dataset.wi);if(!x)return;const w=el.offsetWidth,h=el.offsetHeight;let X,Y;
+    if(x.x==null){X=W-w-16;Y=y;y+=h+10}else{X=Math.max(0,Math.min(W-w,x.x));Y=Math.max(0,Math.min(H-Math.min(h,H),x.y))}
+    el.style.left=X+'px';el.style.top=Y+'px'})}
 function renderWidgets(){
-  const P=WP(),host=P==='m'?$('#nWid'):$('#widget');if(!host||!ME)return;
+  if(!ME)return;wBar();
+  if(WP()==='m'){if(typeof novaRender==='function')novaRender();return}
+  const host=$('#widget');if(!host)return;
   const a=document.activeElement,keep=a&&a.classList&&a.classList.contains('wgnote')&&host.contains(a)?{i:a.dataset.wn,s:a.selectionStart,e:a.selectionEnd}:null;
-  const L=wList(P);
-  host.innerHTML=wBarHTML()+(L.length?L.map(x=>wHTML(x,P)).join(''):(WG.edit?'':`<button class="wgadd" data-wlib>${ICONS.plus} Afegeix widgets</button>`));
-  host.classList.toggle('wediting',WG.edit);
+  const L=wList('d');
+  host.innerHTML=L.length?L.map(x=>wHTML(x,'d')).join(''):(WG.edit?'':`<button class="wgadd" data-wlib>${ICONS.plus} Afegeix widgets</button>`);
+  host.classList.toggle('wediting',WG.edit);wLayoutD();
   if(keep){const t=host.querySelector(`[data-wn="${keep.i}"]`);if(t){t.focus();try{t.setSelectionRange(keep.s,keep.e)}catch(e){}}}
-  if(P==='d'){const h=host.offsetHeight;if(renderWidgets._h!==undefined&&Math.abs(h-renderWidgets._h)>4&&typeof placeIcons==='function')placeIcons();renderWidgets._h=h}
-}
-function wTick(){const P=WP(),host=P==='m'?$('#nWid'):$('#widget');if(!host||WG.drag||!ME)return;if(!host.querySelector('.wg,.wgadd'))return renderWidgets();
-  const L=wList(P);$$('.wg',host).forEach(el=>{const x=L.find(y=>y.i===el.dataset.wi);if(!x||x.w==='notes')return;const b=el.querySelector('.wgb'),h=(()=>{try{return WDEF[x.w].r(P,x.i)}catch(e){return ''}})();if(b.innerHTML!==h)b.innerHTML=h})}
+  const sig=$$('.wg',host).map(e=>e.style.left+e.style.top+e.offsetHeight).join('|');if(renderWidgets._s!==undefined&&renderWidgets._s!==sig&&typeof placeIcons==='function')placeIcons();renderWidgets._s=sig}
+function wTick(){if(!ME||WG.drag)return;const P=WP(),host=P==='m'?$('#nPages'):$('#widget');if(!host)return;
+  if(P==='d'&&!host.querySelector('.wg,.wgadd'))return renderWidgets();
+  const L=wList(P);$$('.wg[data-wi]',host).forEach(el=>{const x=L.find(y=>y.i===el.dataset.wi);if(!x||x.w==='notes')return;const b=el.querySelector('.wgb'),h=(()=>{try{return WDEF[x.w].r(P,x.i)}catch(e){return ''}})();if(b.innerHTML!==h)b.innerHTML=h});
+  if(P==='d')wLayoutD()}
 function wAct(a){({board:()=>openApp('board'),auto:()=>openApp('auto'),quote:()=>openApp('quote'),rend:()=>openApp('rend'),dpi:()=>openApp('dpi'),neworder:()=>openApp('neworder'),newvisit:()=>openAgenda({order:''}),search:()=>openDrawer(true)}[a]||(()=>{}))()}
-function wEdit(on){WG.edit=on;renderWidgets();if(isMobile()&&typeof novaRender==='function')novaRender();document.body.classList.toggle('wedit',on)}
-function wMove(i,d){const L=wList(),k=L.findIndex(x=>x.i===i),j=k+d;if(k<0||j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];wSave(L);renderWidgets();if(isMobile())novaRender();const el=$(`.wg[data-wi="${i}"] [data-w${d<0?'up':'dn'}]`);if(el)el.focus()}
-function wRemove(i){const L=wList(),x=L.find(y=>y.i===i);wSave(L.filter(y=>y.i!==i));if(x&&x.w==='notes')store.set('wnote_'+i,null);renderWidgets();if(isMobile())novaRender();toast('Widget tret · el pots tornar a afegir des de la biblioteca')}
-function wAdd(w){const P=WP(),L=wList(P),x={i:uid(),w};L.push(x);wSave(L,P);closeWLib();if(!WG.edit)WG.edit=false;
-  if(P==='m'){NOVA.page=0;novaClose();novaRender();const pg=$('#nPages');if(pg)pg.scrollTo({left:0})}else renderWidgets();
+function wEdit(on){WG.edit=on;document.body.classList.toggle('wedit',on);renderWidgets()}
+function wRemove(i){const P=WP(),L=wAll(P),x=L.find(y=>y.i===i);wSave(L.filter(y=>y.i!==i),P);if(x&&x.w==='notes')store.set('wnote_'+i,null);
+  if(P==='m'){const H=layoutHome(homeModel());H.forEach(a=>a.forEach((k,c)=>{if(k==='w:'+i)a[c]=null}));store.set('nhome',toModel(layoutHome(toModel(H))))}
+  renderWidgets();toast('Widget tret · el pots tornar a afegir des de la biblioteca')}
+function wAdd(w){const P=WP(),L=wAll(P),x={i:uid(),w};L.push(x);wSave(L,P);closeWLib();
+  if(P==='m'){const H=layoutHome(homeModel());const p=H.findIndex(a=>a.includes('w:'+x.i));store.set('nhome',toModel(H));NOVA.page=Math.max(0,p);novaClose();novaRender();const pg=$('#nPages');if(pg)pg.scrollTo({left:NOVA.page*pg.clientWidth})}
+  else renderWidgets();
   setTimeout(()=>{const el=$(`.wg[data-wi="${x.i}"]`);if(el){el.scrollIntoView({block:'nearest'});el.classList.add('wgnew');setTimeout(()=>el.classList.remove('wgnew'),1600)}},60);toast('Widget afegit: '+WDEF[w].t)}
 /* ---- Biblioteca de widgets ---- */
 function openWLib(){closeWLib();if(typeof closeNMenu==='function')closeNMenu();const P=WP(),have=new Set(wList(P).map(x=>x.w));
@@ -3197,50 +3228,76 @@ function openWLib(){closeWLib();if(typeof closeNMenu==='function')closeNMenu();c
     <div class="wlf"><button class="btn sm" id="wLibOrg">Organitza els widgets</button></div></div>`;
   document.body.appendChild(el);el._prev=document.activeElement;
   el.onclick=e=>{if(e.target===el)closeWLib()};$('#wLibX',el).onclick=closeWLib;
-  $('#wLibOrg',el).onclick=()=>{closeWLib();if(P==='m'){NOVA.page=0;const pg=$('#nPages');if(pg)pg.scrollTo({left:0})}wEdit(true)};
+  $('#wLibOrg',el).onclick=()=>{closeWLib();wEdit(true)};
   $$('[data-wadd]',el).forEach(b=>b.onclick=()=>wAdd(b.dataset.wadd));
   el.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeWLib()}};
   requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>{const f=$('[data-wadd]:not([disabled])',el)||$('#wLibX',el);f.focus({preventScroll:true})},50)}
 function closeWLib(){const el=$('#wLib');if(!el)return;const p=el._prev;el.remove();if(p&&p.focus&&p.isConnected)try{p.focus({preventScroll:true})}catch(e){}}
-/* ---- Interacció: clics, pulsació llarga, arrossegar per ordenar ---- */
+/* ---- Interacció: clics, pulsació llarga, moure widgets ---- */
 function wInit(){
-  document.addEventListener('click',e=>{const host=e.target.closest('#widget,#nWid');if(!host)return;
-    if(e.target.closest('[data-wlib]'))return openWLib();
-    if(e.target.closest('[data-wdone]'))return wEdit(false);
-    const wg=e.target.closest('.wg');
-    if(WG.edit&&wg){const i=wg.dataset.wi;if(e.target.closest('[data-wx]'))wRemove(i);else if(e.target.closest('[data-wup]'))wMove(i,-1);else if(e.target.closest('[data-wdn]'))wMove(i,1);return}
+  document.addEventListener('click',e=>{const host=e.target.closest('#widget,#nPages');if(!host)return;
+    if(e.target.closest('#widget [data-wlib]'))return openWLib();
+    const wg=e.target.closest('.wg');if(!wg)return;
+    if(WG.edit){if(e.target.closest('[data-wx]'))wRemove(wg.dataset.wi);return}
     if(Date.now()-(WG.lpAt||0)<400)return;
     const a=e.target.closest('[data-wa]'),o=e.target.closest('[data-wo]'),ev=e.target.closest('[data-we]'),q=e.target.closest('[data-wq]');
     if(a)wAct(a.dataset.wa);else if(o)openOrder(o.dataset.wo);else if(ev)openAgenda({edit:ev.dataset.we});else if(q)qrPop(q.dataset.wq)});
   document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('wgnote'))return;clearTimeout(t._t);t._t=setTimeout(()=>store.set('wnote_'+t.dataset.wn,t.value),300)});
-  // pulsació llarga: sobre un widget → organitzar; sobre un espai buit → biblioteca
-  const emptyAt=t=>{if(t.closest('.win,#taskbar,#startMenu,#nDock,#nStatus,#nNav,#nDrawer,#nFolder,#nRecents,#wLib,#nMenu,#userMenu,#changelog,#qrPop'))return false;
+  const emptyAt=t=>{if(t.closest('.win,#taskbar,#startMenu,#nDock,#nStatus,#nNav,#nDrawer,#nFolder,#nRecents,#wLib,#wBar,#nMenu,#userMenu,#changelog,#qrPop'))return false;
     if(isMobile())return !!t.closest('#nPages')&&!t.closest('.nic,.wg,button,a,input,textarea');
-    return t.id==='desktop'||t.id==='wall'||t.id==='wallLogo'||t.id==='wallTag'||t.id==='icons'||t.closest('#wallLogo,#wallTag')!=null};
-  document.addEventListener('pointerdown',e=>{if(e.button>0)return;const wg=e.target.closest('#widget .wg,#nWid .wg');
-    if(WG.edit&&wg&&!e.target.closest('.wgc,textarea,input'))return wDragStart(e,wg);
+    return t.id==='desktop'||t.id==='wall'||t.id==='wallLogo'||t.id==='wallTag'||t.id==='icons'||t.id==='widget'||t.closest('#wallLogo,#wallTag')!=null};
+  WG.ptr={};
+  document.addEventListener('pointerdown',e=>{WG.ptr={id:e.pointerId,x:e.clientX,y:e.clientY,down:true};if(e.button>0)return;const wg=e.target.closest('#widget .wg,#nPages .wg');
+    if(WG.edit&&wg&&!e.target.closest('.wgc,textarea,input')){e.preventDefault();return wDragStart(e.pointerId,e.clientX,e.clientY,wg)}
     const kind=wg&&!e.target.closest('textarea,input')?'wg':emptyAt(e.target)?'empty':null;if(!kind)return;
-    WG.lp={x:e.clientX,y:e.clientY,id:e.pointerId,t:setTimeout(()=>{WG.lp=null;WG.lpAt=Date.now();if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}if(kind==='wg')wEdit(true);else openWLib()},500)}});
+    WG.lp={x:e.clientX,y:e.clientY,id:e.pointerId,wi:wg&&wg.dataset.wi,t:setTimeout(()=>{const L=WG.lp;WG.lp=null;WG.lpAt=Date.now();if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}
+      if(kind!=='wg')return openWLib();
+      wEdit(true);const P=WG.ptr;if(P.down&&P.id===L.id){const el=$(`#widget .wg[data-wi="${L.wi}"],#nPages .wg[data-wi="${L.wi}"]`);if(el)wDragStart(P.id,P.x,P.y,el)}},500)}},true);
+  document.addEventListener('pointermove',e=>{if(WG.ptr.id===e.pointerId){WG.ptr.x=e.clientX;WG.ptr.y=e.clientY}});
+  document.addEventListener('pointerup',e=>{if(WG.ptr.id===e.pointerId)WG.ptr.down=false},true);document.addEventListener('pointercancel',e=>{if(WG.ptr.id===e.pointerId)WG.ptr.down=false},true);
   const cancel=e=>{const L=WG.lp;if(!L||e.pointerId!==L.id)return;if(e.type!=='pointermove'||Math.hypot(e.clientX-L.x,e.clientY-L.y)>10){clearTimeout(L.t);WG.lp=null}};
   document.addEventListener('pointermove',cancel);document.addEventListener('pointerup',cancel);document.addEventListener('pointercancel',cancel);
-  document.addEventListener('contextmenu',e=>{if(isMobile()){if(e.target.closest('#nPages,#nWid'))e.preventDefault();return}
+  document.addEventListener('touchmove',e=>{if(WG.drag&&e.cancelable)e.preventDefault()},{passive:false});
+  document.addEventListener('contextmenu',e=>{if(isMobile()){if(e.target.closest('#nPages'))e.preventDefault();return}
     if(e.target.closest('#widget .wg')){e.preventDefault();wEdit(true);return}if(emptyAt(e.target)){e.preventDefault();openWLib()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&WG.edit&&!$('#wLib')){wEdit(false)}});
   ['orders','outbox','agenda','quotes','orders:view','outbox:view','quotes:view','horari'].forEach(ev=>bus.on(ev,wTick));
+  addEventListener('resize',()=>{if(WP()==='d')wLayoutD()});
   setInterval(wTick,15000);
 }
-function wDragStart(e,wg){const host=wg.parentElement;e.preventDefault();WG.drag={wg,host,id:e.pointerId};wg.classList.add('wgdrag');
-  const mv=ev=>{if(ev.pointerId!==WG.drag.id)return;const y=ev.clientY,sib=[...host.querySelectorAll('.wg')].filter(x=>x!==wg);
-    {const hr=host.getBoundingClientRect(),sc=host.closest('.npage')||host;if(y<hr.top+30||y<sc.getBoundingClientRect().top+30)sc.scrollTop-=12;else if(y>sc.getBoundingClientRect().bottom-30)sc.scrollTop+=12}
-    let before=null;for(const s of sib){const r=s.getBoundingClientRect();if(y<r.top+r.height/2){before=s;break}}
-    if(before){if(wg.nextElementSibling!==before)host.insertBefore(wg,before)}else if(host.lastElementChild!==wg)host.appendChild(wg)};
-  const up=ev=>{if(!WG.drag||ev.pointerId!==WG.drag.id)return;document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
-    wg.classList.remove('wgdrag');const order=[...host.querySelectorAll('.wg')].map(x=>x.dataset.wi),L=wList();wSave(order.map(i=>L.find(x=>x.i===i)).filter(Boolean));WG.drag=null;
-    if(isMobile())novaRender();else renderWidgets()};
+function wDragStart(pid,x0,y0,wg){if(WG.drag)return;const i=wg.dataset.wi;
+  if(!isMobile()){/* escriptori: el widget segueix el punter i queda on el deixes */
+    const host=$('#widget'),hr=host.getBoundingClientRect(),r=wg.getBoundingClientRect(),dx=x0-r.left,dy=y0-r.top;WG.drag={i,id:pid};wg.classList.add('wgdrag');
+    const mv=e=>{if(e.pointerId!==pid)return;wg.style.left=Math.max(0,Math.min(hr.width-r.width,e.clientX-hr.left-dx))+'px';wg.style.top=Math.max(0,Math.min(hr.height-40,e.clientY-hr.top-dy))+'px'};
+    const up=e=>{if(e.pointerId!==pid)return;document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+      wg.classList.remove('wgdrag');WG.drag=null;const L=wAll('d'),x=L.find(z=>z.i===i);
+      if(x){L.forEach(z=>{if(z.x==null){const el=$(`#widget .wg[data-wi="${z.i}"]`);if(el){z.x=parseFloat(el.style.left);z.y=parseFloat(el.style.top)}}});x.x=Math.round(parseFloat(wg.style.left));x.y=Math.round(parseFloat(wg.style.top));wSave(L,'d')}
+      WG.lpAt=Date.now();renderWidgets()};
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);return}
+  /* mòbil: es mou per files de la quadrícula, a qualsevol pàgina */
+  const r=wg.getBoundingClientRect(),g=wg.cloneNode(true);g.id='wGhost';g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);
+  const dx=x0-r.left,dy=y0-r.top;WG.drag={i,id:pid,over:null,edge:0,et:null};wg.closest('.ncell').classList.add('nsrcc');document.body.classList.add('ndragging');
+  const place=(x,y)=>{g.style.transform=`translate3d(${Math.round(x-dx)}px,${Math.round(y-dy)}px,0) scale(.94)`};place(x0,y0);
+  const mv=e=>{if(e.pointerId!==pid)return;place(e.clientX,e.clientY);const D=WG.drag;
+    const el=document.elementFromPoint(e.clientX,Math.max(0,e.clientY-dy+10)),t=el&&el.closest('.nhome .ncell');
+    if(D.over!==t){if(D.over)D.over.classList.remove('nover');D.over=t;if(t)t.classList.add('nover')}
+    const edge=e.clientX<24?-1:e.clientX>innerWidth-24?1:0;
+    if(edge!==D.edge){clearTimeout(D.et);D.edge=edge;if(edge){const step=()=>{if(WG.drag!==D)return;const n=$$('#nPages .npage').length,p=NOVA.page+edge;if(p<0)return;if(p>=n){if(NOVA.extra)return;NOVA.extra=1}
+      NOVA.page=p;D.over=null;novaRender();const pg=$('#nPages');pg.scrollLeft=p*pg.clientWidth;D.et=setTimeout(step,800)};D.et=setTimeout(step,600)}}};
+  const up=e=>{if(e.pointerId!==pid)return;document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+    const D=WG.drag;clearTimeout(D.et);g.remove();document.body.classList.remove('ndragging');WG.drag=null;WG.lpAt=Date.now();
+    const t=e.type==='pointerup'?D.over:null;if(t)wMoveTo(i,+t.dataset.p,Math.floor(+t.dataset.c/NCOLS));NOVA.extra=0;novaRender()};
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}
+function clearK(L,k){L.forEach(a=>{const c0=a.indexOf(k);if(c0<0)return;const n=k.startsWith('w:')?wSpanK(k):1;for(let c=c0;c<c0+(k.startsWith('w:')?n*NCOLS:1);c++)a[c]=null})}
+function wMoveTo(i,p,r){const k='w:'+i,n=wSpanK(k),L=layoutHome(homeModel());if(NOVA.extra)L.push(Array(capFor(L.length).cap).fill(null));while(L.length<=p)L.push(Array(capFor(L.length).cap).fill(null));
+  const rows=L[p].length/NCOLS;if(n>rows){toast('Aquest widget no hi cap en aquesta pantalla');return}
+  clearK(L,k);r=Math.max(0,Math.min(r,rows-n));const out=[];
+  for(let c=r*NCOLS;c<(r+n)*NCOLS;c++){const v=L[p][c];if(!v)continue;if(v==='~'){let a=c-c%NCOLS;while(a>=0&&L[p][a]==='~')a-=NCOLS;const w=L[p][a];if(w&&w.startsWith('w:')&&!out.includes(w)){out.push(w);clearK(L,w)}}else{out.push(v);L[p][c]=null}}
+  putW(L[p],k,r);out.forEach(v=>v.startsWith('w:')?placeWFree(L,v,p):placeFree(L,v,p));
+  store.set('nhome',toModel(L))}
 
 /* =================== Mòbil: llançador a l'estil Nova Launcher =================== */
-const NOVA={page:0,drawer:false,folder:null,recents:false,press:null,drag:null,extra:0,g0:250,rowH:100,lpAt:0};
+const NOVA={page:0,drawer:false,folder:null,recents:false,press:null,drag:null,extra:0,g0:0,rowH:92,lpAt:0};
 const NCOLS=4;
 const NI={
   open:I('<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
@@ -3264,19 +3321,31 @@ function dockSlots(){const v=VIS(),s=store.get('dock',null);const d=(Array.isArr
 const dockApps=()=>dockSlots().filter(Boolean);
 function appTint(id){const f=FOLD_DEF.find(x=>x.apps.includes(id)),m=deskModel().folders.find(x=>x.apps.includes(id));return (m||f||{}).fc||'120,120,135'}
 function defHome(){const m=deskModel(),D=dockApps(),it=[];m.folders.forEach(f=>it.push('f:'+f.id));m.loose.forEach(a=>{if(!D.includes(a))it.push('a:'+a)});return {pages:[it.map((k,c)=>({k,c}))]}}
-function homeModel(){const h=store.get('nhome',null);return h&&Array.isArray(h.pages)?h:defHome()}
-function capFor(p){const H=($('#nPages')&&$('#nPages').clientHeight)||innerHeight-200;const rows=Math.max(p===0?0:1,Math.floor((p===0?H-NOVA.g0:H-16)/NOVA.rowH));return {rows,cap:rows*NCOLS}}
-function validK(k,v){if(!k)return false;if(k.startsWith('a:'))return v.has(k.slice(2))&&!!APPS[k.slice(2)];const f=deskModel().folders.find(x=>x.id===k.slice(2));return !!f&&f.apps.some(a=>v.has(a))}
-function layoutHome(H){const v=new Set(VIS()),pages=[],over=[];
+function homeModel(){let h=store.get('nhome',null);h=h&&Array.isArray(h.pages)?h:defHome();
+  if(!h.wv){/* widgets a dalt de la primera pàgina, i les icones a sota */const W=wList('m');let r=0;const top=W.map(x=>{const e={k:'w:'+x.i,c:r*NCOLS};r+=wSpan(x.w);return e});
+    h.pages[0]=(h.pages[0]||[]).map(e=>({k:e.k,c:e.c+r*NCOLS}));h.pages[0].unshift(...top);h.wv=1;store.set('nhome',h)}
+  return h}
+function capFor(p){const H=($('#nPages')&&$('#nPages').clientHeight)||innerHeight-200;const rows=Math.max(1,Math.floor((H-16)/NOVA.rowH));return {rows,cap:rows*NCOLS}}
+function validK(k,v){if(!k)return false;if(k.startsWith('w:'))return wList('m').some(x=>x.i===k.slice(2));if(k.startsWith('a:'))return v.has(k.slice(2))&&!!APPS[k.slice(2)];const f=deskModel().folders.find(x=>x.id===k.slice(2));return !!f&&f.apps.some(a=>v.has(a))}
+function wSpanK(k){const x=wList('m').find(y=>y.i===k.slice(2));return x?wSpan(x.w):1}
+function rowsFree(arr,r,n){for(let c=r*NCOLS;c<(r+n)*NCOLS;c++)if(c>=arr.length||arr[c])return false;return true}
+function putW(arr,k,r){const n=wSpanK(k);arr[r*NCOLS]=k;for(let c=r*NCOLS+1;c<(r+n)*NCOLS;c++)arr[c]='~'}
+function placeWFree(L,k,from=0){const n=wSpanK(k);for(let p=from;p<L.length;p++){const rows=L[p].length/NCOLS;for(let r=0;r+n<=rows;r++)if(rowsFree(L[p],r,n)){putW(L[p],k,r);return p}}
+  const arr=Array(capFor(L.length).cap).fill(null);if(n*NCOLS<=arr.length)putW(arr,k,0);L.push(arr);return L.length-1}
+function layoutHome(H){const v=new Set(VIS()),pages=[],over=[],wover=[],seenW=new Set();
   for(let p=0;p<Math.max(1,H.pages.length);p++){const arr=Array(capFor(p).cap).fill(null);
-    (H.pages[p]||[]).forEach(e=>{if(!e||!validK(e.k,v))return;if(e.c>=0&&e.c<arr.length&&!arr[e.c])arr[e.c]=e.k;else over.push(e.k)});pages.push(arr)}
+    (H.pages[p]||[]).filter(e=>e&&e.k&&e.k.startsWith('w:')).forEach(e=>{if(!validK(e.k,v)||seenW.has(e.k))return;seenW.add(e.k);const r=Math.floor(e.c/NCOLS),n=wSpanK(e.k);if(e.c%NCOLS===0&&rowsFree(arr,r,n))putW(arr,e.k,r);else wover.push(e.k)});
+    pages.push(arr)}
+  wList('m').forEach(x=>{if(!seenW.has('w:'+x.i))wover.push('w:'+x.i)});
+  for(let p=0;p<pages.length;p++)(H.pages[p]||[]).filter(e=>e&&e.k&&!e.k.startsWith('w:')).forEach(e=>{if(!validK(e.k,v))return;const arr=pages[p];if(e.c>=0&&e.c<arr.length&&!arr[e.c])arr[e.c]=e.k;else over.push(e.k)});
+  wover.forEach(k=>placeWFree(pages,k,0));
   over.forEach(k=>placeFree(pages,k,0));
   for(let p=pages.length-1;p>0;p--)if(pages[p].every(x=>!x))pages.splice(p,1);
   return pages}
 function placeFree(L,k,from=NOVA.page){const order=[...L.keys()].sort((a,b)=>(a<from)-(b<from)||a-b);
   for(const p of order){const i=L[p].indexOf(null);if(i>=0){L[p][i]=k;return p}}
   const arr=Array(capFor(L.length).cap).fill(null);arr[0]=k;L.push(arr);return L.length-1}
-const toModel=L=>({pages:L.map(a=>a.map((k,c)=>k?{k,c}:null).filter(Boolean))});
+const toModel=L=>({wv:1,pages:L.map(a=>a.map((k,c)=>k&&k!=='~'?{k,c}:null).filter(Boolean))});
 function onHome(k){return layoutHome(homeModel()).some(a=>a.includes(k))}
 function commit(L,D,M,msg){store.set('nhome',toModel(L));store.set('dock',D);if(M){store.set('desk',M);if(typeof placeIcons==='function')placeIcons()}
   novaRender();if(NOVA.folder)openNFolder(NOVA.folder);if(NOVA.drawer)drawDrawer($('#nQ').value);if(msg)toast(msg)}
@@ -3285,7 +3354,7 @@ function commit(L,D,M,msg){store.set('nhome',toModel(L));store.set('dock',D);if(
 function nIcon(id,from,attrs=''){const a=APPS[id],c=appTint(id);
   return `<button class="nic" data-k="a:${id}" data-from="${from}" ${attrs} aria-label="${esc(a.title)}"><span class="nsq" style="--c:${c}">${ICONS[a.icon]}${id==='auto'&&NOVA.msgs?`<i class="nbd">${NOVA.msgs}</i>`:''}</span><span class="nlb">${esc(LABELS[id]||a.title)}</span></button>`}
 function nFolderIcon(f,apps,attrs=''){return `<button class="nic" data-k="f:${f.id}" data-from="home" ${attrs} aria-label="Carpeta ${esc(f.nom)}"><span class="nfo" style="--c:${f.fc}">${apps.slice(0,4).map(a=>`<i>${ICONS[APPS[a].icon]}</i>`).join('')}</span><span class="nlb">${esc(f.nom)}</span></button>`}
-function cellHTML(k,attrs){if(!k)return '';if(k.startsWith('a:'))return nIcon(k.slice(2),'home',attrs);const f=deskModel().folders.find(x=>x.id===k.slice(2)),v=VIS();return nFolderIcon(f,f.apps.filter(a=>v.includes(a)),attrs)}
+function cellHTML(k,attrs){if(!k||k==='~')return '';if(k.startsWith('a:'))return nIcon(k.slice(2),'home',attrs);const f=deskModel().folders.find(x=>x.id===k.slice(2)),v=VIS();return nFolderIcon(f,f.apps.filter(a=>v.includes(a)),attrs)}
 function novaRender(again){
   const N=$('#nova');if(!N||!isMobile()||!ME)return;
   NOVA.msgs=outbox().filter(x=>!x.sent).length;
@@ -3294,15 +3363,18 @@ function novaRender(again){
   const S=NOVA.drag&&NOVA.drag.src;
   const D=dockSlots(),slot=i=>`<div class="ncell ndk${S&&S.from==='dock'&&S.d===i?' nsrcc':''}" data-d="${i}">${D[i]?nIcon(D[i],'dock',`data-d="${i}"`):''}</div>`;
   $('#nDock').innerHTML=slot(0)+slot(1)+`<div class="ncell"><button class="nic ndr" id="nDrawerBtn" aria-label="Totes les aplicacions"><span class="nsq">${NI.grid}</span></button></div>`+slot(2)+slot(3);
-  $('#nPages').innerHTML=L.map((P,p)=>{const {rows}=capFor(p);return `<section class="npage" aria-label="Pàgina ${p+1}">${p===0?`<div class="nwid" id="nWid"></div>`:''}<div class="ngrid nhome" style="${rows?`grid-template-rows:repeat(${rows},${NOVA.rowH}px)`:'height:0'}">${P.map((k,c)=>`<div class="ncell${S&&S.from==='home'&&S.p===p&&S.c===c?' nsrcc':''}" data-p="${p}" data-c="${c}">${cellHTML(k,`data-p="${p}" data-c="${c}"`)}</div>`).join('')}</div></section>`}).join('');
-  renderWidgets();novaTick();
-  if(!again){const g=$('#nPages .npage .ngrid'),pg=$('#nPages');if(g){const top=g.getBoundingClientRect().top-pg.getBoundingClientRect().top+8;if(Math.abs(top-NOVA.g0)>4){NOVA.g0=top;return novaRender(true)}}}
+  const WL=wList('m');
+  $('#nPages').innerHTML=L.map((P,p)=>{const rows=P.length/NCOLS;return `<section class="npage" aria-label="Pàgina ${p+1}"><div class="ngrid nhome${WG.edit?' wediting':''}" style="grid-template-rows:repeat(${rows},${NOVA.rowH}px)">${P.map((k,c)=>{const r=Math.floor(c/NCOLS)+1,col=c%NCOLS+1;
+      if(k==='~')return '';
+      if(k&&k.startsWith('w:')){const x=WL.find(y=>y.i===k.slice(2));return `<div class="ncell nwcell${WG.drag&&WG.drag.i===x.i?' nsrcc':''}" data-p="${p}" data-c="${c}" style="grid-row:${r}/span ${wSpan(x.w)};grid-column:1/-1">${wHTML(x,'m')}</div>`}
+      return `<div class="ncell${S&&S.from==='home'&&S.p===p&&S.c===c?' nsrcc':''}" data-p="${p}" data-c="${c}" style="grid-row:${r};grid-column:${col}">${cellHTML(k,`data-p="${p}" data-c="${c}"`)}</div>`}).join('')}</div></section>`}).join('');
+  novaTick();
   $('#nDots').innerHTML=L.length>1?L.map((_,k)=>`<i class="${k===NOVA.page?'on':''}"></i>`).join(''):'';
 
   const pg=$('#nPages');pg.scrollLeft=NOVA.page*pg.clientWidth;
   $('#nDrawerBtn').onclick=()=>openDrawer(false);
   pg.onscroll=()=>{const k=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth));if(k!==NOVA.page&&!NOVA.drag){NOVA.page=k;$$('#nDots i').forEach((d,i)=>d.classList.toggle('on',i===k))}};
-  let y0=null,x0=0;pg.onpointerdown=e=>{y0=e.target.closest('.nic')||WG.edit||e.target.closest('.wg textarea')?null:e.clientY;x0=e.clientX};pg.onpointerup=e=>{if(y0!=null&&!NOVA.drag&&y0-e.clientY>70&&Math.abs(e.clientX-x0)<60)openDrawer(false);y0=null};
+  let y0=null,x0=0;pg.onpointerdown=e=>{y0=e.target.closest('.nic,.wg')||WG.edit?null:e.clientY;x0=e.clientX};pg.onpointerup=e=>{if(y0!=null&&!NOVA.drag&&y0-e.clientY>70&&Math.abs(e.clientX-x0)<60)openDrawer(false);y0=null};
   novaTick();
 }
 function novaTick(){if(!$('#nova')||!isMobile())return;const d=new Date(),s=shopStatus(d),hm2=d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});
@@ -3362,6 +3434,27 @@ function menuAct(m,src){const k=src.k,id=k.slice(2),L=layoutHome(homeModel()),D=
   if(m==='unfold'){M.loose.push(id);if(!L.some(a=>a.includes(k))&&!D.includes(id))placeFree(L,k,0);return commit(L,D,M,'Treta de la carpeta')}
   const f=M.folders.find(x=>x.id===m.slice(2));f.apps.push(id);offSrc();commit(L,D,M,`Mou a «${f.nom}»`)}
 
+
+/* ---- Distribucions predeterminades de l'inici ---- */
+const NLAYOUTS={
+  carpetes:{t:'Per carpetes',d:'Rellotge i cerca a dalt, i les carpetes Comercial, Producció, Gestió i Eines a sota.',
+    make:()=>{const F=deskModel().folders;return {W:[{i:'p-clock',w:'clock'},{i:'p-search',w:'search'}],pages:[[{k:'w:p-clock',c:0},{k:'w:p-search',c:8},...F.map((f,n)=>({k:'f:'+f.id,c:12+n}))]],dock:['quote','board','agenda','clients']}}},
+  pagines:{t:'Per pàgines',d:'Clients, pressupostos, tarifes, comandes i agenda a la primera pàgina; eines a la segona; gestió a la tercera.',
+    make:()=>({W:[{i:'p-clock',w:'clock'},{i:'p-search',w:'search'}],
+      pages:[[{k:'w:p-clock',c:0},{k:'w:p-search',c:8},{k:'a:clients',c:12},{k:'a:quote',c:13},{k:'a:tariff',c:14},{k:'a:board',c:16},{k:'a:agenda',c:17}],
+        [{k:'a:dpi',c:12},{k:'a:guide',c:13},{k:'a:notes',c:14},{k:'a:info',c:15}],
+        [{k:'a:hist',c:0},{k:'a:diag',c:1},{k:'a:zic',c:3},{k:'a:auto',c:12},{k:'a:users',c:14},{k:'a:rend',c:15}]],
+      dock:['quote','clients','arxiu','info']})}
+};
+function openLayouts(){novaClose();closeNMenu();closeWLib();let sel=null;const el=document.createElement('div');el.id='wLib';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','nlT');
+  const draw=()=>{el.innerHTML=`<div class="wlc"><div class="wlh"><i class="ngrab" aria-hidden="true"></i><div class="wlht"><div><b id="nlT">Distribució de l'inici</b><span>Tria com vols ordenar les icones i els widgets de la pantalla d'inici.</span></div><button class="wbtn" id="wLibX" aria-label="Tanca">${ICONS.close}</button></div></div>
+    <div class="wll">${Object.entries(NLAYOUTS).map(([k,L])=>`<button class="nlo${sel===k?' on':''}" data-l="${k}" aria-pressed="${sel===k}">${nlPreview(L.make())}<span><b>${L.t}</b><small>${L.d}</small></span></button>`).join('')}</div>
+    <div class="wlf" style="flex-direction:column;gap:8px;align-items:stretch">${sel?`<p class="muted" style="margin:0;font-size:12.5px;text-align:center">Substituirà la distribució actual d'aquest mòbil.</p>`:''}<button class="btn pri" id="nlGo" ${sel?'':'disabled'}>Aplica la distribució</button></div></div>`;
+    $('#wLibX',el).onclick=closeWLib;$$('[data-l]',el).forEach(b=>b.onclick=()=>{sel=b.dataset.l;draw();const f=$(`[data-l="${sel}"]`,el);if(f)f.focus()});
+    $('#nlGo',el).onclick=()=>{const L=NLAYOUTS[sel].make();store.set('wid_m',L.W);store.set('nhome',{wv:1,pages:L.pages});store.set('dock',L.dock);NOVA.page=0;closeWLib();WG.edit=false;novaRender();toast('Distribució aplicada: '+NLAYOUTS[sel].t)}};
+  draw();document.body.appendChild(el);el.onclick=e=>{if(e.target===el)closeWLib()};el.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeWLib()}};requestAnimationFrame(()=>el.classList.add('on'))}
+function nlPreview(L){const ic=k=>{if(k.startsWith('a:')){const id=k.slice(2);return APPS[id]?`<i style="--c:${appTint(id)}"></i>`:'<i></i>'}if(k.startsWith('f:'))return '<i class="f"></i>';return ''};
+  return `<span class="nlpv" aria-hidden="true">${L.pages.map(P=>`<span class="nlpg">${P.map(e=>e.k.startsWith('w:')?`<em class="w${e.k.includes('search')?' s':''}" style="grid-row:${Math.floor(e.c/4)+1}/span ${e.k.includes('search')?1:2}"></em>`:`<b style="grid-row:${Math.floor(e.c/4)+1};grid-column:${e.c%4+1}">${ic(e.k)}</b>`).join('')}</span>`).join('')}</span>`}
 /* ---- Arrossegar: moure, treure i portar des del calaix ---- */
 function srcOf(b){const d=b.dataset;return {k:d.k,from:d.from,p:d.p!=null?+d.p:null,c:d.c!=null?+d.c:null,d:d.d!=null?+d.d:null,fid:d.fid||null}}
 function onDown(e){if(!isMobile()||e.button>0)return;const b=e.target.closest('.nic[data-k]');if(!b)return;
@@ -3390,10 +3483,10 @@ function beginDrag(P){closeNMenu();const s=P.src;NOVA.drag={src:s,over:null,edge
   const lab={home:['Treu de l\'inici',NI.homeOut],dock:['Treu de la barra inferior',NI.barOut],folder:['Treu de la carpeta',NI.folderOut],drawer:['Deixa-la anar aquí per cancel·lar',NI.close]}[s.from];
   const x=$('#nDropX');x.innerHTML=lab[1]+'<span>'+lab[0]+'</span>';x.classList.add('on')}
 function dragMove(e){const D=NOVA.drag,g=$('#nGhost');if(g)g.style.transform=`translate3d(${Math.round(e.clientX-30)}px,${Math.round(e.clientY-40)}px,0) scale(1.1)`;
-  const el=document.elementFromPoint(e.clientX,e.clientY);let t=el&&(el.closest('#nDropX')||el.closest('.ndk')||el.closest('.nhome .ncell'));
+  const el=document.elementFromPoint(e.clientX,e.clientY);let t=el&&(el.closest('#nDropX')||el.closest('.ndk')||el.closest('.nhome .ncell'));if(t&&t.classList.contains('nwcell'))t=null;
   if(!t&&el&&el.closest('#nDock')){let best=1e9;$$('#nDock .ndk').forEach(c=>{const r=c.getBoundingClientRect(),dx=Math.abs(r.left+r.width/2-e.clientX);if(dx<best){best=dx;t=c}})}
   if(D.over!==t){if(D.over)D.over.classList.remove('nover');D.over=t;if(t)t.classList.add('nover')}
-  const pr=$('#nPages').getBoundingClientRect(),inP=e.clientY>pr.top+60&&e.clientY<pr.bottom;
+  const pr=$('#nPages').getBoundingClientRect(),inP=e.clientY>pr.top+10&&e.clientY<pr.bottom;
   const edge=inP?(e.clientX<24?-1:e.clientX>innerWidth-24?1:0):0;
   if(edge!==D.edge){clearTimeout(D.edgeT);D.edge=edge;if(edge){const step=()=>{if(NOVA.drag!==D)return;turnPage(edge);D.edgeT=setTimeout(step,750)};D.edgeT=setTimeout(step,550)}}}
 function turnPage(dir){const n=$$('#nPages .npage').length,p=NOVA.page+dir;if(p<0)return;
@@ -3410,7 +3503,7 @@ function dropOn(s,t){const L=layoutHome(homeModel()),D=dockSlots(),k=s.k,isApp=k
   const outFolder=()=>{M=deskModel();M.folders.forEach(f=>f.apps=f.apps.filter(a=>a!==id));if(!M.loose.includes(id))M.loose.push(id)};
   if(T.z==='x'){if(S.z==='drawer')return novaRender();if(S.z==='folder'){outFolder();msg='Treta de la carpeta'}else{put(S,null);msg=S.z==='home'?'Tret de l\'inici · segueix al calaix d\'aplicacions':'Treta de la barra inferior'}return commit(L,D,M,msg)}
   if(T.z==='dock'&&!isApp){toast('Les carpetes no poden anar a la barra inferior');return novaRender()}
-  const O=at(T);if(O===k)return novaRender();
+  const O=at(T);if(O===k||O==='~'||(O&&O.startsWith('w:')))return novaRender();
   if(T.z==='home'&&O&&O.startsWith('f:')&&isApp){M=deskModel();const f=M.folders.find(x=>x.id===O.slice(2));M.folders.forEach(x=>x.apps=x.apps.filter(a=>a!==id));M.loose=M.loose.filter(a=>a!==id);f.apps.push(id);
     if(S.z==='home'||S.z==='dock')put(S,null);return commit(L,D,M,`Afegida a «${f.nom}»`)}
   if(S.z==='home'||S.z==='dock')put(S,null);else if(S.z==='folder')outFolder();
@@ -3471,7 +3564,7 @@ function novaInit(){
   $('#nQ').onkeydown=e=>{if(e.key==='Enter'){const f=$('#nDGrid .nic');if(f)f.click()}};
   const dr=$('#nDrawer');let y0=null;dr.addEventListener('pointerdown',e=>{y0=$('#nDGrid').scrollTop<=0&&!e.target.closest('.nic')?e.clientY:null});dr.addEventListener('pointerup',e=>{if(y0!=null&&e.clientY-y0>90)novaClose();y0=null});
   $('#nDClose').onclick=novaClose;
-  $('#nDReset').onclick=()=>{store.set('desk',null);store.set('dock',null);store.set('nhome',null);if(typeof buildIcons==='function')buildIcons();novaRender();drawDrawer($('#nQ').value);toast('Inici i barra inferior restaurats')};
+  $('#nDReset').onclick=openLayouts;
   document.addEventListener('pointerdown',onDown);
   document.addEventListener('pointermove',onMove);
   document.addEventListener('pointerup',e=>onUp(e,false));
