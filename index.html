@@ -1022,13 +1022,12 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
       <div class="qwrap"><div class="qmain">
       <section class="qstep"><h3><span class="qn">1</span>Per a qui i què</h3><div class="card">
         <div class="qgrid">
-          <div class="fld wide"><label for="qc">Client / negoci</label><input id="qc" class="inp" data-h="client" value="${esc(q.client)}" list="qcl" placeholder="Escriu o tria un client"></div>
+          <div class="fld wide"><label for="qc">Client / negoci</label><input id="qc" class="inp" data-h="client" value="${esc(q.client)}" placeholder="Escriu el nom per buscar-lo als clients"></div>
           <div class="fld"><label>Telèfon</label><input class="inp" type="tel" data-h="tel" value="${esc(q.tel)}"></div>
           <div class="fld"><label>Data</label><input class="inp" type="date" data-h="data" value="${esc(q.data)}"></div>
           <div class="fld wide"><label>Persona de contacte</label><input class="inp" data-h="contacte" value="${esc(q.contacte)}"></div>
           <div class="fld" style="grid-column:span 2"><label>Població</label><input class="inp" data-h="poblacio" value="${esc(q.poblacio)}"></div></div>
         <div class="fld" style="margin-top:10px"><label>Feina (el que veurà el client)</label><textarea class="inp" data-h="desc" style="min-height:56px" placeholder="p. ex. Banderola lluminosa, perfil blanc, 2 logos corporis, 44×38 cm">${esc(q.desc)}</textarea></div>
-        <datalist id="qcl">${C.map(c=>`<option value="${esc(c.empresa||c.nom)}">`).join('')}</datalist>
         <datalist id="qcatl">${QCAT.map(c=>`<option value="${esc(c.nom)}">`).join('')}</datalist></div></section>
       <section class="qstep"><h3><span class="qn">2</span>Conceptes i preu</h3>
         <div class="qtabs">${multi?q.opts.map((x,i)=>`<button class="qtab ${i===q.cur?'on':''}" data-o="${i}"><b>${esc(x.nom)}</b><small>${eur(oCalc(x).base)}</small></button>`).join(''):''}
@@ -1119,6 +1118,8 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     $$('[data-h]',b).forEach(x=>{const ev=x.type==='checkbox'||x.tagName==='SELECT'?'change':'input';x.addEventListener(ev,()=>{const k=x.dataset.h;q[k]=x.type==='checkbox'?x.checked:x.value;
       if(k==='client'){const c=findClient(x.value);if(c){if(!q.tel)q.tel=c.tel||'';if(!q.contacte)q.contacte=c.nom||'';if(!q.poblacio)q.poblacio=c.poblacio||''}}
       save();if(k==='chosen'){persist();draw()}else drawTotals()})});
+    {const qc=$('#qc',b);if(qc)clientSuggest(qc,c=>{q.client=c.empresa||c.nom;q.tel=c.tel||'';q.contacte=c.nom||'';q.poblacio=c.poblacio||'';
+      [['tel',q.tel],['contacte',q.contacte],['poblacio',q.poblacio]].forEach(([k,v])=>{const i=$(`[data-h="${k}"]`,b);if(i)i.value=v});save();drawTotals();toast('Dades de '+q.client+' omplertes')})}
     $('#qc',b).addEventListener('change',()=>{['tel','contacte','poblacio'].forEach(k=>{const i=b.querySelector(`[data-h=${k}]`);if(i&&i!==document.activeElement&&i.value!==q[k])i.value=q[k]||''})});
     // 2 · opcions
     $$('[data-o-f]',b).forEach(x=>{const ev=x.tagName==='SELECT'?'change':'input';x.addEventListener(ev,()=>{const o=O(),k=x.dataset.oF;o[k]=k==='nom'||k==='mode'?x.value:(+x.value||0);save();drawTotals()})});
@@ -1246,6 +1247,7 @@ APPS.tariff={title:'Tarifes',icon:'tariff',desc:'Preus i costos per m² dels mat
 /* ---- Suggeriments de clients registrats en escriure un nom ---- */
 const normTxt=t=>(t||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function clientSuggest(inp,onPick){
+  if(!inp.id)inp.id='cs'+uid();inp.parentElement.classList.add('kcfld');inp.setAttribute('autocomplete','off');
   const box=document.createElement('div');box.className='csug';box.id=inp.id+'-sug';box.setAttribute('role','listbox');box.hidden=true;inp.after(box);
   inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-controls',box.id);inp.setAttribute('aria-expanded','false');inp.removeAttribute('list');
   let L=[],act=-1;
@@ -1601,7 +1603,7 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
     }
     if(tab==='dades'){
       body=`<form id="oform" class="card"><div class="qgrid">
-        <div class="fld wide"><label>Client</label><input class="inp" data-of="client" value="${esc(o.client)}" required></div>
+        <div class="fld wide"><label>Client</label><input class="inp" id="ofc" data-of="client" value="${esc(o.client)}" required></div>
         <div class="fld"><label>Telèfon</label><input class="inp" type="tel" data-of="tel" value="${esc(o.tel)}"></div>
         <div class="fld"><label>Entrega</label><input class="inp" type="date" data-of="entrega" value="${esc(o.entrega)}"></div>
         <div class="fld wide"><label>Correu</label><input class="inp" type="email" data-of="email" value="${esc(o.email)}"></div>
@@ -1645,7 +1647,8 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
       const sl=$('#shlist',b);if(sl&&SHARE)SHARE.list(o.id).then(L=>{if(!sl.isConnected||!L.length)return;sl.innerHTML=`<div class="qlbl">Enllaços enviats</div>`+shareRows(L);$$('[data-shcopy]',sl).forEach(x=>x.onclick=()=>copyText(SHARE.url(x.dataset.shcopy),'Enllaç copiat'));$$('[data-shview]',sl).forEach(x=>x.onclick=()=>showDesignAnswer(L.find(s=>s.token===x.dataset.shview)))});
     }
     if(tab==='inst'){const g=$('#oag',b);if(g)g.onclick=()=>openAgenda({order:o.id});$$('[data-ev]',b).forEach(x=>x.onclick=()=>openAgenda({edit:x.dataset.ev}))}
-    if(tab==='dades'){$('#oform',b).onsubmit=e=>{e.preventDefault();const O=orders(),y=O.find(z=>z.id===o.id);$$('[data-of]',b).forEach(i=>{const k=i.dataset.of;y[k]=k==='import'?(+i.value||0):i.value.trim()});store.set('orders',O);bus.emit('orders');draw();toast('Comanda desada')}}
+    if(tab==='dades'){clientSuggest($('#ofc',b),c=>{const set=(k,v)=>{const i=$(`[data-of="${k}"]`,b);if(i)i.value=v};set('tel',c.tel||'');set('email',c.email||'');set('adreca',c.poblacio||'');toast('Dades de '+(c.empresa||c.nom)+' omplertes · recorda desar')});
+      $('#oform',b).onsubmit=e=>{e.preventDefault();const O=orders(),y=O.find(z=>z.id===o.id);$$('[data-of]',b).forEach(i=>{const k=i.dataset.of;y[k]=k==='import'?(+i.value||0):i.value.trim()});store.set('orders',O);bus.emit('orders');draw();toast('Comanda desada')}}
   }
   draw();['orders','orders:view','work','work:view','files','files:view','files:local','agenda','agenda:view','settings:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b))draw()}));
 }};
@@ -1695,6 +1698,7 @@ APPS.agenda={title:'Agenda',icon:'cal',desc:'Instal·lacions i visites programad
       ${e.id?`<label class="qchk" style="font-size:14px;color:var(--tx)"><input type="checkbox" id="agfet" ${e.fet?'checked':''}> Feta</label>`:''}
       <div class="row" style="margin-top:14px"><button class="btn pri">${e.id?'Desa':'Programa-la'}</button>${e.order?`<button type="button" class="btn" id="agord">Obre la comanda</button>`:''}${e.id&&off?`<span id="agdelw" style="margin-left:auto"><button type="button" class="btn ghost" id="agdel">${ICONS.trash} Elimina</button></span>`:''}</div></form></div>`;
     const sync=()=>{e.date=$('#agd',b).value;e.hora=$('#agh',b).value;e.dur=+$('#agu',b).value||1;e.adreca=$('#aga',b).value;e.client=$('#agc',b).value;e.notes=$('#agn',b).value;const f=$('#agfet',b);if(f)e.fet=f.checked};
+    {const ac=$('#agc',b);if(ac&&!ac.readOnly)clientSuggest(ac,c=>{e.client=c.empresa||c.nom;if(!$('#aga',b).value){$('#aga',b).value=c.poblacio||''}sync()})}
     $('#agback',b).onclick=()=>{ed=null;draw()};
     $('#ago',b).onchange=x=>{sync();const o=orders().find(y=>y.id===x.target.value);e.order=x.target.value;if(o){e.client=o.client;e.adreca=o.adreca||(findClient(o.client)||{}).poblacio||e.adreca}drawEd()};
     $$('[data-qui]',b).forEach(x=>x.onclick=()=>{sync();const n=x.dataset.qui;e.qui=e.qui.includes(n)?e.qui.filter(y=>y!==n):[...e.qui,n];drawEd()});
@@ -2950,6 +2954,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.28',d:'2026-12-20',c:['Els suggeriments de clients registrats surten a tot arreu on s\'escriu un client: pressupostos, nova comanda, dades de la comanda i agenda.']},
   {v:'2.27',d:'2026-12-20',c:['Pressupostos: botó «Elimina» en obrir un pressupost desat, amb confirmació. Els enllaços enviats al client deixen de funcionar i l\'administració el pot recuperar des de l\'Historial.']},
   {v:'2.26',d:'2026-12-20',c:['Nova comanda: en escriure el nom del client surten els clients registrats que coincideixen; en triar-ne un s\'omplen el telèfon, el correu i l\'adreça.','Nova comanda: camp d\'adreça o població.']},
   {v:'2.25',d:'2026-12-20',c:['Pressupostos: el concepte «Portes» ara es diu «Transport», també als pressupostos ja desats.','Pressupostos: l\'opció «En blanc» és la primera.']},
