@@ -466,6 +466,12 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .qrbox{margin:16px auto 0;width:min(240px,70vw);aspect-ratio:1;border-radius:14px;overflow:hidden;background:#fff;padding:6px}.qrbox svg{width:100%;height:100%;display:block}
 .qrs{text-align:center;color:var(--tx2);font-size:13px;margin:12px 0 0}
 .qra{display:flex;gap:8px;margin-top:14px}.qra .btn{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:8px;text-decoration:none}.qra svg{width:18px;height:18px}
+.kbar{justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.kbar>div{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.knf .kgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@container (max-width:440px){.knf .kgrid{grid-template-columns:1fr}}
+.knf{container-type:inline-size}.kerr{color:#ff6b6b;font-size:12.5px;min-height:0}.kerr:empty{display:none}.knf [aria-invalid=true]{border-color:#ff6b6b}
+.knf .fld{margin:0 0 14px;display:flex;flex-direction:column;gap:5px}
+.knfa{gap:10px;margin-top:8px}
+.kcard.knewhl{box-shadow:0 0 0 2px var(--yel);transition:box-shadow .3s}
 /* Comprovador d'arxius */
 .dchk{container-type:inline-size}
 .dcdrop{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--line2);border-radius:12px;cursor:pointer;color:var(--tx2);transition:border-color .15s,background .15s}
@@ -1211,34 +1217,50 @@ APPS.tariff={title:'Tarifes',icon:'tariff',desc:'Preus i costos per m² dels mat
 }};
 
 /* ---- Comandes (tauler) ---- */
+/* ---- Nova comanda (finestra pròpia) ---- */
+let KNEW_HL=null;
+APPS.neworder={title:'Nova comanda',icon:'board',desc:'',w:560,h:620,minH:520,render(b,win){
+  b.innerHTML=`<form class="pad knf" id="kform" novalidate><h2 class="h" style="margin:0 0 4px">Nova comanda</h2><p class="sub" style="margin:0 0 16px">Entrarà a la columna «${COLS[0]}» del tauler.</p>
+    <div class="fld"><label for="kc">Client</label><input id="kc" class="inp" required placeholder="Nom o empresa" list="kcl" autocomplete="off"><small class="kerr" id="kce"></small></div>
+    <datalist id="kcl">${store.get('clients',[]).map(c=>`<option value="${esc(c.empresa||c.nom)}">`).join('')}</datalist>
+    <div class="fld"><label for="kd">Feina</label><input id="kd" class="inp" required placeholder="p. ex. Lona 300×100 per a façana"><small class="kerr" id="kde"></small></div>
+    <div class="kgrid"><div class="fld"><label for="kt">Telèfon</label><input id="kt" class="inp" type="tel" placeholder="Opcional"></div>
+      <div class="fld"><label for="km">Correu</label><input id="km" class="inp" type="email" placeholder="Opcional"></div>
+      <div class="fld"><label for="ke">Data d'entrega</label><input id="ke" class="inp" type="date"></div>
+      ${can('prices')?`<div class="fld"><label for="ki">Import (€)</label><input id="ki" class="inp" type="number" min="0" step=".01"></div>`:''}
+      <div class="fld"><label for="kr">Responsable</label><input id="kr" class="inp" placeholder="Qui la porta" list="krl" value="${esc(ME?ME.nom:'')}"></div></div>
+    <datalist id="krl">${[...new Set(orders().map(o=>o.resp).filter(Boolean))].map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
+    <div class="row knfa"><button class="btn pri">${ICONS.plus} Crea la comanda</button><button type="button" class="btn" id="kcancel">Cancel·la</button></div></form>`;
+  const f=$('#kform',b),req=[['kc','kce','Escriu el nom del client.'],['kd','kde','Descriu la feina.']];
+  const chk=(id,eid,msg)=>{const v=$('#'+id,b).value.trim();$('#'+eid,b).textContent=v?'':msg;$('#'+id,b).setAttribute('aria-invalid',v?'false':'true');return !!v};
+  req.forEach(([id,eid,msg])=>{$('#'+id,b).addEventListener('blur',()=>{if($('#'+id,b).value.trim()||$('#'+eid,b).textContent)chk(id,eid,msg)});$('#'+id,b).addEventListener('input',()=>{if($('#'+id,b).value.trim()){$('#'+eid,b).textContent='';$('#'+id,b).removeAttribute('aria-invalid')}})});
+  $('#kc',b).addEventListener('change',()=>{const c=findClient($('#kc',b).value);if(c){if(!$('#kt',b).value)$('#kt',b).value=c.tel||'';if(!$('#km',b).value)$('#km',b).value=c.email||''}});
+  $('#kcancel',b).onclick=()=>closeWin(win);
+  f.onsubmit=e=>{e.preventDefault();const okC=chk(...req[0]),okD=chk(...req[1]);if(!okC||!okD){$('#'+(okC?'kd':'kc'),b).focus();return}
+    const O=orders(),cl=$('#kc',b).value.trim(),c=findClient(cl)||{},id=uid();
+    O.push({id,client:cl,desc:$('#kd',b).value.trim(),tel:$('#kt',b).value.trim()||c.tel||'',email:$('#km',b).value.trim()||c.email||'',entrega:$('#ke',b).value,import:+(($('#ki',b)||{}).value)||0,resp:$('#kr',b).value.trim(),col:0,created:Date.now()});
+    KNEW_HL=id;store.set('orders',O);bus.emit('orders');closeWin(win);
+    const bw=[...WINS.values()].find(x=>x.app==='board');if(bw)focusWin(bw);else openApp('board');toast('Comanda creada per a '+cl)};
+  if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#kc',b).focus(),50);
+}};
+
 APPS.board={minH:560,title:'Comandes',icon:'board',desc:'Tauler de feines, de l\'entrada a l\'entrega',w:1180,h:600,render(b){
   function draw(){
     const O=orders();
     b.innerHTML=`<div style="display:flex;flex-direction:column;height:100%">
-      <form class="row pad" id="kform" style="padding-bottom:4px;border-bottom:1px solid var(--line)">
-        <div class="fld" style="flex:1;min-width:140px"><label for="kc">Client</label><input id="kc" class="inp" required placeholder="Nom o empresa" list="kcl"></div>
-        <datalist id="kcl">${store.get('clients',[]).map(c=>`<option value="${esc(c.empresa||c.nom)}">`).join('')}</datalist>
-        <div class="fld" style="flex:2;min-width:180px"><label for="kd">Feina</label><input id="kd" class="inp" required placeholder="p. ex. Lona 300×100 per a façana"></div>
-        <div class="fld" style="min-width:130px"><label for="kt">Telèfon</label><input id="kt" class="inp" type="tel" placeholder="Opcional"></div>
-        <div class="fld" style="min-width:160px"><label for="km">Correu</label><input id="km" class="inp" type="email" placeholder="Opcional"></div>
-        <div class="fld"><label for="ke">Entrega</label><input id="ke" class="inp" type="date"></div>
-        ${can('prices')?`<div class="fld"><label for="ki">Import (€)</label><input id="ki" class="inp" type="number" min="0" step=".01" style="width:110px"></div>`:''}
-        <div class="fld" style="min-width:130px"><label for="kr">Responsable</label><input id="kr" class="inp" placeholder="Qui la porta" list="krl" value="${esc(ME?ME.nom:'')}"></div>
-        <datalist id="krl">${[...new Set(orders().map(o=>o.resp).filter(Boolean))].map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
-        <button class="btn pri" style="margin-bottom:14px">${ICONS.plus} Afegeix la comanda</button>
-      </form>
+      <div class="row pad kbar"><div><b>${O.filter(o=>o.col<4).length} comandes en curs</b><span class="muted">${O.filter(isLate).length?' · '+O.filter(isLate).length+' endarrerides':''}</span></div><button class="btn pri" id="knew">${ICONS.plus} Nova comanda</button></div>
       <div style="flex:1;overflow:auto"><div class="kb">${COLS.map((c,ci)=>{const L=O.filter(o=>o.col===ci);return `<div class="kcol" data-col="${ci}"><header><span>${c}</span><span class="pill">${L.length}</span></header><div class="kl">
         ${L.map(o=>{const R=orderReal(o),nf=fmeta().filter(f=>f.order===o.id).length,nv=nextVisit(o);return `<div class="kcard ${isLate(o)?'late':''}" draggable="true" data-id="${o.id}" role="button" tabindex="0" aria-label="Obre la comanda de ${esc(o.client)}"><b>${esc(o.client)}</b><div class="muted">${esc(o.desc)}</div>
           ${R.h||nf||nv||o.disseny?`<div class="kchips">${R.h?`<span>${fmtH(R.h)}</span>`:''}${nf?`<span>${ICONS.cam} ${nf}</span>`:''}${nv?`<span>${ICONS.cal} ${dShort(nv.date)}</span>`:''}${dissenyPill(o)}</div>`:''}
           <div class="meta"><span>${o.entrega?(isLate(o)?'<span class="pill y">Endarrerida</span> ':'')+'<span style="white-space:nowrap">'+new Date(o.entrega+'T12:00').toLocaleDateString('ca-ES',{day:'numeric',month:'short'})+'</span>':'Sense data'}</span><span>${can('prices')&&o.import?eur(o.import):''}</span></div>${o.resp?`<div class="meta"><span>Responsable: ${esc(o.resp)}</span></div>`:''}
           <div class="acts"><button class="btn sm" data-mv="-1" ${ci===0?'disabled':''} aria-label="Mou a la columna anterior">${ICONS.left}</button><button class="btn sm" data-mv="1" ${ci===4?'disabled':''} aria-label="Mou a la columna següent">${ICONS.right}</button>${can('prices')?`<button class="btn sm" data-rm aria-label="Elimina la comanda de ${esc(o.client)}">${ICONS.trash}</button>`:''}</div></div>`}).join('')||`<div class="muted" style="font-size:12.5px;padding:8px;text-align:center">Cap feina aquí</div>`}
       </div></div>`}).join('')}</div></div></div>`;
-    $('#kc',b).addEventListener('change',()=>{const c=findClient($('#kc',b).value);if(c){if(!$('#kt',b).value)$('#kt',b).value=c.tel||'';if(!$('#km',b).value)$('#km',b).value=c.email||''}});
-    $('#kform',b).onsubmit=e=>{e.preventDefault();const O=orders();const cl=$('#kc',b).value.trim(),c=findClient(cl)||{};O.push({id:uid(),client:cl,desc:$('#kd',b).value.trim(),tel:$('#kt',b).value.trim()||c.tel||'',email:$('#km',b).value.trim()||c.email||'',entrega:$('#ke',b).value,import:+(($('#ki',b)||{}).value)||0,resp:$('#kr',b).value.trim(),col:0,created:Date.now()});store.set('orders',O);bus.emit('orders')};
+    $('#knew',b).onclick=()=>{const w=[...WINS.values()].find(x=>x.app==='neworder');if(w){focusWin(w);return}openApp('neworder')};
     $$('.kcard',b).forEach(card=>{
       const id=card.dataset.id;
       card.querySelectorAll('[data-mv]').forEach(x=>x.onclick=()=>{const O=orders();const o=O.find(o=>o.id===id);o.col=Math.max(0,Math.min(4,o.col+ +x.dataset.mv));store.set('orders',O);bus.emit('orders')});
       const rmb=card.querySelector('[data-rm]');if(rmb)rmb.onclick=()=>{const O=orders();const o=O.find(o=>o.id===id);if(!confirmInline(card,`Eliminar la comanda de ${o.client}?`,()=>{store.set('orders',orders().filter(o=>o.id!==id));bus.emit('orders')}))return};
+      if(KNEW_HL===id){card.classList.add('knewhl');setTimeout(()=>card.scrollIntoView({block:'nearest',inline:'nearest'}),30);setTimeout(()=>{card.classList.remove('knewhl')},2200);KNEW_HL=null}
       card.ondragstart=e=>e.dataTransfer.setData('text/plain',id);
       card.onclick=e=>{if(e.target.closest('button,.acts'))return;openOrder(id)};card.onkeydown=e=>{if(e.target===card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openOrder(id)}};
     });
@@ -2876,6 +2898,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.20',d:'2026-12-20',c:['Comandes: «Nova comanda» obre el formulari en una finestra pròpia; el tauler queda net. En crear-la, tornes al tauler amb la comanda nova destacada.']},
   {v:'2.19',d:'2026-12-20',c:['Mòbil: ja es poden arrossegar aplicacions als forats buits de la barra inferior.','Mòbil: arrossegar amb el dit ja no fa moure la pàgina; es pot canviar de pàgina lliscant també des de sobre una icona.']},
   {v:'2.18',d:'2026-12-20',c:['A Horari i contacte, el telèfon, el correu i la web obren una finestra amb el codi QR per escanejar-lo amb el mòbil.','El telèfon porta directament a WhatsApp.']},
   {v:'2.17',d:'2026-12-20',c:['L\'Arxiu de feines té un botó «Puja fotos»: tries la comanda i s\'obre directament a la pestanya Fitxers, amb el tipus de foto ja seleccionat.','«Obre la comanda» des del visor de fotos porta també a la pestanya Fitxers.']},
