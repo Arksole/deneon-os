@@ -165,6 +165,10 @@ a.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
 .fld label{font-size:12px;color:var(--tx2);font-weight:600}
 .inp,select.inp,textarea.inp{width:100%;padding:8px 10px;border-radius:7px;border:1px solid var(--line2);background:#0d0d11;min-height:36px}
 .inp:focus{border-color:#666;outline:none}
+.inp{max-width:100%;min-width:0}
+input[type=date].inp,input[type=datetime-local].inp,input[type=month].inp{display:block;min-width:0;max-width:100%}
+@supports (-webkit-touch-callout:none){input[type=date].inp,input[type=datetime-local].inp,input[type=month].inp,input[type=time].inp{-webkit-appearance:none;appearance:none;min-height:40px;line-height:1.2}input[type=date].inp::-webkit-date-and-time-value,input[type=time].inp::-webkit-date-and-time-value{text-align:left;margin:0}}
+@media (pointer:coarse),(max-width:760px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}}
 textarea.inp{resize:vertical;min-height:80px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:7px;border:1px solid var(--line2);background:#1c1c23;font-weight:600;white-space:nowrap}
 .btn:hover{background:#25252e}
@@ -2898,6 +2902,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.21',d:'2026-12-20',c:['Mòbil: els camps de data ja no surten de la pantalla.','Mòbil: el navegador ja no fa zoom en tocar un camp per escriure.']},
   {v:'2.20',d:'2026-12-20',c:['Comandes: «Nova comanda» obre el formulari en una finestra pròpia; el tauler queda net. En crear-la, tornes al tauler amb la comanda nova destacada.']},
   {v:'2.19',d:'2026-12-20',c:['Mòbil: ja es poden arrossegar aplicacions als forats buits de la barra inferior.','Mòbil: arrossegar amb el dit ja no fa moure la pàgina; es pot canviar de pàgina lliscant també des de sobre una icona.']},
   {v:'2.18',d:'2026-12-20',c:['A Horari i contacte, el telèfon, el correu i la web obren una finestra amb el codi QR per escanejar-lo amb el mòbil.','El telèfon porta directament a WhatsApp.']},
