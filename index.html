@@ -659,8 +659,8 @@ body.wedit #ver{display:none}
   #nDock>.ncell{min-height:64px;align-items:center;align-self:stretch}
   body.ndragging #nDock .ndk:empty{outline:1px dashed rgba(255,255,255,.3);outline-offset:-6px}
   #nova .nic,#nFolder .nic,#nDock .nic{touch-action:none;-webkit-user-drag:none}#nDGrid .nic{touch-action:pan-y}.ndr .nsq{background:rgba(255,255,255,.22);box-shadow:none}.ndr .nsq svg{width:22px;height:22px}
-  #ver{right:14px;bottom:auto;top:12px;z-index:2;color:rgba(255,255,255,.55)}
-  body.napp #ver{display:none}
+  #ver{display:none!important}
+  #nVer{display:inline-flex!important;align-items:center;gap:6px;align-self:center;margin:0 0 2px;color:var(--tx2);font-size:12px;font-weight:600}#nVer i{width:7px;height:7px;border-radius:50%;background:var(--red)}
   #nDrawer{display:flex;flex-direction:column;position:fixed;left:0;right:0;top:var(--sb);bottom:var(--tb);z-index:9050;background:rgba(18,18,22,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px 24px 0 0;transform:translateY(102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);visibility:hidden}
   #nDrawer.on{transform:none;visibility:visible}
   .ndh{padding:8px 14px 10px}.ngrab{display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 10px}
@@ -730,7 +730,7 @@ body.wedit #ver{display:none}
 
 <div id="nStatus"><span id="nsTime"></span><span class="nsr"><span class="nss" id="nsState" role="status"><i></i><span></span></span><button id="nsUser" aria-label="Opcions d'usuari" aria-haspopup="menu"></button></span></div>
 <nav id="nNav" aria-label="Navegació"><button id="nBack" aria-label="Enrere"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5v14L6 12z"/></svg></button><button id="nHome" aria-label="Inici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="7"/></svg></button><button id="nRec" aria-label="Aplicacions recents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button></nav>
-<div id="nDrawer" role="dialog" aria-label="Totes les aplicacions"><div class="ndh"><i class="ngrab"></i><div class="row" style="gap:8px;align-items:center"><input id="nQ" class="inp" type="search" placeholder="Cerca aplicacions" aria-label="Cerca aplicacions"><button class="wbtn" id="nDClose" aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="ngrid" id="nDGrid"></div><button class="lnk nreset" id="nDReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Distribució de l'inici</button></div>
+<div id="nDrawer" role="dialog" aria-label="Totes les aplicacions"><div class="ndh"><i class="ngrab"></i><div class="row" style="gap:8px;align-items:center"><input id="nQ" class="inp" type="search" placeholder="Cerca aplicacions" aria-label="Cerca aplicacions"><button class="wbtn" id="nDClose" aria-label="Tanca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="ngrid" id="nDGrid"></div><button id="nVer" class="lnk" style="display:none"></button><button class="lnk nreset" id="nDReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Distribució de l'inici</button></div>
 <div id="nFolder"></div>
 <div id="nDropX" aria-live="polite"></div>
 <div id="nRecents" role="dialog" aria-label="Aplicacions recents"></div>
@@ -3050,6 +3050,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.33',d:'2026-12-20',c:['Mòbil: la distribució «Per pàgines» posa les icones de baix a l\'última fila, sigui quina sigui la mida de la pantalla.','Mòbil: la versió i el registre de canvis són ara al calaix d\'aplicacions, perquè no tapin les icones.']},
   {v:'2.32',d:'2026-12-20',c:['Els widgets es poden moure a qualsevol lloc: a l\'ordinador, arrossega\'ls on vulguis de l\'escriptori; al mòbil, a qualsevol fila de qualsevol pàgina, entre les icones.','Mantén premut un widget i, sense aixecar el dit, arrossega\'l.','Mòbil: nova opció «Distribució de l\'inici» al calaix d\'aplicacions, amb dues distribucions: per carpetes i per pàgines.']},
   {v:'2.31',d:'2026-12-20',c:['Widgets nous a l\'escriptori i al mòbil: rellotge, comandes, missatges, properes entregues, agenda, pressupostos pendents, resum del mes, accions ràpides, notes i contacte.','Biblioteca de widgets: mantén premut (o clic dret a l\'ordinador) en un espai buit de la pantalla.','Mantén premut un widget per organitzar-los: arrossega\'ls per canviar l\'ordre, fes servir les fletxes o treu-los amb la ✕.']},
   {v:'2.30',d:'2026-12-20',c:['Tarifes: al mòbil cada material és una targeta amb el nom a dalt i el preu, el cost i el mínim en camps amples amb etiqueta.','Tarifes: es mostra el marge de cada material quan té cost.']},
@@ -3091,7 +3092,7 @@ const CHANGELOG=[
   {v:'1.1',c:['Correccions al mòbil: tancar finestres i tocs que no responien.']},
   {v:'1.0',c:['Primera versió de Deneon OS: escriptori, finestres, pressupostos, comandes, clients, tarifes i notes.']}];
 const VERSION=CHANGELOG[0].v;
-function drawVer(){const b=$('#ver');if(!b)return;const seen=store.get('seenVer','')===VERSION;b.innerHTML=`Deneon OS ${VERSION}${seen?'':'<i aria-hidden="true"></i>'}`;b.setAttribute('aria-label',`Versió ${VERSION}${seen?'':', amb novetats'}. Mostra el registre de canvis`)}
+function drawVer(){const seen=store.get('seenVer','')===VERSION;['#ver','#nVer'].forEach(id=>{const b=$(id);if(!b)return;b.innerHTML=`Deneon OS ${VERSION}${seen?'':'<i aria-hidden="true"></i>'}`;b.setAttribute('aria-label',`Versió ${VERSION}${seen?'':', amb novetats'}. Mostra el registre de canvis`)})}
 function openChangelog(){
   if($('#changelog')){closeChangelog();return}
   closeStart();if(typeof closeUserMenu==='function')closeUserMenu();
@@ -3104,7 +3105,7 @@ function openChangelog(){
 function closeChangelog(){const m=$('#changelog');if(m)m.remove();document.removeEventListener('pointerdown',clOut,true);document.removeEventListener('keydown',clKey);const b=$('#ver');if(b)b.setAttribute('aria-expanded','false')}
 function clOut(e){if(!e.target.closest('#changelog,#ver'))closeChangelog()}
 function clKey(e){if(e.key==='Escape'){closeChangelog();$('#ver').focus()}}
-$('#ver').onclick=e=>{e.stopPropagation();openChangelog()};drawVer();
+$('#ver').onclick=e=>{e.stopPropagation();openChangelog()};$('#nVer').onclick=e=>{e.stopPropagation();novaClose();openChangelog()};drawVer();
 
 /* ---- Menú d'usuari (nom de baix a la dreta) ---- */
 function openUserMenu(){
@@ -3446,12 +3447,13 @@ function menuAct(m,src){const k=src.k,id=k.slice(2),L=layoutHome(homeModel()),D=
 const NLAYOUTS={
   carpetes:{t:'Per carpetes',d:'Rellotge i cerca a dalt, i les carpetes Comercial, Producció, Gestió i Eines a sota.',
     make:()=>{const F=deskModel().folders;return {W:[{i:'p-clock',w:'clock'},{i:'p-search',w:'search'}],pages:[[{k:'w:p-clock',c:0},{k:'w:p-search',c:8},...F.map((f,n)=>({k:'f:'+f.id,c:12+n}))]],dock:['quote','board','agenda','clients']}}},
-  pagines:{t:'Per pàgines',d:'Clients, pressupostos, tarifes, comandes i agenda a la primera pàgina; eines a la segona; gestió a la tercera.',
-    make:()=>({W:[{i:'p-clock',w:'clock'},{i:'p-search',w:'search'}],
-      pages:[[{k:'w:p-clock',c:0},{k:'w:p-search',c:8},{k:'a:clients',c:12},{k:'a:quote',c:13},{k:'a:tariff',c:14},{k:'a:board',c:16},{k:'a:agenda',c:17}],
-        [{k:'a:dpi',c:12},{k:'a:guide',c:13},{k:'a:notes',c:14},{k:'a:info',c:15}],
-        [{k:'a:hist',c:0},{k:'a:diag',c:1},{k:'a:zic',c:3},{k:'a:auto',c:12},{k:'a:users',c:14},{k:'a:rend',c:15}]],
-      dock:['quote','clients','arxiu','info']})}
+  pagines:{t:'Per pàgines',d:'Comandes, clients, pressupostos i tarifes sota el rellotge i l\'agenda a baix; eines a la segona pàgina; gestió a la tercera, a dalt i a baix.',
+    make:()=>{const at=(p,r,c)=>{const rows=capFor(p).rows;return (r<0?rows+r:Math.min(r,rows-1))*NCOLS+c};
+      return {W:[{i:'p-clock',w:'clock'},{i:'p-search',w:'search'}],
+      pages:[[{k:'w:p-clock',c:0},{k:'a:board',c:at(0,2,0)},{k:'a:clients',c:at(0,2,1)},{k:'a:quote',c:at(0,2,2)},{k:'a:tariff',c:at(0,2,3)},{k:'a:agenda',c:at(0,-1,0)}],
+        [{k:'w:p-search',c:0},{k:'a:dpi',c:at(1,-1,0)},{k:'a:guide',c:at(1,-1,1)},{k:'a:notes',c:at(1,-1,2)},{k:'a:info',c:at(1,-1,3)}],
+        [{k:'a:hist',c:0},{k:'a:diag',c:1},{k:'a:zic',c:3},{k:'a:auto',c:at(2,-1,0)},{k:'a:users',c:at(2,-1,2)},{k:'a:rend',c:at(2,-1,3)}]],
+      dock:['quote','clients','arxiu','info']}}}
 };
 function openLayouts(){novaClose();closeNMenu();closeWLib();let sel=null;const el=document.createElement('div');el.id='wLib';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','nlT');
   const draw=()=>{el.innerHTML=`<div class="wlc"><div class="wlh"><i class="ngrab" aria-hidden="true"></i><div class="wlht"><div><b id="nlT">Distribució de l'inici</b><span>Tria com vols ordenar les icones i els widgets de la pantalla d'inici.</span></div><button class="wbtn" id="wLibX" aria-label="Tanca">${ICONS.close}</button></div></div>
@@ -3461,7 +3463,7 @@ function openLayouts(){novaClose();closeNMenu();closeWLib();let sel=null;const e
     $('#nlGo',el).onclick=()=>{const L=NLAYOUTS[sel].make();store.set('wid_m',L.W);store.set('nhome',{wv:1,pages:L.pages});store.set('dock',L.dock);NOVA.page=0;closeWLib();WG.edit=false;novaRender();toast('Distribució aplicada: '+NLAYOUTS[sel].t)}};
   draw();document.body.appendChild(el);el.onclick=e=>{if(e.target===el)closeWLib()};el.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeWLib()}};requestAnimationFrame(()=>el.classList.add('on'))}
 function nlPreview(L){const ic=k=>{if(k.startsWith('a:')){const id=k.slice(2);return APPS[id]?`<i style="--c:${appTint(id)}"></i>`:'<i></i>'}if(k.startsWith('f:'))return '<i class="f"></i>';return ''};
-  return `<span class="nlpv" aria-hidden="true">${L.pages.map(P=>`<span class="nlpg">${P.map(e=>e.k.startsWith('w:')?`<em class="w${e.k.includes('search')?' s':''}" style="grid-row:${Math.floor(e.c/4)+1}/span ${e.k.includes('search')?1:2}"></em>`:`<b style="grid-row:${Math.floor(e.c/4)+1};grid-column:${e.c%4+1}">${ic(e.k)}</b>`).join('')}</span>`).join('')}</span>`}
+  return `<span class="nlpv" aria-hidden="true">${L.pages.map(P=>`<span class="nlpg" style="grid-template-rows:repeat(${capFor(0).rows},9px)">${P.map(e=>e.k.startsWith('w:')?`<em class="w${e.k.includes('search')?' s':''}" style="grid-row:${Math.floor(e.c/4)+1}/span ${e.k.includes('search')?1:2}"></em>`:`<b style="grid-row:${Math.floor(e.c/4)+1};grid-column:${e.c%4+1}">${ic(e.k)}</b>`).join('')}</span>`).join('')}</span>`}
 /* ---- Arrossegar: moure, treure i portar des del calaix ---- */
 function srcOf(b){const d=b.dataset;return {k:d.k,from:d.from,p:d.p!=null?+d.p:null,c:d.c!=null?+d.c:null,d:d.d!=null?+d.d:null,fid:d.fid||null}}
 function onDown(e){if(!isMobile()||e.button>0)return;const b=e.target.closest('.nic[data-k]');if(!b)return;
