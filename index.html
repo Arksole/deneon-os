@@ -486,6 +486,22 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .kfilled{color:var(--ok);font-size:12.5px;display:flex;align-items:center;gap:5px}.kfilled svg{width:14px;height:14px}
 .knf .kfull{grid-column:1/-1}
 .qdelc{border-color:rgba(255,0,0,.45);margin:0 0 14px}
+/* Tarifes */
+.tlist{container-type:inline-size;display:flex;flex-direction:column;gap:8px}
+.thead,.titem{display:grid;grid-template-columns:minmax(140px,1fr) 96px 96px 84px 64px 40px;gap:8px;align-items:center}
+.thead{font-size:12px;color:var(--tx2);padding:0 2px}.thead span:not(:first-child){text-align:right}
+.titem{padding:2px}.titem .tlab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.titem input[type=number]{text-align:right}.tmarg{text-align:right;font-size:13px}.tdel{justify-self:end}
+.tchf{width:150px}
+@container (max-width:560px){
+  .thead{display:none}
+  .titem{grid-template-columns:1fr 1fr 1fr;grid-template-areas:"nom nom del" "pre cos min" "marg marg marg";gap:10px 10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+  .titem .tlab{position:static;width:auto;height:auto;clip:auto;font-size:12px;color:var(--tx2);margin-bottom:4px;display:block}
+  .tnom{grid-area:nom}.tpre{grid-area:pre}.tcos{grid-area:cos}.tmin{grid-area:min}.tdel{grid-area:del;align-self:end;width:44px;height:44px}
+  .tmarg{grid-area:marg;text-align:left;display:flex;align-items:center;gap:6px}.tmarg::before{content:"Marge";color:var(--tx2);font-size:12px}
+  .tf .inp{width:100%}
+}
+@media (max-width:760px){.tchf{width:100%}}
 /* Comprovador d'arxius */
 .dchk{container-type:inline-size}
 .dcdrop{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--line2);border-radius:12px;cursor:pointer;color:var(--tx2);transition:border-color .15s,background .15s}
@@ -1238,23 +1254,26 @@ APPS.preview={title:'Vista del pressupost',icon:'print',desc:'',w:760,h:640,rend
 }};
 
 /* ---- Tarifes ---- */
-APPS.tariff={title:'Tarifes',icon:'tariff',desc:'Preus i costos per m² dels materials',w:620,h:520,render(b){
+const tMarg=t=>{if(!(t.cost>0)||!(t.preu>0))return '<span class="muted">—</span>';const m=(t.preu-t.cost)/t.preu*100;return `<span class="pill ${m>=40?'g':m>=20?'y':'r'}">${Math.round(m)} %</span>`};
+APPS.tariff={title:'Tarifes',icon:'tariff',desc:'Preus i costos per m² dels materials',w:740,h:600,render(b){
   function draw(){
     const T=tariffs();
     b.innerHTML=`<div class="pad"><div class="card" style="margin-bottom:18px"><div class="row" style="align-items:flex-end;justify-content:space-between"><div style="flex:1;min-width:200px"><b>Composició</b><p class="muted" style="margin:4px 0 0;font-size:13px">Per defecte es cobra per hores (també es pot posar a preu fix o cost + %). Aquest preu per hora s'aplica a la composició dels pressupostos nous.</p></div>
-        <div class="fld" style="width:150px;margin:0"><label for="tch">Preu per hora (€)</label><input id="tch" class="inp" type="number" min="0" step="0.5" inputmode="decimal" value="${compoRate()}" style="text-align:right"></div></div></div>
+        <div class="fld tchf" style="margin:0"><label for="tch">Preu per hora (€)</label><input id="tch" class="inp" type="number" min="0" step="0.5" inputmode="decimal" value="${compoRate()}" style="text-align:right"></div></div></div>
       <h2 class="h">Tarifes per m²</h2><p class="sub">Valors d'exemple: ajusta'ls als preus reals del taller. El mínim facturable s'aplica per peça. El cost és opcional i serveix per calcular el marge.</p>
-      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Material</th><th class="num">Preu €/m²</th><th class="num">Cost €/m²</th><th class="num">Mín. m²</th><th></th></tr></thead><tbody>
-      ${T.map((t,i)=>`<tr data-i="${i}"><td><input class="inp" data-k="nom" value="${esc(t.nom)}"></td>
-      <td class="num"><input class="inp" type="number" min="0" data-k="preu" value="${t.preu}" style="width:90px;text-align:right"></td>
-      <td class="num"><input class="inp" type="number" min="0" data-k="cost" value="${t.cost??''}" placeholder="—" style="width:84px;text-align:right"></td>
-      <td class="num"><input class="inp" type="number" min="0" step=".05" data-k="min" value="${t.min}" style="width:80px;text-align:right"></td>
-      <td><button class="wbtn" data-del="${i}" aria-label="Elimina ${esc(t.nom)}">${ICONS.trash}</button></td></tr>`).join('')}</tbody></table></div>
+      <div class="tlist"><div class="thead" aria-hidden="true"><span>Material</span><span>Preu €/m²</span><span>Cost €/m²</span><span>Mín. m²</span><span>Marge</span><span></span></div>
+      ${T.map((t,i)=>`<div class="titem" data-i="${i}">
+        <div class="tf tnom"><label class="tlab" for="tn${i}">Material</label><input id="tn${i}" class="inp" data-k="nom" value="${esc(t.nom)}"></div>
+        <div class="tf tpre"><label class="tlab" for="tp${i}">Preu €/m²</label><input id="tp${i}" class="inp" type="number" min="0" step="0.5" inputmode="decimal" data-k="preu" value="${t.preu}"></div>
+        <div class="tf tcos"><label class="tlab" for="tc${i}">Cost €/m²</label><input id="tc${i}" class="inp" type="number" min="0" step="0.5" inputmode="decimal" data-k="cost" value="${t.cost??''}" placeholder="—"></div>
+        <div class="tf tmin"><label class="tlab" for="tm${i}">Mín. m²</label><input id="tm${i}" class="inp" type="number" min="0" step=".05" inputmode="decimal" data-k="min" value="${t.min}"></div>
+        <div class="tmarg" aria-live="polite">${tMarg(t)}</div>
+        <button class="wbtn tdel" data-del="${i}" aria-label="Elimina ${esc(t.nom)}" title="Elimina">${ICONS.trash}</button></div>`).join('')}</div>
       <div class="row" style="margin-top:12px;justify-content:space-between"><button class="btn" id="tadd">${ICONS.plus} Afegeix un material</button><button class="btn ghost" id="treset">Restaura els valors d'exemple</button></div></div>`;
-    $$('[data-k]',b).forEach(x=>x.oninput=()=>{const T=tariffs();const i=+x.closest('tr').dataset.i;T[i][x.dataset.k]=x.dataset.k==='nom'?x.value:(x.dataset.k==='cost'&&x.value===''?null:+x.value);store.set('tariffs',T);bus.emit('tariffs')});
+    $$('[data-k]',b).forEach(x=>x.oninput=()=>{const T=tariffs();const row=x.closest('[data-i]'),i=+row.dataset.i;T[i][x.dataset.k]=x.dataset.k==='nom'?x.value:(x.dataset.k==='cost'&&x.value===''?null:+x.value);store.set('tariffs',T);bus.emit('tariffs');$('.tmarg',row).innerHTML=tMarg(T[i])});
     $('#tch',b).onchange=()=>{const v=+$('#tch',b).value;if(!(v>0))return toast('Posa un preu per hora vàlid');const S=store.get('settings',{});S.compoHora=v;store.set('settings',S);toast('Composició: '+eur(v)+' per hora')};
     $$('[data-del]',b).forEach(x=>x.onclick=()=>{const T=tariffs();if(T.length<2)return toast('Cal mantenir almenys un material');T.splice(+x.dataset.del,1);store.set('tariffs',T);bus.emit('tariffs');draw()});
-    $('#tadd',b).onclick=()=>{const T=tariffs();T.push({id:uid(),nom:'Material nou',preu:0,min:0});store.set('tariffs',T);bus.emit('tariffs');draw()};
+    $('#tadd',b).onclick=()=>{const T=tariffs();T.push({id:uid(),nom:'Material nou',preu:0,min:0});store.set('tariffs',T);bus.emit('tariffs');draw();const n=$('#tn'+(T.length-1),b);if(n){n.scrollIntoView({block:'center'});n.select()}};
     $('#treset',b).onclick=()=>{store.set('tariffs',DEFAULT_TARIFFS);bus.emit('tariffs');draw();toast('Tarifes restaurades')};
   }
   draw();
@@ -2971,6 +2990,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.30',d:'2026-12-20',c:['Tarifes: al mòbil cada material és una targeta amb el nom a dalt i el preu, el cost i el mínim en camps amples amb etiqueta.','Tarifes: es mostra el marge de cada material quan té cost.']},
   {v:'2.29',d:'2026-12-20',c:['En tocar botons dins d\'una finestra (afegir conceptes, alternatives, hores…) ja no torna a dalt de tot: es manté on eres. En canviar de pestanya sí que comença per dalt.']},
   {v:'2.28',d:'2026-12-20',c:['Els suggeriments de clients registrats surten a tot arreu on s\'escriu un client: pressupostos, nova comanda, dades de la comanda i agenda.']},
   {v:'2.27',d:'2026-12-20',c:['Pressupostos: botó «Elimina» en obrir un pressupost desat, amb confirmació. Els enllaços enviats al client deixen de funcionar i l\'administració el pot recuperar des de l\'Historial.']},
