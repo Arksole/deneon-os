@@ -514,6 +514,14 @@ body.wedit .fold .fx{display:grid;pointer-events:auto}body.wedit .fold .fh .n{ma
 .dlpv{display:flex;gap:5px;flex-shrink:0;width:118px;flex-wrap:wrap;padding:6px;border-radius:8px;background:#22222a}.dlpv>span{display:grid;grid-template-columns:repeat(3,9px);gap:3px;padding:4px;border-radius:5px;border:1px solid rgba(var(--c),.6);background:rgba(var(--c),.12)}.dlpv i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.55)}
 .dlpv.c>span{border:0;background:none;padding:2px 4px}
 #wBar .wbd{display:inline-flex}
+.pillbtn{cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit;border:1px solid var(--line2)}.pillbtn svg{width:12px;height:12px}.pillbtn:hover{border-color:var(--tx2)}
+.kqlist{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}.kqh{font-size:12px;color:var(--tx2);font-weight:600}
+.kqrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#17171c;color:var(--tx);font:inherit;cursor:pointer}.kqrow:hover,.kqrow:focus-visible{border-color:var(--red)}
+.kqrow>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}.kqrow b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kqrow small{font-size:12px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kqm{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.kqlink{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 10px;border:1px solid rgba(46,204,113,.45);border-radius:12px;background:rgba(46,204,113,.07)}.kqi{color:var(--ok);display:grid}.kqi svg{width:20px;height:20px}
+.kqt{flex:1;min-width:0;display:flex;flex-direction:column}.kqt small{color:var(--tx2);font-size:12.5px}
+.kqopts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 16px;font-size:12.5px}.kqopts .chip.on{border-color:var(--red);background:rgba(255,0,0,.12)}
 /* Comprovador d'arxius */
 .dchk{container-type:inline-size}
 .dcdrop{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--line2);border-radius:12px;cursor:pointer;color:var(--tx2);transition:border-color .15s,background .15s}
@@ -1166,7 +1174,8 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
           ${q.num?`<div class="qlbl">Estat</div><div class="qsteps">${Object.entries(QSTAT).map(([k,s])=>`<button class="chip ${q.status===k?'on':''}" data-st="${k}" aria-pressed="${q.status===k}">${s.n}</button>`).join('')}</div>
           ${multi?`<div class="fld" style="margin-top:10px"><label>Opció que ha triat el client</label><select class="inp" data-h="chosen"><option value="">Encara no ho sap</option>${q.opts.map(x=>`<option value="${x.id}" ${q.chosen===x.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></div>`:''}
           <div class="row" style="margin-top:10px">${can('admin')?`<div class="fld" style="flex:1;min-width:100px"><label>Nº a Ziclope</label><input class="inp" data-h="ziclope" value="${esc(q.ziclope)}"></div>`:''}<div class="fld" style="flex:1;min-width:100px"><label>Nº factura</label><input class="inp" data-h="factura" value="${esc(q.factura)}"></div></div>`:`<p class="muted" style="font-size:12px;margin:10px 0 0">En desar-lo rep un número (P-${new Date().getFullYear()}-…) i el podràs seguir al Registre.</p>`}
-          <button class="btn ${q.status==='acceptat'?'pri':''}" id="qorder" style="margin-top:12px">${ICONS.send} ${q.status==='acceptat'||q.status==='facturat'?'Crea la comanda':'Acceptat: crea la comanda'}</button></div>
+          ${(()=>{const ex=q.ref&&orders().find(x=>x.ref===q.ref);return ex?`<button class="btn" id="qgoorder" data-oid="${ex.id}" style="margin-top:12px">${ICONS.board} Obre la comanda</button>`:''})()}
+          <button class="btn ${q.status==='acceptat'?'pri':''}" id="qorder" style="margin-top:12px;${q.ref&&orders().some(x=>x.ref===q.ref)?'display:none':''}">${ICONS.send} ${q.status==='acceptat'||q.status==='facturat'?'Crea la comanda':'Acceptat: crea la comanda'}</button></div>
       </aside></div>
       <div class="qmob"><div><small class="muted">Total sense IVA</small><b id="qmobt"></b></div><button class="btn pri" id="qsave2">Desa</button></div></div>`;
   }
@@ -1293,11 +1302,11 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
       catch(e){console.error(e);toast('No s\'ha pogut crear l\'enllaç');draw()}};
     if(SHARE&&q.num)SHARE.list(q.id).then(L=>{const p=$('#qlinkp',b);if(!p||!L.length||p.innerHTML)return;p.innerHTML='<div class="qlbl">Enllaços enviats</div>'+shareRows(L);$$('[data-shcopy]',p).forEach(x=>x.onclick=()=>copyText(SHARE.url(x.dataset.shcopy),'Enllaç copiat'))});
     $('#qprint',b).onclick=()=>{if(!q.opts.some(o=>o.lines.length))return toast('Afegeix almenys un concepte');preview()};
+    {const g=$('#qgoorder',b);if(g)g.onclick=()=>openOrder(g.dataset.oid)}
     $('#qorder',b).onclick=async()=>{const o=q.opts.find(x=>x.id===q.chosen)||O();if(!o.lines.length)return toast('Aquesta opció no té conceptes');
       q.chosen=o.id;if(q.status==='esborrany'||q.status==='enviat'||q.status==='rebutjat')q.status='acceptat';if(!(await persist(false)))return;
-      const c=oCalc(o),ords=orders(),cl=findClient(q.client)||{},ex=ords.find(x=>x.ref&&x.ref===q.ref);if(ex){toast('Aquest pressupost ja té comanda');draw();openOrder(ex.id);return}
-      ords.push({id:uid(),client:q.client||'Sense nom',desc:(q.desc||o.nom)+(q.opts.length>1?' · '+o.nom:''),tel:q.tel||cl.tel||'',email:cl.email||'',import:c.base,entrega:'',col:0,created:Date.now(),ref:q.ref,tipus:o.nom,adreca:q.poblacio||cl.poblacio||'',est:orderEst(o)});
-      store.set('orders',ords);bus.emit('orders');toast('Comanda '+q.ref+' creada a Entrada');draw();openApp('board')};
+      const ex=orders().find(x=>x.ref&&x.ref===q.ref);if(ex){toast('Aquest pressupost ja té comanda');draw();openOrder(ex.id);return}
+      draw();NEWORD_PREF=orderFromQuote(q,o.id);const w=[...WINS.values()].find(x=>x.app==='neworder');if(w)closeWin(w);openApp('neworder')};
   }
   function confirmSwitch(go){
     const a=b.querySelector('#qnew')||b.querySelector('.tabs');const bar=document.createElement('div');bar.className='card';bar.style.cssText='margin:12px 18px;border-color:var(--yel)';
@@ -1330,7 +1339,9 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     const w=[...WINS.values()].find(w=>w.app==='preview');if(w)closeWin(w);openApp('preview');
   }
   draw();
-  const re=()=>{if(b.isConnected&&tab==='ed'){q.opts.forEach(()=>{});draw()}};bus.on('tariffs',re);bus.on('quotes:view',()=>{if(b.isConnected&&tab==='reg')draw()});
+  win.rerender=()=>{const id=QUOTE_OPEN;QUOTE_OPEN=null;const f=id&&quotes().find(y=>y.id===id);if(!f)return draw();if(q.dirty&&q.id!==f.id&&!confirmSwitch(()=>{load(f)}))return;load(f)};
+  if(QUOTE_OPEN)setTimeout(()=>win.rerender(),0);
+  const re=()=>{if(b.isConnected&&tab==='ed'){q.opts.forEach(()=>{});draw()}};bus.on('tariffs',re);bus.on('quotes:view',()=>{if(b.isConnected&&tab==='reg')draw()});bus.on('orders',()=>{if(b.isConnected&&tab==='ed'&&!typing(b))draw()});
 }};
 
 /* ---- Vista del pressupost ---- */
@@ -1372,6 +1383,15 @@ APPS.tariff={title:'Tarifes',icon:'tariff',desc:'Preus i costos per m² dels mat
 }};
 
 /* ---- Comandes (tauler) ---- */
+
+/* ---- Pressupostos ↔ comandes ---- */
+let QUOTE_OPEN=null,NEWORD_PREF=null;
+function quoteHasOrder(q){return !!q.ref&&orders().some(o=>o.ref===q.ref)}
+function pendingQuotes(client){const n=client?normTxt(client):'';return quotes().filter(q=>q.num&&(q.status==='enviat'||q.status==='acceptat')&&!quoteHasOrder(q)&&(!n||normTxt(q.client)===n)).sort((a,b)=>(b.status==='acceptat')-(a.status==='acceptat')||(b.num||0)-(a.num||0))}
+function orderFromQuote(q,optId){const o=q.opts.find(x=>x.id===optId)||q.opts.find(x=>x.id===q.chosen)||q.opts[0],c=oCalc(o),cl=findClient(q.client)||{};
+  return {qid:q.id,opt:o.id,ref:q.ref,client:q.client||'',desc:(q.desc||o.nom)+(q.opts.length>1&&!normTxt(q.desc||o.nom).includes(normTxt(o.nom))?' · '+o.nom:''),tel:q.tel||cl.tel||'',email:cl.email||'',adreca:q.poblacio||cl.poblacio||'',import:c.base,tipus:o.nom,est:orderEst(o),optNom:o.nom,nOpts:q.opts.length}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-oq]');if(t){e.preventDefault();openQuoteById(t.dataset.oq)}});
+function openQuoteById(id){QUOTE_OPEN=id;const w=[...WINS.values()].find(x=>x.app==='quote');if(w&&w.rerender){w.rerender();focusWin(w);return}openApp('quote')}
 /* ---- Suggeriments de clients registrats en escriure un nom ---- */
 const normTxt=t=>(t||'').toString().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function clientSuggest(inp,onPick){
@@ -1397,6 +1417,7 @@ function clientSuggest(inp,onPick){
 let KNEW_HL=null;
 APPS.neworder={title:'Nova comanda',icon:'board',desc:'',w:560,h:620,minH:520,render(b,win){
   b.innerHTML=`<form class="pad knf" id="kform" novalidate><h2 class="h" style="margin:0 0 4px">Nova comanda</h2><p class="sub" style="margin:0 0 16px">Entrarà a la columna «${COLS[0]}» del tauler.</p>
+    <div id="kq"></div>
     <div class="fld kcfld"><label for="kc">Client</label><input id="kc" class="inp" required placeholder="Escriu el nom per buscar-lo als clients" autocomplete="off"><small class="kerr" id="kce"></small><small class="kfilled" id="kfill" hidden></small></div>
     <div class="fld"><label for="kd">Feina</label><input id="kd" class="inp" required placeholder="p. ex. Lona 300×100 per a façana"><small class="kerr" id="kde"></small></div>
     <div class="kgrid"><div class="fld"><label for="kt">Telèfon</label><input id="kt" class="inp" type="tel" placeholder="Opcional"></div>
@@ -1412,16 +1433,29 @@ APPS.neworder={title:'Nova comanda',icon:'board',desc:'',w:560,h:620,minH:520,re
   req.forEach(([id,eid,msg])=>{$('#'+id,b).addEventListener('blur',()=>{if($('#'+id,b).value.trim()||$('#'+eid,b).textContent)chk(id,eid,msg)});$('#'+id,b).addEventListener('input',()=>{if($('#'+id,b).value.trim()){$('#'+eid,b).textContent='';$('#'+id,b).removeAttribute('aria-invalid')}})});
   const fillFrom=c=>{$('#kt',b).value=c.tel||'';$('#km',b).value=c.email||'';$('#ka',b).value=c.poblacio||'';
     $('#kce',b).textContent='';$('#kc',b).removeAttribute('aria-invalid');const fi=$('#kfill',b);fi.hidden=false;fi.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg> Dades omplertes de la fitxa de ${esc(c.empresa||c.nom)}`;$('#kd',b).focus()};
-  clientSuggest($('#kc',b),fillFrom);
-  $('#kc',b).addEventListener('input',()=>{$('#kfill',b).hidden=true});
+  let link=null;
+  const drawQ=()=>{const box=$('#kq',b);if(!box)return;
+    if(link){const q=quotes().find(x=>x.id===link.qid);box.innerHTML=`<div class="kqlink"><span class="kqi">${ICONS.quote}</span><span class="kqt"><b>Des del pressupost ${esc(link.ref)}</b><small>${esc(link.optNom)}${can('prices')?' · '+eur(link.import):''}</small></span><button type="button" class="btn sm ghost" id="kqx">Treu l'enllaç</button></div>
+      ${q&&q.opts.length>1?`<div class="kqopts"><span class="muted">Opció que ha acceptat el client:</span>${q.opts.map(o=>`<button type="button" class="chip ${o.id===link.opt?'on':''}" data-kqo="${o.id}" aria-pressed="${o.id===link.opt}">${esc(o.nom)}${can('prices')?' · '+eur(oCalc(o).base):''}</button>`).join('')}</div>`:''}`;
+      $('#kqx',b).onclick=()=>{link=null;drawQ()};$$('[data-kqo]',b).forEach(x=>x.onclick=()=>apply(orderFromQuote(q,x.dataset.kqo)));return}
+    const cl=$('#kc',b)?$('#kc',b).value.trim():'',mine=cl&&findClient(cl)?pendingQuotes(cl):[],L=(mine.length?mine:pendingQuotes()).slice(0,5);
+    if(!can('quote')||!L.length){box.innerHTML='';return}
+    box.innerHTML=`<div class="kqlist"><span class="kqh">${mine.length?`Pressupostos de ${esc(cl)}`:'Comença des d\'un pressupost'}</span>${L.map(q=>`<button type="button" class="kqrow" data-kq="${q.id}"><span><b>${esc(q.ref)} · ${esc(q.client)}</b><small>${esc(q.desc||'')}</small></span><span class="kqm"><span class="pill ${QSTAT[q.status].c}">${QSTAT[q.status].n}</span>${can('prices')?`<small>${eur(qTot(q))}</small>`:''}</span></button>`).join('')}</div>`;
+    $$('[data-kq]',b).forEach(x=>x.onclick=()=>{const q=quotes().find(y=>y.id===x.dataset.kq);if(q)apply(orderFromQuote(q))})};
+  const apply=p=>{link=p;const set=(id,v)=>{const i=$('#'+id,b);if(i&&v!=null)i.value=v};set('kc',p.client);set('kd',p.desc);set('kt',p.tel);set('km',p.email);set('ka',p.adreca);set('ki',p.import?Math.round(p.import*100)/100:'');
+    ['kce','kde'].forEach(id=>$('#'+id,b).textContent='');$('#kfill',b).hidden=true;drawQ();const e=$('#ke',b);if(e&&!matchMedia('(pointer:coarse)').matches)e.focus()};
+  clientSuggest($('#kc',b),c=>{fillFrom(c);drawQ()});
+  $('#kc',b).addEventListener('input',()=>{$('#kfill',b).hidden=true;if(link&&normTxt($('#kc',b).value)!==normTxt(link.client))link=null;clearTimeout(drawQ._t);drawQ._t=setTimeout(drawQ,250)});
   $('#kc',b).addEventListener('change',()=>{const c=findClient($('#kc',b).value);if(c&&!$('#kt',b).value&&!$('#km',b).value)fillFrom(c)});
   $('#kcancel',b).onclick=()=>closeWin(win);
   f.onsubmit=e=>{e.preventDefault();const okC=chk(...req[0]),okD=chk(...req[1]);if(!okC||!okD){$('#'+(okC?'kd':'kc'),b).focus();return}
     const O=orders(),cl=$('#kc',b).value.trim(),c=findClient(cl)||{},id=uid();
-    O.push({id,client:cl,desc:$('#kd',b).value.trim(),tel:$('#kt',b).value.trim()||c.tel||'',email:$('#km',b).value.trim()||c.email||'',adreca:$('#ka',b).value.trim()||c.poblacio||'',entrega:$('#ke',b).value,import:+(($('#ki',b)||{}).value)||0,resp:$('#kr',b).value.trim(),col:0,created:Date.now()});
-    KNEW_HL=id;store.set('orders',O);bus.emit('orders');closeWin(win);
+    const ord={id,client:cl,desc:$('#kd',b).value.trim(),tel:$('#kt',b).value.trim()||c.tel||'',email:$('#km',b).value.trim()||c.email||'',adreca:$('#ka',b).value.trim()||c.poblacio||'',entrega:$('#ke',b).value,import:+(($('#ki',b)||{}).value)||(link?link.import:0),resp:$('#kr',b).value.trim(),col:0,created:Date.now()};
+    if(link){Object.assign(ord,{ref:link.ref,tipus:link.tipus,est:link.est});const Q=quotes(),q=Q.find(x=>x.id===link.qid);if(q){q.chosen=link.opt;if(q.status!=='facturat')q.status='acceptat';store.set('quotes',Q);bus.emit('quotes:view')}
+      const d=store.get('quoteDraft',null);if(d&&d.id===link.qid){d.chosen=link.opt;if(d.status!=='facturat')d.status='acceptat';store.set('quoteDraft',d)}}
+    O.push(ord);KNEW_HL=id;store.set('orders',O);bus.emit('orders');closeWin(win);
     const bw=[...WINS.values()].find(x=>x.app==='board');if(bw)focusWin(bw);else openApp('board');toast('Comanda creada per a '+cl)};
-  if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#kc',b).focus(),50);
+  if(NEWORD_PREF){const p=NEWORD_PREF;NEWORD_PREF=null;apply(p)}else{drawQ();if(!matchMedia('(pointer:coarse)').matches)setTimeout(()=>$('#kc',b).focus(),50)}
 }};
 
 APPS.board={minH:560,title:'Comandes',icon:'board',desc:'Tauler de feines, de l\'entrada a l\'entrega',w:1180,h:600,render(b){
@@ -1743,7 +1777,7 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
     }
     const nv=nextVisit(o);
     b.innerHTML=`<div class="pad" style="padding-bottom:6px"><div class="otop"><div style="min-width:0"><h2 class="h" style="margin:0">${esc(o.client)}</h2><div class="muted">${esc(o.desc)}</div></div>
-        <div class="ometa"><span class="pill">${COLS[o.col]}</span>${o.ref?`<span class="pill">${esc(o.ref)}</span>`:''}${dissenyPill(o)}${nv?`<span class="pill">${ICONS.cal.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${dShort(nv.date)}</span>`:''}</div></div>
+        <div class="ometa"><span class="pill">${COLS[o.col]}</span>${o.ref?(()=>{const q=quotes().find(x=>x.ref===o.ref);return q&&allowed('quote')?`<button class="pill pillbtn" data-oq="${q.id}" title="Obre el pressupost">${ICONS.quote} ${esc(o.ref)}</button>`:`<span class="pill">${esc(o.ref)}</span>`})():''}${dissenyPill(o)}${nv?`<span class="pill">${ICONS.cal.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${dShort(nv.date)}</span>`:''}</div></div>
         <div class="row" style="margin-top:10px"><button class="btn sm" data-ph="-1" ${o.col===0?'disabled':''}>${ICONS.left} ${o.col>0?COLS[o.col-1]:''}</button><button class="btn sm" data-ph="1" ${o.col===4?'disabled':''}>${o.col<4?COLS[o.col+1]:''} ${ICONS.right}</button></div></div>
       <div class="tabs" role="tablist">${T('feina','Feina i cost')}${T('fitxers','Fitxers'+(F.length?' ('+F.length+')':''))}${T('inst','Instal·lació'+(A.length?' ('+A.length+')':''))}${T('dades','Dades')}</div>
       <div class="pad">${body}</div>`;
@@ -3083,6 +3117,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.37',d:'2026-12-21',c:['Nova comanda: surten els pressupostos enviats o acceptats que encara no tenen comanda (els del client, si ja l\'has triat); en tocar-ne un s\'omplen totes les dades.','Pressupostos: «Crea la comanda» obre el formulari de nova comanda ja omplert, per posar-hi la data d\'entrega i el responsable abans de crear-la.','En crear una comanda des d\'un pressupost, el pressupost queda acceptat amb l\'opció triada i enllaçat: des de la comanda pots obrir el pressupost i des del pressupost, la comanda.']},
   {v:'2.36',d:'2026-12-20',c:['Un clic (o un toc) en un espai buit surt del mode d\'edició.']},
   {v:'2.35',d:'2026-12-20',c:['Ordinador: nova distribució «Clústers sense grups», amb totes les apps soltes per l\'escriptori agrupades per tipus. Es tria des de «Distribució» en mode d\'edició.','Ordinador: es poden crear grups nous (amb nom i color) i eliminar-ne; les apps d\'un grup eliminat queden a l\'escriptori.','Mantenir premut o fer clic dret en un espai buit obre el mode d\'edició; des d\'allà s\'afegeixen widgets.','Mòbil: el calaix d\'aplicacions s\'ordena per colors.']},
   {v:'2.34',d:'2026-12-20',c:['Pressupostos: les opcions sempre es veuen a dalt dels conceptes, amb un botó + per afegir-ne una altra.','Pressupostos: «Per a qui i què» comença només amb el cercador de clients; en triar-ne un apareixen la resta de camps.','Pressupostos: botó «Client nou» per crear la fitxa del client sense sortir del pressupost.','Pressupostos: el botó «Afegeix una alternativa per comparar» s\'ha substituït pel + del selector d\'opcions.']},
