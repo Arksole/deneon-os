@@ -506,7 +506,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .qcli-t{flex:1;min-width:0;display:flex;flex-direction:column}.qcli-t b{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qcli-t small{color:var(--tx2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qcfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px}
 .qcnew>b{display:block;margin-bottom:10px}.qcnew .kerr{color:#ff6b6b;font-size:12.5px}.qcnew .kerr:empty{display:none}
-.qalt{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line2)}
+.qtab.qtadd{display:grid;place-items:center;align-self:stretch;min-width:48px;padding:0 12px;border-style:dashed;color:var(--tx2);cursor:pointer}.qtab.qtadd svg{width:18px;height:18px}.qtab.qtadd:hover,.qtab.qtadd.on{color:var(--tx);border-style:solid}
 /* Comprovador d'arxius */
 .dchk{container-type:inline-size}
 .dcdrop{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--line2);border-radius:12px;cursor:pointer;color:var(--tx2);transition:border-color .15s,background .15s}
@@ -1138,17 +1138,16 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
         <div class="qcfoot"><span class="muted">No el trobes?</span><button class="btn sm" id="qcnew">${ICONS.plus} Client nou</button><button class="lnk" id="qcskip" hidden>Continua sense fitxa</button></div>`}
         <datalist id="qcatl">${QCAT.map(c=>`<option value="${esc(c.nom)}">`).join('')}</datalist></div></section>
       <section class="qstep"><h3><span class="qn">2</span>Conceptes i preu</h3>
-        <div class="qtabs">${multi?q.opts.map((x,i)=>`<button class="qtab ${i===q.cur?'on':''}" data-o="${i}"><b>${esc(x.nom)}</b><small>${eur(oCalc(x).base)}</small></button>`).join(''):''}
-</div>
+        <div class="qtabs" role="tablist" aria-label="Opcions del pressupost">${q.opts.map((x,i)=>`<button class="qtab ${i===q.cur?'on':''}" data-o="${i}" role="tab" aria-selected="${i===q.cur}"><b>${esc(x.nom)}</b><small>${eur(oCalc(x).base)}</small></button>`).join('')}<button class="qtab qtadd ${amenu?'on':''}" id="qoadd" aria-expanded="${amenu}" aria-label="Afegeix una alternativa per comparar" title="Afegeix una alternativa per comparar">${ICONS.plus}</button></div>
+        ${amenu?`<div class="qaddp" style="margin:-2px 0 12px"><div class="muted" style="font-size:12.5px;margin-bottom:8px">Afegeix una altra versió del pressupost (un altre material, una altra mida…) perquè el client en triï una.</div><div class="chips">
+          <button class="chip" id="qoblank">En blanc</button>${o.lines.length?`<button class="chip" id="qodup">Còpia de «${esc(o.nom)}»</button>`:''}${QTPL.map(t=>`<button class="chip" data-tplnew="${t.id}">${esc(t.nom)}</button>`).join('')}</div></div>`:''}
         ${multi?`<div class="row" style="margin-bottom:12px;align-items:flex-end"><div class="fld" style="flex:1;min-width:160px"><label>Nom d'aquesta opció</label><input class="inp" data-o-f="nom" value="${esc(o.nom)}"></div><span id="qodelw"><button class="btn sm ghost" id="qodel">${ICONS.trash} Treu aquesta opció</button></span></div>`:''}
         ${empty?`<p class="muted" style="margin:0 0 10px;font-size:13px">Comença en blanc o des d'una feina semblant i ajusta els preus.</p><div class="qtpls"><button class="qtpl blank" id="qblank"><b>${ICONS.plus.replace('<svg','<svg style="width:14px;height:14px;vertical-align:-2px"')} En blanc</b><small>Afegeix els conceptes un a un.</small></button>${QTPL.map(t=>`<button class="qtpl" data-tpl="${t.id}"><b>${esc(t.nom)}</b><small>${t.lines.slice(0,4).map(l=>esc(l.nom)).join(' · ')}${t.lines.length>4?' …':''}</small></button>`).join('')}</div>`
         :`${secHTML(o,'sub','Subministrament','material i feina de taller')}${secHTML(o,'col','Col·locació','muntatge a lloc')}
         <div class="qqty"><div class="fld" style="width:90px"><label>Unitats</label><input class="inp" type="number" min="1" inputmode="numeric" data-o-f="units" value="${o.units}"></div>
           <div class="fld" data-modewrap style="flex:1;min-width:180px;${(+o.units||1)>1?'':'display:none'}"><label>Els preus de dalt són</label><select class="inp" data-o-f="mode"><option value="unit" ${o.mode==='unit'?'selected':''}>d'una unitat (es multipliquen)</option><option value="total" ${o.mode==='total'?'selected':''}>del total (es reparteixen)</option></select></div>
           <div class="fld" style="width:120px"><label>Arrodonir a</label><select class="inp" data-o-f="round">${[[0,'Cèntim'],[1,'1 €'],[5,'5 €'],[10,'10 €'],[50,'50 €']].map(([v,n])=>`<option value="${v}" ${+o.round===v?'selected':''}>${n}</option>`).join('')}</select></div></div>
-        <div class="qalt"><button class="btn sm ghost" id="qoadd" aria-expanded="${amenu}">${ICONS.plus} ${multi?'Afegeix una altra opció':'Afegeix una alternativa per comparar'}</button>
-        ${amenu?`<div class="qaddp" style="margin:8px 0 0"><div class="muted" style="font-size:12.5px;margin-bottom:8px">Una alternativa és una altra versió del pressupost (un altre material, una altra mida…). El client en tria una.</div><div class="chips">
-          <button class="chip" id="qoblank">En blanc</button>${o.lines.length?`<button class="chip" id="qodup">Còpia de «${esc(o.nom)}»</button>`:''}${QTPL.map(t=>`<button class="chip" data-tplnew="${t.id}">${esc(t.nom)}</button>`).join('')}</div></div>`:''}</div>`}
+`}
       </section></div>
       <aside class="qside"><div class="card" id="qtot"></div><div id="qcmp"></div>
         <div class="card"><h3 class="qh3"><span class="qn">3</span>Desa i envia</h3>
@@ -1242,7 +1241,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     // 2 · opcions
     $$('[data-o-f]',b).forEach(x=>{const ev=x.tagName==='SELECT'?'change':'input';x.addEventListener(ev,()=>{const o=O(),k=x.dataset.oF;o[k]=k==='nom'||k==='mode'?x.value:(+x.value||0);save();drawTotals()})});
     $$('[data-o]',b).forEach(x=>x.onclick=()=>{q.cur=+x.dataset.o;addOpen=null;save(false);draw()});
-    {const qa=$('#qoadd',b);if(qa)qa.onclick=()=>{amenu=!amenu;draw();const p=$('.qalt',b);if(p)p.scrollIntoView({block:'nearest'})}}
+    {const qa=$('#qoadd',b);if(qa)qa.onclick=()=>{amenu=!amenu;draw()}}
     const newOpt=o=>{q.opts.push(o);q.cur=q.opts.length-1;amenu=false;addOpen=null;save();draw()};
     const nm=()=>'Opció '+String.fromCharCode(65+q.opts.length);
     if(amenu){const d=$('#qodup',b);if(d)d.onclick=()=>{const o=O(),n=qOpt(nm(),o);n.round=o.round;newOpt(n)};
@@ -3075,7 +3074,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
-  {v:'2.34',d:'2026-12-20',c:['Pressupostos: «Per a qui i què» comença només amb el cercador de clients; en triar-ne un apareixen la resta de camps.','Pressupostos: botó «Client nou» per crear la fitxa del client sense sortir del pressupost.','Pressupostos: «Afegeix una alternativa per comparar» ara és a baix de tot dels conceptes.']},
+  {v:'2.34',d:'2026-12-20',c:['Pressupostos: les opcions sempre es veuen a dalt dels conceptes, amb un botó + per afegir-ne una altra.','Pressupostos: «Per a qui i què» comença només amb el cercador de clients; en triar-ne un apareixen la resta de camps.','Pressupostos: botó «Client nou» per crear la fitxa del client sense sortir del pressupost.','Pressupostos: el botó «Afegeix una alternativa per comparar» s\'ha substituït pel + del selector d\'opcions.']},
   {v:'2.33',d:'2026-12-20',c:['Mòbil: la distribució «Per pàgines» posa les icones de baix a l\'última fila, sigui quina sigui la mida de la pantalla.','Mòbil: la versió i el registre de canvis són ara al calaix d\'aplicacions, perquè no tapin les icones.']},
   {v:'2.32',d:'2026-12-20',c:['Els widgets es poden moure a qualsevol lloc: a l\'ordinador, arrossega\'ls on vulguis de l\'escriptori; al mòbil, a qualsevol fila de qualsevol pàgina, entre les icones.','Mantén premut un widget i, sense aixecar el dit, arrossega\'l.','Mòbil: nova opció «Distribució de l\'inici» al calaix d\'aplicacions, amb dues distribucions: per carpetes i per pàgines.']},
   {v:'2.31',d:'2026-12-20',c:['Widgets nous a l\'escriptori i al mòbil: rellotge, comandes, missatges, properes entregues, agenda, pressupostos pendents, resum del mes, accions ràpides, notes i contacte.','Biblioteca de widgets: mantén premut (o clic dret a l\'ordinador) en un espai buit de la pantalla.','Mantén premut un widget per organitzar-los: arrossega\'ls per canviar l\'ordre, fes servir les fletxes o treu-los amb la ✕.']},
