@@ -522,6 +522,7 @@ body.wedit .fold .fx{display:grid;pointer-events:auto}body.wedit .fold .fh .n{ma
 .kqlink{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:0 0 10px;border:1px solid rgba(46,204,113,.45);border-radius:12px;background:rgba(46,204,113,.07)}.kqi{color:var(--ok);display:grid}.kqi svg{width:20px;height:20px}
 .kqt{flex:1;min-width:0;display:flex;flex-direction:column}.kqt small{color:var(--tx2);font-size:12.5px}
 .kqopts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 16px;font-size:12.5px}.kqopts .chip.on{border-color:var(--red);background:rgba(255,0,0,.12)}
+.shdel{color:#ff7a7a;display:inline-flex;align-items:center;gap:4px}.shdel svg{width:13px;height:13px}.shr.shconf{border-color:rgba(255,0,0,.45);background:rgba(255,0,0,.06)}
 /* Comprovador d'arxius */
 .dchk{container-type:inline-size}
 .dcdrop{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1.5px dashed var(--line2);border-radius:12px;cursor:pointer;color:var(--tx2);transition:border-color .15s,background .15s}
@@ -1619,6 +1620,7 @@ let SHARE={
         if(pv.type==='svg')priv.svgs[i]=FILES.p(m);priv.src[i]=m.id;i++}
       if(!payload.files.length){const e=new Error('none');e.userMsg='Cap d\'aquests fitxers es pot mostrar al client (cal SVG, PDF, AI o imatge).';throw e}}
     const r=await SB.from('shares').insert({token:t,kind,ref,payload,priv,files:paths,created_by:ME.id});if(r.error)throw r.error;return {token:t,url:SHARE.url(t),skipped}},
+  async drop(token){const g=await SB.from('shares').select('files').eq('token',token);const F=((g.data||[])[0]||{}).files||[];if(F.length)await SB.storage.from('aprovacions').remove(F);const r=await SB.from('shares').delete().eq('token',token);if(r.error)throw r.error},
   async dropRef(ref){const r=await SB.from('shares').delete().eq('ref',ref).eq('kind','quote');if(r.error)throw r.error},
   async list(ref){const r=await SB.from('shares').select('token,kind,created_at,expires_at,answer,answered_at,payload,priv').eq('ref',ref).order('created_at',{ascending:false});return r.data||[]}
 };
@@ -1675,10 +1677,16 @@ function linkPanel(url,tel,text){
     <button class="btn sm" data-lcopy>${ICONS.copy} Copia l'enllaç</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(text+' '+url)}">${ICONS.wa} WhatsApp</a><a class="btn sm" href="mailto:?subject=${encodeURIComponent('Deneon Rètols')}&body=${encodeURIComponent(text+'\n\n'+url)}">${ICONS.mail} Correu</a></div></div>`;
 }
 function shareRows(L){return L.map(s=>{const a=s.answer,exp=new Date(s.expires_at)<new Date();
-  return `<div class="shr"><span>Enviat el ${new Date(s.created_at).toLocaleDateString('ca-ES')}</span>${a?(a.ok?`<span class="pill g">${s.kind==='quote'?'Acceptat':'Aprovat'}${a.nom?' per '+esc(a.nom):''}</span>`:`<span class="pill y">${s.kind==='quote'?'Vol parlar-ne':'Demana canvis'}${a.nom?' · '+esc(a.nom):''}</span>`):exp?'<span class="pill">Caducat</span>':'<span class="pill">Pendent de resposta</span>'}
+  const canEd=s.answered_at&&Date.now()-Date.parse(s.answered_at)<18e5;
+  return `<div class="shr" data-sht="${esc(s.token)}"><span>Enviat el ${new Date(s.created_at).toLocaleDateString('ca-ES')}</span>${a?(a.ok?`<span class="pill g">${s.kind==='quote'?'Acceptat':'Aprovat'}${a.nom?' per '+esc(a.nom):''}</span>`:`<span class="pill y">${s.kind==='quote'?'Vol parlar-ne':'Demana canvis'}${a.nom?' · '+esc(a.nom):''}</span>`):exp?'<span class="pill">Caducat</span>':'<span class="pill">Pendent de resposta</span>'}
     ${a&&a.com?`<div class="muted" style="flex-basis:100%;font-size:12.5px">«${esc(a.com)}»</div>`:''}
     ${a&&s.kind==='design'&&((a.notes||[]).length||Object.keys(a.edits||{}).length)?`<span class="muted" style="font-size:12.5px">${(a.notes||[]).length?(a.notes.length===1?'1 nota':a.notes.length+' notes'):''}${(a.notes||[]).length&&Object.keys(a.edits||{}).length?' · ':''}${Object.keys(a.edits||{}).length?'canvis de color':''}</span>`:''}
-    ${a&&s.kind==='design'?`<button class="btn sm" data-shview="${esc(s.token)}">Mostra la resposta</button>`:''}<button class="lnk" data-shcopy="${esc(s.token)}">Copia l'enllaç</button></div>`}).join('')}
+    ${a&&(a.edited||canEd)?`<span class="muted" style="font-size:12px">${a.edited?'Resposta modificada':''}${a.edited&&canEd?' · ':''}${canEd?'el client la pot canviar fins a les '+new Date(Date.parse(s.answered_at)+18e5).toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'}):''}</span>`:''}
+    ${a&&s.kind==='design'?`<button class="btn sm" data-shview="${esc(s.token)}">Mostra la resposta</button>`:''}<button class="lnk" data-shcopy="${esc(s.token)}">Copia l'enllaç</button>${SHARE&&SHARE.drop?`<button class="lnk shdel" data-shdel="${esc(s.token)}" aria-label="Esborra aquest enllaç">${ICONS.trash} Esborra</button>`:''}</div>`}).join('')}
+document.addEventListener('click',async e=>{const d=e.target.closest('[data-shdel]');if(d){const row=d.closest('.shr'),keep=row.innerHTML;row.classList.add('shconf');
+    row.innerHTML=`<span><b>Esborrar aquest enllaç?</b> El client ja no hi podrà entrar.</span><button class="btn sm pri" data-shdy>${ICONS.trash} Esborra'l</button><button class="btn sm" data-shdn>Cancel·la</button>`;$('[data-shdn]',row).focus();
+    $('[data-shdn]',row).onclick=ev=>{ev.stopPropagation();row.classList.remove('shconf');row.innerHTML=keep};
+    $('[data-shdy]',row).onclick=async ev=>{ev.stopPropagation();ev.currentTarget.disabled=true;try{await SHARE.drop(d.dataset.shdel);const box=row.parentElement;row.remove();if(box&&!box.querySelector('.shr')){const l=box.querySelector('.qlbl');if(l)l.remove()}toast('Enllaç esborrat')}catch(x){console.warn(x);toast('No s\'ha pogut esborrar l\'enllaç');row.classList.remove('shconf');row.innerHTML=keep}}}});
 /* ---- Resposta del client a una prova de disseny: zones marcades, notes i colors ---- */
 async function showDesignAnswer(sh){
   const P=sh.payload||{},F=P.files||[],A=sh.answer||{},N=(A.notes||[]).map((n,i)=>({...n,i})),E=A.edits||{},src=(sh.priv||{}).src||{};let f=0;
@@ -3117,6 +3125,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.38',d:'2026-12-21',c:['Els enllaços enviats als clients es poden esborrar (amb confirmació); el client ja no hi pot entrar.','El client pot modificar la seva resposta durant 30 minuts després d\'enviar-la, amb un compte enrere a la pàgina. Si es fa enrere d\'una acceptació, es desfà la comanda automàtica que encara no s\'hagi tocat.']},
   {v:'2.37',d:'2026-12-21',c:['Nova comanda: surten els pressupostos enviats o acceptats que encara no tenen comanda (els del client, si ja l\'has triat); en tocar-ne un s\'omplen totes les dades.','Pressupostos: «Crea la comanda» obre el formulari de nova comanda ja omplert, per posar-hi la data d\'entrega i el responsable abans de crear-la.','En crear una comanda des d\'un pressupost, el pressupost queda acceptat amb l\'opció triada i enllaçat: des de la comanda pots obrir el pressupost i des del pressupost, la comanda.']},
   {v:'2.36',d:'2026-12-20',c:['Un clic (o un toc) en un espai buit surt del mode d\'edició.']},
   {v:'2.35',d:'2026-12-20',c:['Ordinador: nova distribució «Clústers sense grups», amb totes les apps soltes per l\'escriptori agrupades per tipus. Es tria des de «Distribució» en mode d\'edició.','Ordinador: es poden crear grups nous (amb nom i color) i eliminar-ne; les apps d\'un grup eliminat queden a l\'escriptori.','Mantenir premut o fer clic dret en un espai buit obre el mode d\'edició; des d\'allà s\'afegeixen widgets.','Mòbil: el calaix d\'aplicacions s\'ordena per colors.']},

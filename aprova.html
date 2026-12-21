@@ -108,6 +108,8 @@ input.t:focus,textarea:focus{outline:2px solid var(--tx);outline-offset:1px}
 .done{border-left:5px solid var(--ok)}.done.warn{border-left-color:var(--warn)}
 a{color:#c00000}
 @media (max-width:520px){header .ct{text-align:left}.stage{padding:16px;min-height:240px}main{padding:16px 12px 80px}.card{padding:16px}}
+.cdw{margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:rgba(255,200,0,.1);color:#ffd54a;font-size:14px}.cdw b,.edit b{font-variant-numeric:tabular-nums}
+.edit{border-top:1px solid rgba(255,255,255,.1);margin-top:12px}
 </style>
 </head>
 <body>
@@ -181,23 +183,33 @@ var DC=(function(){
     if(!/^[0-9a-f]{32,}$/i.test(t))return fail('Aquest enllaç no és correcte');
     const r=await sb.rpc('share_get',{t});
     if(r.error||!r.data)return fail('Aquest enllaç no és vàlid o s\'ha retirat');
-    S=r.data;(S.kind==='quote'?Quote:Design).start();
+    S=r.data;clock();(S.kind==='quote'?Quote:Design).start();setInterval(tickCd,1000);
   }
+  /* ===== 30 minuts per modificar la resposta ===== */
+  function clock(){S.off=S.now?Date.parse(S.now)-Date.now():0}
+  const left=()=>S&&S.edit_until?Date.parse(S.edit_until)-(Date.now()+(S.off||0)):0;
+  const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+  const redraw=()=>(S.kind==='quote'?Quote.draw():Design.render());
+  function tickCd(){const L=$$('[data-cd]');if(!L.length)return;const ms=left();if(ms<=0){const was=S.editing;S.editing=false;redraw();if(was){const e=$('#er');if(e)e.textContent=''}return}L.forEach(x=>x.textContent=mmss(ms))}
+  const editBox=()=>left()>0?`<div class="edit"><p class="muted" style="margin:10px 0 8px;font-size:14px">Podeu modificar la resposta durant <b data-cd>${mmss(left())}</b> min.</p><button class="b" id="edit">Modifica la resposta</button></div>`:'';
+  const editHead=()=>S.editing?`<p class="cdw">Esteu modificant la resposta · queden <b data-cd>${mmss(left())}</b> min</p>`:'';
+  function wireEdit(){const e=$('#edit');if(e)e.onclick=()=>{S.editing=true;const A=S.answer||{};if(S.kind==='quote'){if(A.opt)Quote.opt=A.opt}else{Design.nom=A.nom||'';Design.com=A.com||''}redraw();const n=$('#nom');if(n){if(S.kind==='quote'){n.value=A.nom||'';$('#com').value=A.com||''}n.focus()}};
+    const c=$('#cancel');if(c)c.onclick=()=>{S.editing=false;redraw()}}
   /* ================= Pressupost ================= */
   const Quote={opt:null,start(){const O=(S.payload||{}).opts||[];if(O.length===1)this.opt=O[0].id;this.draw()},
-    draw(){const P=S.payload||{},O=P.opts||[],multi=O.length>1,A=S.answer,self=this;
+    draw(){const P=S.payload||{},O=P.opts||[],multi=O.length>1,A=S.editing?null:S.answer,self=this;
       let h=`<div class="qwrap"><div class="hero"><div><p class="eyebrow">Pressupost ${esc(P.ref)}</p><h1>${esc(P.client)}</h1><p class="muted" style="margin:0">${P.data?new Date(P.data+'T12:00').toLocaleDateString('ca-ES',{day:'numeric',month:'long',year:'numeric'}):''}</p></div>${A?`<span class="chip ${A.ok?'ok':'warn'}">${A.ok?'Acceptat':'Missatge enviat'}</span>`:''}</div>
         <div class="card">${P.desc?`<p style="margin:0 0 6px">${esc(P.desc)}</p>`:''}${multi&&!A&&!S.expired?'<p class="muted" style="margin:6px 0 0">Us proposem diverses opcions. Trieu la que preferiu.</p>':''}
         ${O.map(o=>`<label class="opt ${self.opt===o.id?'on':''}">${multi?`<input type="radio" name="o" value="${esc(o.id)}" ${self.opt===o.id?'checked':''} ${A||S.expired?'disabled':''}><b>${esc(o.nom)}</b>`:''}
           <ul>${(o.lines||[]).map(l=>`<li><span>${esc(l.nom)}</span>${l.preu!=null?`<span>${eur(l.preu)}</span>`:''}</li>`).join('')}</ul>
           <div class="tot">${o.units>1?`<span>${o.units} unitats</span><span>${eur(o.cu)} c/u</span>`:''}<span>Base imposable</span><span>${eur(o.base)}</span><span>IVA 21 %</span><span>${eur(o.iva)}</span><b>Total</b><b>${eur(o.total)}</b></div></label>`).join('')}</div>`;
-      if(A){const on=A.ok?O.find(o=>o.id===A.opt):null;h+=`<div class="card done ${A.ok?'':'warn'}" style="margin-top:14px"><h2>${A.ok?'Pressupost acceptat':'Missatge enviat'}</h2><p style="margin:6px 0 0">${A.ok?`Gràcies! Hem rebut la vostra acceptació${on&&multi?' de <b>'+esc(on.nom)+'</b>':''}. Ens posarem en contacte amb vosaltres per concretar la feina.`:'Gràcies, ho revisem i us direm alguna cosa aviat.'}</p>${A.com?`<p class="muted" style="margin:8px 0 0">«${esc(A.com)}»</p>`:''}</div>`}
+      if(A){const on=A.ok?O.find(o=>o.id===A.opt):null;h+=`<div class="card done ${A.ok?'':'warn'}" style="margin-top:14px"><h2>${A.ok?'Pressupost acceptat':'Missatge enviat'}</h2><p style="margin:6px 0 0">${A.ok?`Gràcies! Hem rebut la vostra acceptació${on&&multi?' de <b>'+esc(on.nom)+'</b>':''}. Ens posarem en contacte amb vosaltres per concretar la feina.`:'Gràcies, ho revisem i us direm alguna cosa aviat.'}</p>${A.com?`<p class="muted" style="margin:8px 0 0">«${esc(A.com)}»</p>`:''}${editBox()}</div>`}
       else if(S.expired)h+=`<div class="card done warn" style="margin-top:14px"><h2>Aquest enllaç ha caducat</h2>${contact}</div>`;
-      else h+=`<div class="card" style="margin-top:14px"><h2>La vostra resposta</h2><label class="f" for="nom">El vostre nom</label><input id="nom" class="t" autocomplete="name"><label class="f" for="com">Comentari (opcional)</label><textarea id="com" placeholder="Si voleu afegir alguna cosa…"></textarea>
-        <div class="btns"><button class="b pri" id="yes" ${!self.opt?'disabled':''}>Accepto el pressupost</button><button class="b" id="no">Tinc dubtes, truqueu-me</button></div><p class="err" id="er" role="alert"></p>${multi&&!self.opt?'<p class="muted" style="margin:6px 0 0;font-size:14px">Trieu primer una opció.</p>':''}</div>`;
+      else h+=`<div class="card" style="margin-top:14px"><h2>La vostra resposta</h2>${editHead()}<label class="f" for="nom">El vostre nom</label><input id="nom" class="t" autocomplete="name"><label class="f" for="com">Comentari (opcional)</label><textarea id="com" placeholder="Si voleu afegir alguna cosa…"></textarea>
+        <div class="btns"><button class="b pri" id="yes" ${!self.opt?'disabled':''}>Accepto el pressupost</button><button class="b" id="no">Tinc dubtes, truqueu-me</button>${S.editing?'<button class="b" id="cancel">Cancel·la</button>':''}</div><p class="err" id="er" role="alert"></p>${multi&&!self.opt?'<p class="muted" style="margin:6px 0 0;font-size:14px">Trieu primer una opció.</p>':''}</div>`;
       M.innerHTML=h+'</div>';
       $$('input[name=o]').forEach(x=>x.onchange=()=>{const nv=$('#nom')&&$('#nom').value,cv=$('#com')&&$('#com').value;self.opt=x.value;self.draw();if($('#nom')){$('#nom').value=nv;$('#com').value=cv}});
-      const y=$('#yes');if(y){y.onclick=()=>send(true,{opt:self.opt});$('#no').onclick=()=>send(false,{})}}};
+      const y=$('#yes');if(y){y.onclick=()=>send(true,{opt:self.opt});$('#no').onclick=()=>send(false,{})}wireEdit()}};
   /* ================= Disseny ================= */
   const Design={f:0,bg:'chk',draw:false,edits:{},notes:[],hi:-1,pick:null,img:{},err:{},nom:'',com:'',
     start(){this.F.forEach((x,i)=>{this.edits[i]={style:'orig',map:{}}});if(S.answer){this.notes=S.answer.notes||[];Object.entries(S.answer.edits||{}).forEach(([k,v])=>this.edits[k]=DC.clean(v))}this.render()},
@@ -212,7 +224,7 @@ var DC=(function(){
       catch(e){console.error(e);this.err[i]='Ara mateix no podem previsualitzar aquest canvi de color. Es guardarà igualment i el revisarem; si voleu, expliqueu-lo també en una nota.';im.src=this.file().url}
       finally{bz.classList.remove('on');const h=$('#ehint');if(h){h.textContent=this.err[i]||'';h.style.display=this.err[i]?'':'none'}}},
     render(){
-      const P=S.payload||{},F=this.F,A=S.answer,ro=!!A||S.expired,x=this.file(),e=this.edits[this.f]||{style:'orig',map:{}},fn=DC.fnFor(e),pal=x.palette||[];
+      const P=S.payload||{},F=this.F,A=S.editing?null:S.answer,ro=!!A||S.expired,x=this.file(),e=this.edits[this.f]||{style:'orig',map:{}},fn=DC.fnFor(e),pal=x.palette||[];
       const N=this.notes.map((n,i)=>({...n,i})),here=N.filter(n=>n.f===this.f);
       const head=`<div class="hero"><div><p class="eyebrow">Prova de disseny${P.ref?' · '+esc(P.ref):''}</p><h1>${esc(P.client)}</h1>${P.desc?`<p class="muted" style="margin:0">${esc(P.desc)}</p>`:''}</div>${A?`<span class="chip ${A.ok?'ok':'warn'}">${A.ok?'Disseny aprovat':'Canvis demanats'}</span>`:S.expired?'<span class="chip warn">Enllaç caducat</span>':''}</div>`;
       const viewer=`<div class="card viewer">
@@ -236,16 +248,16 @@ var DC=(function(){
         ${this.notes.length?`<ul class="notes">${N.map(n=>`<li data-li="${n.i}" class="${n.i===this.hi?'hi':''}"><span class="k">${n.i+1}</span><p>${esc(n.t)}${F.length>1?`<small>${esc((F[n.f]||{}).name||'')}</small>`:''}</p>${ro?'':`<button class="x" data-del="${n.i}" aria-label="Treu la nota ${n.i+1}">×</button>`}</li>`).join('')}</ul>`
           :`<p class="muted" style="margin:0;font-size:14px">${ro?'Sense notes.':'Encara no hi ha cap nota. Toca «Marca una zona» i dibuixa un requadre on calgui un canvi.'}</p>`}</div>`;
       let answer='';
-      if(A)answer=`<div class="card done ${A.ok?'':'warn'}"><h2>${A.ok?'Disseny aprovat':'Canvis enviats'}</h2><p style="margin:6px 0 0">${A.ok?'Gràcies! Posem la feina en marxa.':'Gràcies! Revisarem els canvis i us enviarem una nova prova.'}</p>${A.com?`<p class="muted" style="margin:8px 0 0">«${esc(A.com)}»</p>`:''}</div>`;
+      if(A)answer=`<div class="card done ${A.ok?'':'warn'}"><h2>${A.ok?'Disseny aprovat':'Canvis enviats'}</h2><p style="margin:6px 0 0">${A.ok?'Gràcies! Posem la feina en marxa.':'Gràcies! Revisarem els canvis i us enviarem una nova prova.'}</p>${A.com?`<p class="muted" style="margin:8px 0 0">«${esc(A.com)}»</p>`:''}${editBox()}</div>`;
       else if(S.expired)answer=`<div class="card done warn"><h2>Aquest enllaç ha caducat</h2>${contact}</div>`;
       else{const anyEd=Object.values(this.edits).some(v=>!DC.isEmpty(v)),anyN=this.notes.length>0;
-        answer=`<div class="card"><div class="sh"><span class="n">${nn+1}</span><h2>La vostra resposta</h2></div>
+        answer=`<div class="card"><div class="sh"><span class="n">${nn+1}</span><h2>La vostra resposta</h2></div>${editHead()}
           <label class="f" for="nom" style="margin-top:0">El vostre nom</label><input id="nom" class="t" autocomplete="name" value="${esc(this.nom)}">
           <label class="f" for="com">Comentari general (opcional)</label><textarea id="com" placeholder="Qualsevol altra cosa que vulgueu dir-nos">${esc(this.com)}</textarea>
-          <div class="btns">${anyN?`<button class="b pri" id="no">Envia els canvis</button><button class="b" id="yes">Aprova-ho igualment</button>`:`<button class="b pri" id="yes">${anyEd?'Aprovo el disseny amb aquests colors':'Aprovo el disseny'}</button><button class="b" id="no">Demano canvis</button>`}</div>
+          <div class="btns">${anyN?`<button class="b pri" id="no">Envia els canvis</button><button class="b" id="yes">Aprova-ho igualment</button>`:`<button class="b pri" id="yes">${anyEd?'Aprovo el disseny amb aquests colors':'Aprovo el disseny'}</button><button class="b" id="no">Demano canvis</button>`}${S.editing?'<button class="b" id="cancel">Cancel·la</button>':''}</div>
           <p class="err" id="er" role="alert"></p></div>`}
       M.innerHTML=head+`<div class="ws"><div>${viewer}</div><div class="panel">${colors}${notes}${answer}</div></div>`;
-      this.show();this.wire(ro);
+      this.show();this.wire(ro);wireEdit();
     },
     keep(){const n=$('#nom'),c=$('#com');if(n)this.nom=n.value;if(c)this.com=c.value},
     wire(ro){const self=this;
@@ -296,8 +308,8 @@ var DC=(function(){
     if(!ok&&!com&&!(extra.notes||[]).length){er.textContent=S.kind==='quote'?'Escriviu el vostre dubte o un telèfon on trucar-vos.':'Marqueu una zona amb una nota o expliqueu els canvis al comentari.';const c=$('#com');if(c)c.focus();return}
     busy=true;$$('.btns button').forEach(b=>b.disabled=true);
     const r=await sb.rpc('share_answer',{t,ans:{ok,nom,com,...extra}});busy=false;
-    if(r.error){er.textContent=/caducat/.test(r.error.message)?'Aquest enllaç ha caducat.':/respost/.test(r.error.message)?'Aquest enllaç ja s\'havia respost.':'No s\'ha pogut enviar. Torneu-ho a provar.';$$('.btns button').forEach(b=>b.disabled=false);return}
-    S.answer=r.data;(S.kind==='quote'?Quote.draw():Design.render());scrollTo({top:0,behavior:'smooth'});
+    if(r.error){er.textContent=/caducat/.test(r.error.message)?'Aquest enllaç ha caducat.':/respost/.test(r.error.message)?(S.editing?'S\'ha acabat el temps per modificar la resposta.':'Aquest enllaç ja s\'havia respost.'):'No s\'ha pogut enviar. Torneu-ho a provar.';$$('.btns button').forEach(b=>b.disabled=false);return}
+    S.edit_until=r.data.edit_until;S.now=r.data.now;clock();S.editing=false;S.answer=r.data;(S.kind==='quote'?Quote.draw():Design.render());scrollTo({top:0,behavior:'smooth'});
   }
   load().catch(e=>{console.error(e);fail('No s\'ha pogut carregar la pàgina')});
 })();
