@@ -142,6 +142,8 @@ a.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
 .win.min{display:none}
 .win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0}
 .win.opening{animation:winIn .16s ease-out}
+.win.fitting{transition:width .22s ease,height .22s ease,top .22s ease,left .22s ease}
+@media (prefers-reduced-motion:reduce){.win.fitting{transition:none}}
 @keyframes winIn{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
 .tbar{height:42px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;background:var(--bar);border-bottom:1px solid var(--line);cursor:default;user-select:none;touch-action:none}
 .tbar svg.appic{width:17px;height:17px;color:var(--red)}
@@ -1034,7 +1036,7 @@ function openApp(id){
   dragify(el,el.querySelector('.tbar'));resizify(el,el.querySelector('.rsz'));
   keepScroll(el.querySelector('.wbody'));
   A.render(el.querySelector('.wbody'),win);
-  fitWin(el,A,n);
+  fitWin(el,A,n);watchFit(el);
   focusWin(win);
   return win;
 }
@@ -1060,6 +1062,23 @@ function overflowX(body){
   body.querySelectorAll('*').forEach(e=>{const ox=getComputedStyle(e).overflowX;if((ox==='auto'||ox==='scroll')&&e.clientWidth>0){const d=e.scrollWidth-e.clientWidth;if(d>over)over=d}});
   return over;
 }
+/* Quan el contingut d'una finestra canvia (s'obre una altra vista o una fitxa dins de la mateixa finestra),
+   la finestra creix amb una transició suau perquè no quedi res tallat. No es fa si l'usuari l'ha redimensionada a mà. */
+function growWin(el){
+  if(isMobile()||!el.isConnected||el.classList.contains('max')||el.classList.contains('min')||el._userSized)return;
+  const body=el.querySelector('.wbody');if(!body)return;
+  const D=$('#desktop').getBoundingClientRect(),maxW=Math.floor(D.width-20),maxH=Math.floor(D.height-20);
+  const cw=el.offsetWidth,ch=el.offsetHeight,needH=ch-body.clientHeight+body.scrollHeight,ox=overflowX(body);
+  const h=Math.min(maxH,Math.max(ch,needH)),w=Math.min(maxW,cw+(ox>1?ox+2:0));
+  if(h<=ch+1&&w<=cw+1)return;
+  let top=el.offsetTop,left=el.offsetLeft;if(top+h>D.height-10)top=Math.max(10,Math.floor(D.height-h-10));if(left+w>D.width-10)left=Math.max(10,Math.floor(D.width-w-10));
+  const st=body.scrollTop;el.classList.add('fitting');
+  el.style.width=w+'px';el.style.height=h+'px';el.style.top=top+'px';el.style.left=left+'px';body.scrollTop=st;
+  clearTimeout(el._ft);el._ft=setTimeout(()=>el.classList.remove('fitting'),260)}
+function watchFit(el){const body=el.querySelector('.wbody');let q=0;
+  const run=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;growWin(el)})};
+  new MutationObserver(run).observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','class','hidden']});
+  if(window.ResizeObserver){const ro=new ResizeObserver(run);const watch=()=>{ro.disconnect();[...body.children].forEach(c=>ro.observe(c))};watch();new MutationObserver(watch).observe(body,{childList:true})}}
 function fitWin(el,A,n=0){
   if(isMobile()||el.classList.contains('max'))return;
   const D=$('#desktop').getBoundingClientRect(),maxW=Math.floor(D.width-20),maxH=Math.floor(D.height-20),body=el.querySelector('.wbody');
@@ -1090,7 +1109,7 @@ function resizify(el,h){
   h.addEventListener('pointerdown',e=>{
     e.stopPropagation();const sx=e.clientX,sy=e.clientY,ow=el.offsetWidth,oh=el.offsetHeight;
     h.setPointerCapture(e.pointerId);
-    const mv=ev=>{el.style.width=Math.max(300,ow+ev.clientX-sx)+'px';el.style.height=Math.max(200,oh+ev.clientY-sy)+'px'};
+    el._userSized=true;const mv=ev=>{el.style.width=Math.max(300,ow+ev.clientX-sx)+'px';el.style.height=Math.max(200,oh+ev.clientY-sy)+'px'};
     const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up)};
     h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);
   });
@@ -3504,6 +3523,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.41',d:'2026-12-23',c:['Quan dins d\'una finestra s\'obre una altra vista o fitxa (un material, una comanda, un formulari…), la finestra creix amb una transició suau fins a mostrar-ho tot, sense passar de la pantalla. Si l\'has redimensionada a mà, es respecta la mida.']},
   {v:'2.40',d:'2026-12-23',c:['Estoc: el gruix de cada bobina mostra els metres que queden a la bobina en ús (50 m, plena; 25 m, la meitat del vinil) i, quan es gasta o entra material, s\'aprima o s\'engruixeix animada.','Si hi ha més d\'una bobina, les senceres es veuen darrere amb el número (+1, +2…), i la fitxa diu quantes n\'hi ha i el percentatge de la que està en ús. Les bobines primes giren més de pressa.']},
   {v:'2.39',d:'2026-12-23',c:['Nova app Estoc: vinils, lones, planxes d\'alumini i metacrilat, amb una bobina animada del color de cada vinil que es fa més prima a mesura que es gasta.','Catàleg Avery Dennison 700 Premium Film: els 111 colors, per triar-los en afegir un vinil.','Quan s\'apunta material d\'una comanda (Feina i cost) es pot triar de l\'estoc i es descompta sol; si es treu, el material torna a l\'estoc.','Entrades, consums i recomptes, amb l\'historial de moviments de cada material.','Avís quan un material baixa del mínim: insígnia a la icona, widget «Estoc baix» i avís al mòbil (app de l\'equip).','Proveïdors amb contacte i preus de compra; si el cost de compra canvia, Tarifes ho mostra i el pots aplicar amb un toc.','App de l\'equip: avisos al mòbil encara que l\'app estigui tancada, quan un client accepta o demana canvis, quan arriba una comanda nova o quan queda poc material.']},
   {v:'2.38',d:'2026-12-21',c:['Els enllaços enviats als clients es poden esborrar (amb confirmació); el client ja no hi pot entrar.','El client pot modificar la seva resposta durant 30 minuts després d\'enviar-la, amb un compte enrere a la pàgina. Si es fa enrere d\'una acceptació, es desfà la comanda automàtica que encara no s\'hagi tocat.']},
