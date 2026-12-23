@@ -727,6 +727,28 @@ body.wedit #ver{display:none}
 ::-webkit-scrollbar-corner{background:transparent}
 .win:not(.focused) ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);background-clip:padding-box}
 @supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}}
+
+/* Rendiment */
+.rend{position:relative}
+.rtop{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}.rtop .rys{width:auto;min-width:100px}.rtop .rch{margin:0 0 0 auto;width:150px}
+.rk{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.kpi.hero{grid-column:span 2;background:linear-gradient(135deg,rgba(51,140,237,.16),rgba(51,140,237,.04));border-color:rgba(51,140,237,.35)}.kpi.hero b{font-size:30px}
+.kpi span{font-size:12.5px}.rdl{font-weight:700}.rdl.up{color:#0aac23}.rdl.dn{color:#f18a59}
+.rsec{margin-top:22px}.rsec>.h3{margin:0 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rsub{font-size:12.5px;font-weight:400;color:var(--tx2)}
+.rcard{padding:12px 14px}.rsvg{display:block;width:100%;height:auto;overflow:visible}
+.rleg{display:flex;gap:16px;font-size:12px;color:#9c9c9c;margin:0 0 4px}.rleg i,.rtip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 18px}
+.hbar{display:grid;grid-template-columns:minmax(60px,150px) 1fr 70px 46px;gap:10px;align-items:center;font-size:12.5px;padding:4px 0;font-variant-numeric:tabular-nums}
+.hbar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbar i{height:12px;display:block;border-radius:0 4px 4px 0;background:rgba(255,255,255,.04)}.hbar em{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.hbar b{text-align:right}.hbar small{text-align:right;color:var(--tx2)}.hbar small.up{color:#0aac23}.hbar small.dn{color:#f18a59}.hbar:hover{background:rgba(255,255,255,.03)}
+.rtbl{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}.rtbl th{text-align:left;color:var(--tx2);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}.rtbl td{padding:5px 6px;border-bottom:1px solid #26262c}.rtbl td:not(:first-child),.rtbl th:not(:first-child){text-align:right}
+.rhm{border-collapse:separate;border-spacing:2px;font-size:11px;font-variant-numeric:tabular-nums;width:100%;min-width:640px}.rhm th{color:var(--tx2);font-weight:600;padding:2px 4px;text-align:center}.rhm tbody th{text-align:left}
+.rhm td{text-align:center;padding:6px 2px;border-radius:4px;min-width:44px}.rhm td.fut{background:transparent;border:1px dashed #2a2a30}.rhm td.tot{color:var(--tx);font-weight:700;background:transparent}.rhm tr.avg td{color:var(--tx2);background:transparent;font-weight:600}
+.rnote{font-size:12.5px;margin:10px 0 0}
+.ragg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.ragi{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px}.ragi>div{display:flex;flex-direction:column}.ragi small{color:var(--tx2);font-size:12px}.ragi b{font-size:17px}.ragi span.muted{font-size:12px}
+.rst{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0b0b0b}
+.rpl{margin-top:10px}.rk2{margin-top:0}
+.rtip{position:absolute;z-index:5;pointer-events:none;background:#0f0f12;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;color:#efefef}
+@media (max-width:760px){.kpi.hero{grid-column:1/-1}.rtop .rch{margin:0}.hbar{grid-template-columns:minmax(60px,110px) 1fr 58px 40px;gap:6px}.rgrid{grid-template-columns:1fr}}
 /* Estoc */
 .btn.danger{color:#ff7b7b;border-color:rgba(255,80,80,.35)}.btn.danger:hover{background:rgba(255,0,0,.1)}
 .lab{font-size:12px;font-weight:600;color:var(--tx2)}
@@ -2050,38 +2072,168 @@ APPS.arxiu={title:'Arxiu de feines',icon:'cam',desc:'Fotos i dissenys de totes l
   }
   draw();['files','files:view','orders','orders:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b))draw()}));
 }};
-/* ---- Rendiment: pressupostat vs real ---- */
-APPS.rend={title:'Rendiment',icon:'chart',desc:'Benefici real per comanda i per tipus de feina',w:980,h:660,minH:540,render(b){
-  let per='any';
+/* ---- Rendiment: facturació, clients, cobraments i benefici de les feines ---- */
+const RV={s1:'#338ced',s2:'#e76624',grid:'#303030',ink2:'#9c9c9c',good:'#0aac23',warn:'#fbb315',serious:'#f18a59',crit:'#dc3c3d',seq:['#cce3fd','#9dc8f7','#6aabf1','#338ced','#2370cd','#1757ac']};
+const MESOS=['gen.','febr.','març','abr.','maig','juny','jul.','ag.','set.','oct.','nov.','des.'],MES1=['G','F','M','A','M','J','J','A','S','O','N','D'];
+const eur0=n=>(Math.round(+n||0)).toLocaleString('ca-ES')+' €';
+const eurK=n=>{n=+n||0;const a=Math.abs(n);return a>=1e6?(n/1e6).toLocaleString('ca-ES',{maximumFractionDigits:1})+' M€':a>=1e4?Math.round(n/1e3).toLocaleString('ca-ES')+' k€':a>=1e3?(n/1e3).toLocaleString('ca-ES',{maximumFractionDigits:1})+' k€':Math.round(n)+' €'};
+const pctTxt=(a,b)=>{if(!b)return null;const p=(a-b)/Math.abs(b)*100;return {p,t:(p>=0?'+':'')+p.toLocaleString('ca-ES',{maximumFractionDigits:p>-10&&p<10?1:0})+' %'}};
+const dlt=(a,b,lab)=>{const d=pctTxt(a,b);return d?`<span class="rdl ${d.p>=0?'up':'dn'}">${d.p>=0?'▲':'▼'} ${d.t}</span> <span class="muted">${lab}</span>`:''};
+// tooltip comú per a totes les gràfiques de Rendiment
+function rTip(root){const tip=document.createElement('div');tip.className='rtip';tip.setAttribute('role','tooltip');tip.hidden=true;root.appendChild(tip);
+  root.addEventListener('pointermove',e=>{const t=e.target.closest('[data-tip]');if(!t||!root.contains(t)){tip.hidden=true;return}
+    tip.innerHTML=t.dataset.tip;tip.hidden=false;const R=root.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX-R.left+root.scrollLeft+14,y=e.clientY-R.top+root.scrollTop-h-10;
+    if(x+w>root.clientWidth+root.scrollLeft-6)x=e.clientX-R.left+root.scrollLeft-w-14;if(y<root.scrollTop+4)y=e.clientY-R.top+root.scrollTop+16;tip.style.left=x+'px';tip.style.top=y+'px'});
+  root.addEventListener('pointerleave',()=>{tip.hidden=true})}
+// barres agrupades per mes (any triat i l'anterior)
+function rMonthChart(cur,prev,yc,yp,W=720){
+  const H=Math.round(Math.min(260,Math.max(180,W*.32))),L=44,B=24,T=10,mx=Math.max(1,...cur,...prev),step=niceStep(mx),top=Math.ceil(mx/step)*step,cw=(W-L-8)/12,bw=Math.min(18,(cw-10)/2);
+  const y=v=>T+(H-T-B)*(1-v/top);let g='';
+  for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}" stroke="${RV.grid}" stroke-width="1"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${RV.ink2}">${eurK(v)}</text>`;
+  const bar=(x,v,c)=>{const h=Math.max(0,y(0)-y(v));return h<1?'':`<path d="M${x} ${y(0)}V${y(v)+Math.min(4,h)}q0 -4 4 -4h${bw-8}q4 0 4 4V${y(0)}Z" fill="${c}"/>`};
+  let bars='';for(let m=0;m<12;m++){const x0=L+m*cw+(cw-bw*2-2)/2;
+    bars+=`<g data-tip="<b>${MESOS[m]}</b><br><i style='background:${RV.s1}'></i>${yc}: ${eur0(cur[m])}<br><i style='background:${RV.s2}'></i>${yp}: ${eur0(prev[m])}${prev[m]?'<br>'+(pctTxt(cur[m],prev[m])||{}).t:''}"><rect x="${L+m*cw}" y="${T}" width="${cw}" height="${H-T-B}" fill="transparent"/>${bar(x0,prev[m],RV.s2)}${bar(x0+bw+2,cur[m],RV.s1)}</g>
+      <text x="${L+m*cw+cw/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="${RV.ink2}">${cw<40?MES1[m]:MESOS[m]}</text>`}
+  return `<svg class="rsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Facturació per mes, ${yc} i ${yp}">${g}${bars}</svg>`;
+}
+function niceStep(mx){const r=mx/4,p=Math.pow(10,Math.floor(Math.log10(r))),n=r/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+// acumulat de l'any triat vs l'anterior
+function rCumChart(cur,prev,yc,yp,upto,W=720){
+  const H=Math.round(Math.min(260,Math.max(180,W*.32))),L=50,B=24,T=12,R=78,ac=[],ap=[];let a=0,b=0;for(let m=0;m<12;m++){a+=cur[m];b+=prev[m];ac.push(a);ap.push(b)}
+  const n=upto==null?12:upto+1,mx=Math.max(1,ap[11],...ac.slice(0,n)),step=niceStep(mx),top=Math.ceil(mx/step)*step;
+  const x=m=>L+(W-L-R)*m/11,y=v=>T+(H-T-B)*(1-v/top);let g='';
+  for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${RV.grid}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${RV.ink2}">${eurK(v)}</text>`;
+  for(let m=0;m<12;m++)g+=`<text x="${x(m)}" y="${H-6}" text-anchor="middle" font-size="11" fill="${RV.ink2}">${(W-L-R)/11<40?MES1[m]:MESOS[m]}</text>`;
+  const path=(A,k)=>A.slice(0,k).map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  const ends=[[ap[11],yp,RV.s2,11],[ac[n-1],yc,RV.s1,n-1]].sort((p,q)=>q[0]-p[0]);let ly=[y(ends[0][0]),y(ends[1][0])];if(ly[1]-ly[0]<16)ly[1]=ly[0]+16;
+  let hov='';for(let m=0;m<12;m++)hov+=`<rect x="${x(m)-(W-L-R)/22}" y="${T}" width="${(W-L-R)/11}" height="${H-T-B}" fill="transparent" data-tip="<b>Fins a ${MESOS[m]}</b>${m<n?`<br><i style='background:${RV.s1}'></i>${yc}: ${eur0(ac[m])}`:''}<br><i style='background:${RV.s2}'></i>${yp}: ${eur0(ap[m])}"/>`;
+  return `<svg class="rsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Facturació acumulada">${g}
+    <path d="${path(ap,12)}" fill="none" stroke="${RV.s2}" stroke-width="2"/><path d="${path(ac,n)}" fill="none" stroke="${RV.s1}" stroke-width="2.5"/>
+    <circle cx="${x(n-1)}" cy="${y(ac[n-1])}" r="4.5" fill="${RV.s1}" stroke="#191919" stroke-width="2"/>
+    ${ends.map((e,i)=>`<text x="${x(e[3])+8}" y="${ly[i]+4}" font-size="12" font-weight="700" fill="#efefef">${e[1]} <tspan fill="${RV.ink2}" font-weight="400">${eurK(e[0])}</tspan></text>`).join('')}${hov}</svg>`;
+}
+APPS.rend={title:'Rendiment',icon:'chart',desc:'Facturació, clients, cobraments i benefici real de les feines',w:1060,h:720,minH:560,render(b){
+  let per='any',yearSel=null;
+  b.style.position='relative';
   function draw(){
-    const now=Date.now(),from=per==='any'?new Date(new Date().getFullYear(),0,1).getTime():per==='3m'?now-92*864e5:0;
-    const O=orders().filter(o=>!o.created||o.created>=from);
-    const R=O.map(o=>({o,r:orderReal(o)})).filter(x=>x.r.n>0);
-    const done=R.filter(x=>x.o.col===4),imp=done.reduce((a,x)=>a+x.r.imp,0),mar=done.reduce((a,x)=>a+x.r.marg,0);
-    const HH=R.filter(x=>x.r.est&&x.r.est.h>0),hr=HH.reduce((a,x)=>a+x.r.h,0),hp=HH.reduce((a,x)=>a+x.r.est.h,0);
-    const byT={};done.forEach(x=>{const t=x.o.tipus||'Sense tipus';(byT[t]=byT[t]||{n:0,imp:0,marg:0,h:0,hp:0});const g=byT[t];g.n++;g.imp+=x.r.imp;g.marg+=x.r.marg;if(x.r.est&&x.r.est.h){g.h+=x.r.h;g.hp+=x.r.est.h}});
-    const F=factures().filter(f=>!f.data||new Date(f.data+'T12:00').getTime()>=from),byM={};const byY=per==='tot'&&new Set(F.map(f=>(f.data||'').slice(0,7))).size>24;F.forEach(f=>{const m=(f.data||'').slice(0,byY?4:7)||'—';byM[m]=(byM[m]||0)+(+f.base||0)});
-    const months=Object.keys(byM).sort(),mx=Math.max(1,...Object.values(byM)),ch=settings().costHora;
-    b.innerHTML=`<div class="pad"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div class="seg" role="group" aria-label="Període">${[['any','Aquest any'],['3m','Últims 3 mesos'],['tot','Tot']].map(([v,n])=>`<button type="button" data-p="${v}" aria-pressed="${per===v}">${n}</button>`).join('')}</div>
-      <div class="row" style="align-items:flex-end"><div class="fld" style="width:150px;margin:0"><label for="rch">Cost d'una hora (€)</label><input id="rch" class="inp" type="number" min="0" step="0.5" value="${ch}"></div></div></div>
-      <div class="kpis">
+    const FA=factures().filter(f=>f.data),now=new Date(),today=localISO(now),CY=now.getFullYear();
+    const years=[...new Set(FA.map(f=>+f.data.slice(0,4)))].sort((a,b)=>b-a);
+    // període i període de comparació (el mateix d'un any abans)
+    let a,z,lab,cmpLab='que l\'any anterior';
+    if(per==='any'){a=CY+'-01-01';z=today;lab='Aquest any'}
+    else if(per==='12m'){const d=new Date(now);d.setFullYear(d.getFullYear()-1);a=localISO(new Date(d.getTime()+864e5));z=today;lab='Últims 12 mesos';cmpLab='que els 12 mesos anteriors'}
+    else if(per==='y'){const Y=yearSel||CY-1;a=Y+'-01-01';z=Y+'-12-31';lab=String(Y)}
+    else{a='0000';z='9999';lab='Tot'}
+    const back=s=>s.length<10?s:(+s.slice(0,4)-1)+s.slice(4);
+    const inP=f=>f.data>=a&&f.data<=z,inC=f=>f.data>=back(a)&&f.data<=back(z);
+    const P=FA.filter(inP),C=per==='tot'?[]:FA.filter(inC);
+    const sum=L=>L.reduce((s,f)=>s+(+f.base||0),0),fact=sum(P),factC=sum(C),pos=P.filter(f=>+f.base>0),posC=C.filter(f=>+f.base>0);
+    const tick=pos.length?sum(pos)/pos.length:0,tickC=posC.length?sum(posC)/posC.length:0;
+    const ck=f=>normName(f.client)||'—';
+    // clients: primera factura de cada client (per saber si és nou)
+    const first={};FA.slice().sort((x,y)=>x.data.localeCompare(y.data)).forEach(f=>{const k=ck(f);if(!(k in first))first[k]=f.data});
+    const cliP=new Set(P.map(ck)),cliC=new Set(C.map(ck)),nous=[...cliP].filter(k=>first[k]>=a&&first[k]<=z).length,rec=cliP.size-nous;
+    const iva=P.reduce((s,f)=>s+((+f.total||0)-(+f.base||0)),0);
+    // cobraments (sempre a avui, no depenen del període)
+    const PEN=FA.filter(f=>+f.pend>0.004),pendT=PEN.reduce((s,f)=>s+(+f.pend),0),dies=f=>Math.floor((now-new Date((f.venc||f.data)+'T12:00'))/864e5);
+    const AG=[['No vençut',f=>dies(f)<=0,RV.good,'✓'],['1–30 dies',f=>dies(f)>0&&dies(f)<=30,RV.warn,'!'],['31–90 dies',f=>dies(f)>30&&dies(f)<=90,RV.serious,'!!'],['Més de 90 dies',f=>dies(f)>90,RV.crit,'!!!']].map(([n,t,c,ic])=>{const L=PEN.filter(t);return {n,c,ic,L,s:L.reduce((s,f)=>s+(+f.pend),0)}});
+    const venc=AG.slice(1).reduce((s,g)=>s+g.s,0);
+    // mensual: any de referència
+    const RY=per==='y'?(yearSel||CY-1):per==='tot'?(years[0]||CY):CY,mon=Y=>{const A=Array(12).fill(0);FA.forEach(f=>{if(+f.data.slice(0,4)===Y)A[+f.data.slice(5,7)-1]+=+f.base||0});return A};
+    const curM=mon(RY),prevM=mon(RY-1),upto=RY===CY?now.getMonth():null;
+    // previsió de tancament (any en curs): el que falta, com l'any passat, corregit per la tendència
+    let prev=null;if(per==='any'&&years.includes(CY-1)){const ytd=fact,ytdC=factC,rest=prevM.slice(now.getMonth()+1).reduce((s,v)=>s+v,0)+prevM[now.getMonth()]*(1-now.getDate()/new Date(CY,now.getMonth()+1,0).getDate()),k=ytdC?Math.min(1.5,Math.max(.5,ytd/ytdC)):1;prev={v:ytd+rest*k,ant:prevM.reduce((s,v)=>s+v,0)}}
+    // per any
+    const byY={};FA.forEach(f=>{const Y=f.data.slice(0,4);(byY[Y]=byY[Y]||{s:0,n:0,c:new Set(),nou:0});byY[Y].s+=+f.base||0;byY[Y].n++;byY[Y].c.add(ck(f))});
+    Object.keys(first).forEach(k=>{const Y=first[k].slice(0,4);if(byY[Y])byY[Y].nou++});
+    const YK=Object.keys(byY).sort(),yMax=Math.max(1,...YK.map(Y=>byY[Y].s));
+    // estacionalitat (mapa de calor anys × mesos)
+    const HM={};FA.forEach(f=>{const Y=f.data.slice(0,4),m=+f.data.slice(5,7)-1;(HM[Y]=HM[Y]||Array(12).fill(0))[m]+=+f.base||0});
+    const hAll=YK.flatMap(Y=>HM[Y].filter((v,m)=>!(+Y===CY&&m>now.getMonth()))),hMax=Math.max(1,...hAll),hCol=v=>v<=0?'#202024':RV.seq[Math.min(5,Math.floor(v/hMax*6))];
+    const mAvg=Array(12).fill(0).map((_,m)=>{const V=YK.filter(Y=>!(+Y===CY&&m>now.getMonth())&&!(+Y===+YK[0]&&HM[Y].slice(0,m+1).every(v=>!v))).map(Y=>HM[Y][m]);return V.length?V.reduce((s,v)=>s+v,0)/V.length:0});
+    const bestM=mAvg.indexOf(Math.max(...mAvg)),worstM=mAvg.indexOf(Math.min(...mAvg.filter(v=>v>0)));
+    // clients principals
+    const byC={};P.forEach(f=>{const k=ck(f);(byC[k]=byC[k]||{n:f.client,s:0,c:0});byC[k].s+=+f.base||0;byC[k].c++});
+    const CL=Object.values(byC).sort((x,y)=>y.s-x.s),top10=CL.slice(0,10),t10=top10.reduce((s,x)=>s+x.s,0),cMax=Math.max(1,...top10.map(x=>x.s));
+    let acc=0,k80=0;for(const x of CL){acc+=x.s;k80++;if(acc>=fact*.8)break}
+    // per tipus de feina
+    const byT={};P.forEach(f=>{const t=f.tipus||'';if(!t)return;(byT[t]=byT[t]||{s:0,n:0});byT[t].s+=+f.base||0;byT[t].n++});
+    const TT=Object.entries(byT).sort((x,y)=>y[1].s-x[1].s),tMax=Math.max(1,...TT.map(x=>x[1].s));
+    // distribució per import
+    const BK=[[0,100,'Menys de 100 €'],[100,300,'100–300 €'],[300,1000,'300–1.000 €'],[1000,3000,'1.000–3.000 €'],[3000,1e12,'Més de 3.000 €']].map(([lo,hi,n])=>{const L=pos.filter(f=>+f.base>=lo&&+f.base<hi);return {n,c:L.length,s:sum(L)}}),bMax=Math.max(1,...BK.map(x=>x.c));
+    // per població (a partir de la fitxa del client)
+    const CLI=store.get('clients',[]),pob={};CLI.forEach(c=>{[c.empresa,c.nom,c.rao].forEach(n=>{if(n&&c.poblacio)pob[normName(n)]=c.poblacio})});
+    const byPob={};let senseP=0;P.forEach(f=>{const p=pob[ck(f)];if(!p){senseP+=+f.base||0;return}byPob[p]=(byPob[p]||0)+(+f.base||0)});
+    const PB=Object.entries(byPob).sort((x,y)=>y[1]-x[1]).slice(0,8),pMax=Math.max(1,...PB.map(x=>x[1]));
+    // pressupostos fets amb Deneon OS
+    const Q=quotes().filter(q=>q.num&&(!q.created||localISO(new Date(q.created))>=a&&localISO(new Date(q.created))<=z)),qs=s=>Q.filter(q=>q.status===s),qAcc=qs('acceptat').length+qs('facturat').length,qDec=qAcc+qs('rebutjat').length;
+    // feines (hores i material apuntats)
+    const fromT=new Date(a.length<10?'2000-01-01':a+'T00:00').getTime(),O=orders().filter(o=>!o.created||o.created>=fromT),R=O.map(o=>({o,r:orderReal(o)})).filter(x=>x.r.n>0);
+    const done=R.filter(x=>x.o.col===4),imp=done.reduce((s,x)=>s+x.r.imp,0),mar=done.reduce((s,x)=>s+x.r.marg,0),HH=R.filter(x=>x.r.est&&x.r.est.h>0),hr=HH.reduce((s,x)=>s+x.r.h,0),hp=HH.reduce((s,x)=>s+x.r.est.h,0);
+    const byOT={};done.forEach(x=>{const t=x.o.tipus||'Sense tipus';(byOT[t]=byOT[t]||{n:0,imp:0,marg:0,h:0,hp:0});const g=byOT[t];g.n++;g.imp+=x.r.imp;g.marg+=x.r.marg;if(x.r.est&&x.r.est.h){g.h+=x.r.h;g.hp+=x.r.est.h}});
+    const ch=settings().costHora,noF=!FA.length,CW=Math.max(300,Math.round((b.clientWidth||900)-62));
+    const sec=(t,sub,body,id)=>`<section class="rsec"${id?` id="${id}"`:''}><h3 class="h3">${t}${sub?` <span class="rsub">${sub}</span>`:''}</h3>${body}</section>`;
+    const legend=`<div class="rleg"><span><i style="background:${RV.s1}"></i>${RY}</span><span><i style="background:${RV.s2}"></i>${RY-1}</span></div>`;
+    b.innerHTML=`<div class="pad rend"><div class="rtop">
+      <div class="seg" role="group" aria-label="Període">${[['any','Aquest any'],['12m','12 mesos'],['tot','Tot']].map(([v,n])=>`<button type="button" data-p="${v}" aria-pressed="${per===v}">${n}</button>`).join('')}</div>
+      ${years.length?`<select class="inp rys" id="rys" aria-label="Tria un any"><option value="">Any…</option>${years.map(Y=>`<option value="${Y}" ${per==='y'&&(yearSel||CY-1)===Y?'selected':''}>${Y}</option>`).join('')}</select>`:''}
+      <div class="fld rch"><label for="rch">Cost d'una hora (€)</label><input id="rch" class="inp" type="number" min="0" step="0.5" value="${ch}"></div></div>
+      ${noF?`<div class="empty" style="margin-bottom:16px"><b>Encara no hi ha factures</b>Importa-les des de l'app Ziclope (pestanya «Importa factures») per veure la facturació, els clients i els cobraments.</div>`:`
+      <div class="kpis rk">
+        <div class="kpi hero"><small>Facturat · ${esc(lab)}</small><b>${eur0(fact)}</b><span>${per==='tot'?`${years.length} anys · ${eur0(fact/Math.max(1,years.length))} de mitjana`:dlt(fact,factC,cmpLab)}</span></div>
+        ${prev?`<div class="kpi"><small>Previsió de tancament ${CY}</small><b>${eur0(prev.v)}</b><span>${dlt(prev.v,prev.ant,'que '+(CY-1))}</span></div>`:''}
+        <div class="kpi"><small>Factures</small><b>${P.length.toLocaleString('ca-ES')}</b><span>${per==='tot'?'':dlt(P.length,C.length,cmpLab)}</span></div>
+        <div class="kpi"><small>Import mitjà per factura</small><b>${eur0(tick)}</b><span>${per==='tot'?'base imposable':dlt(tick,tickC,cmpLab)}</span></div>
+        <div class="kpi"><small>Clients facturats</small><b>${cliP.size.toLocaleString('ca-ES')}</b><span>${nous} nous · ${rec} que repeteixen</span></div>
+        <div class="kpi"><small>IVA repercutit</small><b>${eur0(iva)}</b><span>total amb IVA ${eur0(fact+iva)}</span></div>
+        <div class="kpi"><small>Pendent de cobrar</small><b style="color:${venc>0?RV.serious:'var(--tx)'}">${eur0(pendT)}</b><span>${PEN.length} factures${venc>0?` · <strong style="color:${RV.serious}">${eur0(venc)} vençut</strong>`:''}</span></div>
+      </div>
+      ${sec('Facturació per mes',`${RY} comparat amb ${RY-1}`,`<div class="card rcard">${legend}${rMonthChart(curM,prevM,RY,RY-1,CW)}</div>`)}
+      ${sec('Facturació acumulada',`com va l'any ${RY} respecte al ${RY-1}`,`<div class="card rcard">${rCumChart(curM,prevM,RY,RY-1,upto,CW)}</div>`)}
+      <div class="rgrid">
+      ${sec('Per any','base imposable · creixement',`<div class="card rcard">${YK.slice().reverse().map((Y,i,A)=>{const g=byY[Y],pv=byY[String(+Y-1)],d=pv?pctTxt(g.s,pv.s):null;return `<div class="hbar" data-tip="<b>${Y}</b><br>${eur0(g.s)} · ${g.n} factures<br>${g.c.size} clients (${g.nou} nous)${+Y===CY?'<br>Any en curs':''}"><span>${Y}</span><i><em style="width:${g.s/yMax*100}%;background:${+Y===RY?RV.s1:'#4a5a70'}"></em></i><b>${eurK(g.s)}</b><small class="${d?d.p>=0?'up':'dn':''}">${d?d.t:''}</small></div>`}).join('')}</div>`)}
+      ${sec('Clients per any','nous i que repeteixen',`<div class="card rcard"><table class="rtbl"><thead><tr><th>Any</th><th>Clients</th><th>Nous</th><th>Repeteixen</th><th>Per client</th></tr></thead><tbody>${YK.slice().reverse().map(Y=>{const g=byY[Y];return `<tr><td>${Y}</td><td>${g.c.size}</td><td>${g.nou}</td><td>${g.c.size-g.nou} <small class="muted">(${g.c.size?Math.round((g.c.size-g.nou)/g.c.size*100):0} %)</small></td><td>${eur0(g.s/Math.max(1,g.c.size))}</td></tr>`}).join('')}</tbody></table></div>`)}
+      </div>
+      ${sec('Estacionalitat','facturació de cada mes; com més fosc, més facturat',`<div class="card rcard" style="overflow-x:auto"><table class="rhm"><thead><tr><th></th>${MESOS.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+        ${YK.slice().reverse().map(Y=>`<tr><th>${Y}</th>${HM[Y].map((v,m)=>{const fut=+Y===CY&&m>now.getMonth();const pre=!v&&!YK.some(y=>+y<+Y);return `<td${fut||pre?' class="fut"':` style="background:${hCol(v)};color:${v/hMax>.5?'#fff':'#0b0b0b'}" data-tip="<b>${MESOS[m]} ${Y}</b><br>${eur0(v)}"`}>${fut||pre?'':eurK(v)}</td>`}).join('')}<td class="tot">${eurK(byY[Y].s)}</td></tr>`).join('')}
+        <tr class="avg"><th>Mitjana</th>${mAvg.map(v=>`<td>${eurK(v)}</td>`).join('')}<td></td></tr></tbody></table>
+        <p class="muted rnote">El mes més fort sol ser <b>${MESOS[bestM]}</b> (${eur0(mAvg[bestM])} de mitjana) i el més fluix, <b>${MESOS[worstM]}</b> (${eur0(mAvg[worstM])}).</p></div>`)}
+      <div class="rgrid">
+      ${sec('Clients principals',esc(lab),CL.length?`<div class="card rcard">${top10.map((x,i)=>`<div class="hbar cl" data-tip="<b>${esc(x.n)}</b><br>${eur0(x.s)} · ${x.c} factures<br>${(x.s/fact*100).toLocaleString('ca-ES',{maximumFractionDigits:1})} % del total"><span title="${esc(x.n)}">${i+1}. ${esc(x.n)}</span><i><em style="width:${x.s/cMax*100}%;background:${RV.s1}"></em></i><b>${eurK(x.s)}</b><small>${Math.round(x.s/fact*100)} %</small></div>`).join('')}
+        <p class="muted rnote">Els 10 primers fan el <b>${Math.round(t10/Math.max(1,fact)*100)} %</b> de la facturació. El 80 % ve de <b>${k80}</b> clients de ${CL.length} (${Math.round(k80/CL.length*100)} %).</p></div>`:'<p class="muted">Sense factures en aquest període.</p>')}
+      ${sec('Per tipus de feina',esc(lab),TT.length?`<div class="card rcard">${TT.map(([t,g])=>`<div class="hbar" data-tip="<b>${esc(t)}</b><br>${eur0(g.s)} · ${g.n} factures<br>${eur0(g.s/g.n)} per factura"><span>${esc(t)}</span><i><em style="width:${g.s/tMax*100}%;background:${RV.s1}"></em></i><b>${eurK(g.s)}</b><small>${Math.round(g.s/Math.max(1,fact)*100)} %</small></div>`).join('')}
+        <p class="muted rnote">Segons el concepte principal de cada factura.</p></div>`:'<div class="card rcard"><p class="muted" style="margin:0;font-size:13px">Les factures no porten el tipus de feina. Torna-les a importar amb la columna «Tipus de feina».</p></div>')}
+      </div>
+      <div class="rgrid">
+      ${sec('Mida de les factures',esc(lab),`<div class="card rcard">${BK.map(x=>`<div class="hbar" data-tip="<b>${x.n}</b><br>${x.c} factures · ${eur0(x.s)}<br>${Math.round(x.s/Math.max(1,fact)*100)} % de la facturació"><span>${x.n}</span><i><em style="width:${x.c/bMax*100}%;background:${RV.s1}"></em></i><b>${x.c}</b><small>${Math.round(x.s/Math.max(1,fact)*100)} % €</small></div>`).join('')}
+        <p class="muted rnote">Nombre de factures de cada mida i quina part de la facturació representen.</p></div>`)}
+      ${sec('Per població',esc(lab),PB.length?`<div class="card rcard">${PB.map(([p,s])=>`<div class="hbar" data-tip="<b>${esc(p)}</b><br>${eur0(s)}"><span>${esc(p)}</span><i><em style="width:${s/pMax*100}%;background:${RV.s1}"></em></i><b>${eurK(s)}</b><small>${Math.round(s/Math.max(1,fact)*100)} %</small></div>`).join('')}
+        ${senseP>0?`<p class="muted rnote">${eur0(senseP)} són de clients sense població a la fitxa.</p>`:''}</div>`:'<div class="card rcard"><p class="muted" style="margin:0;font-size:13px">Importa els clients amb la població per veure d\'on ve la facturació.</p></div>')}
+      </div>
+      ${sec('Cobraments','pendent a dia d\'avui',`<div class="card rcard"><div class="ragg">${AG.map(g=>`<div class="ragi"><span class="rst" style="background:${g.c}" aria-hidden="true">${g.ic}</span><div><small>${g.n}</small><b>${eur0(g.s)}</b><span class="muted">${g.L.length} factures</span></div></div>`).join('')}</div>
+        ${PEN.length?`<div class="rpl">${PEN.sort((x,y)=>dies(y)-dies(x)).slice(0,12).map(f=>{const d=dies(f);return `<div class="rrow"><span style="min-width:84px"><b>${esc(f.num)}</b></span><span style="flex:2;min-width:140px">${esc(f.client)}</span><span class="muted" style="min-width:90px">${new Date(f.data+'T12:00').toLocaleDateString('ca-ES')}</span><b style="min-width:90px;text-align:right">${eur(+f.pend)}</b><span style="min-width:120px;color:${d>90?RV.crit:d>30?RV.serious:d>0?RV.warn:RV.good}">${d>0?`Vençuda fa ${d} dies`:d===0?'Venç avui':`Venç en ${-d} dies`}</span></div>`}).join('')}</div>`:'<p class="muted rnote">No hi ha res pendent de cobrar.</p>'}</div>`)}
+      `}
+      ${Q.length?sec('Pressupostos fets amb Deneon OS',esc(lab),`<div class="kpis rk2"><div class="kpi"><small>Pressupostos</small><b>${Q.length}</b><span>${qs('enviat').length} enviats sense resposta</span></div>
+        <div class="kpi"><small>Acceptats</small><b>${qAcc}</b><span>${qDec?Math.round(qAcc/qDec*100)+' % dels que tenen resposta':'—'}</span></div>
+        <div class="kpi"><small>Import pressupostat</small><b>${eur0(Q.reduce((s,q)=>s+qTot(q),0))}</b><span>acceptat: ${eur0(Q.filter(q=>q.status==='acceptat'||q.status==='facturat').reduce((s,q)=>s+qTot(q),0))}</span></div>
+        <div class="kpi"><small>Rebutjats</small><b>${qs('rebutjat').length}</b><span>${qs('esborrany').length} esborranys</span></div></div>`):''}
+      ${sec('Rendiment de les feines','hores i material apuntats a les comandes',`<div class="kpis rk2">
         <div class="kpi"><small>Comandes amb feina apuntada</small><b>${R.length}</b><span>de ${O.length} comandes del període</span></div>
         <div class="kpi"><small>Benefici real (entregades)</small><b style="color:${mar<0?'#ff6b6b':'var(--ok)'}">${eur(mar)}</b><span>${imp?Math.round(mar/imp*100)+' % de '+eur(imp):'Cap entregada amb feina apuntada'}</span></div>
-        <div class="kpi"><small>Hores reals / previstes</small><b style="color:${hp&&hr>hp?'#ff9f43':'var(--tx)'}">${hp?Math.round(hr/hp*100)+' %':'—'}</b><span>${hp?fmtH(hr)+' de '+fmtH(hp):'Cal que els pressupostos tinguin hores'}</span></div>
-        <div class="kpi"><small>Facturat (importat de Ziclope)</small><b>${eur(F.reduce((a,f)=>a+(+f.base||0),0))}</b><span>${F.length} factures</span></div></div>
-      ${Object.keys(byT).length?`<h3 class="h3" style="margin:18px 0 8px">Per tipus de feina</h3><div class="card" style="padding:4px 14px">${Object.entries(byT).sort((a,b)=>a[1].marg/a[1].imp-b[1].marg/b[1].imp).map(([t,g])=>`<div class="rrow"><span style="flex:2;min-width:140px"><b>${esc(t)}</b> <span class="muted">· ${g.n}</span></span><span>${eur(g.imp)}</span><span style="color:${g.marg<0?'#ff6b6b':'var(--ok)'}">${g.imp?Math.round(g.marg/g.imp*100):0} %</span><span class="muted">${g.hp?Math.round(g.h/g.hp*100)+' % hores':''}</span></div>`).join('')}</div><p class="muted" style="font-size:12.5px;margin:6px 0 0">Si un tipus deixa poc benefici o sempre passa d'hores, toca apujar-ne la plantilla.</p>`:''}
-      <h3 class="h3" style="margin:18px 0 8px">Comandes</h3>
-      ${R.length?`<div class="card" style="padding:4px 14px">${R.sort((a,b)=>(a.r.pct??999)-(b.r.pct??999)).map(x=>`<button class="rrow rbtn" data-o="${x.o.id}"><span style="flex:2;min-width:160px;text-align:left"><b>${esc(x.o.client)}</b> <span class="muted">· ${esc(x.o.desc)}</span></span><span>${eur(x.r.imp)}</span><span class="muted">${fmtH(x.r.h)}${x.r.est&&x.r.est.h?' / '+fmtH(x.r.est.h):''}</span><span>${eur(x.r.cost)}</span><b style="color:${x.r.marg<0?'#ff6b6b':'var(--ok)'};min-width:64px;text-align:right">${x.r.pct!=null?x.r.pct+' %':'—'}</b></button>`).join('')}</div>`
-      :`<div class="empty"><b>Encara no hi ha dades</b>Quan el taller apunti hores i material a les comandes (pestanya «Feina i cost»), aquí veuràs què ha deixat cada feina.</div>`}
-      ${months.length?`<h3 class="h3" style="margin:18px 0 8px">Facturació per ${byY?'any':'mes'} <span class="muted" style="font-weight:400;font-size:13px">(base imposable)</span></h3><div class="card">${months.map(m=>`<div class="mbar"><span>${m==='—'?'Sense data':byY?m:new Date(m+'-15').toLocaleDateString('ca-ES',{month:'short',year:'numeric'})}</span><i style="width:${byM[m]/mx*100}%"></i><b>${eur(byM[m])}</b></div>`).join('')}</div>`:''}</div>`;
+        <div class="kpi"><small>Hores reals / previstes</small><b style="color:${hp&&hr>hp?'#ff9f43':'var(--tx)'}">${hp?Math.round(hr/hp*100)+' %':'—'}</b><span>${hp?fmtH(hr)+' de '+fmtH(hp):'Cal que els pressupostos tinguin hores'}</span></div></div>
+        ${Object.keys(byOT).length?`<div class="card" style="padding:4px 14px;margin-top:10px">${Object.entries(byOT).sort((x,y)=>x[1].marg/x[1].imp-y[1].marg/y[1].imp).map(([t,g])=>`<div class="rrow"><span style="flex:2;min-width:140px"><b>${esc(t)}</b> <span class="muted">· ${g.n}</span></span><span>${eur(g.imp)}</span><span style="color:${g.marg<0?'#ff6b6b':'var(--ok)'}">${g.imp?Math.round(g.marg/g.imp*100):0} %</span><span class="muted">${g.hp?Math.round(g.h/g.hp*100)+' % hores':''}</span></div>`).join('')}</div>`:''}
+        ${R.length?`<div class="card" style="padding:4px 14px;margin-top:10px">${R.sort((x,y)=>(x.r.pct??999)-(y.r.pct??999)).map(x=>`<button class="rrow rbtn" data-o="${x.o.id}"><span style="flex:2;min-width:160px;text-align:left"><b>${esc(x.o.client)}</b> <span class="muted">· ${esc(x.o.desc)}</span></span><span>${eur(x.r.imp)}</span><span class="muted">${fmtH(x.r.h)}${x.r.est&&x.r.est.h?' / '+fmtH(x.r.est.h):''}</span><span>${eur(x.r.cost)}</span><b style="color:${x.r.marg<0?'#ff6b6b':'var(--ok)'};min-width:60px;text-align:right">${x.r.pct!=null?x.r.pct+' %':'—'}</b></button>`).join('')}</div>`
+        :`<div class="empty" style="margin-top:10px"><b>Encara no hi ha feina apuntada</b>Quan el taller apunti hores i material a les comandes (pestanya «Feina i cost»), aquí veuràs què ha deixat cada feina.</div>`}`)}
+      </div>`;
+    rTip(b.querySelector('.rend'));
     $$('[data-p]',b).forEach(x=>x.onclick=()=>{per=x.dataset.p;draw()});
+    const ys=$('#rys',b);if(ys)ys.onchange=()=>{if(ys.value){per='y';yearSel=+ys.value}else per='any';draw()};
     $('#rch',b).onchange=()=>{const S=store.get('settings',{});S.costHora=+$('#rch',b).value||0;store.set('settings',S);draw();bus.emit('work')};
     $$('[data-o]',b).forEach(x=>x.onclick=()=>openOrder(x.dataset.o,'feina'));
   }
-  draw();['orders','orders:view','work','work:view','factures:view','settings:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b))draw()}));
+  let rw=0;if(window.ResizeObserver)new ResizeObserver(()=>{const w=b.clientWidth;if(Math.abs(w-rw)>40&&b.isConnected){const st=b.scrollTop;rw=w;draw();b.scrollTop=st}}).observe(b);
+  draw();rw=b.clientWidth;['orders','orders:view','work','work:view','factures:view','factures','quotes:view','clients:view','settings:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b))draw()}));
 }};
-
 /* ---- Ziclope: exportar i importar ---- */
 const csvCell=v=>{v=v==null?'':String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const csvNum=n=>(Math.round((+n||0)*100)/100).toFixed(2).replace('.',',');
@@ -2122,7 +2274,7 @@ const pDate=v=>{if(typeof v==='number'&&v>20000&&v<80000)return localISO(new Dat
   m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return ''};
 const normName=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(s\.?l\.?u?|s\.?a\.?|scp|sccl)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const ZF=[['num','Nº de factura',/n[ºo°.]?\s*(de\s*)?(fra|factura)|^factura|^n[uú]m|^n[ºo°]$|^n[uú]mero/i,true],['data','Data',/fecha|^data|^date/i],['client','Client',/client|raz[oó]n|nom|nombre/i],
-  ['base','Base imposable',/base/i],['total','Total',/total/i],['ref','Referència o observacions',/ref|presup|press|observ|concept|descrip/i]];
+  ['base','Base imposable',/base/i],['total','Total',/total/i],['pend','Pendent de cobrar',/pendent|pendiente|per cobrar|por cobrar/i],['venc','Venciment',/venciment|vencimiento/i],['tipus','Tipus de feina',/tipus|tipo de/i],['ref','Referència o observacions',/ref|presup|press|observ|concept|descrip/i]];
 APPS.zic={title:'Ziclope',icon:'zic',desc:'Exportar pressupostos i clients, importar factures',w:920,h:640,minH:520,render(b){
   let tab='exp',imp=null,qf='acceptat',only=true,fs='';
   function matchRow(r){
@@ -2134,9 +2286,9 @@ APPS.zic={title:'Ziclope',icon:'zic',desc:'Exportar pressupostos i clients, impo
   }
   function build(){const map=imp.map,H=imp.rows[imp.h]||[];
     imp.list=imp.rows.slice(imp.h+1).map(cells=>{const g=k=>map[k]>=0?cells[map[k]]:'';const raw={};H.forEach((h,i)=>raw[h||('Col '+(i+1))]=cells[i]);
-      const r={num:String(g('num')||'').trim(),data:pDate(g('data')),client:String(g('client')||'').trim(),base:pNum(g('base')),total:pNum(g('total')),ref:String(g('ref')||'').trim(),raw};
+      const r={num:String(g('num')||'').trim(),data:pDate(g('data')),client:String(g('client')||'').trim(),base:pNum(g('base')),total:pNum(g('total')),pend:pNum(g('pend')),venc:pDate(g('venc')),tipus:String(g('tipus')||'').trim().replace(/^[-–—]$/,''),ref:String(g('ref')||'').trim(),raw};
       if(r.base==null&&r.total!=null)r.base=Math.round(r.total/1.21*100)/100;
-      const mm=matchRow(r);r.q=mm&&mm.q;r.how=mm&&mm.how;r.dup=factures().some(f=>f.num===r.num);r.on=!!r.num&&!r.dup;return r}).filter(r=>r.num||r.client)}
+      const mm=matchRow(r);r.q=mm&&mm.q;r.how=mm&&mm.how;r.dup=factures().some(f=>f.num===r.num);r.on=!!r.num;return r}).filter(r=>r.num||r.client)}
   function draw(){
     const Q=quotes(),FA=factures();
     const T=(k,n)=>`<button class="tab ${tab===k?'on':''}" data-zt="${k}" role="tab" aria-selected="${tab===k}">${n}</button>`;
@@ -2157,9 +2309,9 @@ APPS.zic={title:'Ziclope',icon:'zic',desc:'Exportar pressupostos i clients, impo
           ${imp.map.num<0?'<p class="pill y" style="display:inline-block;margin:10px 0 0">Tria quina columna és el número de factura</p>':''}</div>
           <div class="card" style="padding:4px 14px;margin-bottom:12px">${L.slice(0,200).map((r,i)=>`<label class="rrow" style="cursor:pointer"><input type="checkbox" data-zr="${i}" ${r.on?'checked':''} ${r.num?'':'disabled'} style="width:17px;height:17px;accent-color:var(--red)">
             <span style="min-width:80px"><b>${esc(r.num||'—')}</b><br><small class="muted">${r.data?new Date(r.data+'T12:00').toLocaleDateString('ca-ES'):''}</small></span><span style="flex:2;min-width:120px">${esc(r.client)}</span><span>${r.base!=null?eur(r.base):'—'}</span>
-            <span style="flex:2;min-width:150px">${r.dup?'<span class="pill">Ja importada</span>':r.q?`<span class="pill g">${esc(r.q.ref)} · ${r.how}</span>`:'<span class="muted" style="font-size:12.5px">Sense pressupost: només per a estadístiques</span>'}</span></label>`).join('')||'<p class="muted">No hi ha files.</p>'}
+            <span style="flex:2;min-width:150px">${r.dup?'<span class="pill">Ja importada · s\'actualitzarà</span>':r.q?`<span class="pill g">${esc(r.q.ref)} · ${r.how}</span>`:'<span class="muted" style="font-size:12.5px">Sense pressupost: només per a estadístiques</span>'}</span></label>`).join('')||'<p class="muted">No hi ha files.</p>'}
             ${L.length>200?`<p class="muted">… i ${L.length-200} més</p>`:''}</div>
-          <button class="btn pri" id="zgo" ${ok.length?'':'disabled'}>Importa ${ok.length} factures</button> <small class="muted">Els pressupostos aparellats passen a «Facturat» amb el número de factura.</small>`}}
+          <button class="btn pri" id="zgo" ${ok.length?'':'disabled'}>Importa ${ok.length} factures</button>${ok.some(r=>r.dup)?` <small class="muted">${ok.filter(r=>!r.dup).length} noves · ${ok.filter(r=>r.dup).length} ja hi eren i s'actualitzaran (cobrament, import…)</small>`:''} <small class="muted">Els pressupostos aparellats passen a «Facturat» amb el número de factura.</small>`}}
     if(tab==='fac'){const L=FA.filter(f=>(f.num+' '+f.client).toLowerCase().includes(fs.toLowerCase())).sort((a,b)=>(b.data||'').localeCompare(a.data||''));
       body=`<div class="fld" style="max-width:280px"><label for="zfs">Cerca</label><input id="zfs" class="inp" type="search" value="${esc(fs)}" placeholder="Número o client"></div>
         ${L.length?`<div class="card" style="padding:4px 14px">${L.slice(0,300).map(f=>{const q=Q.find(x=>x.id===f.quote);return `<div class="rrow"><span style="min-width:80px"><b>${esc(f.num)}</b></span><span class="muted" style="min-width:80px">${f.data?new Date(f.data+'T12:00').toLocaleDateString('ca-ES'):''}</span><span style="flex:2;min-width:120px">${esc(f.client)}</span><span>${eur(+f.base||0)}</span><span style="min-width:110px">${q?`<span class="pill">${esc(q.ref)}</span>`:''}</span></div>`}).join('')}</div>`
@@ -2186,7 +2338,10 @@ APPS.zic={title:'Ziclope',icon:'zic',desc:'Exportar pressupostos i clients, impo
       $$('[data-zm]',b).forEach(x=>x.onchange=()=>{imp.map[x.dataset.zm]=+x.value;build();draw()});
       $$('[data-zr]',b).forEach(x=>x.onchange=()=>{imp.list[+x.dataset.zr].on=x.checked;const n=imp.list.filter(r=>r.on).length;const g=$('#zgo',b);g.textContent=`Importa ${n} factures`;g.disabled=!n});
       const go=$('#zgo',b);if(go)go.onclick=()=>{const L=imp.list.filter(r=>r.on),FA=factures(),QQ=quotes(),Z=store.get('zicDone',[]),O=orders();let nq=0;
-        L.forEach(r=>{FA.push({id:'f-'+r.num.replace(/[^\w-]/g,'_'),num:r.num,data:r.data,client:r.client,base:r.base??0,total:r.total??(r.base!=null?Math.round(r.base*121)/100:0),quote:r.q?r.q.id:null});
+        const byN=new Map(FA.map((f,i)=>[f.num,i]));
+        L.forEach(r=>{const nf={id:'f-'+r.num.replace(/[^\w-]/g,'_'),num:r.num,data:r.data,client:r.client,base:r.base??0,total:r.total??(r.base!=null?Math.round(r.base*121)/100:0),quote:r.q?r.q.id:null};
+          if(r.pend!=null)nf.pend=r.pend;if(r.venc)nf.venc=r.venc;if(r.tipus)nf.tipus=r.tipus;
+          if(byN.has(r.num)){const i=byN.get(r.num);FA[i]={...FA[i],...nf,id:FA[i].id,quote:FA[i].quote||nf.quote}}else{byN.set(r.num,FA.length);FA.push(nf)}
           if(r.q){const q=QQ.find(x=>x.id===r.q.id);if(q){q.status='facturat';q.factura=r.num;nq++;O.filter(o=>o.ref&&o.ref===q.ref).forEach(o=>{if(!Z.includes(o.id))Z.push(o.id)})}}});
         store.set('factures',FA);if(nq){store.set('quotes',QQ);store.set('zicDone',Z)}imp=null;tab='fac';draw();bus.emit('quotes:view');toast(`${L.length} factures importades${nq?' · '+nq+' pressupostos marcats com a facturats':''}`)};
     }
@@ -3585,6 +3740,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.49',d:'2026-12-23',c:['Rendiment ampliat: facturat amb comparació amb l\'any anterior, previsió de tancament de l\'any, nombre de factures, import mitjà, clients nous i que repeteixen, IVA i pendent de cobrar.','Gràfiques de facturació per mes (any actual contra l\'anterior), acumulada, per any amb el creixement, i mapa d\'estacionalitat per mesos.','Clients principals i concentració de la facturació, per tipus de feina, per mida de factura i per població.','Cobraments: pendent per antiguitat (no vençut, 1–30, 31–90 i més de 90 dies) i llista de les factures pendents.','Es pot triar el període (aquest any, 12 mesos, tot o un any concret) i en passar per sobre de les gràfiques surten les xifres.','Ziclope: en importar factures es llegeixen també el pendent de cobrar, el venciment i el tipus de feina; les que ja hi eren s\'actualitzen.']},
   {v:'2.48',d:'2026-12-23',c:['Rendiment: amb «Tot», si hi ha factures de més de dos anys, la facturació es mostra per anys en lloc de per mesos.']},
   {v:'2.47',d:'2026-12-23',c:['Importar clients: també s\'importa «Què necessita» (rètol lluminós, lona, vinil…). Si un client ja hi és i no en tenia cap de marcat, s\'hi afegeixen.']},
   {v:'2.46',d:'2026-12-23',c:['Clients: si una fitxa no té nom de persona, s\'hi posa el de l\'empresa (també a les que ja hi havia). A la llista i a la fitxa, els camps buits es veuen amb un guió; en importar, un guió compta com a camp buit.']},
