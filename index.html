@@ -143,6 +143,7 @@ a.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
 .win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:0}
 .win.opening{animation:winIn .16s ease-out}
 .win.fitting{transition:width .22s ease,height .22s ease,top .22s ease,left .22s ease}
+.win.fitting .wbody{overflow:hidden!important;scrollbar-width:none}.win.fitting .wbody::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion:reduce){.win.fitting{transition:none}}
 @keyframes winIn{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
 .tbar{height:42px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;background:var(--bar);border-bottom:1px solid var(--line);cursor:default;user-select:none;touch-action:none}
@@ -3523,6 +3524,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.42',d:'2026-12-23',c:['Mentre una finestra s\'amplia per ensenyar una vista nova, la barra de desplaçament s\'amaga; només torna a sortir si, un cop acabada, el contingut encara no hi cap.']},
   {v:'2.41',d:'2026-12-23',c:['Quan dins d\'una finestra s\'obre una altra vista o fitxa (un material, una comanda, un formulari…), la finestra creix amb una transició suau fins a mostrar-ho tot, sense passar de la pantalla. Si l\'has redimensionada a mà, es respecta la mida.']},
   {v:'2.40',d:'2026-12-23',c:['Estoc: el gruix de cada bobina mostra els metres que queden a la bobina en ús (50 m, plena; 25 m, la meitat del vinil) i, quan es gasta o entra material, s\'aprima o s\'engruixeix animada.','Si hi ha més d\'una bobina, les senceres es veuen darrere amb el número (+1, +2…), i la fitxa diu quantes n\'hi ha i el percentatge de la que està en ús. Les bobines primes giren més de pressa.']},
   {v:'2.39',d:'2026-12-23',c:['Nova app Estoc: vinils, lones, planxes d\'alumini i metacrilat, amb una bobina animada del color de cada vinil que es fa més prima a mesura que es gasta.','Catàleg Avery Dennison 700 Premium Film: els 111 colors, per triar-los en afegir un vinil.','Quan s\'apunta material d\'una comanda (Feina i cost) es pot triar de l\'estoc i es descompta sol; si es treu, el material torna a l\'estoc.','Entrades, consums i recomptes, amb l\'historial de moviments de cada material.','Avís quan un material baixa del mínim: insígnia a la icona, widget «Estoc baix» i avís al mòbil (app de l\'equip).','Proveïdors amb contacte i preus de compra; si el cost de compra canvia, Tarifes ho mostra i el pots aplicar amb un toc.','App de l\'equip: avisos al mòbil encara que l\'app estigui tancada, quan un client accepta o demana canvis, quan arriba una comanda nova o quan queda poc material.']},
