@@ -309,6 +309,8 @@ var DC=(function(){
     busy=true;$$('.btns button').forEach(b=>b.disabled=true);
     const r=await sb.rpc('share_answer',{t,ans:{ok,nom,com,...extra}});busy=false;
     if(r.error){er.textContent=/caducat/.test(r.error.message)?'Aquest enllaç ha caducat.':/respost/.test(r.error.message)?(S.editing?'S\'ha acabat el temps per modificar la resposta.':'Aquest enllaç ja s\'havia respost.'):'No s\'ha pogut enviar. Torneu-ho a provar.';$$('.btns button').forEach(b=>b.disabled=false);return}
+    // avisa l'equip al mòbil (si la funció «avisos» no hi és, no passa res)
+    fetch(C.supabaseUrl.replace(/\/$/,'')+'/functions/v1/avisos',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey},body:'{"op":"flush"}'}).catch(()=>{});
     S.edit_until=r.data.edit_until;S.now=r.data.now;clock();S.editing=false;S.answer=r.data;(S.kind==='quote'?Quote.draw():Design.render());scrollTo({top:0,behavior:'smooth'});
   }
   load().catch(e=>{console.error(e);fail('No s\'ha pogut carregar la pàgina')});
