@@ -2338,9 +2338,10 @@ async function clientImport(file,box,done){
   C.forEach(c=>{if(c.codi)byCodi.set(c.codi,c);if(c.nif)byNif.set(String(c.nif).toUpperCase(),c);const k=cliKey(c);if(k)byName.set(k,c)});
   const plan=rows.map(o=>{const dt=pDate(o.data);o.data=dt?new Date(dt+'T12:00:00').getTime():(o.codi?0:Date.now());o.darrer=pDate(o.darrer)||'';o.nif=(o.nif||'').toUpperCase();
     const ex=(o.codi&&byCodi.get(o.codi))||(o.nif&&!byNif.has('__dup'+o.nif)&&byNif.get(o.nif)&&cliKey(byNif.get(o.nif))===cliKey(o)&&byNif.get(o.nif))||byName.get(cliKey(o))||null;return {o,ex}});
-  const nous=plan.filter(p=>!p.ex).length,exist=plan.length-nous;
+  const fills=(o,c)=>Object.keys(o).filter(k=>k==='tipus'?o.tipus.length&&!(c.tipus||[]).length:k!=='data'&&o[k]&&!c[k]);
+  const nous=plan.filter(p=>!p.ex).length,exist=plan.length-nous,comp=plan.filter(p=>p.ex&&fills(p.o,p.ex).length).length,ntip=plan.filter(p=>p.ex&&p.o.tipus.length&&!(p.ex.tipus||[]).length).length;
   box.innerHTML=`<div class="card" style="margin-bottom:14px"><b>Importar ${plan.length.toLocaleString('ca-ES')} clients de «${esc(file.name)}»</b>
-    <p class="muted" style="font-size:13px;margin:6px 0 10px">${nous.toLocaleString('ca-ES')} fitxes noves${exist?` · ${exist.toLocaleString('ca-ES')} ja hi són: només s'hi afegiran les dades que els falten, sense tocar el que ja teniu`:''}. Columnes reconegudes: ${Object.keys(M).length} de ${H.length}.</p>
+    <p class="muted" style="font-size:13px;margin:6px 0 10px">${nous.toLocaleString('ca-ES')} fitxes noves${exist?` · ${exist.toLocaleString('ca-ES')} ja hi són: ${comp?`se'n completaran ${comp.toLocaleString('ca-ES')}${ntip?` (a ${ntip.toLocaleString('ca-ES')} s'hi marcarà «Què necessita»)`:''}, només amb les dades que els falten`:'no els falta cap dada'}`:''}. Columnes reconegudes: ${Object.keys(M).length} de ${H.length}.</p>
     <div class="row"><button class="btn pri" id="cimpgo">Importa'ls</button><button class="btn" id="cimpno">Cancel·la</button></div></div>`;
   $('#cimpno',box).onclick=()=>{box.innerHTML=''};
   $('#cimpgo',box).onclick=()=>{const before=store.get('clients',[]),L=clone(before),idx=new Map(L.map((c,i)=>[c.id,i]));let add=0,upd=0;
