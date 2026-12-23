@@ -723,8 +723,8 @@ body.wedit #ver{display:none}
 .stc{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px 12px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#19191f,#131317);text-align:left;color:var(--tx);position:relative;overflow:hidden;transition:border-color .15s,transform .15s}
 .stc::before{content:"";position:absolute;inset:auto -20% -60% -20%;height:70%;background:radial-gradient(closest-side,var(--sc),transparent);opacity:.13;pointer-events:none}
 .stc:hover{border-color:var(--line2);transform:translateY(-1px)}.stc.low{border-color:rgba(255,70,70,.5)}
-.stkart{display:block;width:100%;height:auto;aspect-ratio:140/108;overflow:visible}
-.stc .stkart{max-height:118px}
+.stkart{display:block;width:100%;height:auto;aspect-ratio:140/108;overflow:visible}.stkart.roll{aspect-ratio:148/122}
+.stc .stkart{max-height:128px}
 .stn{display:flex;flex-direction:column;min-width:0}.stn b{font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.stn small{color:var(--tx2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stq{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}.stq b{font-size:17px;letter-spacing:-.01em}.stq small{color:var(--tx3);font-size:12px}
 .stdet{display:flex;gap:22px;align-items:center;margin-top:14px;flex-wrap:wrap}
@@ -752,10 +752,10 @@ b.neg{color:#ff8a8a}b.pos{color:#5fd892}
 .pvm{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#15151a;color:var(--tx);text-align:left}.pvm i{width:14px;height:14px;border-radius:4px;flex:0 0 14px}.pvm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wgdot{flex:0 0 18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.25),inset -3px -3px 5px rgba(0,0,0,.3)}
 /* animació: la bobina gira i el film baixa */
-.roll .rl-spin{transform-origin:0 0;animation:rlspin 7s linear infinite}
+.roll .rl-spin{transform-origin:0 0;animation:rlspin var(--spd,7s) linear infinite}
 .roll .rl-sheen{animation:rlsheen 3.2s linear infinite}
-.roll.big .rl-spin{animation-duration:4.5s}.roll.big .rl-sheen{animation-duration:2.2s}
-.stc:hover .roll .rl-spin,.stc:focus-visible .roll .rl-spin{animation-duration:2.4s}.stc:hover .roll .rl-sheen{animation-duration:1.5s}
+.roll.big .rl-spin{animation-duration:calc(var(--spd,7s)*.7)}.roll.big .rl-sheen{animation-duration:2.2s}
+.stc:hover .roll .rl-spin,.stc:focus-visible .roll .rl-spin{animation-duration:calc(var(--spd,7s)*.35)}.stc:hover .roll .rl-sheen{animation-duration:1.5s}
 .roll .rl-strip{transform-origin:50% 0;animation:rlsway 5s ease-in-out infinite}
 .roll.buit .rl-spin,.roll.buit .rl-sheen{animation:none}
 .sheets .sh-sheen{animation:shsheen 3.6s ease-in-out infinite}
@@ -2818,31 +2818,50 @@ function stkM2(s,preu){preu=+preu;if(!(preu>0))return null;if(s.unitat==='m2')re
 function stkShade(hex,a){const n=parseInt((hex||'#888888').slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=a<0?0:255,k=Math.abs(a);r=Math.round(r+(t-r)*k);g=Math.round(g+(t-g)*k);b=Math.round(b+(t-b)*k);return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
 const stkLight=hex=>{const n=parseInt((hex||'#888888').slice(1),16);return ((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>170};
 let STK_N=0;
-/* Bobina (vinil, lona): el diàmetre mostra el que queda; gira i el film es desenrotlla. */
-function rollSVG(s,lv,cls=''){
-  const k='rl'+(++STK_N),hex=s.hex||'#cccccc',fin=s.acabat||'brillant',cap=+s.llarg||50,fr=Math.max(0,Math.min(1,lv/cap)),empty=lv<=0;
-  const R=empty?7.6:10+Math.sqrt(fr)*20,cy=42,x0=30,x1=110,ex=.3,top=cy-R,bot=cy+R;
+/* Bobina (vinil, lona): el gruix del vinil enrotllat és proporcional als metres que queden de la bobina en ús.
+   Si n'hi ha més d'una, les bobines senceres es veuen darrere. Quan l'estoc canvia, la bobina s'aprima o s'engruixeix animada. */
+const RL_CORE=7.6,RL_MAX=30;
+function rollParts(lv,cap){if(!(lv>0))return {full:0,part:0};let full=Math.floor(lv/cap+1e-9),part=lv-full*cap;if(part<=cap*1e-6&&full>0){full--;part=cap}return {full,part}}
+function rollShape(k,hex,fin,R,empty,strip,dx=0,dy=0,op=1){
+  const cy=42+dy,x0=30+dx,x1=110+dx,ex=.3,top=cy-R,bot=cy+R,tr=fin==='transp'?.55:1,sh=a=>stkShade(hex,a);
   const G=fin==='metal'?[[0,-.5],[.16,.6],[.34,-.1],[.55,.35],[.8,-.25],[1,-.55]]:fin==='mat'?[[0,-.4],[.25,.1],[.5,0],[.85,-.15],[1,-.45]]:[[0,-.45],[.14,.55],[.24,.12],[.5,0],[.85,-.12],[1,-.5]];
-  const sh=a=>a>=0?stkShade(hex,a):stkShade(hex,a),op=fin==='transp'?.55:1;
-  const body=empty?'#c9a77a':hex;
-  const rings=[];if(!empty)for(let r=9;r<R-.6;r+=1.9)rings.push(`<circle r="${r.toFixed(1)}"/>`);
-  let sp='';if(!empty){const pts=[];for(let a=0;a<=Math.PI*2*((R-8)/1.9);a+=.35){const r=8+1.9*a/(Math.PI*2);pts.push((r*Math.cos(a)).toFixed(2)+','+(r*Math.sin(a)).toFixed(2))}sp=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sh(.45)}" stroke-opacity=".55" stroke-width=".7"/>`}
-  const strip=empty?'':`<g class="rl-strip"><path d="M${x0} ${bot}H${x1}L${x1+4} 104Q${(x0+x1)/2+2} 101 ${x0+4} 104Z" fill="url(#${k}s)" fill-opacity="${op}" ${stkLight(hex)?'':'stroke="#fff" stroke-opacity=".14" stroke-width=".6"'}/>
-      <g clip-path="url(#${k}c)"><rect class="rl-sheen" x="${x0-6}" y="0" width="${x1-x0+16}" height="22" fill="url(#${k}h)"/></g>
-      <path d="M${x0} ${bot}H${x1}" stroke="${sh(-.55)}" stroke-opacity=".6" stroke-width="1.4"/></g>`;
-  return `<svg class="stkart roll ${cls} ${empty?'buit':''}" viewBox="0 0 140 108" aria-hidden="true"><defs>
-    <linearGradient id="${k}b" x1="0" y1="${top}" x2="0" y2="${bot}" gradientUnits="userSpaceOnUse">${empty?'<stop offset="0" stop-color="#8a6a44"/><stop offset=".3" stop-color="#d8b88a"/><stop offset="1" stop-color="#7a5a36"/>':G.map(([o,a])=>`<stop offset="${o}" stop-color="${sh(a)}"/>`).join('')}</linearGradient>
-    <linearGradient id="${k}s" x1="0" y1="${bot}" x2="0" y2="104" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${sh(-.45)}"/><stop offset=".12" stop-color="${sh(fin==='mat'?-.05:.08)}"/><stop offset="1" stop-color="${sh(fin==='metal'?-.2:-.1)}"/></linearGradient>
+  const wraps=empty?0:Math.max(1,Math.round((R-RL_CORE-.6)/1.6)),rings=[];for(let i=1;i<=wraps;i++)rings.push(`<circle r="${(RL_CORE+.6+(R-RL_CORE-.6)*i/wraps).toFixed(2)}"/>`);
+  let sp='';if(!empty&&R-RL_CORE>2){const pts=[],turns=wraps,step=(R-RL_CORE-.6)/Math.max(1,turns);for(let a=0;a<=Math.PI*2*turns;a+=.3){const r=RL_CORE+.6+step*a/(Math.PI*2);pts.push((r*Math.cos(a)).toFixed(2)+','+(r*Math.sin(a)).toFixed(2))}sp=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sh(.45)}" stroke-opacity=".5" stroke-width=".7"/>`}
+  const spd=(2.2+5.5*(R-RL_CORE)/(RL_MAX-RL_CORE)).toFixed(2);
+  const sp_=`M${x0} ${bot}H${x1}L${x1+4} ${104+dy}Q${(x0+x1)/2+2} ${101+dy} ${x0+4} ${104+dy}Z`;
+  const defs=`<linearGradient id="${k}b" x1="0" y1="${top}" x2="0" y2="${bot}" gradientUnits="userSpaceOnUse">${empty?'<stop offset="0" stop-color="#8a6a44"/><stop offset=".3" stop-color="#d8b88a"/><stop offset="1" stop-color="#7a5a36"/>':G.map(([o,a])=>`<stop offset="${o}" stop-color="${sh(a)}"/>`).join('')}</linearGradient>`+(strip?`
+    <linearGradient id="${k}s" x1="0" y1="${bot}" x2="0" y2="${104+dy}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${sh(-.45)}"/><stop offset=".12" stop-color="${sh(fin==='mat'?-.05:.08)}"/><stop offset="1" stop-color="${sh(fin==='metal'?-.2:-.1)}"/></linearGradient>
     <linearGradient id="${k}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${fin==='mat'?.12:fin==='metal'?.5:.32}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <clipPath id="${k}c"><path d="M${x0} ${bot}H${x1}L${x1+4} 104Q${(x0+x1)/2+2} 101 ${x0+4} 104Z"/></clipPath></defs>
-    ${strip}
-    <path d="M${x0} ${top}H${x1}A${(R*ex).toFixed(2)} ${R.toFixed(2)} 0 0 1 ${x1} ${bot}H${x0}Z" fill="url(#${k}b)" fill-opacity="${empty?1:op}" ${stkLight(hex)||empty?'':'stroke="#fff" stroke-opacity=".12" stroke-width=".6"'}/>
+    <clipPath id="${k}c"><path d="${sp_}"/></clipPath>`:'');
+  const body=`<g opacity="${op}">${strip&&!empty?`<g class="rl-strip"><path d="${sp_}" fill="url(#${k}s)" fill-opacity="${tr}" ${stkLight(hex)?'':'stroke="#fff" stroke-opacity=".14" stroke-width=".6"'}/>
+      <g clip-path="url(#${k}c)"><rect class="rl-sheen" x="${x0-6}" y="${dy}" width="${x1-x0+16}" height="22" fill="url(#${k}h)"/></g>
+      <path d="M${x0} ${bot}H${x1}" stroke="${sh(-.55)}" stroke-opacity=".6" stroke-width="1.4"/></g>`:''}
+    <path d="M${x0} ${top}H${x1}A${(R*ex).toFixed(2)} ${R.toFixed(2)} 0 0 1 ${x1} ${bot}H${x0}Z" fill="url(#${k}b)" fill-opacity="${empty?1:tr}" ${stkLight(hex)||empty?'':'stroke="#fff" stroke-opacity=".12" stroke-width=".6"'}/>
     ${fin==='transp'&&!empty?`<path d="M${x0+6} ${top+R*.35}H${x1-4}" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>`:''}
-    <g transform="translate(${x0} ${cy}) scale(${ex} 1)"><circle r="${R.toFixed(2)}" fill="${empty?'#b8945f':sh(-.12)}" fill-opacity="${empty?1:op}" stroke="${empty?'#7a5a36':sh(-.4)}" stroke-width="1.4"/>
-      <g class="rl-spin"><g fill="none" stroke="${sh(-.38)}" stroke-opacity=".38" stroke-width=".55">${rings.join('')}</g>${sp}
-      <circle r="7.2" fill="#caa676" stroke="#8a6a44" stroke-width="1"/><path d="M0 -7.2V-4.6" stroke="#8a6a44" stroke-width="1.2"/><circle r="4.4" fill="#232326"/></g></g>
-    <rect x="4" y="${cy-1.6}" width="${x0-4}" height="3.2" rx="1.6" fill="#5d5d66"/></svg>`;
+    <g transform="translate(${x0} ${cy}) scale(${ex} 1)"><circle r="${R.toFixed(2)}" fill="${empty?'#b8945f':sh(-.12)}" fill-opacity="${empty?1:tr}" stroke="${empty?'#7a5a36':sh(-.4)}" stroke-width="1.4"/>
+      <g class="rl-spin" style="--spd:${spd}s"><g fill="none" stroke="${sh(-.38)}" stroke-opacity=".4" stroke-width=".55">${rings.join('')}</g>${sp}
+      <circle r="${RL_CORE-.4}" fill="#caa676" stroke="#8a6a44" stroke-width="1"/><path d="M0 -${RL_CORE-.4}V-4.6" stroke="#8a6a44" stroke-width="1.2"/><circle r="4.4" fill="#232326"/></g></g>
+    ${strip?`<rect x="${4+dx}" y="${cy-1.6}" width="26" height="3.2" rx="1.6" fill="#5d5d66"/>`:''}</g>`;
+  return {defs,body};
 }
+function rollSVG(s,lv,cls='',still=false){
+  // la bobina es dibuixa amb el gruix que es veia fins ara i després s'anima fins al valor nou
+  let anim='';if(!still&&s.id){const shown=STK_PREV[s.id];if(shown!=null&&Math.abs(shown-lv)>1e-9){anim=` data-from="${shown}" data-to="${lv}" data-sid="${s.id}" data-cls="${esc(cls)}"`;lv=shown}else STK_PREV[s.id]=lv}
+  const k='rl'+(++STK_N),hex=s.hex||'#cccccc',fin=s.acabat||'brillant',cap=+s.llarg||50,{full,part}=rollParts(lv,cap),empty=!(lv>0);
+  const fr=Math.max(0,Math.min(1,part/cap)),R=empty?RL_CORE:RL_CORE+1.2+fr*(RL_MAX-RL_CORE-1.2);
+  const back=[];for(let i=Math.min(full,2);i>=1;i--)back.push(rollShape(k+'f'+i,hex,fin,RL_MAX,false,false,9*i,-6*i,.6-.15*(i-1)));
+  const front=rollShape(k,hex,fin,R,empty,true);
+  const badge=full>0?`<g><rect x="104" y="-11" width="40" height="17" rx="8.5" fill="#000" fill-opacity=".72" stroke="#fff" stroke-opacity=".2"/><text x="124" y="1.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" font-family="inherit">+${full}</text></g>`:'';
+  return `<svg class="stkart roll ${cls} ${empty?'buit':''}" viewBox="-2 -14 148 122"${anim} aria-hidden="true"><defs>${back.map(b=>b.defs).join('')}${front.defs}</defs>${back.map(b=>b.body).join('')}${front.body}${badge}</svg>`;
+}
+const STK_PREV={};
+// Anima el canvi de gruix: es redibuixa la bobina amb la quantitat intermèdia durant 1,1 s
+function stkTween(){const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $$('svg.stkart[data-from]').forEach(el=>{const from=+el.dataset.from,to=+el.dataset.to,sid=el.dataset.sid,cls=el.dataset.cls||'',s=stock().find(x=>x.id===sid);el.removeAttribute('data-from');
+    const put=v=>{const tmp=document.createElement('div');tmp.innerHTML=rollSVG(s,v,cls,true);const n=tmp.firstElementChild;cur.replaceWith(n);cur=n;STK_PREV[sid]=v};let cur=el;
+    if(!s){STK_PREV[sid]=to;return}if(rm){put(to);return}
+    const t0=performance.now();const step=t=>{if(!cur.isConnected)return;const q=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-q,3);put(q<1?from+(to-from)*e:to);if(q<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step)})}
 /* Planxes (alumini, metacrilat, altres): una pila amb tantes planxes com n'hi ha (fins a 7). */
 function sheetsSVG(s,lv,cls=''){
   const k='sh'+(++STK_N),hex=s.hex||'#b9bdc0',fin=s.acabat||(s.tipus==='metacrilat'?'transp':'brillant'),n=Math.max(0,Math.min(7,Math.ceil(lv))),acr=s.tipus==='metacrilat',alu=s.tipus==='alumini';
@@ -2900,7 +2919,7 @@ APPS.stock={title:'Estoc',icon:'stock',desc:'Vinils, lones i planxes del taller,
       <div class="stdet"><div class="stbig" style="--sc:${s.hex||'#888'}">${stkArt(s,lv,'big')}</div>
         <div class="stinfo"><h2 class="h" style="margin:0">${esc(stkName(s))}</h2><div class="muted">${esc([STK_T[s.tipus].n,s.marca,s.codi,STK_FIN[s.acabat]].filter(Boolean).join(' · '))}</div>
           <div class="stbq"><b>${fmtQ(s,lv)}</b>${low?'<span class="pill r">Queda poc</span>':lv<=0?'<span class="pill">Esgotat</span>':''}</div>
-          <div class="muted" style="font-size:13px">${roll?`Bobines de ${fmtN(s.ample)} cm × ${fmtN(cap)} m${lv>0?' · '+fmtN(lv/cap)+(Math.abs(lv/cap-1)<.005?' bobina':' bobines'):''}`:s.w?`Planxes de ${fmtN(s.w)} × ${fmtN(s.h)} cm${s.gruix?' · '+fmtN(s.gruix)+' mm':''}`:''}${+s.min>0?` · Avís per sota de ${fmtQ(s,s.min)}`:''}</div>
+          <div class="muted" style="font-size:13px">${roll?`Bobines de ${fmtN(s.ample)} cm × ${fmtN(cap)} m${lv>0?(()=>{const {full,part}=rollParts(lv,cap);return ' · '+(full?full+(full===1?' bobina sencera':' bobines senceres')+' i ':'')+'la bobina en ús té '+fmtN(part)+' m ('+Math.round(part/cap*100)+' %)'})():''}`:s.w?`Planxes de ${fmtN(s.w)} × ${fmtN(s.h)} cm${s.gruix?' · '+fmtN(s.gruix)+' mm':''}`:''}${+s.min>0?` · Avís per sota de ${fmtQ(s,s.min)}`:''}</div>
           <div class="row" style="margin-top:14px;gap:8px"><button class="btn${act==='entrada'?' pri':''}" data-act="entrada">${ICONS.plus} Entrada</button><button class="btn${act==='consum'?' pri':''}" data-act="consum">${ICONS.minus||'−'} Consum</button><button class="btn${act==='ajust'?' pri':''}" data-act="ajust">${ICONS.check||''} Recompte</button></div></div></div>
       ${actForm}
       ${OF()?`<div class="card" style="margin-top:14px"><b>Compra i tarifa</b><div class="qlb" style="margin:10px 0 0">
@@ -2967,7 +2986,7 @@ APPS.stock={title:'Estoc',icon:'stock',desc:'Vinils, lones i planxes del taller,
     ['sfa:ample','sfl:llarg','sfw:w','sfhh:h','sfg:gruix','sfmin:min','sfi:ini'].forEach(p=>{const [id,k]=p.split(':'),x=num(id);if(x!==undefined)f[k]=x});const u=v('sfu');if(u)f.unitat=u}
   function draw(){
     const ae=document.activeElement;if(ae&&b.contains(ae)&&ae.blur)ae.blur();
-    b.innerHTML=view==='item'?item():view==='edit'?edit():view==='prov'&&OF()?prov():list();
+    b.innerHTML=view==='item'?item():view==='edit'?edit():view==='prov'&&OF()?prov():list();requestAnimationFrame(stkTween);
     const back=$('#stback',b);if(back)back.onclick=()=>{if(view==='edit'&&form&&form.id){view='item';cur=form.id}else{view='list'}form=null;act=null;pedit=null;draw()};
     if(view==='list'||view==='prov')$$('[data-stk]',b).forEach(x=>x.onclick=()=>{cur=x.dataset.stk;view='item';act=null;draw();b.scrollTop=0});
     if(view==='list'){
@@ -3485,6 +3504,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.40',d:'2026-12-23',c:['Estoc: el gruix de cada bobina mostra els metres que queden a la bobina en ús (50 m, plena; 25 m, la meitat del vinil) i, quan es gasta o entra material, s\'aprima o s\'engruixeix animada.','Si hi ha més d\'una bobina, les senceres es veuen darrere amb el número (+1, +2…), i la fitxa diu quantes n\'hi ha i el percentatge de la que està en ús. Les bobines primes giren més de pressa.']},
   {v:'2.39',d:'2026-12-23',c:['Nova app Estoc: vinils, lones, planxes d\'alumini i metacrilat, amb una bobina animada del color de cada vinil que es fa més prima a mesura que es gasta.','Catàleg Avery Dennison 700 Premium Film: els 111 colors, per triar-los en afegir un vinil.','Quan s\'apunta material d\'una comanda (Feina i cost) es pot triar de l\'estoc i es descompta sol; si es treu, el material torna a l\'estoc.','Entrades, consums i recomptes, amb l\'historial de moviments de cada material.','Avís quan un material baixa del mínim: insígnia a la icona, widget «Estoc baix» i avís al mòbil (app de l\'equip).','Proveïdors amb contacte i preus de compra; si el cost de compra canvia, Tarifes ho mostra i el pots aplicar amb un toc.','App de l\'equip: avisos al mòbil encara que l\'app estigui tancada, quan un client accepta o demana canvis, quan arriba una comanda nova o quan queda poc material.']},
   {v:'2.38',d:'2026-12-21',c:['Els enllaços enviats als clients es poden esborrar (amb confirmació); el client ja no hi pot entrar.','El client pot modificar la seva resposta durant 30 minuts després d\'enviar-la, amb un compte enrere a la pàgina. Si es fa enrere d\'una acceptació, es desfà la comanda automàtica que encara no s\'hagi tocat.']},
   {v:'2.37',d:'2026-12-21',c:['Nova comanda: surten els pressupostos enviats o acceptats que encara no tenen comanda (els del client, si ja l\'has triat); en tocar-ne un s\'omplen totes les dades.','Pressupostos: «Crea la comanda» obre el formulari de nova comanda ja omplert, per posar-hi la data d\'entrega i el responsable abans de crear-la.','En crear una comanda des d\'un pressupost, el pressupost queda acceptat amb l\'opció triada i enllaçat: des de la comanda pots obrir el pressupost i des del pressupost, la comanda.']},
