@@ -2322,8 +2322,10 @@ const CLI_COLS=[['codi',/^(codi( ziclope)?|id[ _]?clientes?|codigo|codi client)$
   ['nif',/^(nif|cif|nif ?\/? ?cif|dni|nie)$/],['nom',/^(persona de contacte|contacte|contacto|nom|nom i cognoms|persona)$/],['tel2',/^(telefon ?2|telefono ?2|altre telefon)$/],['tel',/^(telefon|telefono|tel|mobil|movil|telefon 1)$/],
   ['email',/^(correu|correu electronic|email|e ?mail|correo)$/],['web',/^(web|pagina web|lloc web)$/],['adreca',/^(adreca|direccion|direccio|domicili|domicilio)$/],['cp',/^(cp|codi postal|codigo postal|c ?p)$/],
   ['poblacio',/^(poblacio|ciudad|ciutat|localitat|municipi|poblacion)$/],['provincia',/^(provincia)$/],['notes',/^(notes|observacions|observaciones|comentaris)$/],['data',/^(client des de|data d ?alta|alta|data)$/],
-  ['darrer',/^(darrer document|ultim document|ultimo documento)$/],['origen',/^(origen|com ens ha conegut)$/]];
+  ['darrer',/^(darrer document|ultim document|ultimo documento)$/],['tipus',/^(que necessita|interes|necessitats|tipus de feina)$/],['origen',/^(origen|com ens ha conegut)$/]];
 function cliFixNames(){const C=store.get('clients',[]);if(!C.some(c=>!c.nom&&(c.empresa||c.rao)))return;if(typeof can==='function'&&!can('prices')&&!can('admin'))return;HMUTE=true;try{store.set('clients',C.map(c=>!c.nom&&(c.empresa||c.rao)?{...c,nom:c.empresa||c.rao}:c))}finally{HMUTE=false}bus.emit('clients')}
+const CLI_TIPUS=['Rètol lluminós','Lona','Vinil','Retolació de vehicle','Metacrilat','Tanca publicitària','Pancarta','Altres'];
+const cliTipus=v=>{const L=String(v||'').split(/[;,|\n]+/).map(x=>normTxt(x).trim()).filter(Boolean);return CLI_TIPUS.filter(t=>L.includes(normTxt(t)))};
 const cliKey=c=>normTxt(c.empresa||c.rao||c.nom||'').replace(/\b(s ?l ?u?|s ?a ?u?|s ?c ?p|c ?b)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 async function clientImport(file,box,done){
   let T;try{T=await readTable(file)}catch(e){toast('No s\'ha pogut llegir el fitxer');return}
@@ -2331,7 +2333,7 @@ async function clientImport(file,box,done){
   const H=T[0].map(h=>normTxt(String(h)).replace(/[^a-z0-9 /]+/g,' ').replace(/\s+/g,' ').trim()),M={};
   H.forEach((h,i)=>{const c=CLI_COLS.find(([f,re])=>re.test(h)&&!(f in M));if(c)M[c[0]]=i});
   if(!('empresa' in M)&&!('nom' in M)&&!('rao' in M)){toast('No trobo cap columna de nom o empresa');return}
-  const rows=T.slice(1).map(r=>{const o={};Object.entries(M).forEach(([f,i])=>{let v=r[i];v=v==null?'':String(v).trim();o[f]=/^[-–—]$/.test(v)?'':v});if(!o.nom)o.nom=o.empresa||o.rao||'';return o}).filter(o=>o.empresa||o.nom||o.rao);
+  const rows=T.slice(1).map(r=>{const o={};Object.entries(M).forEach(([f,i])=>{let v=r[i];v=v==null?'':String(v).trim();o[f]=/^[-–—]$/.test(v)?'':v});if(!o.nom)o.nom=o.empresa||o.rao||'';o.tipus=cliTipus(o.tipus);return o}).filter(o=>o.empresa||o.nom||o.rao);
   const C=store.get('clients',[]),byCodi=new Map(),byNif=new Map(),byName=new Map();
   C.forEach(c=>{if(c.codi)byCodi.set(c.codi,c);if(c.nif)byNif.set(String(c.nif).toUpperCase(),c);const k=cliKey(c);if(k)byName.set(k,c)});
   const plan=rows.map(o=>{const dt=pDate(o.data);o.data=dt?new Date(dt+'T12:00:00').getTime():(o.codi?0:Date.now());o.darrer=pDate(o.darrer)||'';o.nif=(o.nif||'').toUpperCase();
@@ -2342,9 +2344,9 @@ async function clientImport(file,box,done){
     <div class="row"><button class="btn pri" id="cimpgo">Importa'ls</button><button class="btn" id="cimpno">Cancel·la</button></div></div>`;
   $('#cimpno',box).onclick=()=>{box.innerHTML=''};
   $('#cimpgo',box).onclick=()=>{const before=store.get('clients',[]),L=clone(before),idx=new Map(L.map((c,i)=>[c.id,i]));let add=0,upd=0;
-    plan.forEach(({o,ex})=>{if(ex){const c=L[idx.get(ex.id)];let ch=false;Object.keys(o).forEach(k=>{if(k!=='data'&&o[k]&&!c[k]){c[k]=o[k];ch=true}});if(ch)upd++}
+    plan.forEach(({o,ex})=>{if(ex){const c=L[idx.get(ex.id)];let ch=false;Object.keys(o).forEach(k=>{if(k==='tipus'){if(o.tipus.length&&!(c.tipus||[]).length){c.tipus=o.tipus;ch=true}}else if(k!=='data'&&o[k]&&!c[k]){c[k]=o[k];ch=true}});if(ch)upd++}
       else{L.push({id:uid()+uid(),nom:o.nom||'',empresa:o.empresa||'',rao:o.rao||'',nif:o.nif||'',tel:o.tel||'',tel2:o.tel2||'',email:(o.email||'').toLowerCase(),web:o.web||'',adreca:o.adreca||'',cp:o.cp||'',poblacio:o.poblacio||'',provincia:o.provincia||'',
-        origen:o.origen||'Ja era client',tipus:[],notes:o.notes||'',codi:o.codi||'',data:o.data,darrer:o.darrer||'',created:Date.now()});add++}});
+        origen:o.origen||'Ja era client',tipus:o.tipus||[],notes:o.notes||'',codi:o.codi||'',data:o.data,darrer:o.darrer||'',created:Date.now()});add++}});
     HMUTE=true;try{store.set('clients',L)}finally{HMUTE=false}bus.emit('clients');box.innerHTML='';done&&done();
     toastUndo(`${add.toLocaleString('ca-ES')} clients importats${upd?' · '+upd+' completats':''}`,()=>{HMUTE=true;try{store.set('clients',before)}finally{HMUTE=false}bus.emit('clients');done&&done()})};
 }
@@ -3582,6 +3584,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.47',d:'2026-12-23',c:['Importar clients: també s\'importa «Què necessita» (rètol lluminós, lona, vinil…). Si un client ja hi és i no en tenia cap de marcat, s\'hi afegeixen.']},
   {v:'2.46',d:'2026-12-23',c:['Clients: si una fitxa no té nom de persona, s\'hi posa el de l\'empresa (també a les que ja hi havia). A la llista i a la fitxa, els camps buits es veuen amb un guió; en importar, un guió compta com a camp buit.']},
   {v:'2.45',d:'2026-12-23',c:['Clients: botó «Importa» per carregar clients des d\'un CSV o Excel. Si un client ja hi és (pel codi de Ziclope, el NIF o el nom), només s\'hi afegeixen les dades que li falten.','La fitxa de client té un apartat nou de dades fiscals i adreça: raó social, NIF, segon telèfon, adreça, codi postal, província i web. Ja no cal posar el nom de la persona si hi ha l\'empresa.','El cercador de clients també busca per NIF i raó social, i la llista es mostra de 200 en 200.']},
   {v:'2.44',d:'2026-12-23',c:['Estoc: nou tipus «Vinil imprès» (bobines de 137 cm per a la impressora), en blanc brillant o mat, transparent, microperforat i laminats. La tira que es desenrotlla mostra una impressió en color per distingir-lo del vinil de tall, que ara es diu «Vinil de tall».']},
