@@ -505,6 +505,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
   .tf .inp{width:100%}
 }
 @media (max-width:760px){.tchf{width:100%}}
+.cfx{margin:14px 0 0;border:1px solid var(--line);border-radius:8px;padding:10px 14px}.cfx>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--tx2)}.cfx[open]>summary{margin-bottom:2px}
 .qcli{display:flex;align-items:center;gap:12px;padding:2px 0 14px;margin-bottom:12px;border-bottom:1px solid var(--line)}.qcli .csav{width:38px;height:38px;font-size:15px}
 .qcli-t{flex:1;min-width:0;display:flex;flex-direction:column}.qcli-t b{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qcli-t small{color:var(--tx2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qcfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px}
@@ -871,15 +872,17 @@ const QUEUE={};
 function push(col,up,del,mode){
   QUEUE[col]=(QUEUE[col]||Promise.resolve()).then(async()=>{
     try{
-      if(up.length){const rows=up.map(u=>({col,id:u.id,data:u.data}));
+      // en blocs de 400 files (per exemple, en importar molts clients de cop)
+      for(let i=0;i<up.length;i+=400){const rows=up.slice(i,i+400).map(u=>({col,id:u.id,data:u.data}));
         const r=mode==='insert'?await SB.from('items').insert(rows):await SB.from('items').upsert(rows,{onConflict:'col,id'});
         if(r.error&&!(mode==='insert'&&r.error.code==='23505'))throw r.error}
-      if(del.length){const r=await SB.from('items').delete().eq('col',col).in('id',del);if(r.error)throw r.error}
+      for(let i=0;i<del.length;i+=200){const r=await SB.from('items').delete().eq('col',col).in('id',del.slice(i,i+200));if(r.error)throw r.error}
     }catch(e){console.error(e);toast('No s\'ha pogut desar. Comprova la connexió.');reloadCol(col)}
   });
   return QUEUE[col];
 }
-async function reloadCol(col){const r=await SB.from('items').select('col,id,data,owner').eq('col',col);if(r.error)return;const M=rowsOf(col);M.clear();r.data.forEach(x=>M.set(x.id,{data:x.data,owner:x.owner}));remoteChanged(col)}
+async function reloadCol(col){const all=[];for(let f=0;;f+=1000){const r=await SB.from('items').select('col,id,data,owner').eq('col',col).order('id').range(f,f+999);if(r.error)return;all.push(...r.data);if(r.data.length<1000)break}
+  const M=rowsOf(col);M.clear();all.forEach(x=>M.set(x.id,{data:x.data,owner:x.owner}));remoteChanged(col)}
 const AVIS_COLS=new Set(['orders','stockMov']);
 function diffApply(col,items,allowDelete){
   const R=rowsOf(col),seen=new Set(),up=[];let nou=false;
@@ -1496,7 +1499,7 @@ function clientSuggest(inp,onPick){
   const close=()=>{box.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');act=-1};
   const hl=(t,q)=>{const n=normTxt(t),i=q?n.indexOf(q):-1;return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
   const draw=()=>{const q=normTxt(inp.value);if(q.length<1){close();return}
-    L=store.get('clients',[]).map(c=>{const f=[c.empresa,c.nom,c.tel,c.email,c.poblacio].map(normTxt);const sc=f[0].startsWith(q)||f[1].startsWith(q)?0:f.some(x=>x.includes(q))?1:2;return {c,sc}}).filter(x=>x.sc<2).sort((a,b)=>a.sc-b.sc||(a.c.empresa||a.c.nom).localeCompare(b.c.empresa||b.c.nom,'ca')).slice(0,6).map(x=>x.c);
+    L=store.get('clients',[]).map(c=>{const f=[c.empresa,c.nom,c.tel,c.email,c.poblacio,c.rao,c.nif,c.tel2].map(normTxt);const sc=f[0].startsWith(q)||f[1].startsWith(q)||f[5].startsWith(q)?0:f.some(x=>x.includes(q))?1:2;return {c,sc}}).filter(x=>x.sc<2).sort((a,b)=>a.sc-b.sc||(a.c.empresa||a.c.nom).localeCompare(b.c.empresa||b.c.nom,'ca')).slice(0,6).map(x=>x.c);
     if(!L.length){close();return}
     act=Math.min(act,L.length-1);
     box.innerHTML=L.map((c,i)=>{const main=c.empresa||c.nom,sub=[c.empresa&&c.nom?c.nom:'',c.tel,c.poblacio].filter(Boolean);return `<div class="csi${i===act?' on':''}" id="${box.id}-${i}" role="option" aria-selected="${i===act}" data-i="${i}"><span class="csav">${esc((main||'?').trim().charAt(0).toUpperCase())}</span><span class="cst"><b>${hl(main,q)}</b>${sub.length?`<small>${sub.map(x=>hl(x,q)).join(' · ')}</small>`:''}</span></div>`}).join('')+`<div class="csf">${L.length===1?'1 client registrat':L.length+' clients registrats'} · toca'n un per omplir les dades</div>`;
@@ -2170,7 +2173,7 @@ APPS.zic={title:'Ziclope',icon:'zic',desc:'Exportar pressupostos i clients, impo
         L.map(q=>{const o=pick(q),c=oCalc(o),k=cl(q);return [q.ref,csvDate(q.data),q.client,k.nif||'',q.tel||k.tel||'',q.poblacio||k.poblacio||'',q.desc,q.opts.length>1?o.nom:'',c.U,csvNum(c.base),csvNum(c.iva),csvNum(c.total),QSTAT[q.status].n,q.ziclope||'']})));
       $('#zq2',b).onclick=()=>{const rows=[];L.forEach(q=>{const o=pick(q),c=oCalc(o),k=o.mode==='unit'?c.U:1;o.lines.forEach(l=>rows.push([q.ref,q.client,l.f==='col'?'Col·locació':'Subministrament',l.nom,k,csvNum(lPrice(l)),csvNum(lPrice(l)*k)]));if(Math.abs(c.adj)>.004)rows.push([q.ref,q.client,'','Arrodoniment',1,csvNum(c.adj),csvNum(c.adj)])});
         downloadText(`linies-pressupostos-${todayISO()}.csv`,makeCSV(['Referència','Client','Apartat','Concepte','Unitats','Preu unitari','Import'],rows))};
-      $('#zc1',b).onclick=()=>downloadText(`clients-${todayISO()}.csv`,makeCSV(['Nom fiscal / empresa','Persona de contacte','NIF','Telèfon','Correu','Població','Origen'],store.get('clients',[]).map(c=>[c.empresa||c.nom,c.empresa?c.nom:'',c.nif||'',c.tel||'',c.email||'',c.poblacio||'',c.origen||''])));
+      $('#zc1',b).onclick=()=>downloadText(`clients-${todayISO()}.csv`,makeCSV(['Nom fiscal / empresa','Persona de contacte','NIF','Telèfon','Correu','Població','Origen'],store.get('clients',[]).map(c=>[c.rao||c.empresa||c.nom,c.rao||c.empresa?c.nom:'',c.nif||'',c.tel||'',c.email||'',c.poblacio||'',c.origen||''])));
     }
     if(tab==='imp'){
       const f=$('#zfile',b);if(f)f.onchange=async()=>{const file=f.files[0];if(!file)return;try{const rows=await readTable(file);if(!rows.length)return toast('El fitxer és buit');
@@ -2313,35 +2316,76 @@ APPS.hist={title:'Historial de canvis',icon:'hist',desc:'Qui ha canviat què, i 
 window.HISTHOOK_LOCAL={want:k=>HKEYS.has(k)&&!HMUTE&&!!ME,fn:histHook,def:k=>clone(({tariffs:DEFAULT_TARIFFS,rules:DEFAULT_RULES,dq:DEFAULT_Q})[k])};
 
 /* ---- Clients ---- */
+/* ---- Importar clients des d'un CSV o Excel (p. ex. el fitxer preparat a partir de Ziclope) ---- */
+const CLI_COLS=[['codi',/^(codi( ziclope)?|id[ _]?clientes?|codigo|codi client)$/],['empresa',/^(empresa|nom comercial|nombre comercial|comercial)$/],['rao',/^(rao social|nom fiscal|razon social|nombre fiscal|nombre)$/],
+  ['nif',/^(nif|cif|nif ?\/? ?cif|dni|nie)$/],['nom',/^(persona de contacte|contacte|contacto|nom|nom i cognoms|persona)$/],['tel2',/^(telefon ?2|telefono ?2|altre telefon)$/],['tel',/^(telefon|telefono|tel|mobil|movil|telefon 1)$/],
+  ['email',/^(correu|correu electronic|email|e ?mail|correo)$/],['web',/^(web|pagina web|lloc web)$/],['adreca',/^(adreca|direccion|direccio|domicili|domicilio)$/],['cp',/^(cp|codi postal|codigo postal|c ?p)$/],
+  ['poblacio',/^(poblacio|ciudad|ciutat|localitat|municipi|poblacion)$/],['provincia',/^(provincia)$/],['notes',/^(notes|observacions|observaciones|comentaris)$/],['data',/^(client des de|data d ?alta|alta|data)$/],
+  ['darrer',/^(darrer document|ultim document|ultimo documento)$/],['origen',/^(origen|com ens ha conegut)$/]];
+const cliKey=c=>normTxt(c.empresa||c.rao||c.nom||'').replace(/\b(s ?l ?u?|s ?a ?u?|s ?c ?p|c ?b)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+async function clientImport(file,box,done){
+  let T;try{T=await readTable(file)}catch(e){toast('No s\'ha pogut llegir el fitxer');return}
+  if(!T||T.length<2){toast('El fitxer no té files');return}
+  const H=T[0].map(h=>normTxt(String(h)).replace(/[^a-z0-9 /]+/g,' ').replace(/\s+/g,' ').trim()),M={};
+  H.forEach((h,i)=>{const c=CLI_COLS.find(([f,re])=>re.test(h)&&!(f in M));if(c)M[c[0]]=i});
+  if(!('empresa' in M)&&!('nom' in M)&&!('rao' in M)){toast('No trobo cap columna de nom o empresa');return}
+  const rows=T.slice(1).map(r=>{const o={};Object.entries(M).forEach(([f,i])=>{let v=r[i];o[f]=v==null?'':String(v).trim()});return o}).filter(o=>o.empresa||o.nom||o.rao);
+  const C=store.get('clients',[]),byCodi=new Map(),byNif=new Map(),byName=new Map();
+  C.forEach(c=>{if(c.codi)byCodi.set(c.codi,c);if(c.nif)byNif.set(String(c.nif).toUpperCase(),c);const k=cliKey(c);if(k)byName.set(k,c)});
+  const plan=rows.map(o=>{const dt=pDate(o.data);o.data=dt?new Date(dt+'T12:00:00').getTime():(o.codi?0:Date.now());o.darrer=pDate(o.darrer)||'';o.nif=(o.nif||'').toUpperCase();
+    const ex=(o.codi&&byCodi.get(o.codi))||(o.nif&&!byNif.has('__dup'+o.nif)&&byNif.get(o.nif)&&cliKey(byNif.get(o.nif))===cliKey(o)&&byNif.get(o.nif))||byName.get(cliKey(o))||null;return {o,ex}});
+  const nous=plan.filter(p=>!p.ex).length,exist=plan.length-nous;
+  box.innerHTML=`<div class="card" style="margin-bottom:14px"><b>Importar ${plan.length.toLocaleString('ca-ES')} clients de «${esc(file.name)}»</b>
+    <p class="muted" style="font-size:13px;margin:6px 0 10px">${nous.toLocaleString('ca-ES')} fitxes noves${exist?` · ${exist.toLocaleString('ca-ES')} ja hi són: només s'hi afegiran les dades que els falten, sense tocar el que ja teniu`:''}. Columnes reconegudes: ${Object.keys(M).length} de ${H.length}.</p>
+    <div class="row"><button class="btn pri" id="cimpgo">Importa'ls</button><button class="btn" id="cimpno">Cancel·la</button></div></div>`;
+  $('#cimpno',box).onclick=()=>{box.innerHTML=''};
+  $('#cimpgo',box).onclick=()=>{const before=store.get('clients',[]),L=clone(before),idx=new Map(L.map((c,i)=>[c.id,i]));let add=0,upd=0;
+    plan.forEach(({o,ex})=>{if(ex){const c=L[idx.get(ex.id)];let ch=false;Object.keys(o).forEach(k=>{if(k!=='data'&&o[k]&&!c[k]){c[k]=o[k];ch=true}});if(ch)upd++}
+      else{L.push({id:uid()+uid(),nom:o.nom||'',empresa:o.empresa||'',rao:o.rao||'',nif:o.nif||'',tel:o.tel||'',tel2:o.tel2||'',email:(o.email||'').toLowerCase(),web:o.web||'',adreca:o.adreca||'',cp:o.cp||'',poblacio:o.poblacio||'',provincia:o.provincia||'',
+        origen:o.origen||'Ja era client',tipus:[],notes:o.notes||'',codi:o.codi||'',data:o.data,darrer:o.darrer||'',created:Date.now()});add++}});
+    HMUTE=true;try{store.set('clients',L)}finally{HMUTE=false}bus.emit('clients');box.innerHTML='';done&&done();
+    toastUndo(`${add.toLocaleString('ca-ES')} clients importats${upd?' · '+upd+' completats':''}`,()=>{HMUTE=true;try{store.set('clients',before)}finally{HMUTE=false}bus.emit('clients');done&&done()})};
+}
 APPS.clients={title:'Clients',icon:'clients',desc:'Fitxa de primer contacte i llistat',w:900,h:600,render(b){
-  let mode='list',q='',editId=null;
+  let mode='list',q='',editId=null,lim=200;
   const TIPUS=['Rètol lluminós','Lona','Vinil','Retolació de vehicle','Metacrilat','Tanca publicitària','Pancarta','Altres'];
   function draw(){
     const C=store.get('clients',[]);
     if(mode==='list'){
       b.innerHTML=`<div class="pad"><div class="row" style="justify-content:space-between;margin-bottom:14px"><div><h2 class="h">Clients</h2><p class="sub" style="margin:0">${C.length} fitxes desades</p></div>
-        <div class="row"><input class="inp" id="cq" placeholder="Cerca per nom, empresa o telèfon" aria-label="Cerca clients" value="${esc(q)}" style="width:240px"><button class="btn pri" id="cnew">${ICONS.plus} Fitxa nova</button></div></div><div id="crows"></div></div>`;
-      const rows=()=>{const L=C.filter(c=>(c.nom+' '+c.empresa+' '+c.poblacio+' '+c.tel).toLowerCase().includes(q.toLowerCase()));$('#crows',b).innerHTML=`
+        <div class="row"><input class="inp" id="cq" placeholder="Cerca per nom, empresa, NIF o telèfon" aria-label="Cerca clients" value="${esc(q)}" style="width:260px">${can('prices')||can('admin')?`<button class="btn" id="cimp">${ICONS.upload||ICONS.plus} Importa</button><input type="file" id="cimpf" accept=".csv,.xlsx,.xls,.ods,text/csv" hidden>`:''}<button class="btn pri" id="cnew">${ICONS.plus} Fitxa nova</button></div></div><div id="cimpbox"></div><div id="crows"></div></div>`;
+      const rows=()=>{const qq=normTxt(q),L=C.filter(c=>!qq||normTxt([c.nom,c.empresa,c.rao,c.nif,c.poblacio,c.tel,c.tel2,c.email].join(' ')).includes(qq)),V=L.slice(0,lim);$('#crows',b).innerHTML=`
         ${L.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Nom</th><th>Empresa</th><th class="hide-m">Telèfon</th><th class="hide-m">Població</th><th>Interès</th><th></th></tr></thead><tbody>
-        ${L.map(c=>`<tr><td><b>${esc(c.nom)}</b></td><td>${esc(c.empresa)}</td><td class="hide-m">${esc(c.tel)}</td><td class="hide-m">${esc(c.poblacio)}</td><td>${(c.tipus||[]).slice(0,2).map(t=>`<span class="pill">${esc(t)}</span>`).join(' ')}</td>
-        <td style="white-space:nowrap"><button class="btn sm" data-ed="${c.id}">Obre</button></td></tr>`).join('')}</tbody></table></div>`
-        :`<div class="empty"><b>${C.length?'Cap resultat':'Encara no hi ha clients'}</b>${C.length?'Prova amb un altre terme de cerca.':'Crea la primera fitxa quan entri un client nou.'}</div>`}`;
+        ${V.map(c=>`<tr><td><b>${esc(c.nom)}</b></td><td>${esc(c.empresa||c.rao||'')}</td><td class="hide-m">${esc(c.tel)}</td><td class="hide-m">${esc(c.poblacio)}</td><td>${(c.tipus||[]).slice(0,2).map(t=>`<span class="pill">${esc(t)}</span>`).join(' ')}</td>
+        <td style="white-space:nowrap"><button class="btn sm" data-ed="${c.id}">Obre</button></td></tr>`).join('')}</tbody></table></div>${L.length>V.length?`<div class="row" style="justify-content:center;margin-top:12px"><span class="muted" style="font-size:13px">Es mostren ${V.length} de ${L.length}.</span><button class="btn sm" id="cmore">Mostra'n més</button></div>`:''}`
+        :`<div class="empty"><b>${C.length?'Cap resultat':'Encara no hi ha clients'}</b>${C.length?'Prova amb un altre terme de cerca.':'Crea la primera fitxa quan entri un client nou, o importa\'ls des d\'un fitxer.'}</div>`}`;
+        const mo=$('#cmore',b);if(mo)mo.onclick=()=>{lim+=200;rows()};
         $$('[data-ed]',b).forEach(x=>x.onclick=()=>{mode='form';editId=x.dataset.ed;draw()})};
       rows();
-      $('#cq',b).oninput=e=>{q=e.target.value;rows()};
+      $('#cq',b).oninput=e=>{q=e.target.value;lim=200;rows()};
+      const ci=$('#cimp',b);if(ci){const cf=$('#cimpf',b);ci.onclick=()=>cf.click();cf.onchange=async()=>{const f=cf.files[0];cf.value='';if(f)clientImport(f,$('#cimpbox',b),()=>draw())}}
       $('#cnew',b).onclick=()=>{mode='form';editId=null;draw()};
     }else{
       const c=C.find(x=>x.id===editId)||{nom:'',empresa:'',tel:'',email:'',poblacio:'',origen:'',tipus:[],notes:''};
+      const more=!!(c.rao||c.nif||c.adreca||c.cp||c.provincia||c.tel2||c.web);
       b.innerHTML=`<form class="pad" id="cf"><button type="button" class="btn sm ghost" id="cback">${ICONS.left} Clients</button>
-        <h2 class="h" style="margin-top:10px">${editId?'Fitxa de client':'Fitxa de primer contacte'}</h2><p class="sub">Data d'alta: ${new Date(c.data||Date.now()).toLocaleDateString('ca-ES')}</p>
+        <h2 class="h" style="margin-top:10px">${editId?'Fitxa de client':'Fitxa de primer contacte'}</h2><p class="sub">${c.codi&&!c.data?'Importat de Ziclope':(c.codi?'Client des de ':'Data d\'alta: ')+new Date(c.data||Date.now()).toLocaleDateString('ca-ES')}${c.darrer?' · darrer document a Ziclope: '+new Date(c.darrer).toLocaleDateString('ca-ES',{month:'long',year:'numeric'}):''}${c.codi?' · codi Ziclope '+esc(c.codi):''}</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
-          <div class="fld"><label for="f1">Nom i cognoms</label><input id="f1" name="nom" class="inp" required value="${esc(c.nom)}"></div>
+          <div class="fld"><label for="f1">Nom i cognoms</label><input id="f1" name="nom" class="inp" value="${esc(c.nom)}"></div>
           <div class="fld"><label for="f2">Empresa</label><input id="f2" name="empresa" class="inp" value="${esc(c.empresa)}"></div>
           <div class="fld"><label for="f3">Telèfon</label><input id="f3" name="tel" type="tel" class="inp" value="${esc(c.tel)}"></div>
           <div class="fld"><label for="f4">Correu electrònic</label><input id="f4" name="email" type="email" class="inp" value="${esc(c.email)}"></div>
           <div class="fld"><label for="f5">Població</label><input id="f5" name="poblacio" class="inp" value="${esc(c.poblacio)}"></div>
           <div class="fld"><label for="f6">Com ens ha conegut</label><select id="f6" name="origen" class="inp">${['','Passava per davant','Recomanació','Internet','Xarxes socials','Ja era client','Altres'].map(o=>`<option ${o===c.origen?'selected':''} value="${o}">${o||'—'}</option>`).join('')}</select></div>
         </div>
+        <details class="cfx" ${more?'open':''}><summary>Dades fiscals i adreça</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px">
+          <div class="fld"><label for="f8">Raó social (nom fiscal)</label><input id="f8" name="rao" class="inp" value="${esc(c.rao||'')}"></div>
+          <div class="fld"><label for="f9">NIF</label><input id="f9" name="nif" class="inp" value="${esc(c.nif||'')}" autocapitalize="characters"></div>
+          <div class="fld"><label for="f10">Telèfon 2</label><input id="f10" name="tel2" type="tel" class="inp" value="${esc(c.tel2||'')}"></div>
+          <div class="fld" style="grid-column:1/-1"><label for="f11">Adreça</label><input id="f11" name="adreca" class="inp" value="${esc(c.adreca||'')}"></div>
+          <div class="fld"><label for="f12">Codi postal</label><input id="f12" name="cp" class="inp" inputmode="numeric" value="${esc(c.cp||'')}"></div>
+          <div class="fld"><label for="f13">Província</label><input id="f13" name="provincia" class="inp" value="${esc(c.provincia||'')}"></div>
+          <div class="fld"><label for="f14">Web</label><input id="f14" name="web" class="inp" value="${esc(c.web||'')}"></div></div></details>
         <fieldset style="border:1px solid var(--line);border-radius:8px;margin:14px 0;padding:10px 14px"><legend style="font-size:12px;color:var(--tx2);font-weight:600;padding:0 6px">Què necessita</legend>
           <div style="display:flex;flex-wrap:wrap;gap:8px 18px">${TIPUS.map(t=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="tipus" value="${t}" ${(c.tipus||[]).includes(t)?'checked':''}> ${t}</label>`).join('')}</div></fieldset>
         <div class="fld"><label for="f7">Notes (mides, terminis, ubicació, pressupost orientatiu)</label><textarea id="f7" name="notes" class="inp">${esc(c.notes)}</textarea></div>
@@ -2349,9 +2393,10 @@ APPS.clients={title:'Clients',icon:'clients',desc:'Fitxa de primer contacte i ll
           ${editId?`<button type="button" class="btn ghost" id="cdel">${ICONS.trash} Elimina la fitxa</button>`:'<span></span>'}
           <div class="row"><button type="button" class="btn" id="cquote">${ICONS.quote} Fes-li un pressupost</button><button class="btn pri">Desa la fitxa</button></div></div></form>`;
       $('#cback',b).onclick=()=>{mode='list';draw()};
-      const read=()=>{const f=$('#cf',b);return {id:editId||uid(),data:c.data||Date.now(),nom:f.nom.value.trim(),empresa:f.empresa.value.trim(),tel:f.tel.value.trim(),email:f.email.value.trim(),poblacio:f.poblacio.value.trim(),origen:f.origen.value,tipus:$$('[name=tipus]:checked',f).map(x=>x.value),notes:f.notes.value}};
-      $('#cf',b).onsubmit=e=>{e.preventDefault();const n=read();const C=store.get('clients',[]);const i=C.findIndex(x=>x.id===n.id);i>=0?C[i]=n:C.unshift(n);store.set('clients',C);editId=n.id;toast('Fitxa desada');mode='list';draw()};
-      $('#cquote',b).onclick=()=>{const n=read();if(!n.nom)return toast('Escriu el nom del client');let d=store.get('quoteDraft',null);if(!d||!d.opts||d.num||d.dirty)d=qBlank();Object.assign(d,{client:n.empresa||n.nom,contacte:n.nom,tel:n.tel,poblacio:n.poblacio});store.set('quoteDraft',d);const w=[...WINS.values()].find(w=>w.app==='quote');if(w)closeWin(w);openApp('quote')};
+      const read=()=>{const f=$('#cf',b);return {...c,id:editId||uid(),data:c.codi?(c.data||0):(c.data||Date.now()),nom:f.nom.value.trim(),empresa:f.empresa.value.trim(),tel:f.tel.value.trim(),email:f.email.value.trim(),poblacio:f.poblacio.value.trim(),origen:f.origen.value,tipus:$$('[name=tipus]:checked',f).map(x=>x.value),notes:f.notes.value,
+        rao:f.rao.value.trim(),nif:f.nif.value.trim().toUpperCase(),tel2:f.tel2.value.trim(),adreca:f.adreca.value.trim(),cp:f.cp.value.trim(),provincia:f.provincia.value.trim(),web:f.web.value.trim()}};
+      $('#cf',b).onsubmit=e=>{e.preventDefault();const n=read();if(!n.nom&&!n.empresa&&!n.rao){toast('Escriu el nom o l\'empresa');$('#f1',b).focus();return}const C=store.get('clients',[]);const i=C.findIndex(x=>x.id===n.id);i>=0?C[i]=n:C.unshift(n);store.set('clients',C);editId=n.id;toast('Fitxa desada');mode='list';draw()};
+      $('#cquote',b).onclick=()=>{const n=read();if(!n.nom&&!n.empresa)return toast('Escriu el nom del client');let d=store.get('quoteDraft',null);if(!d||!d.opts||d.num||d.dirty)d=qBlank();Object.assign(d,{client:n.empresa||n.nom,contacte:n.nom,tel:n.tel,poblacio:n.poblacio});store.set('quoteDraft',d);const w=[...WINS.values()].find(w=>w.app==='quote');if(w)closeWin(w);openApp('quote')};
       const del=$('#cdel',b);if(del)del.onclick=()=>{del.outerHTML=`<span class="row"><span>Eliminar ${esc(c.nom)}?</span><button type="button" class="btn sm pri" id="cdy">Elimina</button><button type="button" class="btn sm" id="cdn">Cancel·la</button></span>`;
         $('#cdy',b).onclick=()=>{store.set('clients',store.get('clients',[]).filter(x=>x.id!==editId));mode='list';draw();toast('Fitxa eliminada')};$('#cdn',b).onclick=draw};
     }
@@ -3535,6 +3580,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.45',d:'2026-12-23',c:['Clients: botó «Importa» per carregar clients des d\'un CSV o Excel. Si un client ja hi és (pel codi de Ziclope, el NIF o el nom), només s\'hi afegeixen les dades que li falten.','La fitxa de client té un apartat nou de dades fiscals i adreça: raó social, NIF, segon telèfon, adreça, codi postal, província i web. Ja no cal posar el nom de la persona si hi ha l\'empresa.','El cercador de clients també busca per NIF i raó social, i la llista es mostra de 200 en 200.']},
   {v:'2.44',d:'2026-12-23',c:['Estoc: nou tipus «Vinil imprès» (bobines de 137 cm per a la impressora), en blanc brillant o mat, transparent, microperforat i laminats. La tira que es desenrotlla mostra una impressió en color per distingir-lo del vinil de tall, que ara es diu «Vinil de tall».']},
   {v:'2.43',d:'2026-12-23',c:['Barra de desplaçament nova: fina i arrodonida, sense fons, que es fa més visible en passar-hi per sobre i es torna vermella mentre l\'arrossegues. A les finestres que no estan actives queda més apagada.']},
   {v:'2.42',d:'2026-12-23',c:['Mentre una finestra s\'amplia per ensenyar una vista nova, la barra de desplaçament s\'amaga; només torna a sortir si, un cop acabada, el contingut encara no hi cap.']},
