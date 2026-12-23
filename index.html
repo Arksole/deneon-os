@@ -2060,7 +2060,7 @@ APPS.rend={title:'Rendiment',icon:'chart',desc:'Benefici real per comanda i per 
     const done=R.filter(x=>x.o.col===4),imp=done.reduce((a,x)=>a+x.r.imp,0),mar=done.reduce((a,x)=>a+x.r.marg,0);
     const HH=R.filter(x=>x.r.est&&x.r.est.h>0),hr=HH.reduce((a,x)=>a+x.r.h,0),hp=HH.reduce((a,x)=>a+x.r.est.h,0);
     const byT={};done.forEach(x=>{const t=x.o.tipus||'Sense tipus';(byT[t]=byT[t]||{n:0,imp:0,marg:0,h:0,hp:0});const g=byT[t];g.n++;g.imp+=x.r.imp;g.marg+=x.r.marg;if(x.r.est&&x.r.est.h){g.h+=x.r.h;g.hp+=x.r.est.h}});
-    const F=factures().filter(f=>!f.data||new Date(f.data+'T12:00').getTime()>=from),byM={};F.forEach(f=>{const m=(f.data||'').slice(0,7)||'—';byM[m]=(byM[m]||0)+(+f.base||0)});
+    const F=factures().filter(f=>!f.data||new Date(f.data+'T12:00').getTime()>=from),byM={};const byY=per==='tot'&&new Set(F.map(f=>(f.data||'').slice(0,7))).size>24;F.forEach(f=>{const m=(f.data||'').slice(0,byY?4:7)||'—';byM[m]=(byM[m]||0)+(+f.base||0)});
     const months=Object.keys(byM).sort(),mx=Math.max(1,...Object.values(byM)),ch=settings().costHora;
     b.innerHTML=`<div class="pad"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:14px">
       <div class="seg" role="group" aria-label="Període">${[['any','Aquest any'],['3m','Últims 3 mesos'],['tot','Tot']].map(([v,n])=>`<button type="button" data-p="${v}" aria-pressed="${per===v}">${n}</button>`).join('')}</div>
@@ -2074,7 +2074,7 @@ APPS.rend={title:'Rendiment',icon:'chart',desc:'Benefici real per comanda i per 
       <h3 class="h3" style="margin:18px 0 8px">Comandes</h3>
       ${R.length?`<div class="card" style="padding:4px 14px">${R.sort((a,b)=>(a.r.pct??999)-(b.r.pct??999)).map(x=>`<button class="rrow rbtn" data-o="${x.o.id}"><span style="flex:2;min-width:160px;text-align:left"><b>${esc(x.o.client)}</b> <span class="muted">· ${esc(x.o.desc)}</span></span><span>${eur(x.r.imp)}</span><span class="muted">${fmtH(x.r.h)}${x.r.est&&x.r.est.h?' / '+fmtH(x.r.est.h):''}</span><span>${eur(x.r.cost)}</span><b style="color:${x.r.marg<0?'#ff6b6b':'var(--ok)'};min-width:64px;text-align:right">${x.r.pct!=null?x.r.pct+' %':'—'}</b></button>`).join('')}</div>`
       :`<div class="empty"><b>Encara no hi ha dades</b>Quan el taller apunti hores i material a les comandes (pestanya «Feina i cost»), aquí veuràs què ha deixat cada feina.</div>`}
-      ${months.length?`<h3 class="h3" style="margin:18px 0 8px">Facturació per mes</h3><div class="card">${months.map(m=>`<div class="mbar"><span>${m==='—'?'Sense data':new Date(m+'-15').toLocaleDateString('ca-ES',{month:'short',year:'numeric'})}</span><i style="width:${byM[m]/mx*100}%"></i><b>${eur(byM[m])}</b></div>`).join('')}</div>`:''}</div>`;
+      ${months.length?`<h3 class="h3" style="margin:18px 0 8px">Facturació per ${byY?'any':'mes'} <span class="muted" style="font-weight:400;font-size:13px">(base imposable)</span></h3><div class="card">${months.map(m=>`<div class="mbar"><span>${m==='—'?'Sense data':byY?m:new Date(m+'-15').toLocaleDateString('ca-ES',{month:'short',year:'numeric'})}</span><i style="width:${byM[m]/mx*100}%"></i><b>${eur(byM[m])}</b></div>`).join('')}</div>`:''}</div>`;
     $$('[data-p]',b).forEach(x=>x.onclick=()=>{per=x.dataset.p;draw()});
     $('#rch',b).onchange=()=>{const S=store.get('settings',{});S.costHora=+$('#rch',b).value||0;store.set('settings',S);draw();bus.emit('work')};
     $$('[data-o]',b).forEach(x=>x.onclick=()=>openOrder(x.dataset.o,'feina'));
@@ -3585,6 +3585,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.48',d:'2026-12-23',c:['Rendiment: amb «Tot», si hi ha factures de més de dos anys, la facturació es mostra per anys en lloc de per mesos.']},
   {v:'2.47',d:'2026-12-23',c:['Importar clients: també s\'importa «Què necessita» (rètol lluminós, lona, vinil…). Si un client ja hi és i no en tenia cap de marcat, s\'hi afegeixen.']},
   {v:'2.46',d:'2026-12-23',c:['Clients: si una fitxa no té nom de persona, s\'hi posa el de l\'empresa (també a les que ja hi havia). A la llista i a la fitxa, els camps buits es veuen amb un guió; en importar, un guió compta com a camp buit.']},
   {v:'2.45',d:'2026-12-23',c:['Clients: botó «Importa» per carregar clients des d\'un CSV o Excel. Si un client ja hi és (pel codi de Ziclope, el NIF o el nom), només s\'hi afegeixen les dades que li falten.','La fitxa de client té un apartat nou de dades fiscals i adreça: raó social, NIF, segon telèfon, adreça, codi postal, província i web. Ja no cal posar el nom de la persona si hi ha l\'empresa.','El cercador de clients també busca per NIF i raó social, i la llista es mostra de 200 en 200.']},
