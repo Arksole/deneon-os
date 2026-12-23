@@ -749,6 +749,20 @@ body.wedit #ver{display:none}
 .rpl{margin-top:10px}.rk2{margin-top:0}
 .rtip{position:absolute;z-index:5;pointer-events:none;background:#0f0f12;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;color:#efefef}
 @media (max-width:760px){.kpi.hero{grid-column:1/-1}.rtop .rch{margin:0}.hbar{grid-template-columns:minmax(60px,110px) 1fr 58px 40px;gap:6px}.rgrid{grid-template-columns:1fr}}
+
+/* Ressenyes */
+.revg{display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,1fr);gap:14px;align-items:start}
+.revqr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px}.revqr>b{font-size:17px}
+.revst{color:#fbbc04;font-size:22px;letter-spacing:3px;line-height:1}
+.revbox{width:min(240px,70vw);background:#fff;border-radius:12px;padding:8px;margin:6px 0}.revbox svg{display:block;width:100%;height:auto}
+.revmsg{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.25);font-size:13px;line-height:1.5;color:var(--tx)}
+.revg2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}.revg2 .h3{margin:0 0 4px}
+.revtips{padding:6px 14px}.revtip{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.revtip:last-child{border-bottom:0}.revtip>div{display:flex;flex-direction:column;gap:2px;font-size:13px}.revtip span:not(.revn){color:var(--tx2)}
+.revn{flex:0 0 24px;height:24px;border-radius:50%;background:rgba(251,188,4,.15);color:#fbbc04;display:grid;place-items:center;font-size:12px;font-weight:800}.revn svg{width:14px;height:14px}
+#revFull{position:fixed;inset:0;z-index:99990;background:rgba(5,5,8,.92);display:grid;place-items:center;padding:20px}#revFull>#rfX{position:absolute;top:14px;right:14px}
+.rfc{background:#fff;color:#111;border-radius:20px;padding:24px 28px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;max-width:min(92vw,520px)}
+.rfc b{font-size:22px}.rfs{color:#fbbc04;font-size:30px;letter-spacing:4px}.rfq{width:min(70vh,80vw,420px)}.rfq svg{display:block;width:100%;height:auto}.rfc span{color:#555;font-size:14px}
+@media (max-width:760px){.revg,.revg2{grid-template-columns:1fr}}
 /* Estoc */
 .btn.danger{color:#ff7b7b;border-color:rgba(255,80,80,.35)}.btn.danger:hover{background:rgba(255,0,0,.1)}
 .lab{font-size:12px;font-weight:600;color:var(--tx2)}
@@ -974,7 +988,7 @@ const ICONS={
   info:I('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3 2"/>'),
   close:I('<path d="M6 6l12 12M18 6L6 18"/>'),min:I('<path d="M5 12h14"/>'),max:I('<rect x="5" y="5" width="14" height="14" rx="1.5"/>'),
   plus:I('<path d="M12 5v14M5 12h14"/>'),print:I('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),
-  trash:I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),left:I('<path d="M15 6l-6 6 6 6"/>'),right:I('<path d="M9 6l6 6-6 6"/>'),minus:I('<path d="M5 12h14"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),phone:I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),stock:I('<ellipse cx="7" cy="8.5" rx="3" ry="5"/><path d="M7 3.5h10c1.7 0 3 2.2 3 5s-1.3 5-3 5H7"/><path d="M10 13.5V20h10v-6.5"/><circle cx="7" cy="8.5" r="1"/>'),
+  trash:I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),left:I('<path d="M15 6l-6 6 6 6"/>'),right:I('<path d="M9 6l6 6-6 6"/>'),minus:I('<path d="M5 12h14"/>'),star:I('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),phone:I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),stock:I('<ellipse cx="7" cy="8.5" rx="3" ry="5"/><path d="M7 3.5h10c1.7 0 3 2.2 3 5s-1.3 5-3 5H7"/><path d="M10 13.5V20h10v-6.5"/><circle cx="7" cy="8.5" r="1"/>'),
   upload:I('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>'),send:I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   cal:I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.5h2"/>'),
   cam:I('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'),
@@ -3292,6 +3306,77 @@ function stockWatch(){const L=stkLowList();const ids=new Set(L.map(s=>s.id));
   if(STK_LOWSEEN&&STK_HAD&&VIS().includes('stock')){const nou=L.filter(s=>!STK_LOWSEEN.has(s.id));if(nou.length&&ME)toast(nou.length===1?'Queda poc: '+stkName(nou[0]):'Queden poc '+nou.length+' materials')}
   STK_LOWSEEN=ids;STK_HAD=stock().length;if(typeof badge==='function')badge()}
 
+/* ---- Ressenyes a Google: codi QR, enllaç per WhatsApp i consells ---- */
+const REV_URL_DEF='https://search.google.com/local/writereview?placeid=ChIJGVSjd9iKoxIR1e16kBnl4Sg';
+const revUrl=()=>(settings().reviewUrl||REV_URL_DEF).trim();
+const REV_MSG_DEF='Hola{nom}! Moltes gràcies per confiar en Deneon. Si et ve de gust, ens ajudaria molt que deixessis la teva opinió a Google. Només és un minut:\n{enllaç}\nPots explicar quina feina et vam fer, com va anar el tracte i què et sembla el resultat. Gràcies!';
+const revMsg=(nom)=>(settings().reviewMsg||REV_MSG_DEF).replace('{nom}',nom?' '+nom.split(' ')[0]:'').replace('{enllaç}',revUrl());
+const REV_TIPS=[
+  ['Quina feina et vam fer','Un rètol lluminós, una lona, la retolació de la furgoneta, vinils per a l\'aparador… Així altres persones que busquen el mateix et trobaran.'],
+  ['Com va ser el tracte','Si et vam assessorar bé, si vam respondre ràpid, amb qui vas parlar.'],
+  ['El resultat','Què et sembla l\'acabat, els colors, com es veu de lluny o de nit.'],
+  ['Terminis i instal·lació','Si es va fer a temps i com va anar la col·locació.'],
+  ['Una foto','Una foto del rètol o del vehicle acabat és el que més ajuda.'],
+  ['Les estrelles','Puntua amb sinceritat: totes les opinions ens ajuden a millorar.']];
+const REV_TEAM=[
+  ['Demana-la en el bon moment','En entregar la feina o just després de la instal·lació, quan el client veu el resultat.'],
+  ['Fes-ho fàcil','Ensenya el codi QR a la pantalla o envia l\'enllaç per WhatsApp: en un minut està fet.'],
+  ['A tots els clients','Demana-la a tothom, no només als que sembla que estan contents. Google no permet triar a qui es demana.'],
+  ['Sense res a canvi','No ofereixis descomptes ni regals per una ressenya: Google ho prohibeix i les pot esborrar.'],
+  ['No l\'escriguis tu','Cada client ha d\'escriure la seva opinió. Els consells són per ajudar-lo a començar, no per dictar-li.'],
+  ['Respon sempre','Dona les gràcies a les bones i respon amb calma a les dolentes, proposant una solució.']];
+function revCardSVG(){
+  const q=qrcode(0,'M');q.addData(revUrl());q.make();const n=q.getModuleCount();let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;
+  const S=62/n,star=(x)=>`<path transform="translate(${x} 34) scale(.42)" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#fbbc04"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="105mm" height="148mm" viewBox="0 0 105 148"><rect width="105" height="148" fill="#fff"/>
+  <text x="52.5" y="20" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700" fill="#111">Què et sembla la feina?</text>
+  <text x="52.5" y="28" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="5.2" fill="#444">Deixa'ns la teva opinió a Google</text>
+  ${[33,40,47,54,61].map(star).join('')}
+  <g transform="translate(21.5 48) scale(${S})"><path d="${d}" fill="#111"/></g>
+  <text x="52.5" y="121" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="4.6" fill="#444">Escaneja el codi amb la càmera del mòbil</text>
+  <text x="52.5" y="134" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="7" font-weight="700" fill="#111">Gràcies!</text>
+  <text x="52.5" y="142" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="4.4" fill="#666">Deneon · Rètols i impressió digital · El Vendrell</text></svg>`;
+}
+function revFull(){const prev=document.activeElement;const el=document.createElement('div');el.id='revFull';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Codi QR per deixar una ressenya');
+  el.innerHTML=`<button class="wbtn" id="rfX" aria-label="Tanca">${ICONS.close}</button><div class="rfc"><div class="rfs">${'★'.repeat(5)}</div><b>Deixa'ns la teva opinió a Google</b><div class="rfq">${qrSVG(revUrl())}</div><span>Escaneja el codi amb la càmera del mòbil</span></div>`;
+  document.body.appendChild(el);const close=()=>{el.remove();if(prev&&prev.focus)try{prev.focus()}catch(e){}};
+  $('#rfX',el).onclick=close;el.onclick=e=>{if(e.target===el)close()};el.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};$('#rfX',el).focus()}
+APPS.ressenya={title:'Ressenyes Google',icon:'star',desc:'Codi QR i enllaç perquè els clients deixin una ressenya a Google',w:900,h:660,render(b){
+  let cli=null,edit=false;
+  function draw(){
+    const url=revUrl(),msg=revMsg(cli&&(cli.nom||cli.empresa));
+    b.innerHTML=`<div class="pad rev">
+      <div class="revg"><div class="card revqr"><div class="revst" aria-hidden="true">★★★★★</div><b>Deixa'ns la teva opinió a Google</b>
+          <div class="revbox">${qrSVG(url)}</div><span class="muted">Escaneja el codi amb la càmera del mòbil</span>
+          <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="rvf">${ICONS.max} Pantalla completa</button><button class="btn" id="rvc">${ICONS.copy} Copia l'enllaç</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${QRI.web} Obre</a><button class="btn" id="rvd">${ICONS.print} Targeta per imprimir</button></div></div>
+        <div class="card"><b>Envia-li l'enllaç per WhatsApp</b><p class="muted" style="font-size:13px;margin:4px 0 10px">Busca el client i s'obrirà WhatsApp amb el missatge a punt.</p>
+          <div class="fld" style="position:relative"><label for="rvn">Client</label><input id="rvn" class="inp" autocomplete="off" placeholder="Nom, empresa o telèfon" value="${esc(cli?(cli.empresa||cli.nom):'')}"></div>
+          <div class="fld" style="margin-top:8px"><label for="rvt">Telèfon</label><input id="rvt" class="inp" type="tel" value="${esc(cli?cli.tel||'':'')}" placeholder="Mòbil del client"></div>
+          <div class="revmsg">${esc(msg).replace(/\n/g,'<br>')}</div>
+          <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><a class="btn wa" id="rvw" href="${esc(waLink(cli&&cli.tel||'',msg))}" target="_blank" rel="noopener">${ICONS.wa} Envia per WhatsApp</a><button class="btn" id="rvm">${ICONS.copy} Copia el missatge</button></div></div></div>
+      <div class="revg2"><section><h3 class="h3">Què pot explicar el client</h3><p class="sub" style="margin:0 0 8px">Idees per ajudar-lo a començar. L'opinió l'ha d'escriure ell, amb les seves paraules.</p>
+          <div class="card revtips">${REV_TIPS.map(([t,d],i)=>`<div class="revtip"><span class="revn">${i+1}</span><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></section>
+        <section><h3 class="h3">Consells per a l'equip</h3><p class="sub" style="margin:0 0 8px">Com demanar ressenyes perquè n'arribin més, i que siguin vàlides.</p>
+          <div class="card revtips">${REV_TEAM.map(([t,d])=>`<div class="revtip"><span class="revn">${ICONS.check}</span><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div></section></div>
+      ${can('admin')?`<details class="cfx" ${edit?'open':''} id="rved"><summary>Configuració (administrador)</summary><div class="fld" style="margin-top:10px"><label for="rvu">Enllaç de ressenyes de Google</label><input id="rvu" class="inp" value="${esc(url)}"></div>
+        <div class="fld" style="margin-top:10px"><label for="rvx">Missatge de WhatsApp <small class="muted">({nom} i {enllaç} es substitueixen sols)</small></label><textarea id="rvx" class="inp" rows="4">${esc(settings().reviewMsg||REV_MSG_DEF)}</textarea></div>
+        <div class="row" style="margin-top:10px;gap:8px"><button class="btn pri" id="rvs">Desa</button><button class="btn ghost" id="rvr">Torna als valors per defecte</button></div></details>`:''}</div>`;
+    $('#rvf',b).onclick=revFull;
+    $('#rvc',b).onclick=()=>copyText(url,'Enllaç copiat');
+    $('#rvm',b).onclick=()=>copyText(revMsg(cli&&(cli.nom||cli.empresa)),'Missatge copiat');
+    $('#rvd',b).onclick=()=>downloadText('Targeta-ressenyes-Deneon.svg',revCardSVG(),'image/svg+xml');
+    const n=$('#rvn',b),t=$('#rvt',b);
+    if(typeof clientSuggest==='function')clientSuggest(n,c=>{cli=c;draw();const w=$('#rvw',b);if(w)w.focus()});
+    n.oninput=()=>{if(cli&&n.value!==(cli.empresa||cli.nom)){cli=null;upd()}};
+    const upd=()=>{const m=revMsg(cli&&(cli.nom||cli.empresa));$('.revmsg',b).innerHTML=esc(m).replace(/\n/g,'<br>');$('#rvw',b).href=waLink(t.value,m)};
+    t.oninput=upd;
+    $('#rvw',b).onclick=e=>{if(!t.value.replace(/\D/g,'')){e.preventDefault();toast('Escriu el telèfon del client');t.focus()}};
+    const sv=$('#rvs',b);if(sv){sv.onclick=()=>{const S=store.get('settings',{}),u=$('#rvu',b).value.trim();if(!/^https?:\/\//.test(u))return toast('L\'enllaç ha de començar per https://');S.reviewUrl=u===REV_URL_DEF?'':u;S.reviewMsg=$('#rvx',b).value.trim()===REV_MSG_DEF?'':$('#rvx',b).value.trim();store.set('settings',S);bus.emit('settings');edit=true;draw();toast('Desat')};
+      $('#rvr',b).onclick=()=>{const S=store.get('settings',{});delete S.reviewUrl;delete S.reviewMsg;store.set('settings',S);bus.emit('settings');edit=true;draw();toast('Valors per defecte')}}
+  }
+  draw();['settings','settings:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b))draw()}));
+}};
+
 /* ---- Usuaris i sessió (Supabase Auth) ---- */
 const ROLES={admin:{nom:'Administració',d:'Tot, inclosos usuaris i resultats de la diagnosi',perms:['prices','admin','diag','auto','clients','quote']},
   oficina:{nom:'Oficina',d:'Pressupostos, clients, preus i automatitzacions',perms:['prices','auto','clients','quote']},
@@ -3558,13 +3643,13 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
 }};
 
 /* =================== Escriptori i menú =================== */
-const ORDER=['quote','board','agenda','arxiu','stock','auto','diag','rend','zic','clients','dpi','guide','tariff','notes','info','users','hist'];
+const ORDER=['quote','board','agenda','arxiu','stock','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','hist'];
 /* ---- Escriptori: carpetes ----
    Model: cada app és exactament a una carpeta (o a «Sense carpeta») i en un ordre.
    La posició a la pantalla es calcula sempre a partir del model: no hi ha posicions lliures. */
 const LABELS={arxiu:'Arxiu de feines',hist:'Historial',auto:'Automatit­zacions',dpi:'Comprovador d’arxius',info:'Horari i contacte'};
 const FOLD_DEF=[
-  {id:'com',nom:'Comercial',fc:'255,70,70',apps:['quote','clients','tariff']},
+  {id:'com',nom:'Comercial',fc:'255,70,70',apps:['quote','clients','tariff','ressenya']},
   {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','stock','dpi','guide']},
   {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','hist']},
   {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info']}
@@ -3742,6 +3827,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.51',d:'2026-12-23',c:['Nova app Ressenyes Google: codi QR perquè el client deixi una ressenya, en gran a pantalla completa, targeta per imprimir i enllaç per enviar per WhatsApp amb el missatge a punt.','Consells sobre què pot explicar el client i com demanar les ressenyes perquè Google no les esborri. L\'administrador pot canviar l\'enllaç i el missatge.']},
   {v:'2.50',d:'2026-12-23',c:['Ziclope: en importar factures, botons per seleccionar-les totes, només les noves, només les que ja hi són o cap, sense haver de marcar-les una a una. Per defecte ja surten totes marcades.']},
   {v:'2.49',d:'2026-12-23',c:['Rendiment ampliat: facturat amb comparació amb l\'any anterior, previsió de tancament de l\'any, nombre de factures, import mitjà, clients nous i que repeteixen, IVA i pendent de cobrar.','Gràfiques de facturació per mes (any actual contra l\'anterior), acumulada, per any amb el creixement, i mapa d\'estacionalitat per mesos.','Clients principals i concentració de la facturació, per tipus de feina, per mida de factura i per població.','Cobraments: pendent per antiguitat (no vençut, 1–30, 31–90 i més de 90 dies) i llista de les factures pendents.','Es pot triar el període (aquest any, 12 mesos, tot o un any concret) i en passar per sobre de les gràfiques surten les xifres.','Ziclope: en importar factures es llegeixen també el pendent de cobrar, el venciment i el tipus de feina; les que ja hi eren s\'actualitzen.']},
   {v:'2.48',d:'2026-12-23',c:['Rendiment: amb «Tot», si hi ha factures de més de dos anys, la facturació es mostra per anys en lloc de per mesos.']},
