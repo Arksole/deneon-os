@@ -715,6 +715,16 @@ body.wedit #ver{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .umck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.35;cursor:pointer}.umck input{width:18px;height:18px;accent-color:var(--red);flex:0 0 18px;margin:1px 0 0}
+
+/* Barra de desplaçament pròpia: fina, arrodonida i discreta sobre el fons fosc de les finestres */
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent;margin:6px 6px 16px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border:3px solid transparent;background-clip:padding-box;border-radius:8px;min-height:36px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.32);background-clip:padding-box;border-width:2px}
+::-webkit-scrollbar-thumb:active{background:var(--red);background-clip:padding-box;border-width:2px}
+::-webkit-scrollbar-corner{background:transparent}
+.win:not(.focused) ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);background-clip:padding-box}
+@supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}}
 /* Estoc */
 .btn.danger{color:#ff7b7b;border-color:rgba(255,80,80,.35)}.btn.danger:hover{background:rgba(255,0,0,.1)}
 .lab{font-size:12px;font-weight:600;color:var(--tx2)}
@@ -3524,6 +3534,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.43',d:'2026-12-23',c:['Barra de desplaçament nova: fina i arrodonida, sense fons, que es fa més visible en passar-hi per sobre i es torna vermella mentre l\'arrossegues. A les finestres que no estan actives queda més apagada.']},
   {v:'2.42',d:'2026-12-23',c:['Mentre una finestra s\'amplia per ensenyar una vista nova, la barra de desplaçament s\'amaga; només torna a sortir si, un cop acabada, el contingut encara no hi cap.']},
   {v:'2.41',d:'2026-12-23',c:['Quan dins d\'una finestra s\'obre una altra vista o fitxa (un material, una comanda, un formulari…), la finestra creix amb una transició suau fins a mostrar-ho tot, sense passar de la pantalla. Si l\'has redimensionada a mà, es respecta la mida.']},
   {v:'2.40',d:'2026-12-23',c:['Estoc: el gruix de cada bobina mostra els metres que queden a la bobina en ús (50 m, plena; 25 m, la meitat del vinil) i, quan es gasta o entra material, s\'aprima o s\'engruixeix animada.','Si hi ha més d\'una bobina, les senceres es veuen darrere amb el número (+1, +2…), i la fitxa diu quantes n\'hi ha i el percentatge de la que està en ús. Les bobines primes giren més de pressa.']},
