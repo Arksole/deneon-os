@@ -817,7 +817,11 @@ b.neg{color:#ff8a8a}b.pos{color:#5fd892}
 @keyframes shsheen{0%,30%{transform:skewX(-38deg) translateX(0)}70%,100%{transform:skewX(-38deg) translateX(190px)}}
 @keyframes shbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
 @media (prefers-reduced-motion:reduce){.roll .rl-spin,.roll .rl-sheen,.roll .rl-strip,.sheets .sh-sheen,.sheets .sh-top{animation:none}}
-@media (max-width:760px){.stgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stc{padding:8px 9px 10px}.stq b{font-size:15px}.stbig{flex-basis:100%}.stdet{gap:14px}.stbq b{font-size:26px}.stsw{grid-template-columns:repeat(2,minmax(0,1fr))}.stsr.sm{flex-basis:100%;max-width:none}}
+@media (max-width:760px){
+  .stnewg{flex-direction:column;align-items:stretch;gap:12px}.stnewg>div:last-child{order:-1}.stnewg>.stbig{flex:0 0 auto;max-width:200px;width:100%;align-self:center;padding:8px 6px 4px}
+  .stseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border:0;overflow:visible;width:100%}.stseg button{border:1px solid var(--line2);border-radius:8px;height:40px;padding:0 6px;white-space:normal;line-height:1.15;font-size:12.5px}
+  #stform .qlb .fld,.stact .qlb .fld,.card .qlb .fld{max-width:none!important;min-width:0!important;flex:1 1 100%}
+  .stgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stc{padding:8px 9px 10px}.stq b{font-size:15px}.stbig{flex-basis:100%}.stdet{gap:14px}.stbq b{font-size:26px}.stsw{grid-template-columns:repeat(2,minmax(0,1fr))}.stsr.sm{flex-basis:100%;max-width:none}}
 </style>
 </head>
 <body>
@@ -3827,6 +3831,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.52',d:'2026-12-23',c:['Estoc al mòbil: al formulari de material, el tipus i el nom van a dalt, la bobina a sota, i els camps ocupen tota l\'amplada.']},
   {v:'2.51',d:'2026-12-23',c:['Nova app Ressenyes Google: codi QR perquè el client deixi una ressenya, en gran a pantalla completa, targeta per imprimir i enllaç per enviar per WhatsApp amb el missatge a punt.','Consells sobre què pot explicar el client i com demanar les ressenyes perquè Google no les esborri. L\'administrador pot canviar l\'enllaç i el missatge.']},
   {v:'2.50',d:'2026-12-23',c:['Ziclope: en importar factures, botons per seleccionar-les totes, només les noves, només les que ja hi són o cap, sense haver de marcar-les una a una. Per defecte ja surten totes marcades.']},
   {v:'2.49',d:'2026-12-23',c:['Rendiment ampliat: facturat amb comparació amb l\'any anterior, previsió de tancament de l\'any, nombre de factures, import mitjà, clients nous i que repeteixen, IVA i pendent de cobrar.','Gràfiques de facturació per mes (any actual contra l\'anterior), acumulada, per any amb el creixement, i mapa d\'estacionalitat per mesos.','Clients principals i concentració de la facturació, per tipus de feina, per mida de factura i per població.','Cobraments: pendent per antiguitat (no vençut, 1–30, 31–90 i més de 90 dies) i llista de les factures pendents.','Es pot triar el període (aquest any, 12 mesos, tot o un any concret) i en passar per sobre de les gràfiques surten les xifres.','Ziclope: en importar factures es llegeixen també el pendent de cobrar, el venciment i el tipus de feina; les que ja hi eren s\'actualitzen.']},
