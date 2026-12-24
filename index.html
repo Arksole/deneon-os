@@ -516,9 +516,14 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .fold .fx{display:none;position:absolute;top:2px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:#c81e1e;color:#fff;place-items:center;cursor:pointer;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.45);padding:0}.fold .fx svg{width:14px;height:14px}
 body.wedit .fold .fx{display:grid;pointer-events:auto}body.wedit .fold .fh .n{margin-right:28px}body.wedit .fold{outline:1.5px dashed rgba(255,255,255,.35);outline-offset:3px}
 .ngcols{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ngc{width:34px;height:34px;border-radius:50%;border:2px solid transparent;background:rgb(var(--c));cursor:pointer;padding:0}.ngc.on{border-color:#fff;box-shadow:0 0 0 2px rgb(var(--c))}
-.wll>.nlo{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);color:var(--tx);font:inherit;cursor:pointer}
-.wll>.nlo:hover{border-color:var(--line2);background:rgba(255,255,255,.04)}.wll>.nlo.on{border-color:var(--red);background:rgba(255,0,0,.06)}.wll>.nlo>span:last-child{display:flex;flex-direction:column;gap:3px}.wll>.nlo b{font-size:14px}.wll>.nlo small{color:var(--tx2);font-size:12.5px;line-height:1.4}
+.wll .nlo{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);color:var(--tx);font:inherit;cursor:pointer}
+.wll .nlo:hover{border-color:var(--line2);background:rgba(255,255,255,.04)}.wll .nlo.on{border-color:var(--red);background:rgba(255,0,0,.06)}.wll .nlo>span:last-child{display:flex;flex-direction:column;gap:3px}.wll .nlo b{font-size:14px}.wll .nlo>span:last-child{min-width:0}.wll .nlo b,.wll .nlo small{overflow-wrap:anywhere}.wll .nlo small{color:var(--tx2);font-size:12.5px;line-height:1.4}
 .wll>.nlo+.nlo{margin-top:10px}
+.dlsave{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);margin-bottom:6px}.dlsave label{font-weight:600;font-size:14px}.dlsave .inp{flex:1;min-width:0}.dlsave small{font-size:12px;line-height:1.4}.dlsave .btn svg{width:15px;height:15px;vertical-align:-3px}
+.dlh{margin:18px 2px 10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);font-weight:600}
+.dlsr{position:relative}.dlsr+.dlsr,.dlsr+.dlren,.dlren+.dlsr{margin-top:10px}.dlsr>.nlo{padding-right:96px}.dlsa{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:4px}.dlsa .wbtn svg{width:16px;height:16px}
+.dlmap{width:118px;height:74px;flex-shrink:0;border-radius:8px;background:#22222a;padding:5px;box-sizing:border-box}
+.wll>.dlren{cursor:default}.dlren .inp{width:100%}
 .dlpv{display:flex;gap:5px;flex-shrink:0;width:118px;flex-wrap:wrap;padding:6px;border-radius:8px;background:#22222a}.dlpv>span{display:grid;grid-template-columns:repeat(3,9px);gap:3px;padding:4px;border-radius:5px;border:1px solid rgba(var(--c),.6);background:rgba(var(--c),.12)}.dlpv i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.55)}
 .dlpv.c>span{border:0;background:none;padding:2px 4px}
 #wBar .wbd{display:inline-flex}
@@ -3983,6 +3988,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.55',d:'2026-12-24',c:['Es pot desar la configuració de l\'escriptori de l\'ordinador (carpetes, icones i widgets amb el seu lloc) amb un nom, i recuperar-la quan vulguis des de «Distribució», amb una miniatura de com quedava. També es pot canviar el nom o esborrar.','Botó «Desa» a la barra d\'edició de l\'escriptori.']},
   {v:'2.54',d:'2026-12-24',c:['Escriptori de l\'ordinador: les icones tenen color com al mòbil (el del seu grup).','Nova quadrícula a l\'ordinador: carpetes, icones soltes i widgets s\'hi encaixen i queden alineats; les carpetes es reparteixen en columnes equilibrades i els widgets es poden moure però sempre cauen en una casella.','S\'ha arreglat la finestra «Distribució de l\'escriptori», que es veia en blanc a l\'ordinador.']},
   {v:'2.53',d:'2026-12-24',c:['Nova app «Còpies de seguretat» (administració): es fa una còpia automàtica de totes les dades cada dia i se\'n guarden les 14 últimes. Es pot fer una còpia a mà, descarregar-la, i restaurar qualsevol còpia (abans es desa l\'estat actual per poder tornar enrere).','Exportar a Excel: botó a la barra de la finestra de Clients, Comandes, Pressupostos, Factures, Estoc, Agenda i Rendiment. Cada llista surt en una pestanya amb filtres; el taller no veu imports.','«Exporta-ho tot a Excel» treu totes les llistes en un sol fitxer.']},
   {v:'2.52',d:'2026-12-23',c:['Estoc al mòbil: al formulari de material, el tipus i el nom van a dalt, la bobina a sota, i els camps ocupen tota l\'amplada.']},
@@ -4154,8 +4160,8 @@ function wHTML(x,P){const D=WDEF[x.w];let body='';try{body=D.r(P,x.i)}catch(e){b
   return `<section class="wg wg-${x.w}" data-wi="${x.i}" aria-label="${esc(D.t)}"><div class="wgb">${body}</div>
     <div class="wgc"><button class="wgcb x" data-wx aria-label="Treu ${esc(D.t)}">${ICONS.close}</button></div></section>`}
 function wBar(){let b=$('#wBar');if(!b){b=document.createElement('div');b.id='wBar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','Organitza els widgets');
-  b.innerHTML=`<span class="wbt"><span class="wbl">Edita l'escriptori</span><span class="wbs">Edita l'inici</span></span><button class="btn sm" data-wlay>Distribució</button><button class="btn sm wbd" data-wgrp>${ICONS.plus} Grup nou</button><button class="btn sm" data-wlib>${ICONS.plus} Widgets</button><button class="btn sm pri" data-wdone>Fet</button>`;document.body.appendChild(b);
-  b.onclick=e=>{if(e.target.closest('[data-wlib]'))openWLib();else if(e.target.closest('[data-wdone]'))wEdit(false);else if(e.target.closest('[data-wlay]'))(isMobile()?openLayouts():openDeskLayouts());else if(e.target.closest('[data-wgrp]'))deskNewGroup()}}
+  b.innerHTML=`<span class="wbt"><span class="wbl">Edita l'escriptori</span><span class="wbs">Edita l'inici</span></span><button class="btn sm" data-wlay>Distribució</button><button class="btn sm wbd" data-wsave>${ICONS.down} Desa</button><button class="btn sm wbd" data-wgrp>${ICONS.plus} Grup nou</button><button class="btn sm" data-wlib>${ICONS.plus} Widgets</button><button class="btn sm pri" data-wdone>Fet</button>`;document.body.appendChild(b);
+  b.onclick=e=>{if(e.target.closest('[data-wlib]'))openWLib();else if(e.target.closest('[data-wdone]'))wEdit(false);else if(e.target.closest('[data-wlay]'))(isMobile()?openLayouts():openDeskLayouts());else if(e.target.closest('[data-wsave]'))openDeskLayouts({save:true});else if(e.target.closest('[data-wgrp]'))deskNewGroup()}}
   b.classList.toggle('on',WG.edit)}
 /* Escriptori: widgets lliures; els que no s'han mogut mai van en columna a la dreta */
 function wSnapH(el){el.style.minHeight='';const h=el.offsetHeight,s=Math.ceil((h+GAP)/GR)*GR-GAP;el.style.minHeight=s+'px';return s}
@@ -4220,15 +4226,53 @@ function applyDeskLayout(k){const LP=store.get('loosePos',{})||{};LP.desk={};
   const colR=Array(ncl).fill(0);C.forEach(apps=>{const h=Math.ceil(apps.length/PER)*(CH_/GR);let ci=0;colR.forEach((v,i)=>{if(v<colR[ci])ci=i});
     apps.forEach((a,i)=>LP.desk[a]={x:g.x0+(ci*step+i%PER)*GC,y:g.y0+(colR[ci]+Math.floor(i/PER)*(CH_/GR))*GR});colR[ci]+=h+2});
   store.set('loosePos',LP);store.set('desk',{folders:[],loose:C.flat(),closed:{},removed:FOLD_DEF.map(f=>f.id)});placeIcons()}
-function openDeskLayouts(){closeWLib();let sel=null;const el=document.createElement('div');el.id='wLib';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','dlT');
+/* Configuracions desades de l'escriptori (ordinador): carpetes, icones soltes i widgets, amb el seu lloc a la quadrícula */
+const deskSaves=()=>store.get('deskSaves',[])||[];
+function deskSnapMap(){const g=deskGrid(),L=DL||deskLayout(),out=[];
+  L.folders.forEach(F=>out.push(['f',F.x,F.y,F.w,F.h,F.g.f.fc||'120,120,135']));
+  Object.entries(L.icons).forEach(([a,p])=>{if(p.loose)out.push(['i',p.x+19,p.y+8,50,50,appTint(a)])});
+  const hr=$('#widget')?$('#widget').getBoundingClientRect():null;
+  if(hr)$$('#widget>.wg').forEach(el=>{const r=el.getBoundingClientRect();if(r.width)out.push(['w',r.left-hr.left,r.top-hr.top,r.width,r.height,''])});
+  const H=Math.max(g.H,...out.map(o=>o[2]+o[4]+PAD));return {W:g.W,H,r:out.map(o=>[o[0],...o.slice(1,5).map(v=>Math.round(v)),o[5]])}}
+function deskSave(nom){const LP=(store.get('loosePos',{})||{}).desk||{},L=deskSaves();
+  const it={id:uid(),nom:nom.trim().slice(0,60),d:Date.now(),desk:store.get('desk',null),loose:LP,wid:store.get('wid_d',null),map:deskSnapMap()};
+  const k=L.findIndex(x=>normTxt(x.nom)===normTxt(it.nom));if(k>=0){it.id=L[k].id;L[k]=it}else L.unshift(it);store.set('deskSaves',L.slice(0,20));return {it,replaced:k>=0}}
+function deskRestore(id){const it=deskSaves().find(x=>x.id===id);if(!it)return false;
+  const LP=store.get('loosePos',{})||{};LP.desk=it.loose||{};store.set('loosePos',LP);store.set('desk',it.desk);
+  store.set('wid_d',it.wid||null);
+  placeIcons();if(typeof renderWidgets==='function')renderWidgets();return true}
+function deskMapSVG(m){if(!m||!m.r)return '<span class="dlpv"></span>';const W=m.W||1440,H=m.H||900,
+  sh=m.r.map(([t,x,y,w,h,c])=>t==='f'?`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="rgba(${c},.16)" stroke="rgba(${c},.75)" stroke-width="6"/>`
+    :t==='i'?`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="rgb(${c})"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.3)" stroke-width="4"/>`).join('');
+  return `<svg class="dlmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">${sh}</svg>`}
+function openDeskLayouts(opt={}){closeWLib();let sel=null,conf=null,ren=null;const el=document.createElement('div');el.id='wLib';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','dlT');
   const pv=t=>t==='g'?`<span class="dlpv"><span class="g" style="--c:255,70,70"><i></i><i></i><i></i></span><span class="g" style="--c:40,160,255"><i></i><i></i><i></i><i></i><i></i></span><span class="g" style="--c:170,100,255"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>`
     :`<span class="dlpv c"><span><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i><i></i></span><span><i></i><i></i><i></i><i></i><i></i><i></i></span></span>`;
-  const draw=()=>{el.innerHTML=`<div class="wlc"><div class="wlh"><div class="wlht"><div><b id="dlT">Distribució de l'escriptori</b><span>Tria com vols ordenar les icones de l'escriptori.</span></div><button class="wbtn" id="wLibX" aria-label="Tanca">${ICONS.close}</button></div></div>
-    <div class="wll">${Object.entries(DLAYOUTS).map(([k,L])=>`<button class="nlo${sel===k?' on':''}" data-l="${k}" aria-pressed="${sel===k}">${pv(L.pv)}<span><b>${L.t}</b><small>${L.d}</small></span></button>`).join('')}</div>
-    <div class="wlf" style="flex-direction:column;gap:8px;align-items:stretch">${sel?`<p class="muted" style="margin:0;font-size:12.5px;text-align:center">Substituirà la distribució actual de l'escriptori d'aquest ordinador.</p>`:''}<button class="btn pri" id="dlGo" ${sel?'':'disabled'}>Aplica la distribució</button></div></div>`;
-    $('#wLibX',el).onclick=closeWLib;$$('[data-l]',el).forEach(b=>b.onclick=()=>{sel=b.dataset.l;draw();const f=$(`[data-l="${sel}"]`,el);if(f)f.focus()});
-    $('#dlGo',el).onclick=()=>{applyDeskLayout(sel);closeWLib();toast('Distribució aplicada: '+DLAYOUTS[sel].t)}};
-  draw();document.body.appendChild(el);el.onclick=e=>{if(e.target===el)closeWLib()};el.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeWLib()}};requestAnimationFrame(()=>el.classList.add('on'))}
+  const when=d=>new Date(d).toLocaleString('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const draw=(focus)=>{const S=deskSaves(),cur=sel&&sel.startsWith('s:')?S.find(x=>'s:'+x.id===sel):null;
+    el.innerHTML=`<div class="wlc"><div class="wlh"><div class="wlht"><div><b id="dlT">Distribució de l'escriptori</b><span>Desa com tens l'escriptori ara, o tria una distribució.</span></div><button class="wbtn" id="wLibX" aria-label="Tanca">${ICONS.close}</button></div></div>
+    <div class="wll">
+      <form class="dlsave" id="dlSf"><label for="dlNom">Desa la configuració actual</label><div class="row" style="gap:8px"><input id="dlNom" class="inp" maxlength="60" placeholder="P. ex. Dia a dia, Final de mes…" autocomplete="off"><button class="btn pri" id="dlSv" type="submit">${ICONS.down} Desa</button></div>
+        <small class="muted">Es guarden les carpetes, les icones i els widgets tal com estan, amb el seu lloc. Si poses un nom que ja existeix, se substitueix.</small></form>
+      ${S.length?`<h4 class="dlh">Configuracions desades</h4>${S.map(x=>ren===x.id?`<form class="nlo dlren" data-rf="${x.id}">${deskMapSVG(x.map)}<span><input class="inp" id="dlRn" maxlength="60" value="${esc(x.nom)}" aria-label="Nom nou"><span class="row" style="gap:6px;margin-top:6px"><button class="btn sm pri" type="submit">Desa el nom</button><button class="btn sm" type="button" data-rc>Cancel·la</button></span></span></form>`
+        :`<div class="dlsr${sel==='s:'+x.id?' on':''}"><button class="nlo${sel==='s:'+x.id?' on':''}" data-l="s:${x.id}" aria-pressed="${sel==='s:'+x.id}">${deskMapSVG(x.map)}<span><b>${esc(x.nom)}</b><small>Desada ${when(x.d)} · ${(x.map&&x.map.r||[]).filter(r=>r[0]==='w').length} widgets</small></span></button>
+          <span class="dlsa">${conf===x.id?`<button class="btn sm danger" data-dy="${x.id}">Esborra-la</button><button class="btn sm" data-dn>No</button>`:`<button class="wbtn" data-rn="${x.id}" aria-label="Canvia el nom de ${esc(x.nom)}" title="Canvia el nom">${ICONS.edit||ICONS.notes}</button><button class="wbtn" data-dl="${x.id}" aria-label="Esborra ${esc(x.nom)}" title="Esborra">${ICONS.trash}</button>`}</span></div>`).join('')}`:''}
+      <h4 class="dlh">Distribucions</h4>
+      ${Object.entries(DLAYOUTS).map(([k,L])=>`<button class="nlo${sel===k?' on':''}" data-l="${k}" aria-pressed="${sel===k}">${pv(L.pv)}<span><b>${L.t}</b><small>${L.d}</small></span></button>`).join('')}</div>
+    <div class="wlf" style="flex-direction:column;gap:8px;align-items:stretch">${sel?`<p class="muted" style="margin:0;font-size:12.5px;text-align:center">${cur?'L\'escriptori tornarà a quedar com a «'+esc(cur.nom)+'».':'Substituirà la distribució actual de l\'escriptori d\'aquest ordinador.'} Si no l'has desada, abans desa la d'ara.</p>`:''}<button class="btn pri" id="dlGo" ${sel?'':'disabled'}>${cur?'Recupera la configuració':'Aplica la distribució'}</button></div></div>`;
+    $('#wLibX',el).onclick=closeWLib;
+    $$('[data-l]',el).forEach(b=>b.onclick=()=>{sel=b.dataset.l;conf=null;draw(`[data-l="${sel}"]`)});
+    const nom=$('#dlNom',el);$('#dlSf',el).onsubmit=e=>{e.preventDefault();const v=nom.value.trim();if(!v){nom.focus();toast('Posa-li un nom');return}
+      const r=deskSave(v);toast((r.replaced?'Configuració substituïda: ':'Configuració desada: ')+r.it.nom);sel=null;draw()};
+    $$('[data-dl]',el).forEach(b=>b.onclick=()=>{conf=b.dataset.dl;draw('[data-dy]')});
+    $$('[data-dn]',el).forEach(b=>b.onclick=()=>{conf=null;draw()});
+    $$('[data-dy]',el).forEach(b=>b.onclick=()=>{const x=deskSaves().find(y=>y.id===b.dataset.dy);store.set('deskSaves',deskSaves().filter(y=>y.id!==b.dataset.dy));if(sel==='s:'+b.dataset.dy)sel=null;conf=null;draw();toast('Esborrada: '+(x?x.nom:''))});
+    $$('[data-rn]',el).forEach(b=>b.onclick=()=>{ren=b.dataset.rn;draw('#dlRn')});
+    $$('[data-rc]',el).forEach(b=>b.onclick=()=>{ren=null;draw()});
+    $$('[data-rf]',el).forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=$('#dlRn',el).value.trim();if(!v)return;const L=deskSaves(),x=L.find(y=>y.id===f.dataset.rf);if(x){x.nom=v.slice(0,60);store.set('deskSaves',L)}ren=null;draw()});
+    $('#dlGo',el).onclick=()=>{if(cur){deskRestore(cur.id);closeWLib();toast('Configuració recuperada: '+cur.nom);return}applyDeskLayout(sel);closeWLib();toast('Distribució aplicada: '+DLAYOUTS[sel].t)};
+    if(focus){const f=$(focus,el);if(f){f.focus();if(f.select)f.select()}}};
+  draw(opt.save?'#dlNom':null);document.body.appendChild(el);el.onclick=e=>{if(e.target===el)closeWLib()};el.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(ren||conf){ren=conf=null;draw()}else closeWLib()}};requestAnimationFrame(()=>{el.classList.add('on');if(opt.save)$('#dlNom',el)?.focus()})}
 /* ---- Biblioteca de widgets ---- */
 function openWLib(){closeWLib();if(typeof closeNMenu==='function')closeNMenu();const P=WP(),have=new Set(wList(P).map(x=>x.w));
   const W=Object.keys(WDEF).filter(w=>wOk(w,P));
