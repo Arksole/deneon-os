@@ -716,6 +716,14 @@ body.wedit #ver{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+.bkst{display:flex;gap:14px;align-items:flex-start;padding:16px}.bkst b{display:block;margin-bottom:4px;font-size:15px}.bkst .muted{font-size:13px;line-height:1.45}
+.bkic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(10,172,35,.12);color:#0a8a1d}.bkst.warn .bkic{background:rgba(251,179,21,.16);color:#a86d00}.bkic svg{width:22px;height:22px}
+.bkact{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:12px}.bkin svg{width:15px;height:15px;vertical-align:-3px}
+@media(max-width:700px){.bkact{grid-template-columns:1fr 1fr;gap:8px}.bka{padding:12px}.bka span{font-size:12px}.bkst{padding:14px}}
+.bka{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card,var(--bg2));color:var(--tx);font:inherit;cursor:pointer}
+.bka:hover{border-color:var(--acc)}.bka:disabled{opacity:.5;cursor:default}.bka svg{width:20px;height:20px;color:var(--acc);margin-bottom:4px}.bka b{font-size:14px}.bka span{font-size:12.5px;color:var(--tx2);line-height:1.35}
+.bkconf{margin-top:12px;padding:16px;border:1px solid #dc3c3d}.bkr{flex-wrap:wrap}.chip svg{width:14px;height:14px;vertical-align:-2px}
+.wbtn.xlsb svg{width:17px;height:17px}
 .umck{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13.5px;line-height:1.35;cursor:pointer}.umck input{width:18px;height:18px;accent-color:var(--red);flex:0 0 18px;margin:1px 0 0}
 
 /* Barra de desplaçament pròpia: fina, arrodonida i discreta sobre el fons fosc de les finestres */
@@ -992,6 +1000,7 @@ const ICONS={
   info:I('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3 2"/>'),
   close:I('<path d="M6 6l12 12M18 6L6 18"/>'),min:I('<path d="M5 12h14"/>'),max:I('<rect x="5" y="5" width="14" height="14" rx="1.5"/>'),
   plus:I('<path d="M12 5v14M5 12h14"/>'),print:I('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),
+  shield:I('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>'),down:I('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>'),xls:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'),
   trash:I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),left:I('<path d="M15 6l-6 6 6 6"/>'),right:I('<path d="M9 6l6 6-6 6"/>'),minus:I('<path d="M5 12h14"/>'),star:I('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),phone:I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),stock:I('<ellipse cx="7" cy="8.5" rx="3" ry="5"/><path d="M7 3.5h10c1.7 0 3 2.2 3 5s-1.3 5-3 5H7"/><path d="M10 13.5V20h10v-6.5"/><circle cx="7" cy="8.5" r="1"/>'),
   upload:I('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>'),send:I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   cal:I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.5h2"/>'),
@@ -1072,6 +1081,7 @@ function openApp(id){
   el.style.left=Math.max(10,Math.min(D.width-w-10,(D.width-w)/2+n*28-40))+'px';
   el.style.top=Math.max(10,Math.min(D.height-h-10,(D.height-h)/2+n*26-30))+'px';
   el.innerHTML=`<div class="tbar"><svg class="appic"><use/></svg><div class="ttl">${esc(A.title)}</div>
+    ${XP[id]?`<button class="wbtn xlsb" data-a="xls" aria-label="Exporta a Excel" title="Exporta a Excel">${ICONS.xls}</button>`:''}
     <button class="wbtn" data-a="min" aria-label="Minimitza">${ICONS.min}</button>
     <button class="wbtn maxb" data-a="max" aria-label="Maximitza">${ICONS.max}</button>
     <button class="wbtn close" data-a="close" aria-label="Tanca">${ICONS.close}<span class="cl">Tanca</span></button></div>
@@ -1082,7 +1092,7 @@ function openApp(id){
   el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')focusWin(win)});
   el.addEventListener('focusin',()=>focusWin(win));
   el.addEventListener('animationend',()=>el.classList.remove('opening'),{once:true});
-  const act=a=>{if(a==='close')closeWin(win);else if(a==='min'){el.classList.add('min');el.classList.remove('focused');renderTasks()}else el.classList.toggle('max')};
+  const act=a=>{if(a==='xls')return exportApp(id);if(a==='close')closeWin(win);else if(a==='min'){el.classList.add('min');el.classList.remove('focused');renderTasks()}else el.classList.toggle('max')};
   el.querySelectorAll('.wbtn').forEach(btn=>{
     const run=e=>{e.preventDefault();e.stopPropagation();if(Date.now()-(btn._t||0)<500)return;btn._t=Date.now();act(btn.dataset.a)};
     btn.addEventListener('pointerup',run);btn.addEventListener('touchend',run,{passive:false});btn.addEventListener('click',run);
@@ -3381,12 +3391,120 @@ APPS.ressenya={title:'Ressenyes Google',icon:'star',desc:'Codi QR i enllaç perq
   draw();['settings','settings:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b))draw()}));
 }};
 
+/* ---- Exportar a Excel i còpies de seguretat ---- */
+async function downloadBlob(name,blob){
+  if(await claudeSave(name,blob))return;
+  try{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descarregat: '+name)}catch(e){toast('No s\'ha pogut descarregar')}
+}
+const xDate=v=>{if(!v)return '';const d=typeof v==='number'?new Date(v):new Date(String(v).length===10?v+'T12:00':v);return isNaN(d)?String(v):d};
+// Llibre d'Excel amb una pestanya per llista: [{name, head:[...], rows:[[...]], widths?}]
+async function exportXLSX(file,sheets){
+  sheets=sheets.filter(s=>s);
+  let X;try{X=await loadXLSX()}catch(e){const s=sheets[0];await downloadText(file.replace(/\.xlsx$/,'.csv'),'\ufeff'+[s.head,...s.rows].map(r=>r.map(c=>{c=c instanceof Date?localISO(c):c==null?'':String(c);return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n'));return}
+  const wb=X.utils.book_new();
+  sheets.forEach(s=>{const ws=X.utils.aoa_to_sheet([s.head,...s.rows],{cellDates:true,dateNF:'dd/mm/yyyy'});
+    ws['!cols']=s.head.map((h,i)=>({wch:Math.min(60,Math.max(8,String(h).length+2,...s.rows.slice(0,300).map(r=>{const c=r[i];return c instanceof Date?11:String(c??'').length+1})))}));
+    if(s.rows.length)ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:s.rows.length,c:s.head.length-1}})};
+    X.utils.book_append_sheet(wb,ws,s.name.slice(0,31).replace(/[\\/?*[\]:]/g,' '))});
+  const buf=X.write(wb,{bookType:'xlsx',type:'array',cellDates:true});
+  await downloadBlob(file,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+}
+// Què exporta cada llista (es respecten els permisos: el taller no veu imports)
+const XS={
+  clients:()=>({name:'Clients',head:['Empresa','Raó social','Persona de contacte','NIF','Telèfon','Telèfon 2','Correu','Web','Adreça','CP','Població','Província','Què necessita','Origen','Notes','Codi Ziclope','Client des de'],
+    rows:store.get('clients',[]).slice().sort((a,b)=>(a.empresa||a.nom||'').localeCompare(b.empresa||b.nom||'')).map(c=>[c.empresa||'',c.rao||'',c.nom||'',c.nif||'',c.tel||'',c.tel2||'',c.email||'',c.web||'',c.adreca||'',c.cp||'',c.poblacio||'',c.provincia||'',(c.tipus||[]).join(', '),c.origen||'',c.notes||'',c.codi||'',xDate(c.data)])}),
+  orders:()=>{const P=can('prices');return {name:'Comandes',head:['Client','Feina','Estat','Tipus','Data d\'entrega','Telèfon','Correu','Pressupost',...(P?['Import (sense IVA)']:[]),'Creada'],
+    rows:orders().slice().sort((a,b)=>(b.created||0)-(a.created||0)).map(o=>{const q=o.quote&&quotes().find(x=>x.id===o.quote);return [o.client||'',o.desc||'',COLS[o.col]||'',o.tipus||'',xDate(o.entrega),o.tel||'',o.email||'',q?q.num||'':'',...(P?[o.import!=null&&o.import!==''?+o.import:'']:[]),xDate(o.created)]})}},
+  work:()=>{const P=can('prices');return {name:'Feina apuntada',head:['Data','Comanda','Qui','Tipus','Descripció','Hores','Quantitat',...(P?['Cost']:[])],
+    rows:work().slice().sort((a,b)=>(b.d||0)-(a.d||0)).map(w=>{const o=orders().find(x=>x.id===w.order);return [xDate(w.date||w.d),o?o.client+' · '+(o.desc||''):'',w.who||'',w.kind==='m'?'Material':'Hores',w.kind==='m'?w.nom||'':w.task||'',w.kind==='m'?'':+w.h||'',w.kind==='m'?w.qty||'':'',...(P?[w.cost!==''&&w.cost!=null?+w.cost:'']:[])]})}},
+  quotes:()=>({name:'Pressupostos',head:['Número','Client','Referència','Estat','Total (sense IVA)','Opcions','Creat','Ziclope'],
+    rows:quotes().slice().sort((a,b)=>(b.created||0)-(a.created||0)).map(q=>[q.num||'',q.client||'',q.ref||'',q.status||'',+qTot(q).toFixed(2),(q.opts||[]).length||1,xDate(q.created),q.ziclope||''])}),
+  factures:()=>({name:'Factures',head:['Nº de factura','Data','Client','Base imposable','Total','Pendent de cobrar','Venciment','Tipus de feina','Pressupost'],
+    rows:factures().slice().sort((a,b)=>String(b.data).localeCompare(String(a.data))).map(f=>{const q=f.quote&&quotes().find(x=>x.id===f.quote);return [f.num,xDate(f.data),f.client||'',+f.base||0,+f.total||0,+f.pend||0,xDate(f.venc),f.tipus||'',q?q.num||'':'']})}),
+  stock:()=>{const P=can('prices'),L=stkLevels(),C=stockCost(),PV=proveidors();return {name:'Estoc',head:['Material','Tipus','Marca','Codi','Acabat','Color','Quantitat','Unitat','Mínim','Queda poc','Amplada (cm)','Metres per bobina',...(P?['Proveïdor','Preu de compra','Valor de l\'estoc']:[])],
+    rows:stock().map(s=>{const lv=L[s.id]||0,c=C[s.id]||{},pv=PV.find(p=>p.id===c.prov);return [stkName(s),STK_T[s.tipus].n,s.marca||'',s.codi||'',STK_FIN[s.acabat]||'',s.hex||'',Math.round(lv*100)/100,stkUnit(s,2),s.min===''?'':+s.min,stkLow(s,lv)?'Sí':'',s.ample||'',s.llarg||'',...(P?[pv?pv.nom:'',c.preu!==''&&c.preu!=null?+c.preu:'',c.preu>0?Math.round(c.preu*Math.max(0,lv)*100)/100:'']:[])]})}},
+  stockMov:()=>({name:'Moviments d\'estoc',head:['Data','Material','Moviment','Quantitat','Unitat','Comanda','Qui','Nota'],
+    rows:stockMov().slice().sort((a,b)=>b.d-a.d).map(m=>{const s=stock().find(x=>x.id===m.stk)||{tipus:'altres'},o=m.order&&orders().find(x=>x.id===m.order);return [xDate(m.d),s.nom?stkName(s):'(eliminat)',({inicial:'Estoc inicial',entrada:'Entrada',consum:'Consum',ajust:'Recompte'})[m.tipus]||m.tipus,+m.q,stkUnit(s,2),o?o.client:'',m.who||'',m.nota||'']})}),
+  proveidors:()=>can('prices')?{name:'Proveïdors',head:['Nom','Persona de contacte','Telèfon','Correu','Web','Notes'],rows:proveidors().map(p=>[p.nom,p.contacte||'',p.tel||'',p.email||'',p.web||'',p.notes||''])}:null,
+  agenda:()=>({name:'Agenda',head:['Data','Hora','Durada (h)','Client','Comanda','Adreça','Equip','Feta','Notes'],rows:store.get('agenda',[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(e=>{const o=e.order&&orders().find(x=>x.id===e.order);return [xDate(e.date),e.hora||'',e.dur?+e.dur:'',e.client||(o?o.client:''),o?o.desc||'':'',e.adreca||'',(e.qui||[]).join(', '),e.fet?'Sí':'',e.notes||'']})}),
+  rendY:()=>{const by={};factures().forEach(f=>{if(!f.data)return;const Y=f.data.slice(0,4);(by[Y]=by[Y]||{s:0,t:0,n:0,c:new Set(),p:0});by[Y].s+=+f.base||0;by[Y].t+=+f.total||0;by[Y].n++;by[Y].c.add(normName(f.client));by[Y].p+=+f.pend||0});
+    return {name:'Facturació per any',head:['Any','Base imposable','Total amb IVA','Factures','Clients','Import mitjà','Pendent de cobrar'],rows:Object.keys(by).sort().map(Y=>{const g=by[Y];return [+Y,Math.round(g.s*100)/100,Math.round(g.t*100)/100,g.n,g.c.size,Math.round(g.s/g.n*100)/100,Math.round(g.p*100)/100]})}},
+  rendM:()=>{const by={};factures().forEach(f=>{if(!f.data)return;const M=f.data.slice(0,7);(by[M]=by[M]||{s:0,n:0});by[M].s+=+f.base||0;by[M].n++});
+    return {name:'Facturació per mes',head:['Mes','Base imposable','Factures'],rows:Object.keys(by).sort().map(M=>[M,Math.round(by[M].s*100)/100,by[M].n])}},
+  rendC:()=>{const by={};factures().forEach(f=>{const k=normName(f.client);(by[k]=by[k]||{n:f.client,s:0,c:0,a:f.data,z:f.data});const g=by[k];g.s+=+f.base||0;g.c++;if(f.data<g.a)g.a=f.data;if(f.data>g.z)g.z=f.data});
+    return {name:'Facturació per client',head:['Client','Base imposable','Factures','Primera factura','Última factura'],rows:Object.values(by).sort((a,b)=>b.s-a.s).map(g=>[g.n,Math.round(g.s*100)/100,g.c,xDate(g.a),xDate(g.z)])}}
+};
+// Exportació de cada app (botó a la barra de la finestra)
+const XP={clients:['Clients',['clients']],board:['Comandes',['orders','work']],quote:['Pressupostos',['quotes']],zic:['Factures',['factures']],stock:['Estoc',['stock','stockMov','proveidors']],agenda:['Agenda',['agenda']],rend:['Rendiment',['rendY','rendM','rendC','factures']]};
+async function exportApp(app){const x=XP[app];if(!x)return;const sh=x[1].map(k=>{try{return XS[k]()}catch(e){return null}}).filter(s=>s);if(!sh.some(s=>s.rows.length))return toast('No hi ha res per exportar');
+  toast('Preparant l\'Excel…');await exportXLSX(`Deneon ${x[0]} ${localISO(new Date())}.xlsx`,sh)}
+async function exportAll(){const sh=['clients','orders','work','quotes','factures','stock','stockMov','proveidors','agenda','rendY','rendM','rendC'].map(k=>{try{return XS[k]()}catch(e){return null}}).filter(s=>s&&s.rows.length);
+  if(!sh.length)return toast('No hi ha res per exportar');toast('Preparant l\'Excel…');await exportXLSX(`Deneon OS ${localISO(new Date())}.xlsx`,sh)}
+
+/* Còpies de seguretat. Aquesta implementació (dades d'aquest navegador) guarda còpies automàtiques diàries a IndexedDB;
+   l'app de l'equip la substitueix per còpies al servidor. */
+const BK_KEEP=14;
+function bkIDB(){return new Promise((ok,ko)=>{const r=indexedDB.open('deneon-copies',1);r.onupgradeneeded=()=>r.result.createObjectStore('snaps',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function bkTx(mode,fn){const db=await bkIDB();return new Promise((ok,ko)=>{const t=db.transaction('snaps',mode),st=t.objectStore('snaps');let out;Promise.resolve(fn(st)).then(v=>out=v);t.oncomplete=()=>{db.close();ok(out)};t.onerror=()=>{db.close();ko(t.error)}})}
+const bkReq=r=>new Promise((ok,ko)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+let BK={
+  kind:'local',
+  dump(){const claus={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('dnos:'))claus[k.slice(5)]=localStorage.getItem(k)}return {app:'Deneon OS',versio:VERSION,data:new Date().toISOString(),tipus:'local',claus}},
+  count(d){return Object.values(d.claus||{}).reduce((s,v)=>{try{const x=JSON.parse(v);return s+(Array.isArray(x)?x.length:1)}catch(e){return s+1}},0)},
+  async list(){try{const L=await bkTx('readonly',st=>bkReq(st.getAll()));return L.map(({json,...m})=>m).sort((a,b)=>b.created_at.localeCompare(a.created_at))}catch(e){return []}},
+  async make(auto=false,nota=''){const L=await this.list();if(auto&&L.length&&Date.now()-new Date(L[0].created_at).getTime()<20*3600e3)return null;
+    const d=this.dump(),json=JSON.stringify(d),m={id:Date.now(),created_at:new Date().toISOString(),auto,nota,n:this.count(d),bytes:json.length,qui:auto?'Automàtica':(ME?ME.nom:'')};
+    try{await bkTx('readwrite',st=>{st.put({...m,json});return null});const all=await this.list();for(const x of all.slice(BK_KEEP))await bkTx('readwrite',st=>{st.delete(x.id);return null})}catch(e){return null}
+    return m},
+  async get(id){const r=await bkTx('readonly',st=>bkReq(st.get(id)));return r?JSON.parse(r.json):null},
+  async restore(d){if(!d||d.app!=='Deneon OS'||!d.claus||!Object.keys(d.claus).length)throw new Error('El fitxer no és una còpia de Deneon OS d\'aquesta versió');
+    await this.make(false,'Abans de restaurar');
+    const keep=new Set(Object.keys(d.claus));for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('dnos:')&&!keep.has(k.slice(5)))localStorage.removeItem(k)}
+    Object.entries(d.claus).forEach(([k,v])=>localStorage.setItem('dnos:'+k,v));return {reload:true}},
+  async restoreId(id){return this.restore(await this.get(id))}
+};
+const fmtBytes=n=>n>1e6?(n/1e6).toLocaleString('ca-ES',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1e3))+' kB';
+function bkAuto(){if(!ME||!can('admin'))return;setTimeout(()=>{BK.make(true).then(m=>{if(m)bus.emit('backups')}).catch(()=>{})},4000)}
+APPS.copies={title:'Còpies de seguretat',icon:'shield',desc:'Còpies automàtiques de totes les dades, restaurar i exportar a Excel',w:860,h:620,render(b){
+  let L=null,busy=false,conf=null;
+  async function load(){try{L=await BK.list()}catch(e){L=[]}draw()}
+  function draw(){
+    const last=L&&L[0],old=last?Math.round((Date.now()-new Date(last.created_at).getTime())/36e5):null,srv=BK.kind==='server';
+    b.innerHTML=`<div class="pad bk">
+      <div class="card bkst ${last&&old<30?'ok':'warn'}"><span class="bkic" aria-hidden="true">${ICONS[last&&old<30?'check':'shield']}</span><div><b>${!L?'Comprovant…':last?`Última còpia: ${new Date(last.created_at).toLocaleString('ca-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`:'Encara no hi ha cap còpia'}</b>
+        <span class="muted">${srv?'Les còpies es guarden al servidor: se\'n fa una cada dia automàticament i se\'n guarden les '+BK_KEEP+' últimes.':'Les còpies es guarden en aquest navegador: se\'n fa una cada dia que entra un administrador, i se\'n guarden les '+BK_KEEP+' últimes. Descarrega\'n una de tant en tant per tenir-la fora de l\'ordinador.'}</span></div></div>
+      <div class="bkact">
+        <button class="bka" id="bkmk" ${busy?'disabled':''}>${ICONS.plus}<b>Fes una còpia ara</b><span>Desa l'estat actual de totes les dades.</span></button>
+        <button class="bka" id="bkdl">${ICONS.down||ICONS.upload}<b>Descarrega una còpia</b><span>Un fitxer .json per guardar on vulguis.</span></button>
+        <button class="bka" id="bkxl">${ICONS.xls}<b>Exporta-ho tot a Excel</b><span>Clients, comandes, factures, estoc… cada llista en una pestanya.</span></button>
+        <button class="bka" id="bkup">${ICONS.upload}<b>Restaura des d'un fitxer</b><span>A partir d'una còpia descarregada.</span></button><input type="file" id="bkf" accept=".json,application/json" hidden></div>
+      ${conf?`<div class="card bkconf" role="alert"><b>Restaurar ${esc(conf.label)}?</b><p class="muted" style="font-size:13px;margin:6px 0 10px">Totes les dades tornaran a com estaven en aquell moment: el que s'hagi fet després es perdrà. Abans de restaurar es fa una còpia de l'estat actual, per si cal tornar enrere.${srv?' Els comptes d\'usuari no es toquen.':''}</p>
+        <label class="umck"><input type="checkbox" id="bkok"><span>Ho entenc</span></label><div class="row" style="gap:8px;margin-top:8px"><button class="btn pri" id="bkgo" disabled>Restaura</button><button class="btn" id="bkno">Cancel·la</button></div></div>`:''}
+      <h3 class="h3" style="margin:20px 0 8px">Còpies guardades</h3>
+      ${L&&L.length?`<div class="card" style="padding:4px 14px">${L.map(c=>`<div class="rrow bkr"><span style="flex:2;min-width:180px"><b>${new Date(c.created_at).toLocaleString('ca-ES',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b><small class="muted"> · ${c.auto?'automàtica':esc(c.nota||c.qui||'manual')}</small></span><span class="muted">${(c.n||0).toLocaleString('ca-ES')} elements · ${fmtBytes(c.bytes||0)}</span>
+        <span class="row" style="gap:6px"><button class="btn sm" data-bd="${c.id}">Descarrega</button><button class="btn sm" data-br="${c.id}">Restaura</button></span></div>`).join('')}</div>`:L?'<p class="muted">Encara no hi ha còpies guardades.</p>':''}
+      <h3 class="h3" style="margin:20px 0 8px">Exportar una llista</h3><p class="sub" style="margin:0 0 8px">També ho pots fer des de cada app amb el botó <span class="bkin">${ICONS.xls}</span> de la barra de la finestra.</p>
+      <div class="chips">${Object.entries(XP).filter(([a])=>VIS().includes(a)).map(([a,[n]])=>`<button class="chip" data-xa="${a}">${ICONS.xls} ${n}</button>`).join('')}</div></div>`;
+    $('#bkmk',b).onclick=async()=>{busy=true;draw();try{const m=await BK.make(false,'');toast(m?'Còpia feta':'No s\'ha pogut fer la còpia')}catch(e){toast('No s\'ha pogut fer la còpia')}busy=false;load()};
+    $('#bkdl',b).onclick=async()=>{try{const d=await BK.dump();await downloadBlob(`Deneon OS copia ${localISO(new Date())}.json`,new Blob([JSON.stringify(d)],{type:'application/json'}));if(BK.kind==='server')load()}catch(e){toast('No s\'ha pogut fer la còpia')}};
+    $('#bkxl',b).onclick=exportAll;
+    const f=$('#bkf',b);$('#bkup',b).onclick=()=>f.click();
+    f.onchange=async()=>{const file=f.files[0];f.value='';if(!file)return;try{const d=JSON.parse(await file.text());if(d.app!=='Deneon OS')throw 0;conf={label:'la còpia «'+file.name+'»'+(d.data?' del '+new Date(d.data).toLocaleString('ca-ES',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):''),data:d};draw()}catch(e){toast('Aquest fitxer no és una còpia de Deneon OS')}};
+    $$('[data-bd]',b).forEach(x=>x.onclick=async()=>{const c=L.find(y=>String(y.id)===x.dataset.bd);try{const d=await BK.get(c.id);await downloadBlob(`Deneon OS copia ${c.created_at.slice(0,10)}.json`,new Blob([JSON.stringify(d)],{type:'application/json'}))}catch(e){toast('No s\'ha pogut descarregar')}});
+    $$('[data-br]',b).forEach(x=>x.onclick=()=>{const c=L.find(y=>String(y.id)===x.dataset.br);conf={label:'la còpia del '+new Date(c.created_at).toLocaleString('ca-ES',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),id:c.id};draw();b.scrollTop=0});
+    $$('[data-xa]',b).forEach(x=>x.onclick=()=>exportApp(x.dataset.xa));
+    if(conf){const ck=$('#bkok',b),go=$('#bkgo',b);ck.onchange=()=>go.disabled=!ck.checked;$('#bkno',b).onclick=()=>{conf=null;draw()};
+      go.onclick=async()=>{go.disabled=true;go.textContent='Restaurant…';try{const r=conf.id!=null?await BK.restoreId(conf.id):await BK.restore(conf.data);conf=null;if(r&&r.reload){toast('Còpia restaurada'+(r.canviats!=null?`: ${r.canviats} elements recuperats, ${r.esborrats} trets`:'')+'. Es torna a carregar…');setTimeout(()=>location.reload(),1400)}else{toast('Còpia restaurada'+(r&&r.canviats!=null?`: ${r.canviats} elements recuperats, ${r.esborrats} trets`:''));load()}}catch(e){toast(e&&e.message?e.message:'No s\'ha pogut restaurar');conf=null;load()}}}
+  }
+  draw();load();bus.on('backups',()=>{if(b.isConnected)load()});
+}};
+
 /* ---- Usuaris i sessió (Supabase Auth) ---- */
 const ROLES={admin:{nom:'Administració',d:'Tot, inclosos usuaris i resultats de la diagnosi',perms:['prices','admin','diag','auto','clients','quote']},
   oficina:{nom:'Oficina',d:'Pressupostos, clients, preus i automatitzacions',perms:['prices','auto','clients','quote']},
   taller:{nom:'Taller',d:'Comandes sense imports, arxius i notes',perms:[]}};
 const ROLE_NAMES={admin:'Administració',oficina:'Oficina',taller:'Taller',pendent:'Pendent d\'aprovar',baixa:'Donat de baixa'};
-const APP_PERM={quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'admin',diag:'diag',hist:'admin'};
+const APP_PERM={copies:'admin',quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'admin',diag:'diag',hist:'admin'};
 const teamNames=()=>PROFILES.filter(p=>['taller','oficina','admin'].includes(p.role)).map(p=>p.nom||p.email);
 const AVC=['#d10000','#0a7cff','#1f8f4e','#9b51e0','#e67e22','#16a085','#c2185b','#5d6d7e'];
 let ME=null,PROFILES=[];
@@ -3509,11 +3627,10 @@ APPS.users={title:'Usuaris',icon:'ukey',desc:'Aprovar comptes nous, rols i accé
         ${u.id!==ME.id&&!(u.role==='admin'&&admins<2)?`<div class="acts" style="margin-top:8px"><button class="btn sm ghost" data-del>${ICONS.trash} Elimina el compte</button></div>`:''}</div>`).join('')}
       <div class="card" style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">Per convidar algú, envia-li l'enllaç de l'app: <b style="word-break:break-all">${esc(location.origin+location.pathname)}</b></span><button class="btn sm" id="ucopy">${ICONS.copy} Copia l'enllaç</button></div>
       <div class="card" style="margin-top:12px">${Object.values(ROLES).map(r=>`<div style="padding:4px 0"><b>${r.nom}</b> <span class="muted">· ${r.d}</span></div>`).join('')}<div style="padding:4px 0"><b>Pendent / Donat de baixa</b> <span class="muted">· Sense accés</span></div></div>
-      <div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px"><b>Còpia de seguretat</b><br><span class="muted" style="font-size:12.5px">Descarrega totes les dades en un fitxer. Fes-ho de tant en tant.</span></span><button class="btn sm" id="ubak">Descarrega la còpia</button></div>
+      <div class="card" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px"><b>Còpia de seguretat</b><br><span class="muted" style="font-size:12.5px">Es fa una còpia automàtica cada dia. Des d'aquí pots fer-ne, descarregar-les i restaurar-les.</span></span><button class="btn sm" id="ubak">Obre Còpies de seguretat</button></div>
       <p class="muted" style="font-size:12.5px;margin-top:12px">Els permisos els comprova el servidor: encara que algú manipuli l'app, no pot llegir ni canviar el que el seu rol no permet.</p></div>`;
     $('#ucopy',b).onclick=()=>copyText(location.origin+location.pathname,'Enllaç copiat');
-    $('#ubak',b).onclick=async()=>{const out=[];for(let f=0;;f+=1000){const r=await SB.from('items').select('col,id,data,owner,updated_at').order('col').order('id').range(f,f+999);if(r.error)return toast('No s\'ha pogut fer la còpia');out.push(...r.data);if(r.data.length<1000)break}
-      const blob=new Blob([JSON.stringify({app:'Deneon OS',data:new Date().toISOString(),usuaris:PROFILES,elements:out},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='deneon-copia-'+localISO(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Còpia descarregada')};
+    $('#ubak',b).onclick=()=>openApp('copies');
     $$('[data-p]',b).forEach(card=>{const id=card.dataset.p,u=PROFILES.find(x=>x.id===id);
       $$('[data-ap]',card).forEach(x=>x.onclick=()=>{const r=x.dataset.ap;if(r!=='baixa')return setRole(id,r,(u.nom||u.email)+' aprovat com a '+ROLES[r].nom);
         const a=x.parentElement;a.innerHTML=`<span style="flex-basis:100%">Rebutjar ${esc(u.nom||u.email)}? No podrà entrar.</span><button class="btn sm pri" data-y>Rebutja</button><button class="btn sm" data-n>Cancel·la</button>`;
@@ -3647,7 +3764,7 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
 }};
 
 /* =================== Escriptori i menú =================== */
-const ORDER=['quote','board','agenda','arxiu','stock','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','hist'];
+const ORDER=['quote','board','agenda','arxiu','stock','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','copies','hist'];
 /* ---- Escriptori: carpetes ----
    Model: cada app és exactament a una carpeta (o a «Sense carpeta») i en un ordre.
    La posició a la pantalla es calcula sempre a partir del model: no hi ha posicions lliures. */
@@ -3655,7 +3772,7 @@ const LABELS={arxiu:'Arxiu de feines',hist:'Historial',auto:'Automatit­zacions'
 const FOLD_DEF=[
   {id:'com',nom:'Comercial',fc:'255,70,70',apps:['quote','clients','tariff','ressenya']},
   {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','stock','dpi','guide']},
-  {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','hist']},
+  {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','copies','hist']},
   {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info']}
 ];
 const CW_=96,CH_=100,FH=32,FP=6,GAP=12,PAD=12,PER=3,IW=92,IH=100,SNAP=8;
@@ -3831,6 +3948,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.53',d:'2026-12-24',c:['Nova app «Còpies de seguretat» (administració): es fa una còpia automàtica de totes les dades cada dia i se\'n guarden les 14 últimes. Es pot fer una còpia a mà, descarregar-la, i restaurar qualsevol còpia (abans es desa l\'estat actual per poder tornar enrere).','Exportar a Excel: botó a la barra de la finestra de Clients, Comandes, Pressupostos, Factures, Estoc, Agenda i Rendiment. Cada llista surt en una pestanya amb filtres; el taller no veu imports.','«Exporta-ho tot a Excel» treu totes les llistes en un sol fitxer.']},
   {v:'2.52',d:'2026-12-23',c:['Estoc al mòbil: al formulari de material, el tipus i el nom van a dalt, la bobina a sota, i els camps ocupen tota l\'amplada.']},
   {v:'2.51',d:'2026-12-23',c:['Nova app Ressenyes Google: codi QR perquè el client deixi una ressenya, en gran a pantalla completa, targeta per imprimir i enllaç per enviar per WhatsApp amb el missatge a punt.','Consells sobre què pot explicar el client i com demanar les ressenyes perquè Google no les esborri. L\'administrador pot canviar l\'enllaç i el missatge.']},
   {v:'2.50',d:'2026-12-23',c:['Ziclope: en importar factures, botons per seleccionar-les totes, només les noves, només les que ja hi són o cap, sense haver de marcar-les una a una. Per defecte ja surten totes marcades.']},
@@ -4440,10 +4558,22 @@ function onRemote(key){
   else if(key==='tariffs')bus.emit('tariffs');
   else bus.emit(key+':view');
 }
+/* Còpies de seguretat al servidor (taula backups; una automàtica cada dia) */
+BK={
+  kind:'server',
+  // la descàrrega passa pel servidor: així inclou tot (també el que RLS no deixa llegir a l'app, com les notes privades)
+  async dump(){const m=await this.make(false,'Descarregada');if(!m)throw new Error('No s\'ha pogut fer la còpia');return this.get(m.id)},
+  async list(){const r=await SB.rpc('backup_list');if(r.error)throw r.error;return (r.data||[]).map(x=>({...x,qui:x.auto?'Automàtica':x.qui}))},
+  async make(auto=false,nota=''){const r=await SB.rpc('backup_make',{is_auto:!!auto,note:nota||null});if(r.error)throw r.error;return r.data},
+  async get(id){const r=await SB.rpc('backup_get',{bid:id});if(r.error)throw r.error;return r.data},
+  async restore(d){if(!d||d.app!=='Deneon OS'||!Array.isArray(d.elements)||!d.elements.length)throw new Error(d&&d.claus?'Aquesta còpia és de la versió sense servidor: no es pot restaurar aquí':'El fitxer no és una còpia de Deneon OS');
+    const r=await SB.rpc('backup_restore_data',{d});if(r.error)throw new Error(r.error.message||'No s\'ha pogut restaurar');return {...r.data,reload:true}},
+  async restoreId(id){const r=await SB.rpc('backup_restore',{bid:id});if(r.error)throw new Error(r.error.message||'No s\'ha pogut restaurar');return {...r.data,reload:true}}
+};
 function afterEnter(){
   // punt de partida: els canvis que han fet altres no disparen automatismes en aquest dispositiu
   const next={};orders().forEach(o=>next[o.id]=o.col);store.set('orderCols',next);
-  stats();badge();watchLate();watchAnswers();if(typeof renameTransport==='function')renameTransport();if(typeof stockWatch==='function')stockWatch();if(typeof cliFixNames==='function')cliFixNames();
+  stats();badge();watchLate();watchAnswers();if(typeof renameTransport==='function')renameTransport();if(typeof stockWatch==='function')stockWatch();if(typeof cliFixNames==='function')cliFixNames();if(typeof bkAuto==='function')bkAuto();
   const ob=new URLSearchParams(location.search).get('obre');if(ob){history.replaceState(null,'',location.pathname);setTimeout(()=>handleObre(ob),500)}
   AVIS.flush();
 }
