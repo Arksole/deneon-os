@@ -42,7 +42,7 @@ button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highl
 
 #icons{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
 #icons::-webkit-scrollbar{display:none}
-.dicon{position:absolute;width:92px;height:100px;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 3px 6px;border:1px solid transparent;border-radius:var(--r);background:none;color:var(--tx);text-align:center;font-size:12px;line-height:1.2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:left .18s ease,top .18s ease}
+.dicon{position:absolute;width:88px;height:100px;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 3px 6px;border:1px solid transparent;border-radius:var(--r);background:none;color:var(--tx);text-align:center;font-size:12px;line-height:1.2;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:left .18s ease,top .18s ease}
 .dicon .lb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;overflow-wrap:anywhere;hyphens:manual;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .dicon.drag{transition:none;z-index:50;opacity:.92;transform:scale(1.06);background:rgba(255,255,255,.08);border-color:var(--line2)}
 .dicon.lift{transform:scale(1.06)}
@@ -62,10 +62,10 @@ button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highl
 .loosez span{position:absolute;left:12px;top:5px;font-size:12px;font-weight:700;color:var(--tx3)}
 .loosez.drop{border-color:#999;background:rgba(255,255,255,.04)}
 #dhint{position:fixed;z-index:99;pointer-events:none;padding:5px 10px;border-radius:8px;background:#000;border:1px solid var(--line2);font-size:12px;font-weight:700;display:none;white-space:nowrap}
-#ghost{position:absolute;width:92px;height:96px;border:2px dashed rgba(255,255,255,.55);background:rgba(255,255,255,.05);border-radius:var(--r);pointer-events:none;display:none}
+#ghost{position:absolute;width:88px;height:96px;border:2px dashed rgba(255,255,255,.55);background:rgba(255,255,255,.05);border-radius:var(--r);pointer-events:none;display:none}
 .dicon:hover{background:rgba(255,255,255,.06)}
 .dicon.sel{background:rgba(255,0,0,.14);border-color:rgba(255,0,0,.5)}
-.dicon .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#17171c;border:1px solid var(--line2);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.dicon .ic{width:50px;height:50px;border-radius:30%;display:grid;place-items:center;flex:none;background:linear-gradient(150deg,rgba(var(--c),1),rgba(var(--c),.68));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:transform .12s}.dicon:active .ic{transform:scale(.94)}
 .dicon .ic svg{width:26px;height:26px}
 
 #widget{position:absolute;top:16px;right:16px;width:250px;background:rgba(14,14,18,.92);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
@@ -516,6 +516,9 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .fold .fx{display:none;position:absolute;top:2px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:#c81e1e;color:#fff;place-items:center;cursor:pointer;z-index:20;box-shadow:0 4px 12px rgba(0,0,0,.45);padding:0}.fold .fx svg{width:14px;height:14px}
 body.wedit .fold .fx{display:grid;pointer-events:auto}body.wedit .fold .fh .n{margin-right:28px}body.wedit .fold{outline:1.5px dashed rgba(255,255,255,.35);outline-offset:3px}
 .ngcols{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ngc{width:34px;height:34px;border-radius:50%;border:2px solid transparent;background:rgb(var(--c));cursor:pointer;padding:0}.ngc.on{border-color:#fff;box-shadow:0 0 0 2px rgb(var(--c))}
+.wll>.nlo{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);color:var(--tx);font:inherit;cursor:pointer}
+.wll>.nlo:hover{border-color:var(--line2);background:rgba(255,255,255,.04)}.wll>.nlo.on{border-color:var(--red);background:rgba(255,0,0,.06)}.wll>.nlo>span:last-child{display:flex;flex-direction:column;gap:3px}.wll>.nlo b{font-size:14px}.wll>.nlo small{color:var(--tx2);font-size:12.5px;line-height:1.4}
+.wll>.nlo+.nlo{margin-top:10px}
 .dlpv{display:flex;gap:5px;flex-shrink:0;width:118px;flex-wrap:wrap;padding:6px;border-radius:8px;background:#22222a}.dlpv>span{display:grid;grid-template-columns:repeat(3,9px);gap:3px;padding:4px;border-radius:5px;border:1px solid rgba(var(--c),.6);background:rgba(var(--c),.12)}.dlpv i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.55)}
 .dlpv.c>span{border:0;background:none;padding:2px 4px}
 #wBar .wbd{display:inline-flex}
@@ -561,8 +564,8 @@ body.wedit .fold .fx{display:grid;pointer-events:auto}body.wedit .fold .fh .n{ma
 /* ---- Widgets ---- */
 #widget{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:none;border:0;border-radius:0;padding:0;margin:0;width:auto;max-height:none;z-index:1}
 #widget>*{pointer-events:auto}
-#widget>.wg{position:absolute;width:290px}
-#widget>.wgadd{position:absolute;right:16px;top:16px;width:290px}
+#widget>.wg{position:absolute;width:288px;box-sizing:border-box}
+#widget>.wgadd{position:absolute;right:16px;top:12px;width:288px}
 #widget::-webkit-scrollbar{display:none}
 .wg{position:relative;flex-shrink:0;background:rgba(14,14,18,.9);border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--tx);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .wgclock .wgt{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
@@ -3775,15 +3778,27 @@ const FOLD_DEF=[
   {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','copies','hist']},
   {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info']}
 ];
-const CW_=96,CH_=100,FH=32,FP=6,GAP=12,PAD=12,PER=3,IW=92,IH=100,SNAP=8;
-function blockers(L){
-  const R=L.folders.map(F=>({x:F.x-6,y:F.y-6,w:F.w+12,h:F.h+12}));
+const CW_=100,CH_=100,FH=32,FP=0,GAP=12,PAD=12,PER=3,IW=88,IH=100,SNAP=8,GC=100,GR=25;
+/* Quadrícula de l'escriptori (ordinador): columnes de 100 px (88 + 12 de separació) i files de 25 px.
+   Les carpetes ocupen 3 columnes, les icones soltes 1 columna × 2 files i els widgets 3 columnes; tot comença en una línia de la quadrícula. */
+function deskGrid(){const host=$('#icons'),W=(host&&host.clientWidth)||innerWidth,H=(host&&host.clientHeight)||innerHeight-80;
+  const n=Math.max(PER,Math.floor((W-2*PAD+GAP)/GC));return {W,H,n,x0:Math.round((W-(n*GC-GAP))/2),y0:PAD,wc:wList('d').length?PER:0}}
+const WGW=PER*GC-GAP;
+function blockers(L,raw){
+  const m=raw?0:6,R=L.folders.map(F=>({x:F.x-m,y:F.y-m,w:F.w+m*2,h:F.h+m*2}));
   const w=$('#widget'),host=$('#icons');
-  if(w&&getComputedStyle(w).display!=='none'){const hr=host.getBoundingClientRect();[...w.children].forEach(el=>{const r=el.getBoundingClientRect();if(r.width)R.push({x:r.left-hr.left-8,y:r.top-hr.top+host.scrollTop-8,w:r.width+16,h:r.height+16})})}
+  if(w&&getComputedStyle(w).display!=='none'){const hr=host.getBoundingClientRect();[...w.children].forEach(el=>{const r=el.getBoundingClientRect();if(r.width)R.push({x:r.left-hr.left-m-1,y:r.top-hr.top+host.scrollTop-m-1,w:r.width+m*2+2,h:r.height+m*2+2})})}
   return R;
 }
 const hit=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
 function freeSpot(pref,L,taken){
+  if(L.mode==='desk'){const g=L.g,maxR=Math.max(0,Math.floor((Math.max(g.H,L.folderBottom+IH)-IH-g.y0)/GR));
+    const B=blockers(L,true).concat(taken.map(t=>({x:t.x,y:t.y,w:IW,h:IH-GAP})));
+    const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),c0=cl(Math.round((pref.x-g.x0)/GC),0,g.n-1),r0=cl(Math.round((pref.y-g.y0)/GR),0,maxR);
+    const at=(c,r)=>({x:g.x0+c*GC,y:g.y0+r*GR}),free=(c,r)=>{if(c<0||c>=g.n||r<0||r>maxR+40)return false;const p=at(c,r);return !B.some(b=>hit({x:p.x+1,y:p.y+1,w:IW-2,h:IH-GAP-2},b))};
+    if(free(c0,r0))return at(c0,r0);
+    for(let d=1;d<120;d++){let best=null,bd=1e9;const q=GC/GR;for(let dc=-d;dc<=d;dc++)for(let dr=-d*q;dr<=d*q;dr++){if(Math.max(Math.abs(dc),Math.ceil(Math.abs(dr)/q))!==d)continue;const c=c0+dc,r=r0+dr;if(!free(c,r))continue;const k=Math.hypot(dc*GC,dr*GR);if(k<bd){bd=k;best=[c,r]}}if(best)return at(...best)}
+    return at(c0,r0)}
   const host=$('#icons'),maxX=Math.max(PAD,L.W-IW-PAD),maxY=L.mode==='mob'?Math.max(host.clientHeight,L.folderBottom+IH*4)-IH-PAD:Math.max(PAD,host.clientHeight-IH-PAD);
   const B=blockers(L).concat(taken.map(t=>({x:t.x-4,y:t.y-4,w:IW+8,h:IH+8})));
   const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),sx=cl(Math.round(pref.x/SNAP)*SNAP,PAD,maxX),sy=cl(Math.round(pref.y/SNAP)*SNAP,PAD,maxY);
@@ -3807,6 +3822,7 @@ function deskModel(){
   return m;
 }
 function deskLayout(){
+  if(!isMobile())return deskLayoutD();
   const m=deskModel(),vis=new Set(VIS()),host=$('#icons'),W=host.clientWidth||innerWidth,mob=isMobile();
   const fw=PER*CW_+FP*2,usable=W-(mob?0:290)-PAD*2;
   const ncol=mob?1:Math.max(1,Math.min(2,Math.floor((usable+GAP)/(fw+GAP))));
@@ -3831,6 +3847,25 @@ function deskLayout(){
   L.height=Math.max(L.folderBottom,...taken.map(p=>p.y+IH+PAD))+(mob?80:0);
   return L;
 }
+function deskLayoutD(){
+  const m=deskModel(),vis=new Set(VIS()),g=deskGrid(),L={folders:[],icons:{},m,mode:'desk',W:g.W,g};
+  const fw=WGW,cols=Math.max(1,Math.floor((g.n-g.wc)/PER)),colH=Array(cols).fill(g.y0);
+  const groups=m.folders.map(f=>({f,apps:f.apps.filter(a=>vis.has(a)),total:f.apps.length}));
+  groups.forEach(gr=>{
+    if(gr.total>0&&!gr.apps.length)return;
+    const closed=!!m.closed[gr.f.id],rows=Math.max(1,Math.ceil(gr.apps.length/PER));
+    const h=closed?2*GR-GAP:FH+rows*CH_+6;            // sempre acaba just abans d'una línia de la quadrícula
+    let ci=0;colH.forEach((y,i)=>{if(y<colH[ci])ci=i});
+    const x=g.x0+ci*PER*GC,y=colH[ci];L.folders.push({g:gr,x,y,w:fw,h,closed});
+    if(!closed)gr.apps.forEach((a,i)=>L.icons[a]={x:x+(i%PER)*GC,y:y+FH+Math.floor(i/PER)*CH_});
+    colH[ci]=y+h+GAP});
+  L.ncol=cols;L.folderBottom=Math.max(...colH);
+  const loose=m.loose.filter(a=>vis.has(a)),LP=(store.get('loosePos',{})||{}).desk||{},taken=[];
+  const fc=L.folders.length?Math.min(cols,L.folders.length)*PER:0;let defX=g.x0+fc*GC,defY=g.y0;if(fc+1>g.n-g.wc){defX=g.x0;defY=L.folderBottom}
+  loose.forEach(a=>{const p=freeSpot(LP[a]||{x:defX,y:defY},L,taken);L.icons[a]={...p,loose:true};taken.push(p)});
+  L.height=Math.max(L.folderBottom,...taken.map(p=>p.y+IH+PAD));
+  return L;
+}
 let DL=null;
 function placeIcons(){
   const host=$('#icons');DL=deskLayout();
@@ -3847,7 +3882,7 @@ function placeIcons(){
     let fe=d.querySelector('.fe');const empty=!F.g.apps.length&&!F.closed;
     if(empty&&!fe)d.insertAdjacentHTML('beforeend','<div class="fe">Arrossega apps aquí</div>');else if(!empty&&fe)fe.remove();
   });
-  $$('.dicon',host).forEach(x=>{const p=DL.icons[x.dataset.app];if(!p){x.style.display='none';return}x.style.display='';x.style.left=p.x+'px';x.style.top=p.y+'px'});
+  $$('.dicon',host).forEach(x=>{const p=DL.icons[x.dataset.app];if(!p){x.style.display='none';return}x.style.display='';x.style.left=p.x+'px';x.style.top=p.y+'px';const ic=x.querySelector('.ic');if(ic)ic.style.setProperty('--c',appTint(x.dataset.app))});
   let sp=$('#iconSpacer');if(!sp){sp=document.createElement('div');sp.id='iconSpacer';sp.style.cssText='position:absolute;left:0;width:1px;height:1px;pointer-events:none';host.appendChild(sp)}sp.style.top=(DL.height+(isMobile()?44:0))+'px';
 }
 /* ---- arrossegar (ratolí: moure 5 px; dit: mantenir 380 ms) ---- */
@@ -3876,7 +3911,7 @@ function slotTarget(p,me,tl){
   const taken=Object.entries(DL.icons).filter(([a,q])=>q.loose&&a!==me).map(([,q])=>q);
   return {loose:true,nom:'l\'escriptori',pos:freeSpot(tl||{x:p.x,y:p.y},DL,taken),F:null};
 }
-function nearestSlot(F,n,p){let best=0,bd=1e9;for(let i=0;i<=n;i++){const cx=F.x+FP+(i%PER)*CW_+CW_/2,cy=F.y+FH+Math.floor(i/PER)*CH_+CH_/2,d=Math.hypot(p.x-cx,p.y-cy);if(d<bd){bd=d;best=i}}return best}
+function nearestSlot(F,n,p){let best=0,bd=1e9;for(let i=0;i<=n;i++){const cx=F.x+(i%PER)*CW_+IW/2,cy=F.y+FH+Math.floor(i/PER)*CH_+CH_/2,d=Math.hypot(p.x-cx,p.y-cy);if(d<bd){bd=d;best=i}}return best}
 function moveApp(me,t){
   const m=deskModel(),from=(m.folders.find(f=>f.apps.includes(me))||{}).id||null;
   m.folders.forEach(f=>f.apps=f.apps.filter(a=>a!==me));m.loose=m.loose.filter(a=>a!==me);
@@ -3903,7 +3938,7 @@ function bindFolder(d,fid){
 }
 function buildIcons(){
   const c=$('#icons');
-  c.innerHTML=VIS().map(id=>`<button class="dicon" data-app="${id}" title="${esc(APPS[id].title)}"><span class="ic" style="color:${id==='quote'||id==='board'?'var(--red)':'var(--tx)'}">${ICONS[APPS[id].icon]}</span><span class="lb">${esc(LABELS[id]||APPS[id].title).replace(/­/g,'&shy;')}</span></button>`).join('')+'<div id="ghost"></div>';
+  c.innerHTML=VIS().map(id=>`<button class="dicon" data-app="${id}" title="${esc(APPS[id].title)}"><span class="ic" style="--c:${appTint(id)}">${ICONS[APPS[id].icon]}</span><span class="lb">${esc(LABELS[id]||APPS[id].title).replace(/­/g,'&shy;')}</span></button>`).join('')+'<div id="ghost"></div>';
   if(!$('#dhint'))document.body.insertAdjacentHTML('beforeend','<div id="dhint"></div>');
   placeIcons();
   $$('.dicon',c).forEach(x=>{
@@ -3913,7 +3948,7 @@ function buildIcons(){
       move:e=>{const p=hostXY(e);x.style.left=(p.x-off.x)+'px';x.style.top=(p.y-off.y)+'px';
         t=slotTarget({x:p.x,y:p.y},me,{x:p.x-off.x,y:p.y-off.y});const gh=$('#ghost');
         if(t.loose){gh.style.display='block';gh.style.left=t.pos.x+'px';gh.style.top=t.pos.y+'px'}
-        else if(!t.F.closed){gh.style.display='block';gh.style.left=(t.F.x+FP+(t.idx%PER)*CW_+2)+'px';gh.style.top=(t.F.y+FH+Math.floor(t.idx/PER)*CH_)+'px'}else gh.style.display='none';
+        else if(!t.F.closed){gh.style.display='block';gh.style.left=(t.F.x+(t.idx%PER)*CW_)+'px';gh.style.top=(t.F.y+FH+Math.floor(t.idx/PER)*CH_)+'px'}else gh.style.display='none';
         $$('.fold').forEach(f=>f.classList.toggle('drop',!t.loose&&f.dataset.f===t.fid));
         const inF=!!deskModel().folders.find(f=>f.apps.includes(me));hint(t.loose?(inF?'Treu de la carpeta':''):'→ '+t.nom,e)},
       end:(e,cancel)=>{hint('');$('#ghost').style.display='none';x.classList.remove('drag');$$('.fold.drop').forEach(f=>f.classList.remove('drop'));
@@ -3948,6 +3983,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.54',d:'2026-12-24',c:['Escriptori de l\'ordinador: les icones tenen color com al mòbil (el del seu grup).','Nova quadrícula a l\'ordinador: carpetes, icones soltes i widgets s\'hi encaixen i queden alineats; les carpetes es reparteixen en columnes equilibrades i els widgets es poden moure però sempre cauen en una casella.','S\'ha arreglat la finestra «Distribució de l\'escriptori», que es veia en blanc a l\'ordinador.']},
   {v:'2.53',d:'2026-12-24',c:['Nova app «Còpies de seguretat» (administració): es fa una còpia automàtica de totes les dades cada dia i se\'n guarden les 14 últimes. Es pot fer una còpia a mà, descarregar-la, i restaurar qualsevol còpia (abans es desa l\'estat actual per poder tornar enrere).','Exportar a Excel: botó a la barra de la finestra de Clients, Comandes, Pressupostos, Factures, Estoc, Agenda i Rendiment. Cada llista surt en una pestanya amb filtres; el taller no veu imports.','«Exporta-ho tot a Excel» treu totes les llistes en un sol fitxer.']},
   {v:'2.52',d:'2026-12-23',c:['Estoc al mòbil: al formulari de material, el tipus i el nom van a dalt, la bobina a sota, i els camps ocupen tota l\'amplada.']},
   {v:'2.51',d:'2026-12-23',c:['Nova app Ressenyes Google: codi QR perquè el client deixi una ressenya, en gran a pantalla completa, targeta per imprimir i enllaç per enviar per WhatsApp amb el missatge a punt.','Consells sobre què pot explicar el client i com demanar les ressenyes perquè Google no les esborri. L\'administrador pot canviar l\'enllaç i el missatge.']},
@@ -4113,7 +4149,7 @@ const WSPAN={stock:3,clock:2,search:1,orders:2,msgs:1,deliv:3,agenda:3,quotes:1,
 const wSpan=w=>WSPAN[w]||2;
 function wAll(P){const s=store.get('wid_'+P,null);return Array.isArray(s)?s:WDEF_DEF[P].map(w=>({i:'d-'+w,w}))}
 function wList(P=WP()){return wAll(P).filter(x=>x&&wOk(x.w,P))}
-function wSave(L,P=WP()){store.set('wid_'+P,L.map(x=>{const o={i:x.i,w:x.w};if(x.x!=null){o.x=x.x;o.y=x.y}return o}))}
+function wSave(L,P=WP()){store.set('wid_'+P,L.map(x=>{const o={i:x.i,w:x.w};if(x.x!=null){o.x=x.x;o.y=x.y}if(x.gc!=null){o.gc=x.gc;o.gr=x.gr}return o}))}
 function wHTML(x,P){const D=WDEF[x.w];let body='';try{body=D.r(P,x.i)}catch(e){body=wEmpty('No s\'ha pogut carregar.')}
   return `<section class="wg wg-${x.w}" data-wi="${x.i}" aria-label="${esc(D.t)}"><div class="wgb">${body}</div>
     <div class="wgc"><button class="wgcb x" data-wx aria-label="Treu ${esc(D.t)}">${ICONS.close}</button></div></section>`}
@@ -4122,10 +4158,16 @@ function wBar(){let b=$('#wBar');if(!b){b=document.createElement('div');b.id='wB
   b.onclick=e=>{if(e.target.closest('[data-wlib]'))openWLib();else if(e.target.closest('[data-wdone]'))wEdit(false);else if(e.target.closest('[data-wlay]'))(isMobile()?openLayouts():openDeskLayouts());else if(e.target.closest('[data-wgrp]'))deskNewGroup()}}
   b.classList.toggle('on',WG.edit)}
 /* Escriptori: widgets lliures; els que no s'han mogut mai van en columna a la dreta */
-function wLayoutD(){const host=$('#widget');if(!host)return;const W=host.clientWidth,H=host.clientHeight,L=wList('d');let y=16;
-  $$('.wg',host).forEach(el=>{const x=L.find(z=>z.i===el.dataset.wi);if(!x)return;const w=el.offsetWidth,h=el.offsetHeight;let X,Y;
-    if(x.x==null){X=W-w-16;Y=y;y+=h+10}else{X=Math.max(0,Math.min(W-w,x.x));Y=Math.max(0,Math.min(H-Math.min(h,H),x.y))}
-    el.style.left=X+'px';el.style.top=Y+'px'})}
+function wSnapH(el){el.style.minHeight='';const h=el.offsetHeight,s=Math.ceil((h+GAP)/GR)*GR-GAP;el.style.minHeight=s+'px';return s}
+function wLayoutD(){const host=$('#widget');if(!host)return;const g=deskGrid(),L=wList('d'),cmax=g.n-PER,rmax=Math.max(0,Math.floor((host.clientHeight-g.y0-GR)/GR)),placed=[];let r=0;
+  const auto=el=>{const x=L.find(z=>z.i===el.dataset.wi);return x&&x.gc==null&&x.x==null?1:0};
+  $$('.wg',host).sort((a,b)=>auto(a)-auto(b)).forEach(el=>{const x=L.find(z=>z.i===el.dataset.wi);if(!x)return;const h=wSnapH(el),span=(h+GAP)/GR;let c,R;
+    if(x.gc!=null){c=x.gc;R=x.gr}else if(x.x!=null){c=Math.round((x.x-g.x0)/GC);R=Math.round((x.y-g.y0)/GR)}else{c=cmax;R=r;r+=span}
+    c=Math.max(0,Math.min(cmax,c));R=Math.max(0,Math.min(rmax,R));
+    // si cau sobre un altre widget, baixa fins a la primera casella lliure
+    for(let k=0;k<60;k++){const o=placed.find(q=>c<q.c+PER&&q.c<c+PER&&R<q.r+q.s&&q.r<R+span);if(!o)break;R=o.r+o.s}
+    placed.push({c,r:R,s:span});if(x.gc==null&&x.x==null)r=Math.max(r,R+span);
+    el.style.left=(g.x0+c*GC)+'px';el.style.top=(g.y0+R*GR)+'px'})}
 function renderWidgets(){
   if(!ME)return;wBar();
   if(WP()==='m'){if(typeof novaRender==='function')novaRender();return}
@@ -4173,10 +4215,10 @@ const DLAYOUTS={
   clusters:{t:'Clústers sense grups',d:'Totes les apps soltes per l\'escriptori, agrupades per tipus en blocs separats, sense marcs de grup.',pv:'c'}};
 function applyDeskLayout(k){const LP=store.get('loosePos',{})||{};LP.desk={};
   if(k==='grups'){store.set('desk',null);store.set('loosePos',LP);placeIcons();return}
-  const vis=new Set(VIS()),host=$('#icons'),W=(host.clientWidth||innerWidth)-306,H=host.clientHeight||innerHeight-80,GX=3*96,GAPX=40,GAPY=30;
+  const vis=new Set(VIS()),g=deskGrid(),avail=g.n-g.wc,step=avail>=PER*2+1?PER+1:PER,ncl=Math.max(1,Math.floor((avail+(step-PER))/step)),rows=Math.floor((g.H-g.y0)/GR);
   const C=FOLD_DEF.map(f=>f.apps.filter(a=>vis.has(a))).filter(a=>a.length),extra=ORDER.filter(a=>vis.has(a)&&!FOLD_DEF.some(f=>f.apps.includes(a)));if(extra.length)C.push(extra);
-  let x=PAD,y=PAD;C.forEach(apps=>{const h=Math.ceil(apps.length/3)*IH;if(y>PAD&&y+h>H-PAD){y=PAD;x+=GX+GAPX}if(x+GX>W){x=PAD}
-    apps.forEach((a,i)=>LP.desk[a]={x:x+(i%3)*96,y:y+Math.floor(i/3)*IH});y+=h+GAPY});
+  const colR=Array(ncl).fill(0);C.forEach(apps=>{const h=Math.ceil(apps.length/PER)*(CH_/GR);let ci=0;colR.forEach((v,i)=>{if(v<colR[ci])ci=i});
+    apps.forEach((a,i)=>LP.desk[a]={x:g.x0+(ci*step+i%PER)*GC,y:g.y0+(colR[ci]+Math.floor(i/PER)*(CH_/GR))*GR});colR[ci]+=h+2});
   store.set('loosePos',LP);store.set('desk',{folders:[],loose:C.flat(),closed:{},removed:FOLD_DEF.map(f=>f.id)});placeIcons()}
 function openDeskLayouts(){closeWLib();let sel=null;const el=document.createElement('div');el.id='wLib';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','dlT');
   const pv=t=>t==='g'?`<span class="dlpv"><span class="g" style="--c:255,70,70"><i></i><i></i><i></i></span><span class="g" style="--c:40,160,255"><i></i><i></i><i></i><i></i><i></i></span><span class="g" style="--c:170,100,255"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>`
@@ -4239,10 +4281,12 @@ function wInit(){
 function wDragStart(pid,x0,y0,wg){if(WG.drag)return;const i=wg.dataset.wi;
   if(!isMobile()){/* escriptori: el widget segueix el punter i queda on el deixes */
     const host=$('#widget'),hr=host.getBoundingClientRect(),r=wg.getBoundingClientRect(),dx=x0-r.left,dy=y0-r.top;WG.drag={i,id:pid};wg.classList.add('wgdrag');
-    const mv=e=>{if(e.pointerId!==pid)return;wg.style.left=Math.max(0,Math.min(hr.width-r.width,e.clientX-hr.left-dx))+'px';wg.style.top=Math.max(0,Math.min(hr.height-40,e.clientY-hr.top-dy))+'px'};
+    const g=deskGrid(),mv=e=>{if(e.pointerId!==pid)return;const c=Math.max(0,Math.min(g.n-PER,Math.round((e.clientX-hr.left-dx-g.x0)/GC))),R=Math.max(0,Math.min(Math.floor((hr.height-g.y0-GR)/GR),Math.round((e.clientY-hr.top-dy-g.y0)/GR)));
+      wg.style.left=(g.x0+c*GC)+'px';wg.style.top=(g.y0+R*GR)+'px'};
     const up=e=>{if(e.pointerId!==pid)return;document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
       wg.classList.remove('wgdrag');WG.drag=null;const moved=Math.hypot(e.clientX-x0,e.clientY-y0)>4;const L=wAll('d'),x=L.find(z=>z.i===i);if(!moved){wg.style.left=wg.style.left;return}
-      if(x){L.forEach(z=>{if(z.x==null){const el=$(`#widget .wg[data-wi="${z.i}"]`);if(el){z.x=parseFloat(el.style.left);z.y=parseFloat(el.style.top)}}});x.x=Math.round(parseFloat(wg.style.left));x.y=Math.round(parseFloat(wg.style.top));wSave(L,'d')}
+      if(x){const g=deskGrid(),cell=el=>({gc:Math.round((parseFloat(el.style.left)-g.x0)/GC),gr:Math.round((parseFloat(el.style.top)-g.y0)/GR)});
+        Object.assign(x,cell(wg));delete x.x;delete x.y;L.forEach(z=>{delete z.x;delete z.y});wSave(L,'d')}
       WG.lpAt=Date.now();renderWidgets()};
     document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);return}
   /* mòbil: es mou per files de la quadrícula, a qualsevol pàgina */
