@@ -1026,12 +1026,17 @@ const ICONS={
 
 /* =================== Horari =================== */
 // Horari habitual per dia de la setmana (0=diumenge) en trams de minuts, i dies especials (tancat o horari diferent).
-const DEFAULT_HORARI={week:{0:[],1:[[510,930]],2:[[510,930]],3:[[510,930]],4:[[510,930]],5:[[510,930]],6:[]},ex:[]};
+// Dies especials que es repeteixen cada any (anual:true): es compara només el mes i el dia. Nadal ve marcat de sèrie.
+const NADAL={id:'nadal',from:'2026-12-25',to:'',anual:true,tancat:true,trams:[],nota:'Nadal'};
+const DEFAULT_HORARI={week:{0:[],1:[[510,930]],2:[[510,930]],3:[[510,930]],4:[[510,930]],5:[[510,930]],6:[]},ex:[NADAL],fix:1};
 const DIES=['Diumenge','Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte'];
-function horari(){const h=store.get('horari',null);return h&&h.week?{week:h.week,ex:h.ex||[]}:clone(DEFAULT_HORARI)}
+function horari(){const h=store.get('horari',null);if(!h||!h.week)return clone(DEFAULT_HORARI);const ex=(h.ex||[]).slice();if(!h.fix&&!ex.some(e=>e.id==='nadal'))ex.push(clone(NADAL));return {week:h.week,ex,fix:1}}
 const hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
 const toMin=t=>{const [h,m]=String(t||'').split(':');return +h*60+(+m||0)};
-function exFor(iso,H){return (H||horari()).ex.find(e=>iso>=e.from&&iso<=(e.to||e.from))||null}
+function exHit(e,iso){if(!e.anual)return iso>=e.from&&iso<=(e.to||e.from);const md=iso.slice(5),a=e.from.slice(5),b=(e.to||e.from).slice(5);return a<=b?md>=a&&md<=b:md>=a||md<=b}
+function exFor(iso,H){const L=(H||horari()).ex;return L.find(e=>!e.anual&&exHit(e,iso))||L.find(e=>e.anual&&exHit(e,iso))||null}
+// propera data (ISO) en què toca un dia especial anual, a partir d'avui
+function exNext(e,t){if(!e.anual)return e.from;const y=+t.slice(0,4);for(const Y of [y-1,y,y+1]){const f=Y+e.from.slice(4),to=e.to?(e.to.slice(5)<e.from.slice(5)?Y+1:Y)+e.to.slice(4):f;if(to>=t)return f}return (y+1)+e.from.slice(4)}
 function tramsFor(d,H){H=H||horari();const iso=localISO(d),e=exFor(iso,H);if(e)return e.tancat?[]:(e.trams||[]);return H.week[d.getDay()]||[]}
 function shopStatus(d=new Date()){
   const H=horari(),m=d.getHours()*60+d.getMinutes(),T=tramsFor(d,H),cur=T.find(([a,b])=>m>=a&&m<b);
@@ -3711,8 +3716,9 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
   let mode='view',H=null,exEd=null,err='';
   const trs=T=>T.length?T.map(([a,c])=>`${hm(a)}–${hm(c)}`).join(' i '):'Tancat';
   const fDate=d=>new Date(d+'T12:00').toLocaleDateString('ca-ES',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-  const exTxt=e=>`${fDate(e.from)}${e.to&&e.to!==e.from?' – '+fDate(e.to):''}`;
-  function view(){const s=shopStatus(),HH=horari(),t=todayISO(),up=HH.ex.filter(e=>(e.to||e.from)>=t).sort((x,y)=>x.from.localeCompare(y.from));
+  const fMD=d=>new Date(d+'T12:00').toLocaleDateString('ca-ES',{day:'numeric',month:'long'});
+  const exTxt=e=>e.anual?`${fMD(e.from)}${e.to&&e.to!==e.from?' – '+fMD(e.to):''} · cada any`:`${fDate(e.from)}${e.to&&e.to!==e.from?' – '+fDate(e.to):''}`;
+  function view(){const s=shopStatus(),HH=horari(),t=todayISO(),up=HH.ex.filter(e=>e.anual||(e.to||e.from)>=t).sort((x,y)=>exNext(x,t).localeCompare(exNext(y,t)));
     b.innerHTML=`<div style="background:#000;padding:26px 24px 18px;border-bottom:1px solid var(--line)"><svg viewBox="0 0 1200 245" style="width:100%;max-width:300px;display:block"><use href="#logo"/></svg><div style="font-weight:700;margin-top:6px;color:#ddd">rètols i impressió digital</div></div>
     <div class="pad"><div class="status ${s.open?'open':'closed'}" style="margin:0 0 16px;font-size:15px"><i></i>${s.open?'Obert ara':'Tancat ara'} · <span class="muted" style="font-weight:500">${s.next} (${fmtDHM(s.left)})</span></div>
     <div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><div class="muted" style="font-size:12px;font-weight:600">HORARI HABITUAL</div>${can('admin')?`<button class="btn sm" id="hedit">${ICONS.edit} Edita l'horari</button>`:''}</div>
@@ -3726,7 +3732,7 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
   }
   const trRow=(T,key)=>T.map(([a,c],j)=>`<span class="htr"><input class="inp" type="time" value="${hm(a).padStart(5,'0')}" data-k="${key}" data-j="${j}" data-p="0" aria-label="Obre"><span>a</span><input class="inp" type="time" value="${hm(c).padStart(5,'0')}" data-k="${key}" data-j="${j}" data-p="1" aria-label="Tanca"><button type="button" class="wbtn" data-rm="${key}" data-j="${j}" aria-label="Treu el tram">${ICONS.close}</button></span>`).join('');
   function check(T){const S=T.slice().sort((x,y)=>x[0]-y[0]);for(let i=0;i<S.length;i++){if(!(S[i][1]>S[i][0]))return 'Cada tram ha de tancar més tard del que obre.';if(i&&S[i][0]<S[i-1][1])return 'Hi ha trams que se solapen.'}return ''}
-  function edit(){const t=todayISO(),EX=H.ex.slice().sort((x,y)=>x.from.localeCompare(y.from)),fut=EX.filter(e=>(e.to||e.from)>=t),past=EX.filter(e=>(e.to||e.from)<t);
+  function edit(){const t=todayISO(),EX=H.ex.slice().sort((x,y)=>x.from.localeCompare(y.from)),fut=EX.filter(e=>e.anual||(e.to||e.from)>=t).sort((x,y)=>exNext(x,t).localeCompare(exNext(y,t))),past=EX.filter(e=>!e.anual&&(e.to||e.from)<t);
     b.innerHTML=`<div class="pad"><button class="btn sm ghost" id="hback">${ICONS.left} Torna sense desar</button>
       <h2 class="h" style="margin:12px 0 4px">Horari habitual</h2><p class="muted" style="font-size:13px;margin:0 0 10px">Cada dia pot tenir un o més trams (p. ex. matí i tarda).</p>
       <div class="card hed">${[1,2,3,4,5,6,0].map(i=>{const T=H.week[i]||[];return `<div class="hedr"><label class="hday2"><input type="checkbox" data-open="${i}" ${T.length?'checked':''}> ${DIES[i]}</label><div class="htrs">${T.length?trRow(T,'w'+i)+`<button type="button" class="lnk" data-add="w${i}">+ tram</button>`:'<span class="muted">Tancat</span>'}</div></div>`}).join('')}</div>
@@ -3743,8 +3749,9 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
       <div class="seg" role="group" aria-label="Tipus" style="margin-top:10px"><button type="button" data-ext="1" aria-pressed="${!!e.tancat}">Tancat</button><button type="button" data-ext="0" aria-pressed="${!e.tancat}">Horari especial</button></div>
       ${e.tancat?'':`<div class="htrs" style="margin-top:10px">${trRow(e.trams,'x')}<button type="button" class="lnk" data-add="x">+ tram</button></div>`}
       <div class="fld" style="margin-top:10px"><label for="exn">Nota (opcional)</label><input id="exn" class="inp" value="${esc(e.nota||'')}" placeholder="p. ex. Nadal, vacances, inventari"></div>
+      <label class="umck" style="margin-top:10px"><input type="checkbox" id="exy" ${e.anual?'checked':''}><span>Es repeteix cada any (festius com Nadal o Sant Joan)</span></label>
       <div class="row" style="margin-top:10px"><button type="button" class="btn sm pri" id="exok">${e.id?'Desa el dia':'Afegeix el dia'}</button><button type="button" class="btn sm" id="exno">Cancel·la</button></div></div>`}
-  function syncEx(){if(!exEd)return;exEd.from=$('#exa',b).value;exEd.to=$('#exb',b).value;exEd.nota=$('#exn',b).value.trim()}
+  function syncEx(){if(!exEd)return;exEd.from=$('#exa',b).value;exEd.to=$('#exb',b).value;exEd.nota=$('#exn',b).value.trim();exEd.anual=$('#exy',b).checked}
   function wire(){
     $('#hback',b).onclick=$('#hcancel',b).onclick=()=>{mode='view';draw()};
     $$('[data-open]',b).forEach(x=>x.onchange=()=>{syncEx();const i=x.dataset.open;H.week[i]=x.checked?[[510,930]]:[];draw()});
@@ -3757,14 +3764,14 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
     const okb=$('#exok',b);if(okb)okb.onclick=()=>{syncEx();const e=exEd;
       if(!e.from){err='Tria la data.';return draw()}if(e.to&&e.to<e.from){err='La data final ha de ser posterior a la inicial.';return draw()}
       if(!e.tancat){if(!e.trams.length){err='Afegeix almenys un tram o marca el dia com a tancat.';return draw()}const c=check(e.trams);if(c){err=c;return draw()}}
-      const clash=H.ex.find(x=>x.id!==e.id&&!(((e.to||e.from)<x.from)||(e.from>(x.to||x.from))));if(clash){err='Aquestes dates coincideixen amb un altre dia especial ('+exTxt(clash)+').';return draw()}
-      const v={id:e.id||uid(),from:e.from,to:e.to&&e.to!==e.from?e.to:'',tancat:!!e.tancat,trams:e.tancat?[]:e.trams.slice().sort((x,y)=>x[0]-y[0]),nota:e.nota};
+      const clash=H.ex.find(x=>x.id!==e.id&&!!x.anual===!!e.anual&&(e.anual?[e.from,e.to||e.from].some(d=>exHit(x,d))||[x.from,x.to||x.from].some(d=>exHit(e,d)):!(((e.to||e.from)<x.from)||(e.from>(x.to||x.from)))));if(clash){err='Aquestes dates coincideixen amb un altre dia especial ('+exTxt(clash)+').';return draw()}
+      const v={id:e.id||uid(),from:e.from,to:e.to&&e.to!==e.from?e.to:'',tancat:!!e.tancat,trams:e.tancat?[]:e.trams.slice().sort((x,y)=>x[0]-y[0]),nota:e.nota,anual:!!e.anual};
       const i=H.ex.findIndex(x=>x.id===v.id);if(i>=0)H.ex[i]=v;else H.ex.push(v);exEd=null;err='';draw()};
     $$('[data-exe]',b).forEach(x=>x.onclick=()=>{exEd=clone(H.ex.find(e=>e.id===x.dataset.exe));if(!exEd.trams||!exEd.trams.length)exEd.trams=[[510,930]];err='';draw()});
     $$('[data-exd]',b).forEach(x=>x.onclick=()=>{H.ex=H.ex.filter(e=>e.id!==x.dataset.exd);draw()});
     $('#hsave',b).onclick=()=>{if(exEd){err='Desa o cancel·la primer el dia especial que estàs editant.';return draw()}
       for(const i of [0,1,2,3,4,5,6]){const c=check(H.week[i]||[]);if(c){err=DIES[i]+': '+c;return draw()}H.week[i]=(H.week[i]||[]).slice().sort((x,y)=>x[0]-y[0])}
-      store.set('horari',{week:H.week,ex:H.ex});bus.emit('horari');mode='view';draw();tick();toast('Horari desat')};
+      store.set('horari',{week:H.week,ex:H.ex,fix:1});bus.emit('horari');mode='view';draw();tick();toast('Horari desat')};
   }
   function draw(){mode==='edit'&&can('admin')?edit():view()}
   draw();const t=setInterval(()=>{if(mode==='view')draw()},60000);win.cleanup=()=>clearInterval(t);
@@ -3988,6 +3995,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.56',d:'2026-12-24',c:['Nadal (25 de desembre) queda tancat cada any: l\'horari, el rellotge i els avisos ja ho tenen en compte.','Els dies especials de l\'horari es poden marcar com «Es repeteix cada any», per als festius que cauen sempre el mateix dia.']},
   {v:'2.55',d:'2026-12-24',c:['Es pot desar la configuració de l\'escriptori de l\'ordinador (carpetes, icones i widgets amb el seu lloc) amb un nom, i recuperar-la quan vulguis des de «Distribució», amb una miniatura de com quedava. També es pot canviar el nom o esborrar.','Botó «Desa» a la barra d\'edició de l\'escriptori.']},
   {v:'2.54',d:'2026-12-24',c:['Escriptori de l\'ordinador: les icones tenen color com al mòbil (el del seu grup).','Nova quadrícula a l\'ordinador: carpetes, icones soltes i widgets s\'hi encaixen i queden alineats; les carpetes es reparteixen en columnes equilibrades i els widgets es poden moure però sempre cauen en una casella.','S\'ha arreglat la finestra «Distribució de l\'escriptori», que es veia en blanc a l\'ordinador.']},
   {v:'2.53',d:'2026-12-24',c:['Nova app «Còpies de seguretat» (administració): es fa una còpia automàtica de totes les dades cada dia i se\'n guarden les 14 últimes. Es pot fer una còpia a mà, descarregar-la, i restaurar qualsevol còpia (abans es desa l\'estat actual per poder tornar enrere).','Exportar a Excel: botó a la barra de la finestra de Clients, Comandes, Pressupostos, Factures, Estoc, Agenda i Rendiment. Cada llista surt en una pestanya amb filtres; el taller no veu imports.','«Exporta-ho tot a Excel» treu totes les llistes en un sol fitxer.']},
