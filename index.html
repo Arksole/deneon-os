@@ -725,7 +725,7 @@ body.wedit #ver{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .bkst{display:flex;gap:14px;align-items:flex-start;padding:16px}.bkst b{display:block;margin-bottom:4px;font-size:15px}.bkst .muted{font-size:13px;line-height:1.45}
-.mlwrap{display:grid;grid-template-columns:minmax(300px,380px) 1fr;height:100%;min-height:0}.mlwrap.narrow{grid-template-columns:1fr}
+.mlwrap{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);height:100%;min-height:0;min-width:0;overflow:hidden}.mlwrap.narrow{grid-template-columns:1fr}
 .mlside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:rgba(0,0,0,.12)}.mlwrap.narrow .mlside{border-right:0}
 .mltop{display:flex;gap:6px;align-items:center;padding:12px 12px 8px}.mlsearch{flex:1;position:relative;min-width:0}.mlsearch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--tx2);pointer-events:none}.mlsearch .inp{width:100%;padding-left:34px}
 .mltop .wbtn svg{width:18px;height:18px}.mlspin{display:inline-flex;animation:mlspin 1s linear infinite}@keyframes mlspin{to{transform:rotate(360deg)}}
@@ -1150,7 +1150,7 @@ function openApp(id){
   dragify(el,el.querySelector('.tbar'));resizify(el,el.querySelector('.rsz'));
   keepScroll(el.querySelector('.wbody'));
   A.render(el.querySelector('.wbody'),win);
-  fitWin(el,A,n);watchFit(el);
+  fitWin(el,A,n);if(A.noFit)el.classList.add('nofit');else watchFit(el);
   focusWin(win);
   return win;
 }
@@ -1173,13 +1173,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('.tab,[role=tab]'
 /* Mida de la finestra a mida del contingut: sense barres si cap a la pantalla */
 function overflowX(body){
   let over=body.scrollWidth-body.clientWidth;
-  body.querySelectorAll('*').forEach(e=>{const ox=getComputedStyle(e).overflowX;if((ox==='auto'||ox==='scroll')&&e.clientWidth>0){const d=e.scrollWidth-e.clientWidth;if(d>over)over=d}});
+  body.querySelectorAll('*').forEach(e=>{const ox=getComputedStyle(e).overflowX;if((ox==='auto'||ox==='scroll')&&e.clientWidth>0&&!e.closest('[data-hscroll]')){const d=e.scrollWidth-e.clientWidth;if(d>over)over=d}});
   return over;
 }
 /* Quan el contingut d'una finestra canvia (s'obre una altra vista o una fitxa dins de la mateixa finestra),
    la finestra creix amb una transició suau perquè no quedi res tallat. No es fa si l'usuari l'ha redimensionada a mà. */
 function growWin(el){
-  if(isMobile()||!el.isConnected||el.classList.contains('max')||el.classList.contains('min')||el._userSized)return;
+  if(isMobile()||!el.isConnected||el.classList.contains('max')||el.classList.contains('min')||el.classList.contains('nofit')||el._userSized)return;
   const body=el.querySelector('.wbody');if(!body)return;
   const D=$('#desktop').getBoundingClientRect(),maxW=Math.floor(D.width-20),maxH=Math.floor(D.height-20);
   const cw=el.offsetWidth,ch=el.offsetHeight,needH=ch-body.clientHeight+body.scrollHeight,ox=overflowX(body);
@@ -3673,7 +3673,7 @@ const mailHue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%36
 function mailTextHTML(t){return esc(t||'').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').split('\n').map(l=>/^\s*&gt;/.test(l)?`<span class="mlq">${l}</span>`:l).join('\n')}
 const MAIL_CAT={rel:'Rellevants',rev:'Per revisar',filt:'Filtrats',env:'Enviats',arx:'Arxivats'};
 
-APPS.correu={title:'Correu',icon:'mail',desc:'Correus de clients i proveïdors, units i associats a comandes i pressupostos',w:1140,h:700,minH:520,render(b,win){
+APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i proveïdors, units i associats a comandes i pressupostos',w:1140,h:700,minH:520,render(b,win){
   let cat='rel',acc='',q='',sel=null,view='llista',comp=null,det=null,imgs=false,asoc=false,asq='',conf=null,cerr='',busy=false,ctest=null,remember=false;
   const X0=()=>mailIdx();
   win.rerender=()=>{const o=CORREU_OPEN||{};CORREU_OPEN=null;if(o.id){sel=o.id;view='llegeix';const m=MS.list.find(x=>x.id===o.id);if(m){const X=X0();cat=m.arxivat?'arx':mailCls(m,X).cat}}if(o.compose){comp=o.compose;view='escriu'}if(o.conf){view='conf'}draw()};
@@ -3686,7 +3686,7 @@ APPS.correu={title:'Correu',icon:'mail',desc:'Correus de clients i proveïdors, 
       ${MAIL.kind==='local'?'':`<button class="wbtn" id="mlsync" title="Comprova si hi ha correus nous" aria-label="Comprova si hi ha correus nous"><span class="${MS.syncing?'mlspin':''}">${ICONS.sync}</span></button>`}
       ${MAIL.kind==='server'&&MS.comptes.some(c=>c.envia)?`<button class="wbtn" id="mlnew" title="Correu nou" aria-label="Correu nou">${ICONS.edit}</button>`:''}
       ${can('admin')||MAIL.kind==='local'?`<button class="wbtn" id="mlconf" title="${MAIL.kind==='local'?'Importa correus':'Bústies i filtres'}" aria-label="${MAIL.kind==='local'?'Importa correus':'Bústies i filtres'}">${MAIL.kind==='local'?ICONS.upload:ICONS.key}</button>`:''}</div>
-      <div class="mlcats" role="tablist">${Object.entries(MAIL_CAT).map(([k,n])=>{const c=k==='rel'||k==='rev'?cnt(k):0;return `<button class="mlcat${cat===k?' on':''}" data-mc="${k}" role="tab" aria-selected="${cat===k}">${n}${c?`<b>${c}</b>`:''}</button>`}).join('')}</div>
+      <div class="mlcats" role="tablist" data-hscroll>${Object.entries(MAIL_CAT).map(([k,n])=>{const c=k==='rel'||k==='rev'?cnt(k):0;return `<button class="mlcat${cat===k?' on':''}" data-mc="${k}" role="tab" aria-selected="${cat===k}">${n}${c?`<b>${c}</b>`:''}</button>`}).join('')}</div>
       ${MS.comptes.length>1?`<select class="inp mlacc" id="mlacc" aria-label="Bústia"><option value="">Totes les bústies</option>${MS.comptes.map(c=>`<option value="${c.id}" ${acc===c.id?'selected':''}>${esc(c.nom||c.email)} · ${esc(c.email)}</option>`).join('')}</select>`:''}
       ${MS.err?`<div class="mlerr" role="status">${esc(MS.err)}</div>`:''}
       <div class="mllist" role="list">${!MS.loaded?'<p class="muted pad">Carregant…</p>':L.length?L.slice(0,400).map(m=>{const cl=mailCls(m,X),a=mailAssoc(m,X),nm=m.enviat?'Per a '+((m.a||[])[0]||''):(m.de_nom||m.de);
@@ -4346,6 +4346,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.58',d:'2026-12-27',c:['La finestra del Correu ja no es va eixamplant sola cap a la dreta.']},
   {v:'2.57',d:'2026-12-27',c:['Nova app Correu: les dues bústies (IMAP o POP3) unides en una sola safata. Deneon OS les llegeix només en lectura: no marca res com a llegit ni mou ni esborra res del servidor.','Separa sols els correus rellevants (clients, proveïdors, respostes a les vostres converses, números de pressupost) de la publicitat i el correu brossa. Els remitents desconeguts queden a «Per revisar», amb un botó per afegir-los com a clients.','Els correus s\'associen a comandes i pressupostos (sols pel número de pressupost o per la conversa, o a mà), i surten a la nova pestanya «Correus» de cada comanda.','Respondre des de Deneon OS amb la mateixa bústia, amb adjunts. Filtres per remitent o domini.']},
   {v:'2.56',d:'2026-12-24',c:['Nadal (25 de desembre) queda tancat cada any: l\'horari, el rellotge i els avisos ja ho tenen en compte.','Els dies especials de l\'horari es poden marcar com «Es repeteix cada any», per als festius que cauen sempre el mateix dia.']},
   {v:'2.55',d:'2026-12-24',c:['Es pot desar la configuració de l\'escriptori de l\'ordinador (carpetes, icones i widgets amb el seu lloc) amb un nom, i recuperar-la quan vulguis des de «Distribució», amb una miniatura de com quedava. També es pot canviar el nom o esborrar.','Botó «Desa» a la barra d\'edició de l\'escriptori.']},
