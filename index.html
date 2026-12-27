@@ -3640,43 +3640,55 @@ let MAIL_PURIFY=null;
 function mailPurify(){if(MAIL_PURIFY)return MAIL_PURIFY;MAIL_PURIFY=new Promise(ok=>{if(window.DOMPurify)return ok(window.DOMPurify);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js';s.onload=()=>ok(window.DOMPurify||null);s.onerror=()=>ok(null);document.head.appendChild(s)});return MAIL_PURIFY}
 
 /* Estat compartit */
+let MAIL_UNR={t:0,n:0};
 const MS={list:[],cursor:null,loaded:false,comptes:[],regles:[],syncing:false,last:null,err:null};
-function mailMerge(L){const by=new Map(MS.list.map(m=>[m.id,m]));L.forEach(m=>by.set(m.id,{...(by.get(m.id)||{}),...m}));MS.list=[...by.values()].sort((a,b)=>String(b.data).localeCompare(String(a.data)))}
+function mailMerge(L){MAIL_UNR.t=0;if(MS.loaded)mailCachePut();const by=new Map(MS.list.map(m=>[m.id,m]));L.forEach(m=>by.set(m.id,{...(by.get(m.id)||{}),...m}));MS.list=[...by.values()].sort((a,b)=>String(b.data).localeCompare(String(a.data)))}
+// Còpia local de la llista (IndexedDB) per ensenyar-la a l'instant mentre es demana al servidor només el que ha canviat
+function mailIDB(){return new Promise((ok,ko)=>{const r=indexedDB.open('deneon-correu',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function mailCacheGet(){try{const db=await mailIDB();return await new Promise(ok=>{const q=db.transaction('c').objectStore('c').get((ME&&ME.id)||'x');q.onsuccess=()=>{db.close();ok(q.result||null)};q.onerror=()=>{db.close();ok(null)}})}catch(e){return null}}
+let MAIL_CT=null;function mailCachePut(){clearTimeout(MAIL_CT);MAIL_CT=setTimeout(async()=>{try{const db=await mailIDB();const t=db.transaction('c','readwrite');t.objectStore('c').put({v:1,list:MS.list,cursor:MS.cursor,comptes:MS.comptes,regles:MS.regles,sig:MS.sig},(ME&&ME.id)||'x');t.oncomplete=()=>db.close()}catch(e){}},800)}
 async function mailLoad(full){
   if(MAIL.kind==='local'){const r=await MAIL.llista();MS.list=r.msgs.sort((a,b)=>String(b.data).localeCompare(String(a.data)));MS.regles=await MAIL.regles();MS.loaded=true;bus.emit('correu');badge();return}
-  for(let k=0;k<10;k++){const r=await MAIL.llista(full||!MS.cursor?null:MS.cursor);if(full||!MS.cursor)MS.list=[];mailMerge(r.msgs||[]);MS.cursor=r.cursor;full=false;if(!r.more)break}
-  const [c,g,sgn]=await Promise.all([MAIL.comptes(),MAIL.regles(),MAIL.signatura(null).catch(()=>({html:''}))]);MS.comptes=c;MS.regles=g;MS.sig=sgn.html||'';
+  if(!MS.loaded&&!full){const c=await mailCacheGet();if(c&&c.v===1&&Array.isArray(c.list)){MS.list=c.list;MS.cursor=c.cursor;MS.comptes=c.comptes||[];MS.regles=c.regles||[];MS.sig=c.sig||'';MS.loaded=true;MAIL_UNR.t=0;bus.emit('correu');badge()}}
+  if(MAIL.inici){// una sola petició: bústies, filtres, signatura i correus nous o canviats
+    const r=await MAIL.inici(full||!MS.cursor?null:MS.cursor);if(full||!MS.cursor)MS.list=[];mailMerge(r.msgs||[]);MS.cursor=r.cursor;MS.comptes=r.comptes||[];MS.regles=r.regles||[];MS.sig=r.signatura||'';
+    for(let k=0;k<10&&r.more;k++){const x=await MAIL.llista(MS.cursor);mailMerge(x.msgs||[]);MS.cursor=x.cursor;if(!x.more)break}}
+  else{for(let k=0;k<10;k++){const r=await MAIL.llista(full||!MS.cursor?null:MS.cursor);if(full||!MS.cursor)MS.list=[];mailMerge(r.msgs||[]);MS.cursor=r.cursor;full=false;if(!r.more)break}
+    const [c,g,sgn]=await Promise.all([MAIL.comptes(),MAIL.regles(),MAIL.signatura(null).catch(()=>({html:''}))]);MS.comptes=c;MS.regles=g;MS.sig=sgn.html||''}
   const acc=new Set(MS.comptes.map(x=>x.id));MS.list=MS.list.filter(m=>!m.account||acc.has(m.account)||(m.orders||[]).length||(m.quotes||[]).length);
-  MS.loaded=true;bus.emit('correu');badge();
+  MS.loaded=true;MAIL_UNR.t=0;bus.emit('correu');badge();mailCachePut();
 }
 async function mailEnsure(){if(!MS.loaded){try{await mailLoad()}catch(e){MS.err=e.message}}}
 async function mailSync(force){if(MS.syncing||MAIL.kind==='local')return null;MS.syncing=true;bus.emit('correu:sync');let tot=0,errs=[];
-  try{for(let k=0;k<12;k++){const r=await MAIL.sync(force&&k===0);tot+=r.nous||0;errs=r.errors||[];if(!r.more)break;force=true}MS.last=Date.now();MS.err=errs.length?errs.map(e=>e.compte+': '+e.error).join(' · '):null;await mailLoad()}
+  try{for(let k=0;k<12;k++){const r=await MAIL.sync(force&&k===0);tot+=r.nous||0;errs=r.errors||[];if(r.nous)await mailLoad();if(!r.more)break;force=true}MS.last=Date.now();MS.err=errs.length?errs.map(e=>e.compte+': '+e.error).join(' · '):null;if(!tot)bus.emit('correu')}
   catch(e){MS.err=e.message}finally{MS.syncing=false;bus.emit('correu:sync')}return {nous:tot}}
 
 /* Classificació i associacions (es calcula a l'app amb els clients, proveïdors i pressupostos actuals) */
 function mailIdx(){
   const cE=new Map(),cD=new Map(),pE=new Map(),pD=new Map(),qRef=new Map(),mid=new Map(),own=new Set(MS.comptes.map(c=>mailLc(c.email)));
-  store.get('clients',[]).forEach(c=>mailEmails([c.email,c.email2].join(' ')).forEach(e=>{if(!cE.has(e))cE.set(e,c);const d=mailDom(e);if(d&&!MAIL_GEN.test(d)){cD.set(d,cD.has(d)&&cD.get(d)!==c?null:c)}}));
+  const CL=store.get('clients',[]),QL=quotes(),OL=orders(),cById=new Map(CL.map(c=>[c.id,c])),qById=new Map(QL.map(q=>[q.id,q])),oById=new Map(OL.map(o=>[o.id,o]));
+  CL.forEach(c=>mailEmails([c.email,c.email2].join(' ')).forEach(e=>{if(!cE.has(e))cE.set(e,c);const d=mailDom(e);if(d&&!MAIL_GEN.test(d)){cD.set(d,cD.has(d)&&cD.get(d)!==c?null:c)}}));
   proveidors().forEach(p=>{mailEmails(p.email).forEach(e=>{pE.set(e,p);const d=mailDom(e);if(d&&!MAIL_GEN.test(d))pD.set(d,p)});const w=mailWebDom(p.web);if(w&&w.includes('.')&&!MAIL_GEN.test(w))pD.set(w,p)});
-  quotes().forEach(q=>{if(q.ref)qRef.set(q.ref.toUpperCase(),q)});
+  QL.forEach(q=>{if(q.ref)qRef.set(q.ref.toUpperCase(),q)});
   MS.list.forEach(m=>{if(m.msgid)mid.set(m.msgid,m)});
   const R=new Map(MS.regles.map(r=>[r.qui,r.accio]));
-  return {cE,cD,pE,pD,qRef,mid,own,R,qre:/\bP-\d{4}-\d{3,5}\b/gi};
+  const oq=new Map();OL.forEach(o=>{if(o.quote){if(!oq.has(o.quote))oq.set(o.quote,[]);oq.get(o.quote).push(o.id)}});
+  return {cE,cD,pE,pD,qRef,mid,own,R,oq,CL,QL,OL,cById,qById,oById,qre:/\bP-\d{4}-\d{3,5}\b/gi,cls:new Map(),as:new Map()};
 }
 function mailParent(m,X){if(m.inreply&&X.mid.has(m.inreply))return X.mid.get(m.inreply);for(const r of (m.refs||[]).slice().reverse())if(X.mid.has(r))return X.mid.get(r);return null}
 function mailWho(m,X){// client o proveïdor de l'altra banda
   const ext=m.enviat?(m.a||[]).concat(m.cc||[]):[m.de];let c=null,p=null;
-  if(m.client_id)c=store.get('clients',[]).find(x=>x.id===m.client_id)||null;
+  if(m.client_id)c=(X.cById?X.cById.get(m.client_id):store.get('clients',[]).find(x=>x.id===m.client_id))||null;
   for(const e of ext){if(!c&&X.cE.has(e))c=X.cE.get(e);if(!p&&X.pE.has(e))p=X.pE.get(e)}
   for(const e of ext){const d=mailDom(e);if(!c&&X.cD.get(d))c=X.cD.get(d);if(!p&&X.pD.get(d))p=X.pD.get(d)}
   return {c,p}}
-function mailAssoc(m,X,depth=0){const q=new Set(m.quotes||[]),o=new Set(m.orders||[]),auto=new Set();
+function mailAssoc(m,X,depth=0){if(X.as&&X.as.has(m.id))return X.as.get(m.id);const q=new Set(m.quotes||[]),o=new Set(m.orders||[]),auto=new Set();
   ((m.assumpte||'')+' '+(m.snippet||'')).replace(X.qre,r=>{const Q=X.qRef.get(r.toUpperCase());if(Q&&!q.has(Q.id)){q.add(Q.id);auto.add('q:'+Q.id)}return r});
   const par=depth<6?mailParent(m,X):null;if(par){const a=mailAssoc(par,X,depth+1);a.q.forEach(id=>{if(!q.has(id)){q.add(id);auto.add('q:'+id)}});a.o.forEach(id=>{if(!o.has(id)){o.add(id);auto.add('o:'+id)}})}
-  orders().forEach(x=>{if(x.quote&&q.has(x.quote)&&!o.has(x.id)){o.add(x.id);auto.add('o:'+x.id)}});
-  return {q,o,auto}}
-function mailCls(m,X){
+  q.forEach(qid=>(X.oq.get(qid)||[]).forEach(id=>{if(!o.has(id)){o.add(id);auto.add('o:'+id)}}));
+  const r={q,o,auto};if(X.as)X.as.set(m.id,r);return r}
+function mailCls(m,X){if(X.cls&&X.cls.has(m.id))return X.cls.get(m.id);const r=mailCls0(m,X);if(X.cls)X.cls.set(m.id,r);return r}
+function mailCls0(m,X){
   if(m.enviat)return {cat:'env',motiu:'Enviat des de Deneon OS'};
   if(m.cat_man==='rel')return {cat:'rel',motiu:'L\'has marcat com a rellevant'};
   if(m.cat_man==='filt')return {cat:'filt',motiu:'L\'has marcat com a no rellevant'};
@@ -3692,18 +3704,20 @@ function mailCls(m,X){
   if(s.promo)return {cat:'filt',motiu:s.promo};if(s.auto)return {cat:'filt',motiu:s.auto};if(s.noreply)return {cat:'filt',motiu:'Remitent automàtic (no-reply)'};
   return {cat:'rev',motiu:'Remitent desconegut: pot ser un client nou'};
 }
-function mailUnread(){if(!MS.loaded)return 0;const X=mailIdx();return MS.list.filter(m=>!m.llegit&&!m.arxivat&&mailCls(m,X).cat==='rel').length}
+function mailUnread(){if(!MS.loaded)return 0;if(Date.now()-MAIL_UNR.t<1500)return MAIL_UNR.n;MAIL_UNR.t=Date.now();MAIL_UNR.n=mailUnread0();return MAIL_UNR.n}
+function mailUnread0(){const X=mailIdx();return MS.list.filter(m=>!m.llegit&&!m.arxivat&&mailCls(m,X).cat==='rel').length}
 function mailFor(kind,id){const X=mailIdx();return MS.list.filter(m=>{const a=mailAssoc(m,X);return kind==='o'?a.o.has(id):a.q.has(id)})}
 let CORREU_OPEN=null;
 function openCorreu(o={}){CORREU_OPEN=o;const w=[...WINS.values()].find(x=>x.app==='correu');if(w&&w.rerender){w.rerender();focusWin(w);return w}return openApp('correu')}
-const mailDate=d=>{const t=new Date(d),n=new Date();if(t.toDateString()===n.toDateString())return t.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});const y=new Date(n);y.setDate(n.getDate()-1);if(t.toDateString()===y.toDateString())return 'ahir';return t.toLocaleDateString('ca-ES',t.getFullYear()===n.getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'2-digit'})};
+const MAIL_DF={h:new Intl.DateTimeFormat('ca-ES',{hour:'2-digit',minute:'2-digit'}),d:new Intl.DateTimeFormat('ca-ES',{day:'numeric',month:'short'}),y:new Intl.DateTimeFormat('ca-ES',{day:'numeric',month:'short',year:'2-digit'})};
+const mailDate=d=>{const t=new Date(d),n=new Date();if(isNaN(t))return '';const day=x=>x.getFullYear()*400+x.getMonth()*32+x.getDate(),dt=day(t),dn=day(n);if(dt===dn)return MAIL_DF.h.format(t);const y=new Date(n);y.setDate(n.getDate()-1);if(dt===day(y))return 'ahir';return (t.getFullYear()===n.getFullYear()?MAIL_DF.d:MAIL_DF.y).format(t)};
 const mailFull=d=>new Date(d).toLocaleString('ca-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const mailHue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;return h};
 function mailTextHTML(t){return esc(t||'').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').split('\n').map(l=>/^\s*&gt;/.test(l)?`<span class="mlq">${l}</span>`:l).join('\n')}
 const MAIL_CAT={rel:'Rellevants',rev:'Per revisar',filt:'Filtrats',env:'Enviats',arx:'Arxivats'};
 
 APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i proveïdors, units i associats a comandes i pressupostos',w:1140,h:700,minH:520,render(b,win){
-  let cat='rel',acc='',q='',sel=null,view='llista',comp=null,det=null,imgs=false,asoc=false,asq='',conf=null,cerr='',busy=false,ctest=null,remember=false,sg=null,attMore=false;
+  let cat='rel',acc='',q='',sel=null,view='llista',comp=null,det=null,imgs=false,asoc=false,asq='',conf=null,cerr='',busy=false,ctest=null,remember=false,sg=null,attMore=false,lim=150,qT=null;
   const X0=()=>mailIdx();
   win.rerender=()=>{const o=CORREU_OPEN||{};CORREU_OPEN=null;if(o.id){sel=o.id;view='llegeix';const m=MS.list.find(x=>x.id===o.id);if(m){const X=X0();cat=m.arxivat?'arx':mailCls(m,X).cat}}if(o.compose){comp=o.compose;view='escriu'}if(o.conf){view='conf'}draw()};
   const mob=()=>b.clientWidth<760;
@@ -3719,11 +3733,11 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
       <div class="mlcats" role="tablist" data-hscroll>${Object.entries(MAIL_CAT).map(([k,n])=>{const c=k==='rel'||k==='rev'?cnt(k):0;return `<button class="mlcat${cat===k?' on':''}" data-mc="${k}" role="tab" aria-selected="${cat===k}">${n}${c?`<b>${c}</b>`:''}</button>`}).join('')}</div>
       ${MS.comptes.length>1?`<select class="inp mlacc" id="mlacc" aria-label="Bústia"><option value="">Totes les bústies</option>${MS.comptes.map(c=>`<option value="${c.id}" ${acc===c.id?'selected':''}>${esc(c.nom||c.email)} · ${esc(c.email)}</option>`).join('')}</select>`:''}
       ${MS.err?`<div class="mlerr" role="status">${esc(MS.err)}</div>`:''}
-      <div class="mllist" role="list">${!MS.loaded?'<p class="muted pad">Carregant…</p>':L.length?L.slice(0,400).map(m=>{const cl=mailCls(m,X),a=mailAssoc(m,X),nm=m.enviat?'Per a '+((m.a||[])[0]||''):(m.de_nom||m.de);
-        const tags=[...a.q].slice(0,2).map(id=>{const Q=quotes().find(x=>x.id===id);return Q?`<span class="mltag q">${esc(Q.ref||'Pressupost')}</span>`:''}).join('')+(a.q.size?'':[...a.o].slice(0,1).map(id=>{const O=orders().find(x=>x.id===id);return O?`<span class="mltag o">${esc(O.desc||'Comanda').slice(0,24)}</span>`:''}).join(''))+(cl.c&&!a.q.size&&!a.o.size?`<span class="mltag c">${esc(cl.c.empresa||cl.c.nom)}</span>`:'')+(cl.p?`<span class="mltag p">${esc(cl.p.nom)}</span>`:'');
+      <div class="mllist" role="list">${!MS.loaded?'<p class="muted pad">Carregant…</p>':L.length?L.slice(0,lim).map(m=>{const cl=mailCls(m,X),a=mailAssoc(m,X),nm=m.enviat?'Per a '+((m.a||[])[0]||''):(m.de_nom||m.de);
+        const tags=[...a.q].slice(0,2).map(id=>{const Q=X.qById.get(id);return Q?`<span class="mltag q">${esc(Q.ref||'Pressupost')}</span>`:''}).join('')+(a.q.size?'':[...a.o].slice(0,1).map(id=>{const O=X.oById.get(id);return O?`<span class="mltag o">${esc(O.desc||'Comanda').slice(0,24)}</span>`:''}).join(''))+(cl.c&&!a.q.size&&!a.o.size?`<span class="mltag c">${esc(cl.c.empresa||cl.c.nom)}</span>`:'')+(cl.p?`<span class="mltag p">${esc(cl.p.nom)}</span>`:'');
         return `<button class="mlit${sel===m.id?' on':''}${m.llegit||m.enviat?'':' nou'}" data-mi="${m.id}" role="listitem"><span class="mlav" style="--h:${mailHue(m.enviat?(m.a||[])[0]:m.de)}">${esc((nm||'?').replace(/^Per a /,'').trim()[0]||'?').toUpperCase()}</span>
           <span class="mlbody"><span class="mlr1"><b>${esc(nm)}</b><time>${mailDate(m.data)}</time></span><span class="mlsub">${esc(m.assumpte||'(sense assumpte)')}</span><span class="mlsn">${esc(m.snippet||'')}</span>
-          ${tags||((m.adjunts||[]).filter(x=>!x.inline&&!(x.mida>0&&x.mida<51200)).length)?`<span class="mltags">${tags}${(m.adjunts||[]).filter(x=>!x.inline&&!(x.mida>0&&x.mida<51200)).length?`<span class="mlclip" title="Té adjunts">${ICONS.file}</span>`:''}</span>`:''}</span></button>`}).join(''):`<div class="empty" style="margin:16px"><b>${q?'Cap correu coincideix amb la cerca':cat==='rel'?'No hi ha correus rellevants':cat==='rev'?'Res per revisar':'Aquí no hi ha res'}</b>${!q&&cat==='rel'&&!MS.list.length?(MAIL.kind==='local'?'Importa correus (.eml) amb el botó de dalt.':MS.comptes.length?'Quan arribin correus de clients o proveïdors sortiran aquí.':can('admin')?'Configura les bústies amb el botó de la clau.':'L\'administració encara no ha configurat les bústies.'):cat==='rev'?'Aquí surten els correus de remitents que no són clients ni proveïdors.':''}</div>`}</div>
+          ${tags||((m.adjunts||[]).filter(x=>!x.inline&&!(x.mida>0&&x.mida<51200)).length)?`<span class="mltags">${tags}${(m.adjunts||[]).filter(x=>!x.inline&&!(x.mida>0&&x.mida<51200)).length?`<span class="mlclip" title="Té adjunts">${ICONS.file}</span>`:''}</span>`:''}</span></button>`}).join('')+(L.length>lim?`<button class="btn sm ghost" id="mlmorel" style="margin:10px auto;display:block">Mostra'n més (${L.length-lim})</button>`:''):`<div class="empty" style="margin:16px"><b>${q?'Cap correu coincideix amb la cerca':cat==='rel'?'No hi ha correus rellevants':cat==='rev'?'Res per revisar':'Aquí no hi ha res'}</b>${!q&&cat==='rel'&&!MS.list.length?(MAIL.kind==='local'?'Importa correus (.eml) amb el botó de dalt.':MS.comptes.length?'Quan arribin correus de clients o proveïdors sortiran aquí.':can('admin')?'Configura les bústies amb el botó de la clau.':'L\'administració encara no ha configurat les bústies.'):cat==='rev'?'Aquí surten els correus de remitents que no són clients ni proveïdors.':''}</div>`}</div>
       ${MS.last?`<div class="mlfoot muted">Comprovat ${mailDate(MS.last)}</div>`:''}</div>`;
   }
   function readHTML(X){
@@ -3731,11 +3745,11 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
     if(!m)return `<div class="mlread"><div class="empty" style="margin:40px auto;max-width:360px"><b>Tria un correu</b>Els correus de clients i proveïdors queden units aquí, i es poden associar a comandes i pressupostos.</div></div>`;
     const cl=mailCls(m,X),a=mailAssoc(m,X),cAcc=MS.comptes.find(c=>c.id===m.account)||(m.account?null:MS.comptes.find(c=>c.envia)),par=mailParent(m,X);
     const thread=MS.list.filter(x=>x.id!==m.id&&((x.msgid&&(m.refs||[]).concat([m.inreply]).includes(x.msgid))||(m.msgid&&((x.refs||[]).includes(m.msgid)||x.inreply===m.msgid)))).sort((x,y)=>String(x.data).localeCompare(String(y.data)));
-    const chip=(k,id)=>{const auto=a.auto.has(k+':'+id);if(k==='q'){const Q=quotes().find(x=>x.id===id);if(!Q)return '';return `<span class="mlas q"><button class="lnk" data-oq="${id}">${esc(Q.ref||'Pressupost')} · ${esc(Q.client||'')}</button>${auto?'<small title="Associat sol pel número o per la conversa">auto</small>':`<button class="mlx" data-uq="${id}" aria-label="Treu l'associació">${ICONS.close}</button>`}</span>`}
-      const O=orders().find(x=>x.id===id);if(!O)return '';return `<span class="mlas o"><button class="lnk" data-oo="${id}">Comanda · ${esc(O.client||'')} · ${esc((O.desc||'').slice(0,40))}</button>${auto?'<small title="Associada pel pressupost o per la conversa">auto</small>':`<button class="mlx" data-uo="${id}" aria-label="Treu l'associació">${ICONS.close}</button>`}</span>`};
+    const chip=(k,id)=>{const auto=a.auto.has(k+':'+id);if(k==='q'){const Q=X.qById.get(id);if(!Q)return '';return `<span class="mlas q"><button class="lnk" data-oq="${id}">${esc(Q.ref||'Pressupost')} · ${esc(Q.client||'')}</button>${auto?'<small title="Associat sol pel número o per la conversa">auto</small>':`<button class="mlx" data-uq="${id}" aria-label="Treu l'associació">${ICONS.close}</button>`}</span>`}
+      const O=X.oById.get(id);if(!O)return '';return `<span class="mlas o"><button class="lnk" data-oo="${id}">Comanda · ${esc(O.client||'')} · ${esc((O.desc||'').slice(0,40))}</button>${auto?'<small title="Associada pel pressupost o per la conversa">auto</small>':`<button class="mlx" data-uo="${id}" aria-label="Treu l'associació">${ICONS.close}</button>`}</span>`};
     const sugg=()=>{const cli=cl.c,t=normTxt(asq);
-      const Q=quotes().filter(x=>!a.q.has(x.id)&&(t?normTxt([x.ref,x.client,x.desc].join(' ')).includes(t):cli&&normName(x.client)===normName(cli.empresa||cli.nom))).sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,8);
-      const O=orders().filter(x=>!a.o.has(x.id)&&(t?normTxt([x.client,x.desc].join(' ')).includes(t):cli&&normName(x.client)===normName(cli.empresa||cli.nom))&&(t||x.col<4)).sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,8);
+      const Q=X.QL.filter(x=>!a.q.has(x.id)&&(t?normTxt([x.ref,x.client,x.desc].join(' ')).includes(t):cli&&normName(x.client)===normName(cli.empresa||cli.nom))).sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,8);
+      const O=X.OL.filter(x=>!a.o.has(x.id)&&(t?normTxt([x.client,x.desc].join(' ')).includes(t):cli&&normName(x.client)===normName(cli.empresa||cli.nom))&&(t||x.col<4)).sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,8);
       return `<div class="mlpick card"><input class="inp" id="mlasq" placeholder="Busca una comanda o un pressupost" value="${esc(asq)}" aria-label="Busca una comanda o un pressupost">
         ${!t&&!cli?'<p class="muted" style="font-size:12.5px;margin:8px 2px 0">Escriu el nom del client o el número del pressupost.</p>':''}
         ${O.map(x=>`<button class="mlpi" data-ao="${x.id}">${ICONS.board}<span><b>${esc(x.client)}</b> · ${esc(x.desc||'Comanda')}<small>${esc(COLS[x.col]||'')}</small></span></button>`).join('')}
@@ -3836,14 +3850,17 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
     const quoteTxt=(det&&det.id===m.id?det.cos:m.snippet||'').split('\n').slice(0,60).map(l=>'> '+l).join('\n');
     comp={reply:m.id,account:MS.comptes.some(c=>c.id===m.account)?m.account:(MS.comptes.find(c=>c.envia)||{}).id,to,cc,assumpte:/^re:/i.test(m.assumpte||'')?m.assumpte:'Re: '+(m.assumpte||''),text:`\n\n${MS.sig?'':((MS.comptes.find(c=>c.id===m.account)||{}).nom||'Deneon Rètols')+'\n\n'}El ${mailFull(m.data)}, ${m.de_nom||m.de} va escriure:\n${quoteTxt}`,adj:[]};cerr='';view='escriu';draw();setTimeout(()=>{const t=$('#mltx',b);if(t){t.focus();t.setSelectionRange(0,0)}},30)}
   function draw(){
+    const ls=$('.mllist',b),lst=ls?ls.scrollTop:0;
     const X=X0(),narrow=mob();
     const showList=!narrow||view==='llista',showRight=!narrow||view!=='llista';
     b.innerHTML=`<div class="mlwrap${narrow?' narrow':''}">${showList?listHTML(X):''}${showRight?(view==='escriu'&&comp?compHTML():view==='conf'?confHTML():view==='sig'&&sg?sigHTML():readHTML(X)):''}</div>`;
+    const nl=$('.mllist',b);if(nl&&lst)nl.scrollTop=lst;
     wire(X);if(sel&&(view==='llegeix'||!narrow)&&view!=='escriu'&&view!=='conf'&&view!=='sig')loadDet();
   }
   function wire(X){
-    const qi=$('#mlq',b);if(qi)qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;draw();const n=$('#mlq',b);n.focus();n.setSelectionRange(p,p)};
-    $$('[data-mc]',b).forEach(x=>x.onclick=()=>{cat=x.dataset.mc;view=mob()?'llista':view==='conf'||view==='escriu'?'llegeix':view;draw()});
+    const qi=$('#mlq',b);if(qi)qi.oninput=()=>{clearTimeout(qT);qT=setTimeout(()=>{q=qi.value;lim=150;const p=qi.selectionStart;draw();const n=$('#mlq',b);if(n){n.focus();n.setSelectionRange(p,p)}},140)};
+    const mo=$('#mlmorel',b);if(mo)mo.onclick=()=>{const st=$('.mllist',b).scrollTop;lim+=150;draw();const l=$('.mllist',b);if(l)l.scrollTop=st};
+    $$('[data-mc]',b).forEach(x=>x.onclick=()=>{cat=x.dataset.mc;lim=150;view=mob()?'llista':view==='conf'||view==='escriu'?'llegeix':view;draw()});
     const ac=$('#mlacc',b);if(ac)ac.onchange=()=>{acc=ac.value;draw()};
     $$('[data-mi]',b).forEach(x=>x.onclick=()=>{sel=x.dataset.mi;det=null;imgs=false;asoc=false;asq='';remember=false;attMore=false;view='llegeix';draw()});
     const sy=$('#mlsync',b);if(sy)sy.onclick=async()=>{const r=await mailSync(true);if(r)toast(r.nous?`${r.nous} correus nous`:'No hi ha correus nous')};
@@ -3920,7 +3937,7 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
   }
   const o=CORREU_OPEN||{};CORREU_OPEN=null;if(o.id){sel=o.id;view='llegeix'}if(o.compose){comp=o.compose;view='escriu'}
   draw();
-  (async()=>{await mailEnsure();if(o.id){const m=MS.list.find(x=>x.id===o.id);if(m){cat=m.arxivat?'arx':mailCls(m,X0()).cat}}if(b.isConnected&&view!=='escriu')draw();if(MAIL.kind==='server'&&(!MS.last||Date.now()-MS.last>60e3))mailSync(false)})();
+  (async()=>{if(!MS.loaded&&MAIL.kind==='server'){mailCacheGet().then(c=>{if(c&&!MS.loaded&&b.isConnected){MS.list=c.list||[];MS.cursor=c.cursor;MS.comptes=c.comptes||[];MS.regles=c.regles||[];MS.sig=c.sig||'';MS.loaded=true;draw()}})}await mailEnsure();if(o.id){const m=MS.list.find(x=>x.id===o.id);if(m){cat=m.arxivat?'arx':mailCls(m,X0()).cat}}if(b.isConnected&&view!=='escriu')draw();if(MAIL.kind==='server'&&(!MS.last||Date.now()-MS.last>60e3))mailSync(false)})();
   const re=()=>{if(b.isConnected&&view!=='escriu'&&!(view==='conf'&&conf)&&document.activeElement?.id!=='mlq'&&document.activeElement?.id!=='mlasq')draw()};
   bus.on('correu',re);bus.on('correu:sync',()=>{const s=$('#mlsync span',b);if(s)s.className=MS.syncing?'mlspin':''});['clients','quotes','orders','proveidors'].forEach(k=>bus.on(k+':view',re));
   let rw=b.clientWidth<760;const ro=new ResizeObserver(()=>{const n=b.clientWidth<760;if(n!==rw){rw=n;if(view!=='escriu')draw()}});ro.observe(b);win.cleanup=()=>ro.disconnect();
@@ -4481,6 +4498,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.62',d:'2026-12-28',c:['El Correu s\'obre molt més de pressa: ensenya a l\'instant els correus que ja tenia, demana al servidor només els nous en una sola petició, i els correus nous van apareixent mentre es descarreguen.','La llista es dibuixa unes tres vegades més ràpid i la cerca no s\'encalla mentre escrius.']},
   {v:'2.61',d:'2026-12-27',c:['Nova app Proveïdors (com la de Clients): contacte, dades fiscals, què ens subministren, materials de l\'estoc que hi van lligats i últims correus.','Correu: botó «Afegeix com a proveïdor» i accés a la fitxa del proveïdor.','Els correus associats a comandes o pressupostos es guarden sempre a Deneon OS: encara que s\'esborrin de la bústia o es tregui la bústia, i encara que siguin antics.']},
   {v:'2.60',d:'2026-12-27',c:['Correu: els adjunts de menys de 50 kB (logotips de signatures, icones…) queden plegats sota «Veure més adjunts».']},
   {v:'2.59',d:'2026-12-27',c:['Correu: signatura en HTML per a cada persona, amb vista prèvia i plantilla de Deneon. L\'administració pot editar la de qualsevol persona de l\'oficina. S\'afegeix sola en respondre i en escriure correus nous.','Configuració de bústies més ràpida: botons per a retols@deneon.es i disseny@deneon.es amb els servidors d\'IONOS ja posats; només cal la contrasenya.']},
@@ -5166,6 +5184,7 @@ MAIL={
   kind:'server',
   async comptes(){return (await mailFn({op:'comptes'})).comptes||[]},
   async llista(since){return mailFn({op:'llista',since:since||null})},
+  async inici(since){return mailFn({op:'inici',since:since||null})},
   async missatge(id){return mailFn({op:'missatge',id})},
   async marca(ids,set){return (await mailFn({op:'marca',ids,set})).msgs||[]},
   async regles(){return (await mailFn({op:'regles'})).regles||[]},
