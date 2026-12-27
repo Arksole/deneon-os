@@ -750,7 +750,7 @@ body.wedit #ver{display:none}
 .mlpick{margin-top:8px;padding:10px;max-width:520px}.mlpick .inp{width:100%}.mlpi{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border:0;border-radius:10px;background:none;color:var(--tx);font:inherit;font-size:13px;cursor:pointer;margin-top:4px}.mlpi:hover{background:rgba(255,255,255,.06)}.mlpi svg{width:16px;height:16px;flex:none;color:var(--tx2)}.mlpi small{display:block;color:var(--tx2);font-size:11.5px}
 .mlacts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.mlacts .btn svg{width:15px;height:15px;vertical-align:-3px}
 .mlatt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.mlfile{display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--tx);font:inherit;font-size:13px;cursor:pointer;max-width:280px;text-align:left}.mlfile:hover{border-color:var(--line2)}.mlfile:disabled{opacity:.5;cursor:default}.mlfile svg{width:18px;height:18px;flex:none;color:var(--tx2)}.mlfile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlfile small{display:block;color:var(--tx2);font-size:11.5px}
-.mlcos{border-radius:12px;overflow:hidden}.mlfr{width:100%;height:400px;border:0;display:block;background:#fff;border-radius:12px}
+.mlmore{align-self:center}.mlcos{border-radius:12px;overflow:hidden}.mlfr{width:100%;height:400px;border:0;display:block;background:#fff;border-radius:12px}
 .mltxt{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.55;padding:2px}.mltxt a{color:#8cc8ff}.mlq{color:var(--tx2)}
 .mlimg{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;color:var(--tx2)}
 .mlth{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--tx);font:inherit;font-size:13px;cursor:pointer}.mlth:hover{background:rgba(255,255,255,.04)}.mlth b{flex:none;font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlth span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2)}.mlth time{flex:none;font-size:12px;color:var(--tx2)}
@@ -3694,7 +3694,7 @@ function mailTextHTML(t){return esc(t||'').replace(/(https?:\/\/[^\s<]+)/g,'<a h
 const MAIL_CAT={rel:'Rellevants',rev:'Per revisar',filt:'Filtrats',env:'Enviats',arx:'Arxivats'};
 
 APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i proveïdors, units i associats a comandes i pressupostos',w:1140,h:700,minH:520,render(b,win){
-  let cat='rel',acc='',q='',sel=null,view='llista',comp=null,det=null,imgs=false,asoc=false,asq='',conf=null,cerr='',busy=false,ctest=null,remember=false,sg=null;
+  let cat='rel',acc='',q='',sel=null,view='llista',comp=null,det=null,imgs=false,asoc=false,asq='',conf=null,cerr='',busy=false,ctest=null,remember=false,sg=null,attMore=false;
   const X0=()=>mailIdx();
   win.rerender=()=>{const o=CORREU_OPEN||{};CORREU_OPEN=null;if(o.id){sel=o.id;view='llegeix';const m=MS.list.find(x=>x.id===o.id);if(m){const X=X0();cat=m.arxivat?'arx':mailCls(m,X).cat}}if(o.compose){comp=o.compose;view='escriu'}if(o.conf){view='conf'}draw()};
   const mob=()=>b.clientWidth<760;
@@ -3714,7 +3714,7 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
         const tags=[...a.q].slice(0,2).map(id=>{const Q=quotes().find(x=>x.id===id);return Q?`<span class="mltag q">${esc(Q.ref||'Pressupost')}</span>`:''}).join('')+(a.q.size?'':[...a.o].slice(0,1).map(id=>{const O=orders().find(x=>x.id===id);return O?`<span class="mltag o">${esc(O.desc||'Comanda').slice(0,24)}</span>`:''}).join(''))+(cl.c&&!a.q.size&&!a.o.size?`<span class="mltag c">${esc(cl.c.empresa||cl.c.nom)}</span>`:'')+(cl.p?`<span class="mltag p">${esc(cl.p.nom)}</span>`:'');
         return `<button class="mlit${sel===m.id?' on':''}${m.llegit||m.enviat?'':' nou'}" data-mi="${m.id}" role="listitem"><span class="mlav" style="--h:${mailHue(m.enviat?(m.a||[])[0]:m.de)}">${esc((nm||'?').replace(/^Per a /,'').trim()[0]||'?').toUpperCase()}</span>
           <span class="mlbody"><span class="mlr1"><b>${esc(nm)}</b><time>${mailDate(m.data)}</time></span><span class="mlsub">${esc(m.assumpte||'(sense assumpte)')}</span><span class="mlsn">${esc(m.snippet||'')}</span>
-          ${tags||((m.adjunts||[]).filter(x=>!x.inline).length)?`<span class="mltags">${tags}${(m.adjunts||[]).filter(x=>!x.inline).length?`<span class="mlclip" title="Té adjunts">${ICONS.file}</span>`:''}</span>`:''}</span></button>`}).join(''):`<div class="empty" style="margin:16px"><b>${q?'Cap correu coincideix amb la cerca':cat==='rel'?'No hi ha correus rellevants':cat==='rev'?'Res per revisar':'Aquí no hi ha res'}</b>${!q&&cat==='rel'&&!MS.list.length?(MAIL.kind==='local'?'Importa correus (.eml) amb el botó de dalt.':MS.comptes.length?'Quan arribin correus de clients o proveïdors sortiran aquí.':can('admin')?'Configura les bústies amb el botó de la clau.':'L\'administració encara no ha configurat les bústies.'):cat==='rev'?'Aquí surten els correus de remitents que no són clients ni proveïdors.':''}</div>`}</div>
+          ${tags||((m.adjunts||[]).filter(x=>!x.inline&&!(x.mida>0&&x.mida<51200)).length)?`<span class="mltags">${tags}${(m.adjunts||[]).filter(x=>!x.inline&&!(x.mida>0&&x.mida<51200)).length?`<span class="mlclip" title="Té adjunts">${ICONS.file}</span>`:''}</span>`:''}</span></button>`}).join(''):`<div class="empty" style="margin:16px"><b>${q?'Cap correu coincideix amb la cerca':cat==='rel'?'No hi ha correus rellevants':cat==='rev'?'Res per revisar':'Aquí no hi ha res'}</b>${!q&&cat==='rel'&&!MS.list.length?(MAIL.kind==='local'?'Importa correus (.eml) amb el botó de dalt.':MS.comptes.length?'Quan arribin correus de clients o proveïdors sortiran aquí.':can('admin')?'Configura les bústies amb el botó de la clau.':'L\'administració encara no ha configurat les bústies.'):cat==='rev'?'Aquí surten els correus de remitents que no són clients ni proveïdors.':''}</div>`}</div>
       ${MS.last?`<div class="mlfoot muted">Comprovat ${mailDate(MS.last)}</div>`:''}</div>`;
   }
   function readHTML(X){
@@ -3745,7 +3745,11 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
         <button class="btn sm" id="mlasb" aria-expanded="${asoc}">${ICONS.plus} Associa</button>${!cl.c&&!m.enviat&&mailCls(m,X).cat!=='filt'?`<button class="btn sm ghost" id="mladdc">${ICONS.clients} Afegeix com a client</button>`:''}</div>${asoc?sugg():''}</div>
       <div class="mlacts">${m.enviat?'':`${MAIL.kind==='server'&&cAcc&&cAcc.envia?`<button class="btn pri sm" data-rp="1">${ICONS.edit} Respon</button>${(m.a||[]).length+(m.cc||[]).length>1?'<button class="btn sm" data-rp="all">Respon a tots</button>':''}`:`<a class="btn pri sm" href="mailto:${encodeURIComponent(m.de)}?subject=${encodeURIComponent(/^re:/i.test(m.assumpte||'')?m.assumpte:'Re: '+(m.assumpte||''))}" target="_blank" rel="noopener">${ICONS.edit} Respon amb el programa de correu</a>`}`}
         <button class="btn sm" id="mlarx">${m.arxivat?'Treu de l\'arxiu':'Arxiva'}</button>${m.enviat?'':`<button class="btn sm ghost" id="mlunr">Marca com a no llegit</button>`}</div>
-      ${(m.adjunts||[]).filter(x=>!x.inline).length?`<div class="mlatt">${m.adjunts.filter(x=>!x.inline).map(x=>`<button class="mlfile" data-at="${x.i}" ${det&&det.id===m.id&&det.adjunts&&!(det.adjunts.find(y=>y.i===x.i)||{}).baixa?'disabled title="Massa gran per guardar-lo"':''}>${ICONS.file}<span>${esc(x.nom)}<small>${fmtBytes(x.mida||0)}</small></span></button>`).join('')}</div>`:''}
+      ${(()=>{const A=(m.adjunts||[]).filter(x=>!x.inline);if(!A.length)return '';
+        // els adjunts de menys de 50 kB (logotips de signatures, icones…) queden plegats
+        const big=A.filter(x=>!(x.mida>0&&x.mida<51200)),small=A.filter(x=>x.mida>0&&x.mida<51200);
+        const f=x=>`<button class="mlfile" data-at="${x.i}" ${det&&det.id===m.id&&det.adjunts&&!(det.adjunts.find(y=>y.i===x.i)||{}).baixa?'disabled title="Massa gran per guardar-lo"':''}>${ICONS.file}<span>${esc(x.nom)}<small>${fmtBytes(x.mida||0)}</small></span></button>`;
+        return `<div class="mlatt">${big.map(f).join('')}${small.length?(attMore?small.map(f).join('')+`<button class="btn sm ghost mlmore" id="mlattl">Amaga els petits</button>`:`<button class="btn sm ghost mlmore" id="mlattm" aria-expanded="false">${big.length?'Veure més adjunts':'Veure els adjunts'} (${small.length} de menys de 50 kB)</button>`):''}</div>`})()}
       <div class="mlcos" id="mlcos">${det&&det.id===m.id?'':'<p class="muted">Carregant…</p>'}</div>
       ${thread.length?`<h4 class="dlh" style="margin-top:22px">Conversa (${thread.length+1})</h4>${thread.map(x=>`<button class="mlth" data-mi="${x.id}"><b>${esc(x.enviat?'Deneon':(x.de_nom||x.de))}</b><span>${esc(x.snippet||'')}</span><time>${mailDate(x.data)}</time></button>`).join('')}`:''}
     </div>`;
@@ -3831,7 +3835,7 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
     const qi=$('#mlq',b);if(qi)qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;draw();const n=$('#mlq',b);n.focus();n.setSelectionRange(p,p)};
     $$('[data-mc]',b).forEach(x=>x.onclick=()=>{cat=x.dataset.mc;view=mob()?'llista':view==='conf'||view==='escriu'?'llegeix':view;draw()});
     const ac=$('#mlacc',b);if(ac)ac.onchange=()=>{acc=ac.value;draw()};
-    $$('[data-mi]',b).forEach(x=>x.onclick=()=>{sel=x.dataset.mi;det=null;imgs=false;asoc=false;asq='';remember=false;view='llegeix';draw()});
+    $$('[data-mi]',b).forEach(x=>x.onclick=()=>{sel=x.dataset.mi;det=null;imgs=false;asoc=false;asq='';remember=false;attMore=false;view='llegeix';draw()});
     const sy=$('#mlsync',b);if(sy)sy.onclick=async()=>{const r=await mailSync(true);if(r)toast(r.nous?`${r.nous} correus nous`:'No hi ha correus nous')};
     const nw=$('#mlnew',b);if(nw)nw.onclick=()=>{comp={account:(MS.comptes.find(c=>c.envia)||{}).id,to:[],cc:[],assumpte:'',text:'',adj:[]};cerr='';view='escriu';draw()};
     const sgb=$('#mlsig',b);if(sgb)sgb.onclick=()=>{view='sig';cerr='';sigLoad(ME.id)};
@@ -3860,6 +3864,7 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
       $$('[data-rp]',b).forEach(x=>x.onclick=()=>startReply(m,x.dataset.rp==='all'));
       const ar=$('#mlarx',b);if(ar)ar.onclick=()=>{act({arxivat:!m.arxivat});toast(m.arxivat?'Tornat a la safata':'Arxivat. El trobaràs a «Arxivats».')};
       const un=$('#mlunr',b);if(un)un.onclick=async()=>{await act({llegit:false});sel=null;view='llista';det=null;draw()};
+      const am=$('#mlattm',b);if(am)am.onclick=()=>{attMore=true;draw()};const al=$('#mlattl',b);if(al)al.onclick=()=>{attMore=false;draw()};
       $$('[data-at]',b).forEach(x=>x.onclick=async()=>{try{const r=await MAIL.adjunt(m.id,+x.dataset.at);if(r&&r.url)window.open(r.url,'_blank','noopener')}catch(e){toast(e.message)}});
       paintBody();
     }
@@ -4392,6 +4397,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.60',d:'2026-12-27',c:['Correu: els adjunts de menys de 50 kB (logotips de signatures, icones…) queden plegats sota «Veure més adjunts».']},
   {v:'2.59',d:'2026-12-27',c:['Correu: signatura en HTML per a cada persona, amb vista prèvia i plantilla de Deneon. L\'administració pot editar la de qualsevol persona de l\'oficina. S\'afegeix sola en respondre i en escriure correus nous.','Configuració de bústies més ràpida: botons per a retols@deneon.es i disseny@deneon.es amb els servidors d\'IONOS ja posats; només cal la contrasenya.']},
   {v:'2.58',d:'2026-12-27',c:['La finestra del Correu ja no es va eixamplant sola cap a la dreta.']},
   {v:'2.57',d:'2026-12-27',c:['Nova app Correu: les dues bústies (IMAP o POP3) unides en una sola safata. Deneon OS les llegeix només en lectura: no marca res com a llegit ni mou ni esborra res del servidor.','Separa sols els correus rellevants (clients, proveïdors, respostes a les vostres converses, números de pressupost) de la publicitat i el correu brossa. Els remitents desconeguts queden a «Per revisar», amb un botó per afegir-los com a clients.','Els correus s\'associen a comandes i pressupostos (sols pel número de pressupost o per la conversa, o a mà), i surten a la nova pestanya «Correus» de cada comanda.','Respondre des de Deneon OS amb la mateixa bústia, amb adjunts. Filtres per remitent o domini.']},
