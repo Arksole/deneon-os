@@ -754,6 +754,9 @@ body.wedit #ver{display:none}
 .mltxt{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.55;padding:2px}.mltxt a{color:#8cc8ff}.mlq{color:var(--tx2)}
 .mlimg{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 12px;margin-bottom:8px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;color:var(--tx2)}
 .mlth{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--tx);font:inherit;font-size:13px;cursor:pointer}.mlth:hover{background:rgba(255,255,255,.04)}.mlth b{flex:none;font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlth span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2)}.mlth time{flex:none;font-size:12px;color:var(--tx2)}
+.mlsig{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.mlsig textarea{width:100%;min-height:260px;resize:vertical}.mlmono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.5}
+.mlsgp{width:100%;height:260px;border:0;border-radius:12px;background:#fff;display:block}.mlsgp.sm{height:130px;margin-top:8px}
+@media(max-width:760px){.mlsig{grid-template-columns:1fr}.mlsgp{height:200px}}
 .mlcomp .fld{margin-bottom:10px}.mlcomp .inp{width:100%}.mlcomp textarea{min-height:220px;resize:vertical;font:inherit;line-height:1.5}
 .mlaccr{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;padding:12px 14px}
 .mlcf{padding:16px;margin:10px 0}.mlg{display:flex;gap:10px;flex-wrap:wrap}.mlg>.fld{flex:1;min-width:180px;margin-top:10px}.mlg .inp{width:100%}
@@ -3591,6 +3594,9 @@ let MAIL={
   async adjunt(id,i){const m=store.get('correu',[]).find(x=>x.id===id),a=m&&(m.adjunts||[]).find(x=>x.i===i);if(!a||!a.b64)throw new Error('Aquest adjunt no es va guardar (és massa gran)');
     const bin=atob(a.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);await downloadBlob(a.nom,new Blob([u],{type:a.tipus}));return null},
   async envia(){throw new Error('Per enviar des d\'aquí cal la versió de l\'equip')},
+  async signatura(u){return {html:(store.get('mailSig',{})||{})[u||ME.id]||''}},
+  async desaSignatura(u,html){const M=store.get('mailSig',{})||{};M[u||ME.id]=html;store.set('mailSig',M);return {ok:true,html}},
+  async signatures(){return Object.entries(store.get('mailSig',{})||{}).filter(([k,v])=>v).map(([user_id])=>({user_id}))},
   async importa(files){const PM=await mailParser();const L=store.get('correu',[]),have=new Set(L.map(m=>m.msgid).filter(Boolean));let n=0,dup=0,bad=0;
     for(const f of files){try{const e=await PM.parse(await f.arrayBuffer()),from=e.from||{},H={};(e.headers||[]).forEach(h=>{const k=mailLc(h.key);H[k]=(H[k]?H[k]+'\n':'')+(h.value||'')});
       const msgid=(e.messageId||'').trim()||null;if(msgid&&have.has(msgid)){dup++;continue}
@@ -3605,6 +3611,20 @@ let MAIL={
     L.sort((a,b)=>String(b.data).localeCompare(String(a.data)));try{store.set('correu',L.slice(0,800))}catch(err){throw new Error('No hi ha prou espai en aquest navegador per a tants correus')}
     return {n,dup,bad}}
 };
+// Usuaris que fan servir el correu (oficina i administració)
+function mailUsers(){const L=(typeof PROFILES!=='undefined'&&Array.isArray(PROFILES)&&PROFILES.length)?PROFILES:users();return L.filter(u=>['oficina','admin'].includes(u.role))}
+function mailSigTpl(u){const nom=esc((u&&u.nom)||'');const rol=u&&u.role==='admin'?'Administració':'Oficina';
+  return `<table cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#222;line-height:1.45">
+  <tr><td style="padding-right:14px;border-right:3px solid #e30613">
+    <div style="font-size:15px;font-weight:bold;color:#111">${nom}</div>
+    <div style="color:#666">${rol}</div>
+  </td><td style="padding-left:14px">
+    <div style="font-weight:bold;color:#111">Deneon Rètols</div>
+    <div style="color:#666">Rètols i impressió digital · El Vendrell</div>
+    <div><a href="tel:+34977662867" style="color:#222;text-decoration:none">977 66 28 67</a> · <a href="mailto:retols@deneon.es" style="color:#e30613;text-decoration:none">retols@deneon.es</a></div>
+  </td></tr></table>`}
+// Proveïdors de correu coneguts: es omplen els servidors sols a partir del domini
+const MAIL_PRESETS={'deneon.es':{nom:'IONOS',host:'imap.ionos.es',port:993,pophost:'pop.ionos.es',smtp_host:'smtp.ionos.es',smtp_port:465}};
 let MAIL_PM=null;
 async function mailParser(){if(MAIL_PM)return MAIL_PM;const m=await import('https://cdn.jsdelivr.net/npm/postal-mime@2.7.6/src/postal-mime.js');MAIL_PM=m.default;return MAIL_PM}
 let MAIL_PURIFY=null;
@@ -3616,7 +3636,7 @@ function mailMerge(L){const by=new Map(MS.list.map(m=>[m.id,m]));L.forEach(m=>by
 async function mailLoad(full){
   if(MAIL.kind==='local'){const r=await MAIL.llista();MS.list=r.msgs.sort((a,b)=>String(b.data).localeCompare(String(a.data)));MS.regles=await MAIL.regles();MS.loaded=true;bus.emit('correu');badge();return}
   for(let k=0;k<10;k++){const r=await MAIL.llista(full||!MS.cursor?null:MS.cursor);if(full||!MS.cursor)MS.list=[];mailMerge(r.msgs||[]);MS.cursor=r.cursor;full=false;if(!r.more)break}
-  const [c,g]=await Promise.all([MAIL.comptes(),MAIL.regles()]);MS.comptes=c;MS.regles=g;
+  const [c,g,sgn]=await Promise.all([MAIL.comptes(),MAIL.regles(),MAIL.signatura(null).catch(()=>({html:''}))]);MS.comptes=c;MS.regles=g;MS.sig=sgn.html||'';
   const acc=new Set(MS.comptes.map(x=>x.id));MS.list=MS.list.filter(m=>acc.has(m.account));
   MS.loaded=true;bus.emit('correu');badge();
 }
@@ -3674,7 +3694,7 @@ function mailTextHTML(t){return esc(t||'').replace(/(https?:\/\/[^\s<]+)/g,'<a h
 const MAIL_CAT={rel:'Rellevants',rev:'Per revisar',filt:'Filtrats',env:'Enviats',arx:'Arxivats'};
 
 APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i proveïdors, units i associats a comandes i pressupostos',w:1140,h:700,minH:520,render(b,win){
-  let cat='rel',acc='',q='',sel=null,view='llista',comp=null,det=null,imgs=false,asoc=false,asq='',conf=null,cerr='',busy=false,ctest=null,remember=false;
+  let cat='rel',acc='',q='',sel=null,view='llista',comp=null,det=null,imgs=false,asoc=false,asq='',conf=null,cerr='',busy=false,ctest=null,remember=false,sg=null;
   const X0=()=>mailIdx();
   win.rerender=()=>{const o=CORREU_OPEN||{};CORREU_OPEN=null;if(o.id){sel=o.id;view='llegeix';const m=MS.list.find(x=>x.id===o.id);if(m){const X=X0();cat=m.arxivat?'arx':mailCls(m,X).cat}}if(o.compose){comp=o.compose;view='escriu'}if(o.conf){view='conf'}draw()};
   const mob=()=>b.clientWidth<760;
@@ -3685,6 +3705,7 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
     return `<div class="mlside"><div class="mltop"><div class="mlsearch">${ICONS.search}<input class="inp" id="mlq" placeholder="Busca per nom, adreça o text" value="${esc(q)}" aria-label="Busca correus"></div>
       ${MAIL.kind==='local'?'':`<button class="wbtn" id="mlsync" title="Comprova si hi ha correus nous" aria-label="Comprova si hi ha correus nous"><span class="${MS.syncing?'mlspin':''}">${ICONS.sync}</span></button>`}
       ${MAIL.kind==='server'&&MS.comptes.some(c=>c.envia)?`<button class="wbtn" id="mlnew" title="Correu nou" aria-label="Correu nou">${ICONS.edit}</button>`:''}
+      <button class="wbtn" id="mlsig" title="Signatura" aria-label="Signatura">${ICONS.notes}</button>
       ${can('admin')||MAIL.kind==='local'?`<button class="wbtn" id="mlconf" title="${MAIL.kind==='local'?'Importa correus':'Bústies i filtres'}" aria-label="${MAIL.kind==='local'?'Importa correus':'Bústies i filtres'}">${MAIL.kind==='local'?ICONS.upload:ICONS.key}</button>`:''}</div>
       <div class="mlcats" role="tablist" data-hscroll>${Object.entries(MAIL_CAT).map(([k,n])=>{const c=k==='rel'||k==='rev'?cnt(k):0;return `<button class="mlcat${cat===k?' on':''}" data-mc="${k}" role="tab" aria-selected="${cat===k}">${n}${c?`<b>${c}</b>`:''}</button>`}).join('')}</div>
       ${MS.comptes.length>1?`<select class="inp mlacc" id="mlacc" aria-label="Bústia"><option value="">Totes les bústies</option>${MS.comptes.map(c=>`<option value="${c.id}" ${acc===c.id?'selected':''}>${esc(c.nom||c.email)} · ${esc(c.email)}</option>`).join('')}</select>`:''}
@@ -3737,6 +3758,7 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
       <div class="fld"><label for="mlsu">Assumpte</label><input id="mlsu" class="inp" value="${esc(c.assumpte||'')}"></div>
       <div class="fld"><label for="mltx">Missatge</label><textarea id="mltx" class="inp" rows="12">${esc(c.text||'')}</textarea></div>
       <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn sm" id="mlatb">${ICONS.file} Adjunta</button><input type="file" id="mlatf" multiple hidden>${(c.adj||[]).map((f,i)=>`<span class="mlas"><span>${esc(f.name)} · ${fmtBytes(f.size)}</span><button type="button" class="mlx" data-rmat="${i}" aria-label="Treu ${esc(f.name)}">${ICONS.close}</button></span>`).join('')}</div>
+      ${MS.sig?`<label class="umck" style="margin-top:12px"><input type="checkbox" id="mlsgon" ${c.sig!==false?'checked':''}><span>Afegeix la meva signatura</span></label>${c.sig!==false?'<iframe id="mlsgp2" class="mlsgp sm" sandbox="" title="La meva signatura"></iframe>':''}`:`<p class="muted" style="font-size:12px;margin:10px 0 0">No tens signatura. <button type="button" class="lnk" id="mlsgnew">Crea-la</button></p>`}
       ${cerr?`<p class="err" role="alert">${esc(cerr)}</p>`:''}
       <p class="muted" style="font-size:12px;margin:10px 0 0">S'envia pel servidor de la bústia. La còpia queda a Deneon OS (no a la carpeta d'enviats del servidor).</p>
       <div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" type="submit" ${busy?'disabled':''}>${busy?'Enviant…':'Envia'}</button><button type="button" class="btn" id="mlcx">Descarta</button></div></form></div>`}
@@ -3760,13 +3782,25 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
         <details style="margin-top:6px"><summary class="muted" style="font-size:13px;cursor:pointer">La sortida té un altre usuari o contrasenya</summary><div class="mlg"><div class="fld"><label for="ca9">Usuari SMTP</label><input id="ca9" class="inp" value="${esc(c.smtp_user||'')}" autocomplete="off"></div><div class="fld"><label for="ca10">Contrasenya SMTP</label><input id="ca10" class="inp" type="password" autocomplete="new-password"></div></div></details>
         <div class="mlg"><div class="fld" style="max-width:220px"><label for="ca11">Correus a importar el primer cop</label><select id="ca11" class="inp">${[[7,'Última setmana'],[30,'Últim mes'],[60,'Últims 2 mesos'],[180,'Últims 6 mesos'],[365,'Últim any']].map(([v,n])=>`<option value="${v}" ${(+c.dies||60)===v?'selected':''}>${n}</option>`).join('')}</select></div>
           <label class="umck" style="align-self:end;margin-bottom:10px"><input type="checkbox" id="ca12" ${c.actiu!==false?'checked':''}><span>Activa</span></label></div>
+        ${c._preset?`<p class="muted" style="font-size:12px">Servidors de ${esc(c._preset)} posats sols a partir del domini. L'usuari és l'adreça sencera.</p>`:''}
         <p class="muted" style="font-size:12px">Només connexions xifrades: IMAP 993, POP3 995 i SMTP 465 (SSL/TLS). La contrasenya es guarda xifrada al servidor i no torna mai a l'app.</p>
         ${ctest?`<div class="mltest">${ctest.entrada?`<div class="ok">✓ Entrada: ${esc(ctest.entrada)}</div>`:''}${ctest.entrada_error?`<div class="ko">✗ Entrada: ${esc(ctest.entrada_error)}</div>`:''}${ctest.sortida?`<div class="ok">✓ Sortida: ${esc(ctest.sortida)}</div>`:''}${ctest.sortida_error?`<div class="ko">✗ Sortida: ${esc(ctest.sortida_error)}</div>`:''}</div>`:''}
         ${cerr?`<p class="err" role="alert">${esc(cerr)}</p>`:''}
         <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn" id="cat" ${busy?'disabled':''}>Prova la connexió</button><button type="submit" class="btn pri" ${busy?'disabled':''}>${busy?'Un moment…':'Desa'}</button><button type="button" class="btn ghost" id="cax">Cancel·la</button></div></form>`
-      :`<button class="btn" id="mladda">${ICONS.plus} Afegeix una bústia</button>`}
+      :`<div class="row" style="gap:8px;flex-wrap:wrap">${['retols@deneon.es','disseny@deneon.es'].filter(e=>!MS.comptes.some(c=>c.email===e)).map(e=>`<button class="btn" data-qadd="${e}">${ICONS.plus} ${e}</button>`).join('')}<button class="btn ghost" id="mladda">${ICONS.plus} Una altra bústia</button></div>`}
       ${filtresHTML()}</div>`;
   }
+  function sigHTML(){const U=mailUsers(),me=ME&&ME.id,who=sg.user||me,u=U.find(x=>x.id===who)||ME,adm=can('admin');
+    return `<div class="mlread"><button class="btn sm ghost" id="mlback2">← Correu</button><h2 class="mlh">Signatura</h2>
+      ${adm&&U.length>1?`<div class="fld" style="max-width:360px;margin-bottom:10px"><label for="sgu">Signatura de</label><select id="sgu" class="inp">${U.map(x=>`<option value="${x.id}" ${x.id===who?'selected':''}>${esc(x.nom||x.email||'')}${x.id===me?' (tu)':''}${sg.amb&&sg.amb.has(x.id)?'':' · sense signatura'}</option>`).join('')}</select></div>`:''}
+      <p class="sub">Surt al final dels correus que ${who===me?'envies':'envia '+esc((u&&u.nom)||'')} des de Deneon OS, abans del text citat. ${adm?'Com a administració pots editar la de cada persona de l\'oficina.':'L\'administració també la pot editar.'} Es pot escriure en HTML (taules, negretes, colors, enllaços i imatges amb adreça https).</p>
+      ${sg.loading?'<p class="muted">Carregant…</p>':`<div class="mlsig"><div class="fld"><label for="sgh">Codi HTML</label><textarea id="sgh" class="inp mlmono" rows="14" spellcheck="false">${esc(sg.html)}</textarea></div>
+        <div class="fld"><label>Vista prèvia</label><iframe id="sgp" class="mlsgp" sandbox="" title="Vista prèvia de la signatura"></iframe></div></div>
+        ${cerr?`<p class="err" role="alert">${esc(cerr)}</p>`:''}
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="sgs" ${busy?'disabled':''}>${busy?'Desant…':'Desa la signatura'}</button><button class="btn" id="sgt">Fes servir la plantilla de Deneon</button>${sg.html?'<button class="btn ghost" id="sgx">Buida-la</button>':''}</div>`}</div>`}
+  async function sigLoad(user){sg={user,html:'',loading:true,amb:sg&&sg.amb};draw();try{const r=await MAIL.signatura(user);sg.html=r.html||'';if(can('admin')){const L=await MAIL.signatures();sg.amb=new Set(L.map(x=>x.user_id))}}catch(e){cerr=e.message}sg.loading=false;draw()}
+  async function sigPreview(fr,html){if(!fr)return;const P=await mailPurify();const clean=P?P.sanitize(html||'',{FORBID_TAGS:['form','input','button','textarea','select','script','iframe','style'],FORBID_ATTR:['onerror','onload']}):esc(html||'');
+    fr.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: data:;"><style>body{margin:0;padding:14px;background:#fff;color:#111;font:14px/1.45 Arial,Helvetica,sans-serif}</style></head><body>${clean||'<span style="color:#999">Sense signatura</span>'}</body></html>`}
   function filtresHTML(){return `<h2 class="mlh" style="margin-top:26px">Filtres</h2><p class="sub">Remitents o dominis que sempre són rellevants o sempre es filtren. Els clients i proveïdors de Deneon OS ja surten sols com a rellevants.</p>
     ${MS.regles.length?`<div class="card" style="padding:4px 14px">${MS.regles.map(r=>`<div class="rrow"><span style="flex:1">${esc(r.qui)}</span><b class="${r.accio==='rel'?'':'muted'}">${r.accio==='rel'?'Sempre rellevant':'Sempre filtrat'}</b><button class="wbtn" data-rdel="${esc(r.qui)}" aria-label="Treu el filtre ${esc(r.qui)}">${ICONS.trash}</button></div>`).join('')}</div>`:''}
     <form class="row" id="mlrf" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input class="inp" id="mlrq" style="flex:1;min-width:200px" placeholder="adreça@exemple.com o @domini.com" aria-label="Adreça o domini"><select class="inp" id="mlra" style="width:auto" aria-label="Acció"><option value="rel">Sempre rellevant</option><option value="filt">Sempre filtrat</option></select><button class="btn" type="submit">Afegeix</button></form>`}
@@ -3786,12 +3820,12 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
   async function act(set){const m=MS.list.find(x=>x.id===sel);if(!m)return;try{const r=await MAIL.marca([m.id],set);mailMerge(r);bus.emit('correu');badge()}catch(e){toast(e.message)}draw()}
   function startReply(m,all){const X=X0(),own=X.own,to=[m.de],cc=all?(m.a||[]).concat(m.cc||[]).filter(e=>!own.has(e)&&e!==m.de):[];
     const quoteTxt=(det&&det.id===m.id?det.cos:m.snippet||'').split('\n').slice(0,60).map(l=>'> '+l).join('\n');
-    comp={reply:m.id,account:m.account,to,cc,assumpte:/^re:/i.test(m.assumpte||'')?m.assumpte:'Re: '+(m.assumpte||''),text:`\n\n${(MS.comptes.find(c=>c.id===m.account)||{}).nom||'Deneon Rètols'}\n\nEl ${mailFull(m.data)}, ${m.de_nom||m.de} va escriure:\n${quoteTxt}`,adj:[]};cerr='';view='escriu';draw();setTimeout(()=>{const t=$('#mltx',b);if(t){t.focus();t.setSelectionRange(0,0)}},30)}
+    comp={reply:m.id,account:m.account,to,cc,assumpte:/^re:/i.test(m.assumpte||'')?m.assumpte:'Re: '+(m.assumpte||''),text:`\n\n${MS.sig?'':((MS.comptes.find(c=>c.id===m.account)||{}).nom||'Deneon Rètols')+'\n\n'}El ${mailFull(m.data)}, ${m.de_nom||m.de} va escriure:\n${quoteTxt}`,adj:[]};cerr='';view='escriu';draw();setTimeout(()=>{const t=$('#mltx',b);if(t){t.focus();t.setSelectionRange(0,0)}},30)}
   function draw(){
     const X=X0(),narrow=mob();
     const showList=!narrow||view==='llista',showRight=!narrow||view!=='llista';
-    b.innerHTML=`<div class="mlwrap${narrow?' narrow':''}">${showList?listHTML(X):''}${showRight?(view==='escriu'&&comp?compHTML():view==='conf'?confHTML():readHTML(X)):''}</div>`;
-    wire(X);if(sel&&(view==='llegeix'||!narrow)&&view!=='escriu'&&view!=='conf')loadDet();
+    b.innerHTML=`<div class="mlwrap${narrow?' narrow':''}">${showList?listHTML(X):''}${showRight?(view==='escriu'&&comp?compHTML():view==='conf'?confHTML():view==='sig'&&sg?sigHTML():readHTML(X)):''}</div>`;
+    wire(X);if(sel&&(view==='llegeix'||!narrow)&&view!=='escriu'&&view!=='conf'&&view!=='sig')loadDet();
   }
   function wire(X){
     const qi=$('#mlq',b);if(qi)qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;draw();const n=$('#mlq',b);n.focus();n.setSelectionRange(p,p)};
@@ -3800,11 +3834,18 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
     $$('[data-mi]',b).forEach(x=>x.onclick=()=>{sel=x.dataset.mi;det=null;imgs=false;asoc=false;asq='';remember=false;view='llegeix';draw()});
     const sy=$('#mlsync',b);if(sy)sy.onclick=async()=>{const r=await mailSync(true);if(r)toast(r.nous?`${r.nous} correus nous`:'No hi ha correus nous')};
     const nw=$('#mlnew',b);if(nw)nw.onclick=()=>{comp={account:(MS.comptes.find(c=>c.envia)||{}).id,to:[],cc:[],assumpte:'',text:'',adj:[]};cerr='';view='escriu';draw()};
+    const sgb=$('#mlsig',b);if(sgb)sgb.onclick=()=>{view='sig';cerr='';sigLoad(ME.id)};
+    if(view==='sig'&&sg&&!sg.loading){const ta=$('#sgh',b),fr=$('#sgp',b);sigPreview(fr,sg.html);
+      ta.oninput=()=>{sg.html=ta.value;clearTimeout(sg.t);sg.t=setTimeout(()=>sigPreview(fr,sg.html),250)};
+      const su=$('#sgu',b);if(su)su.onchange=()=>sigLoad(su.value);
+      $('#sgt',b).onclick=()=>{const u=mailUsers().find(x=>x.id===(sg.user||ME.id))||ME;sg.html=mailSigTpl(u);ta.value=sg.html;sigPreview(fr,sg.html)};
+      const sx=$('#sgx',b);if(sx)sx.onclick=()=>{sg.html='';ta.value='';sigPreview(fr,'')};
+      $('#sgs',b).onclick=async()=>{busy=true;cerr='';draw();try{const r=await MAIL.desaSignatura(sg.user===ME.id?null:sg.user,sg.html);if(r&&r.error)throw new Error(r.error);sg.html=r.html!=null?r.html:sg.html;if(sg.user===ME.id||!sg.user)MS.sig=sg.html;if(sg.amb){sg.html?sg.amb.add(sg.user||ME.id):sg.amb.delete(sg.user||ME.id)}toast('Signatura desada')}catch(e){cerr=e.message}busy=false;draw()}}
     const cf=$('#mlconf',b);if(cf)cf.onclick=()=>{view='conf';conf=null;cerr='';ctest=null;draw()};
     const bk=$('#mlback',b);if(bk)bk.onclick=()=>{view='llista';draw()};
     const bk2=$('#mlback2',b);if(bk2)bk2.onclick=()=>{view=sel?'llegeix':'llista';draw()};
     const m=MS.list.find(x=>x.id===sel);
-    if(m&&view!=='conf'&&view!=='escriu'){
+    if(m&&view!=='conf'&&view!=='escriu'&&view!=='sig'){
       const rm=$('#mlrem',b);if(rm)rm.onchange=()=>remember=rm.checked;
       $$('[data-set]',b).forEach(x=>x.onclick=async()=>{const v=x.dataset.set||null;if(remember&&v){const qui=MAIL_GEN.test(mailDom(m.de))?m.de:'@'+mailDom(m.de);try{await MAIL.regla(qui,v);MS.regles=await MAIL.regles();toast(v==='rel'?'Tot el que enviï '+qui+' serà rellevant':'Tot el que enviï '+qui+' es filtrarà')}catch(e){toast(e.message)}remember=false;await act({cat_man:null})}else await act({cat_man:v})});
       const asb=$('#mlasb',b);if(asb)asb.onclick=()=>{asoc=!asoc;asq='';draw();const i=$('#mlasq',b);if(i)i.focus()};
@@ -3824,6 +3865,8 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
     }
     if(view==='escriu'&&comp){const f=$('#mlcf',b);const keep=()=>{const g=id=>$(id,b);comp.to=mailEmails(g('#mlto').value);comp.cc=mailEmails(g('#mlcc').value);comp.toRaw=g('#mlto').value;comp.assumpte=g('#mlsu').value;comp.text=g('#mltx').value;const fr=g('#mlfrom');if(fr)comp.account=fr.value};
       $('#mlcx',b).onclick=()=>{comp=null;view=sel?'llegeix':'llista';draw()};
+      const so=$('#mlsgon',b);if(so)so.onchange=()=>{keep();comp.sig=so.checked;draw()};sigPreview($('#mlsgp2',b),MS.sig);
+      const sn=$('#mlsgnew',b);if(sn)sn.onclick=()=>{keep();view='sig';cerr='';sigLoad(ME.id)};
       const af=$('#mlatf',b);$('#mlatb',b).onclick=()=>af.click();af.onchange=()=>{keep();comp.adj=(comp.adj||[]).concat([...af.files]);draw()};
       $$('[data-rmat]',b).forEach(x=>x.onclick=()=>{keep();comp.adj.splice(+x.dataset.rmat,1);draw()});
       f.onsubmit=async e=>{e.preventDefault();keep();cerr='';
@@ -3833,17 +3876,20 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
         busy=true;draw();
         try{const adj=[];for(const fl of comp.adj||[]){const u=new Uint8Array(await fl.arrayBuffer());let s='';for(let k=0;k<u.length;k+=8192)s+=String.fromCharCode.apply(null,u.subarray(k,k+8192));adj.push({nom:fl.name,tipus:fl.type||'application/octet-stream',b64:btoa(s)})}
           const par=comp.reply&&MS.list.find(x=>x.id===comp.reply),A=par?mailAssoc(par,X):null;
-          const r=await MAIL.envia({account:comp.account,to:comp.to,cc:comp.cc,assumpte:comp.assumpte,text:comp.text,reply:comp.reply||null,adjunts:adj,orders:comp.orders||(par?[...new Set((par.orders||[]).concat(A?[...A.o]:[]))]:[]),quotes:comp.quotes||(par?[...new Set((par.quotes||[]).concat(A?[...A.q]:[]))]:[]),client_id:comp.client_id||(par&&mailCls(par,X).c?mailCls(par,X).c.id:null)});
+          const r=await MAIL.envia({signatura:!!MS.sig&&comp.sig!==false,account:comp.account,to:comp.to,cc:comp.cc,assumpte:comp.assumpte,text:comp.text,reply:comp.reply||null,adjunts:adj,orders:comp.orders||(par?[...new Set((par.orders||[]).concat(A?[...A.o]:[]))]:[]),quotes:comp.quotes||(par?[...new Set((par.quotes||[]).concat(A?[...A.q]:[]))]:[]),client_id:comp.client_id||(par&&mailCls(par,X).c?mailCls(par,X).c.id:null)});
           if(r.error)throw new Error(r.error);mailMerge([r.msg]);toast('Enviat a '+comp.to.join(', '));const rp=comp.reply;comp=null;busy=false;sel=rp||r.msg.id;view='llegeix';det=null;bus.emit('correu');draw()}
         catch(err){busy=false;cerr='No s\'ha pogut enviar: '+err.message;draw()}};
     }
     if(view==='conf'){
       const ad=$('#mladda',b);if(ad)ad.onclick=()=>{conf={proto:'imap',nom:'Deneon Rètols',dies:60,actiu:true};ctest=null;cerr='';draw()};
+      $$('[data-qadd]',b).forEach(x=>x.onclick=()=>{const e=x.dataset.qadd,P=MAIL_PRESETS[mailDom(e)];conf={proto:'imap',nom:e.startsWith('disseny')?'Deneon Rètols · Disseny':'Deneon Rètols',email:e,usuari:e,dies:60,actiu:true,...(P?{host:P.host,port:P.port,smtp_host:P.smtp_host,smtp_port:P.smtp_port,_preset:P.nom}:{})};ctest=null;cerr='';draw();setTimeout(()=>{const f=$('#ca6',b);if(f)f.focus()},30)});
       $$('[data-ced]',b).forEach(x=>x.onclick=()=>{conf={...MS.comptes.find(c=>c.id===x.dataset.ced)};ctest=null;cerr='';draw()});
       $$('[data-cdel]',b).forEach(x=>x.onclick=async()=>{const c=MS.comptes.find(y=>y.id===x.dataset.cdel);if(!confirm(`Treure la bústia ${c.email} de Deneon OS?\n\nEs treu la còpia dels correus d'aquí; el correu del servidor no es toca.`))return;try{const r=await MAIL.esborra(c.id);if(r&&r.error)throw new Error(r.error);await mailLoad(true);toast('Bústia treta')}catch(e){toast(e.message)}draw()});
       const read=()=>{const g=id=>($(id,b)||{}).value;Object.assign(conf,{nom:g('#ca1'),email:g('#ca2'),host:g('#ca3'),port:+g('#ca4'),usuari:g('#ca5'),pass:g('#ca6'),smtp_host:g('#ca7'),smtp_port:+g('#ca8'),smtp_user:g('#ca9'),smtp_pass:g('#ca10'),dies:+g('#ca11'),actiu:$('#ca12',b).checked})};
-      $$('[data-cp]',b).forEach(x=>x.onclick=()=>{read();const p=x.dataset.cp;if(conf.proto!==p){conf.proto=p;conf.port=p==='pop3'?995:993}draw()});
-      const e2=$('#ca2',b);if(e2)e2.onchange=()=>{const v=e2.value.trim(),d=mailDom(v);read();if(!conf.usuari||conf.usuari===conf._lastEmail)conf.usuari=v;if(d&&!conf.host)conf.host='mail.'+d;if(d&&!conf.smtp_host)conf.smtp_host='mail.'+d;conf._lastEmail=v;draw()};
+      $$('[data-cp]',b).forEach(x=>x.onclick=()=>{read();const p=x.dataset.cp;if(conf.proto!==p){conf.proto=p;conf.port=p==='pop3'?995:993;const P=MAIL_PRESETS[mailDom(conf.email)];if(P)conf.host=p==='pop3'?P.pophost:P.host}draw()});
+      const e2=$('#ca2',b);if(e2)e2.onchange=()=>{const v=e2.value.trim(),d=mailDom(v),P=MAIL_PRESETS[d];read();if(!conf.usuari||conf.usuari===conf._lastEmail)conf.usuari=v;
+        if(P){conf.host=conf.proto==='pop3'?P.pophost:P.host;conf.port=conf.proto==='pop3'?995:P.port;conf.smtp_host=P.smtp_host;conf.smtp_port=P.smtp_port;conf._preset=P.nom}
+        else{if(d&&!conf.host)conf.host='mail.'+d;if(d&&!conf.smtp_host)conf.smtp_host='mail.'+d}conf._lastEmail=v;draw()};
       const cx=$('#cax',b);if(cx)cx.onclick=()=>{conf=null;draw()};
       const ct=$('#cat',b);if(ct)ct.onclick=async()=>{read();cerr='';busy=true;ctest=null;draw();try{const r=await MAIL.prova(conf);if(r.error)cerr=r.error;else ctest=r}catch(e){cerr=e.message}busy=false;draw()};
       const af=$('#mlacf',b);if(af)af.onsubmit=async e=>{e.preventDefault();read();cerr='';if(!mailEmails(conf.email).length){cerr='Escriu una adreça vàlida.';return draw()}if(!conf.host){cerr='Falta el servidor d\'entrada.';return draw()}if(!conf.id&&!conf.pass){cerr='Falta la contrasenya.';return draw()}
@@ -4346,6 +4392,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.59',d:'2026-12-27',c:['Correu: signatura en HTML per a cada persona, amb vista prèvia i plantilla de Deneon. L\'administració pot editar la de qualsevol persona de l\'oficina. S\'afegeix sola en respondre i en escriure correus nous.','Configuració de bústies més ràpida: botons per a retols@deneon.es i disseny@deneon.es amb els servidors d\'IONOS ja posats; només cal la contrasenya.']},
   {v:'2.58',d:'2026-12-27',c:['La finestra del Correu ja no es va eixamplant sola cap a la dreta.']},
   {v:'2.57',d:'2026-12-27',c:['Nova app Correu: les dues bústies (IMAP o POP3) unides en una sola safata. Deneon OS les llegeix només en lectura: no marca res com a llegit ni mou ni esborra res del servidor.','Separa sols els correus rellevants (clients, proveïdors, respostes a les vostres converses, números de pressupost) de la publicitat i el correu brossa. Els remitents desconeguts queden a «Per revisar», amb un botó per afegir-los com a clients.','Els correus s\'associen a comandes i pressupostos (sols pel número de pressupost o per la conversa, o a mà), i surten a la nova pestanya «Correus» de cada comanda.','Respondre des de Deneon OS amb la mateixa bústia, amb adjunts. Filtres per remitent o domini.']},
   {v:'2.56',d:'2026-12-24',c:['Nadal (25 de desembre) queda tancat cada any: l\'horari, el rellotge i els avisos ja ho tenen en compte.','Els dies especials de l\'horari es poden marcar com «Es repeteix cada any», per als festius que cauen sempre el mateix dia.']},
@@ -5038,6 +5085,9 @@ MAIL={
   async prova(c){return mailFn({op:'prova',compte:c})},
   async desa(c){return mailFn({op:'desa_compte',compte:c})},
   async esborra(id){return mailFn({op:'esborra_compte',id})},
+  async signatura(user){return mailFn({op:'signatura',user:user||null})},
+  async desaSignatura(user,html){return mailFn({op:'desa_signatura',user:user||null,html})},
+  async signatures(){return (await mailFn({op:'signatures'})).signatures||[]},
   async importa(){throw new Error('A la versió de l\'equip els correus arriben sols')}
 };
 let MAIL_T=null;
