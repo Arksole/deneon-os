@@ -1048,6 +1048,7 @@ const ICONS={
   plus:I('<path d="M12 5v14M5 12h14"/>'),print:I('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),
   shield:I('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>'),down:I('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>'),xls:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'),
   sync:I('<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18 3v4.2h-4.2M6 21v-4.2h4.2"/>'),
+  truck:I('<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'),
   trash:I('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),left:I('<path d="M15 6l-6 6 6 6"/>'),right:I('<path d="M9 6l6 6-6 6"/>'),minus:I('<path d="M5 12h14"/>'),star:I('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>'),bell:I('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),check:I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),phone:I('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),stock:I('<ellipse cx="7" cy="8.5" rx="3" ry="5"/><path d="M7 3.5h10c1.7 0 3 2.2 3 5s-1.3 5-3 5H7"/><path d="M10 13.5V20h10v-6.5"/><circle cx="7" cy="8.5" r="1"/>'),
   upload:I('<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>'),send:I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   cal:I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17.5h2"/>'),
@@ -3587,7 +3588,7 @@ let MAIL={
   async comptes(){return []},
   async llista(){return {msgs:store.get('correu',[]).map(({cos,html,...m})=>m),cursor:''}},
   async missatge(id){const m=store.get('correu',[]).find(x=>x.id===id);return m?{id,cos:m.cos||'',html:m.html||null,adjunts:(m.adjunts||[]).map(({b64,...a})=>({...a,baixa:!!b64}))}:null},
-  async marca(ids,set){const L=store.get('correu',[]),t=new Date().toISOString();L.forEach(m=>{if(ids.includes(m.id))Object.assign(m,set,{updated_at:t})});store.set('correu',L);return L.filter(m=>ids.includes(m.id)).map(({cos,html,...m})=>m)},
+  async marca(ids,set){const L=store.get('correu',[]),t=new Date().toISOString();L.forEach(m=>{if(ids.includes(m.id))Object.assign(m,set,{updated_at:t})});mailLocalSave(L);return L.filter(m=>ids.includes(m.id)).map(({cos,html,...m})=>m)},
   async regles(){return store.get('correuRegles',[])},
   async regla(qui,accio){let L=store.get('correuRegles',[]).filter(r=>r.qui!==qui);if(accio)L.push({qui,accio,created_at:new Date().toISOString()});store.set('correuRegles',L)},
   async sync(){return {nous:0,more:false,errors:[]}},
@@ -3608,7 +3609,7 @@ let MAIL={
         adjunts:(e.attachments||[]).slice(0,20).map((a,i)=>{const u=new Uint8Array(a.content||[]);let b64=null;if(u.length&&u.length<=250000){let s='';for(let k=0;k<u.length;k+=8192)s+=String.fromCharCode.apply(null,u.subarray(k,k+8192));b64=btoa(s)}
           return {i,nom:a.filename||'fitxer',tipus:a.mimeType||'application/octet-stream',mida:u.length,b64,...(a.contentId?{cid:a.contentId.replace(/[<>]/g,''),inline:a.disposition==='inline'}:{})}}),updated_at:new Date().toISOString()});
       if(msgid)have.add(msgid);n++}catch(err){bad++}}
-    L.sort((a,b)=>String(b.data).localeCompare(String(a.data)));try{store.set('correu',L.slice(0,800))}catch(err){throw new Error('No hi ha prou espai en aquest navegador per a tants correus')}
+    L.sort((a,b)=>String(b.data).localeCompare(String(a.data)));mailLocalSave(L);
     return {n,dup,bad}}
 };
 // Usuaris que fan servir el correu (oficina i administració)
@@ -3625,6 +3626,14 @@ function mailSigTpl(u){const nom=esc((u&&u.nom)||'');const rol=u&&u.role==='admi
   </td></tr></table>`}
 // Proveïdors de correu coneguts: es omplen els servidors sols a partir del domini
 const MAIL_PRESETS={'deneon.es':{nom:'IONOS',host:'imap.ionos.es',port:993,pophost:'pop.ionos.es',smtp_host:'smtp.ionos.es',smtp_port:465}};
+// Desa els correus d'aquest navegador. Els associats a comandes o pressupostos no es treuen mai; si falta espai
+// es treu primer l'HTML i després els correus no associats més antics.
+const mailIsAssoc=m=>!!((m.orders||[]).length||(m.quotes||[]).length);
+function mailLocalSave(L){let keep=L.filter(mailIsAssoc),rest=L.filter(m=>!mailIsAssoc(m)).slice(0,800);
+  const tryS=()=>{try{localStorage.setItem('dnos:correu',JSON.stringify(keep.concat(rest).sort((a,b)=>String(b.data).localeCompare(String(a.data)))));store.set('correu',JSON.parse(localStorage.getItem('dnos:correu')));return true}catch(e){return false}};
+  if(tryS())return;rest.forEach(m=>{m.html=null;(m.adjunts||[]).forEach(a=>a.b64=null)});if(tryS())return;
+  while(rest.length){rest=rest.slice(0,Math.floor(rest.length*0.7));if(tryS())return}
+  keep.forEach(m=>{m.html=null});if(tryS())return;throw new Error('No hi ha prou espai en aquest navegador per guardar els correus')}
 let MAIL_PM=null;
 async function mailParser(){if(MAIL_PM)return MAIL_PM;const m=await import('https://cdn.jsdelivr.net/npm/postal-mime@2.7.6/src/postal-mime.js');MAIL_PM=m.default;return MAIL_PM}
 let MAIL_PURIFY=null;
@@ -3637,7 +3646,7 @@ async function mailLoad(full){
   if(MAIL.kind==='local'){const r=await MAIL.llista();MS.list=r.msgs.sort((a,b)=>String(b.data).localeCompare(String(a.data)));MS.regles=await MAIL.regles();MS.loaded=true;bus.emit('correu');badge();return}
   for(let k=0;k<10;k++){const r=await MAIL.llista(full||!MS.cursor?null:MS.cursor);if(full||!MS.cursor)MS.list=[];mailMerge(r.msgs||[]);MS.cursor=r.cursor;full=false;if(!r.more)break}
   const [c,g,sgn]=await Promise.all([MAIL.comptes(),MAIL.regles(),MAIL.signatura(null).catch(()=>({html:''}))]);MS.comptes=c;MS.regles=g;MS.sig=sgn.html||'';
-  const acc=new Set(MS.comptes.map(x=>x.id));MS.list=MS.list.filter(m=>acc.has(m.account));
+  const acc=new Set(MS.comptes.map(x=>x.id));MS.list=MS.list.filter(m=>!m.account||acc.has(m.account)||(m.orders||[]).length||(m.quotes||[]).length);
   MS.loaded=true;bus.emit('correu');badge();
 }
 async function mailEnsure(){if(!MS.loaded){try{await mailLoad()}catch(e){MS.err=e.message}}}
@@ -3720,7 +3729,7 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
   function readHTML(X){
     const m=MS.list.find(x=>x.id===sel);
     if(!m)return `<div class="mlread"><div class="empty" style="margin:40px auto;max-width:360px"><b>Tria un correu</b>Els correus de clients i proveïdors queden units aquí, i es poden associar a comandes i pressupostos.</div></div>`;
-    const cl=mailCls(m,X),a=mailAssoc(m,X),cAcc=MS.comptes.find(c=>c.id===m.account),par=mailParent(m,X);
+    const cl=mailCls(m,X),a=mailAssoc(m,X),cAcc=MS.comptes.find(c=>c.id===m.account)||(m.account?null:MS.comptes.find(c=>c.envia)),par=mailParent(m,X);
     const thread=MS.list.filter(x=>x.id!==m.id&&((x.msgid&&(m.refs||[]).concat([m.inreply]).includes(x.msgid))||(m.msgid&&((x.refs||[]).includes(m.msgid)||x.inreply===m.msgid)))).sort((x,y)=>String(x.data).localeCompare(String(y.data)));
     const chip=(k,id)=>{const auto=a.auto.has(k+':'+id);if(k==='q'){const Q=quotes().find(x=>x.id===id);if(!Q)return '';return `<span class="mlas q"><button class="lnk" data-oq="${id}">${esc(Q.ref||'Pressupost')} · ${esc(Q.client||'')}</button>${auto?'<small title="Associat sol pel número o per la conversa">auto</small>':`<button class="mlx" data-uq="${id}" aria-label="Treu l'associació">${ICONS.close}</button>`}</span>`}
       const O=orders().find(x=>x.id===id);if(!O)return '';return `<span class="mlas o"><button class="lnk" data-oo="${id}">Comanda · ${esc(O.client||'')} · ${esc((O.desc||'').slice(0,40))}</button>${auto?'<small title="Associada pel pressupost o per la conversa">auto</small>':`<button class="mlx" data-uo="${id}" aria-label="Treu l'associació">${ICONS.close}</button>`}</span>`};
@@ -3742,7 +3751,8 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
         ${m.enviat?'':`<span class="row" style="gap:6px;flex-wrap:wrap">${cl.cat!=='rel'?`<button class="btn sm" data-set="rel">És rellevant</button>`:''}${cl.cat!=='filt'?`<button class="btn sm" data-set="filt">No és rellevant</button>`:''}${m.cat_man?`<button class="btn sm ghost" data-set="">Desfés</button>`:''}</span>
         <label class="umck" style="flex-basis:100%;font-size:12.5px"><input type="checkbox" id="mlrem" ${remember?'checked':''}><span>Recorda-ho per a tot el que enviï ${MAIL_GEN.test(mailDom(m.de))?esc(m.de):'@'+esc(mailDom(m.de))}</span></label>`}</div>
       <div class="mlasso"><span class="muted" style="font-size:12px;font-weight:600">COMANDES I PRESSUPOSTOS</span><div class="mlasl">${[...a.o].map(id=>chip('o',id)).join('')}${[...a.q].map(id=>chip('q',id)).join('')}
-        <button class="btn sm" id="mlasb" aria-expanded="${asoc}">${ICONS.plus} Associa</button>${!cl.c&&!m.enviat&&mailCls(m,X).cat!=='filt'?`<button class="btn sm ghost" id="mladdc">${ICONS.clients} Afegeix com a client</button>`:''}</div>${asoc?sugg():''}</div>
+        <button class="btn sm" id="mlasb" aria-expanded="${asoc}">${ICONS.plus} Associa</button>${!cl.c&&!cl.p&&!m.enviat?`<button class="btn sm ghost" id="mladdc">${ICONS.clients} Afegeix com a client</button>${allowed('proveidors')?`<button class="btn sm ghost" id="mladdp">${ICONS.truck} Afegeix com a proveïdor</button>`:''}`:''}${cl.p&&allowed('proveidors')?`<button class="btn sm ghost" id="mlopp">${ICONS.truck} Fitxa del proveïdor</button>`:''}</div>
+        ${a.o.size||a.q.size?`<p class="muted" style="font-size:12px;margin:6px 0 0">${ICONS.shield.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} Desat amb la comanda: es conserva a Deneon OS encara que s'esborri de la bústia.</p>`:''}${!m.account&&MAIL.kind==='server'?`<p class="muted" style="font-size:12px;margin:4px 0 0">La bústia d'aquest correu ja no està configurada.</p>`:''}${asoc?sugg():''}</div>
       <div class="mlacts">${m.enviat?'':`${MAIL.kind==='server'&&cAcc&&cAcc.envia?`<button class="btn pri sm" data-rp="1">${ICONS.edit} Respon</button>${(m.a||[]).length+(m.cc||[]).length>1?'<button class="btn sm" data-rp="all">Respon a tots</button>':''}`:`<a class="btn pri sm" href="mailto:${encodeURIComponent(m.de)}?subject=${encodeURIComponent(/^re:/i.test(m.assumpte||'')?m.assumpte:'Re: '+(m.assumpte||''))}" target="_blank" rel="noopener">${ICONS.edit} Respon amb el programa de correu</a>`}`}
         <button class="btn sm" id="mlarx">${m.arxivat?'Treu de l\'arxiu':'Arxiva'}</button>${m.enviat?'':`<button class="btn sm ghost" id="mlunr">Marca com a no llegit</button>`}</div>
       ${(()=>{const A=(m.adjunts||[]).filter(x=>!x.inline);if(!A.length)return '';
@@ -3824,7 +3834,7 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
   async function act(set){const m=MS.list.find(x=>x.id===sel);if(!m)return;try{const r=await MAIL.marca([m.id],set);mailMerge(r);bus.emit('correu');badge()}catch(e){toast(e.message)}draw()}
   function startReply(m,all){const X=X0(),own=X.own,to=[m.de],cc=all?(m.a||[]).concat(m.cc||[]).filter(e=>!own.has(e)&&e!==m.de):[];
     const quoteTxt=(det&&det.id===m.id?det.cos:m.snippet||'').split('\n').slice(0,60).map(l=>'> '+l).join('\n');
-    comp={reply:m.id,account:m.account,to,cc,assumpte:/^re:/i.test(m.assumpte||'')?m.assumpte:'Re: '+(m.assumpte||''),text:`\n\n${MS.sig?'':((MS.comptes.find(c=>c.id===m.account)||{}).nom||'Deneon Rètols')+'\n\n'}El ${mailFull(m.data)}, ${m.de_nom||m.de} va escriure:\n${quoteTxt}`,adj:[]};cerr='';view='escriu';draw();setTimeout(()=>{const t=$('#mltx',b);if(t){t.focus();t.setSelectionRange(0,0)}},30)}
+    comp={reply:m.id,account:MS.comptes.some(c=>c.id===m.account)?m.account:(MS.comptes.find(c=>c.envia)||{}).id,to,cc,assumpte:/^re:/i.test(m.assumpte||'')?m.assumpte:'Re: '+(m.assumpte||''),text:`\n\n${MS.sig?'':((MS.comptes.find(c=>c.id===m.account)||{}).nom||'Deneon Rètols')+'\n\n'}El ${mailFull(m.data)}, ${m.de_nom||m.de} va escriure:\n${quoteTxt}`,adj:[]};cerr='';view='escriu';draw();setTimeout(()=>{const t=$('#mltx',b);if(t){t.focus();t.setSelectionRange(0,0)}},30)}
   function draw(){
     const X=X0(),narrow=mob();
     const showList=!narrow||view==='llista',showRight=!narrow||view!=='llista';
@@ -3861,6 +3871,8 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
       $$('[data-oo]',b).forEach(x=>x.onclick=()=>openOrder(x.dataset.oo,'correu'));
       $$('[data-oq]',b).forEach(x=>x.onclick=()=>openQuoteById(x.dataset.oq));
       const adc=$('#mladdc',b);if(adc)adc.onclick=()=>{const L=store.get('clients',[]);const c={id:uid(),nom:m.de_nom||'',empresa:'',email:m.de,tel:'',poblacio:'',tipus:[],origen:'Correu',notes:'',data:todayISO()};store.set('clients',[c,...L]);bus.emit('clients');act({client_id:c.id});toast('Client afegit: '+(c.nom||c.email)+'. Completa la fitxa a Clients.')};
+      const adp=$('#mladdp',b);if(adp)adp.onclick=()=>{const d=mailDom(m.de);openProveidor(null,{nom:m.de_nom&&!/@/.test(m.de_nom)?m.de_nom:(MAIL_GEN.test(d)?'':d.split('.')[0].replace(/^./,c=>c.toUpperCase())),contacte:'',email:m.de,web:MAIL_GEN.test(d)?'':d,origen:'Correu'})};
+      const opp=$('#mlopp',b);if(opp)opp.onclick=()=>openProveidor(cl.p.id);
       $$('[data-rp]',b).forEach(x=>x.onclick=()=>startReply(m,x.dataset.rp==='all'));
       const ar=$('#mlarx',b);if(ar)ar.onclick=()=>{act({arxivat:!m.arxivat});toast(m.arxivat?'Tornat a la safata':'Arxivat. El trobaràs a «Arxivats».')};
       const un=$('#mlunr',b);if(un)un.onclick=async()=>{await act({llegit:false});sel=null;view='llista';det=null;draw()};
@@ -3914,12 +3926,84 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
   let rw=b.clientWidth<760;const ro=new ResizeObserver(()=>{const n=b.clientWidth<760;if(n!==rw){rw=n;if(view!=='escriu')draw()}});ro.observe(b);win.cleanup=()=>ro.disconnect();
 }};
 
+/* ---- Proveïdors ---- */
+const PROV_TIPUS=['Vinil','Lona','Alumini','Metacrilat','PVC i forex','Tinta i consumibles','Il·luminació LED','Estructures','Transport','Serveis','Altres'];
+function provSave(p){const P=proveidors(),i=P.findIndex(x=>x.id===p.id);if(i>=0)P[i]=p;else P.unshift(p);store.set('proveidors',P);return p}
+function provUses(id){const C=stockCost();return stock().filter(s=>C[s.id]&&C[s.id].prov===id)}
+let PROV_OPEN=null;
+function openProveidor(id,nou){PROV_OPEN={id,nou};const w=[...WINS.values()].find(x=>x.app==='proveidors');if(w&&w.rerender){w.rerender();focusWin(w);return w}return openApp('proveidors')}
+APPS.proveidors={title:'Proveïdors',icon:'truck',desc:'Fitxes dels proveïdors: contacte, què ens subministren, materials i correus',w:900,h:600,render(b,win){
+  let mode='list',q='',editId=null,tf='',nou=null;
+  win.rerender=()=>{const o=PROV_OPEN||{};PROV_OPEN=null;if(o.id){mode='form';editId=o.id;nou=null}else if(o.nou){mode='form';editId=null;nou=o.nou}draw()};
+  function draw(){
+    const P=proveidors();
+    if(mode==='list'){
+      const qq=normTxt(q),L=P.filter(p=>(!qq||normTxt([p.nom,p.contacte,p.tel,p.email,p.web,p.nif,p.poblacio,(p.tipus||[]).join(' '),p.notes].join(' ')).includes(qq))&&(!tf||(p.tipus||[]).includes(tf))).sort((a,b)=>(a.nom||'').localeCompare(b.nom||''));
+      const used=new Set(PROV_TIPUS.filter(t=>P.some(p=>(p.tipus||[]).includes(t))));
+      b.innerHTML=`<div class="pad"><div class="row" style="justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px"><div><h2 class="h">Proveïdors</h2><p class="sub" style="margin:0">${P.length} fitxes desades</p></div>
+        <div class="row" style="flex-wrap:wrap"><input class="inp" id="pq" placeholder="Cerca per nom, contacte, material o telèfon" aria-label="Cerca proveïdors" value="${esc(q)}" style="width:260px"><button class="btn pri" id="pnew">${ICONS.plus} Proveïdor nou</button></div></div>
+        ${used.size?`<div class="chips" style="margin-bottom:12px"><button class="chip${tf?'':' on'}" data-tf="">Tots</button>${[...used].map(t=>`<button class="chip${tf===t?' on':''}" data-tf="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+        <div id="prows">${L.length?`<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Proveïdor</th><th class="hide-m">Contacte</th><th class="hide-m">Telèfon</th><th>Subministra</th><th></th></tr></thead><tbody>
+          ${L.map(p=>{const u=provUses(p.id).length;return `<tr><td><b>${esc(p.nom||'')||'<span class="dash">-</span>'}</b>${p.email?`<div class="muted" style="font-size:12px">${esc(p.email)}</div>`:''}</td><td class="hide-m">${esc(p.contacte||'')||'<span class="dash">-</span>'}</td><td class="hide-m">${esc(p.tel||'')||'<span class="dash">-</span>'}</td>
+            <td>${(p.tipus||[]).slice(0,3).map(t=>`<span class="mltag">${esc(t)}</span>`).join(' ')}${u?` <span class="muted" style="font-size:12px">· ${u} material${u>1?'s':''} a l'estoc</span>`:''}</td><td style="white-space:nowrap"><button class="btn sm" data-pe="${p.id}">Obre</button></td></tr>`}).join('')}</tbody></table></div>`
+          :`<div class="empty"><b>${P.length?'Cap resultat':'Encara no hi ha proveïdors'}</b>${P.length?'Prova amb un altre terme de cerca.':'Crea la primera fitxa, o desa\'ls des del Correu amb «Afegeix com a proveïdor».'}</div>`}</div></div>`;
+      $('#pq',b).oninput=e=>{q=e.target.value;const p=e.target.selectionStart;draw();const n=$('#pq',b);n.focus();n.setSelectionRange(p,p)};
+      $$('[data-tf]',b).forEach(x=>x.onclick=()=>{tf=x.dataset.tf;draw()});
+      $$('[data-pe]',b).forEach(x=>x.onclick=()=>{mode='form';editId=x.dataset.pe;nou=null;draw()});
+      $('#pnew',b).onclick=()=>{mode='form';editId=null;nou=null;draw()};
+      return;
+    }
+    const p=P.find(x=>x.id===editId)||{nom:'',contacte:'',tel:'',email:'',web:'',notes:'',tipus:[],...(nou||{})};
+    const U=editId?provUses(editId):[],C=stockCost();
+    const mails=editId&&allowed('correu')&&MS.loaded?(()=>{const X=mailIdx();return MS.list.filter(m=>mailCls(m,X).p&&mailCls(m,X).p.id===editId).slice(0,8)})():[];
+    const more=!!(p.nif||p.adreca||p.cp||p.provincia||p.tel2||p.poblacio);
+    b.innerHTML=`<form class="pad" id="pf"><button type="button" class="btn sm ghost" id="pback">${ICONS.left} Proveïdors</button>
+      <h2 class="h" style="margin-top:10px">${editId?esc(p.nom||'Proveïdor'):'Proveïdor nou'}</h2>${editId&&p.data?`<p class="sub">Fitxa creada el ${new Date(p.data).toLocaleDateString('ca-ES')}${p.origen?' · des de '+esc(p.origen):''}</p>`:''}
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <div class="fld"><label for="pv1">Empresa</label><input id="pv1" name="nom" class="inp" value="${esc(p.nom)}" required></div>
+        <div class="fld"><label for="pv2">Persona de contacte</label><input id="pv2" name="contacte" class="inp" value="${esc(p.contacte||'')}"></div>
+        <div class="fld"><label for="pv3">Telèfon</label><input id="pv3" name="tel" type="tel" class="inp" value="${esc(p.tel||'')}"></div>
+        <div class="fld"><label for="pv4">Correu electrònic</label><input id="pv4" name="email" class="inp" value="${esc(p.email||'')}" placeholder="comandes@proveidor.com"></div>
+        <div class="fld"><label for="pv5">Web</label><input id="pv5" name="web" class="inp" value="${esc(p.web||'')}" placeholder="proveidor.com"></div>
+      </div>
+      <details class="cfx" ${more?'open':''}><summary>Dades fiscals i adreça</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px">
+        <div class="fld"><label for="pv6">NIF</label><input id="pv6" name="nif" class="inp" value="${esc(p.nif||'')}" autocapitalize="characters"></div>
+        <div class="fld"><label for="pv7">Telèfon 2</label><input id="pv7" name="tel2" type="tel" class="inp" value="${esc(p.tel2||'')}"></div>
+        <div class="fld" style="grid-column:1/-1"><label for="pv8">Adreça</label><input id="pv8" name="adreca" class="inp" value="${esc(p.adreca||'')}"></div>
+        <div class="fld"><label for="pv9">Codi postal</label><input id="pv9" name="cp" class="inp" inputmode="numeric" value="${esc(p.cp||'')}"></div>
+        <div class="fld"><label for="pv10">Població</label><input id="pv10" name="poblacio" class="inp" value="${esc(p.poblacio||'')}"></div>
+        <div class="fld"><label for="pv11">Província</label><input id="pv11" name="provincia" class="inp" value="${esc(p.provincia||'')}"></div></div></details>
+      <fieldset style="border:1px solid var(--line);border-radius:8px;margin:14px 0;padding:10px 14px"><legend style="font-size:12px;color:var(--tx2);font-weight:600;padding:0 6px">Què ens subministra</legend>
+        <div style="display:flex;flex-wrap:wrap;gap:8px 18px">${PROV_TIPUS.map(t=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="tipus" value="${esc(t)}" ${(p.tipus||[]).includes(t)?'checked':''}> ${esc(t)}</label>`).join('')}</div></fieldset>
+      <div class="fld"><label for="pv12">Notes (condicions, terminis d'entrega, comanda mínima, ports)</label><textarea id="pv12" name="notes" class="inp">${esc(p.notes||'')}</textarea></div>
+      ${U.length?`<h3 class="h3" style="margin:18px 0 8px">Materials de l'estoc</h3><div class="card" style="padding:4px 14px">${U.map(s=>{const c=C[s.id]||{};return `<div class="rrow"><span style="flex:1">${esc(stkName(s))}</span>${can('prices')&&c.preu?`<span class="muted">${eur(+c.preu)} / ${esc(stkUnit(s,1))}</span>`:''}<button type="button" class="btn sm" data-stk="${s.id}">Obre</button></div>`}).join('')}</div>`:''}
+      ${mails.length?`<h3 class="h3" style="margin:18px 0 8px">Últims correus</h3>${mails.map(m=>`<button type="button" class="mlth" data-pm="${m.id}"><b>${esc(m.enviat?'Deneon → '+((m.a||[])[0]||''):(m.de_nom||m.de))}</b><span>${esc(m.assumpte||'')}</span><time>${mailDate(m.data)}</time></button>`).join('')}`:''}
+      <div class="row" style="justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px">
+        ${editId?`<button type="button" class="btn ghost" id="pdel">${ICONS.trash} Elimina la fitxa</button>`:'<span></span>'}
+        <div class="row" style="flex-wrap:wrap">${editId&&p.email&&MAIL.kind==='server'&&MS.comptes.some(c=>c.envia)?`<button type="button" class="btn" id="pmail">${ICONS.mail} Escriu-li</button>`:''}<button class="btn pri">Desa la fitxa</button></div></div></form>`;
+    $('#pback',b).onclick=()=>{mode='list';draw()};
+    $$('[data-stk]',b).forEach(x=>x.onclick=()=>handleObre('stock:'+x.dataset.stk));
+    $$('[data-pm]',b).forEach(x=>x.onclick=()=>openCorreu({id:x.dataset.pm}));
+    const pm=$('#pmail',b);if(pm)pm.onclick=()=>openCorreu({compose:{account:(MS.comptes.find(c=>c.envia)||{}).id,to:mailEmails(p.email).slice(0,1),cc:[],assumpte:'',text:'',adj:[]}});
+    $('#pf',b).onsubmit=e=>{e.preventDefault();const f=$('#pf',b);const n={...p,id:editId||uid()+uid(),data:p.data||Date.now(),nom:f.nom.value.trim(),contacte:f.contacte.value.trim(),tel:f.tel.value.trim(),email:f.email.value.trim(),web:f.web.value.trim(),
+      nif:f.nif.value.trim().toUpperCase(),tel2:f.tel2.value.trim(),adreca:f.adreca.value.trim(),cp:f.cp.value.trim(),poblacio:f.poblacio.value.trim(),provincia:f.provincia.value.trim(),notes:f.notes.value.trim(),tipus:[...f.querySelectorAll('[name=tipus]:checked')].map(x=>x.value)};
+      if(!n.nom){toast('Escriu el nom del proveïdor');$('#pv1',b).focus();return}
+      if(!editId&&n.email&&proveidors().some(x=>mailEmails(x.email).some(e=>mailEmails(n.email).includes(e)))){toast('Ja hi ha un proveïdor amb aquest correu');return}
+      provSave(n);const wasNew=!editId;editId=n.id;nou=null;bus.emit('correu');toast(wasNew?'Proveïdor desat':'Fitxa desada');draw()};
+    const del=$('#pdel',b);if(del)del.onclick=()=>{const u=provUses(editId).length;del.outerHTML=`<span class="row" style="flex-wrap:wrap"><span>Eliminar ${esc(p.nom)}?${u?` Té ${u} material${u>1?'s':''} a l'estoc, que quedaran sense proveïdor.`:''}</span><button type="button" class="btn sm pri" id="pdy">Elimina</button><button type="button" class="btn sm" id="pdn">Cancel·la</button></span>`;
+      $('#pdy',b).onclick=()=>{store.set('proveidors',proveidors().filter(x=>x.id!==editId));const C=stockCost();let ch=false;Object.values(C).forEach(c=>{if(c.prov===editId){c.prov='';ch=true}});if(ch)store.set('stockCost',C);mode='list';editId=null;draw();toast('Fitxa eliminada')};$('#pdn',b).onclick=draw};
+  }
+  const o=PROV_OPEN||{};PROV_OPEN=null;if(o.id){mode='form';editId=o.id}else if(o.nou){mode='form';nou=o.nou}
+  draw();if(allowed('correu'))mailEnsure().then(()=>{if(b.isConnected&&mode==='form'&&editId)draw()});
+  bus.on('proveidors:view',()=>{if(b.isConnected&&mode==='list')draw()});
+}};
+
 /* ---- Usuaris i sessió (Supabase Auth) ---- */
 const ROLES={admin:{nom:'Administració',d:'Tot, inclosos usuaris i resultats de la diagnosi',perms:['prices','admin','diag','auto','clients','quote']},
   oficina:{nom:'Oficina',d:'Pressupostos, clients, preus i automatitzacions',perms:['prices','auto','clients','quote']},
   taller:{nom:'Taller',d:'Comandes sense imports, arxius i notes',perms:[]}};
 const ROLE_NAMES={admin:'Administració',oficina:'Oficina',taller:'Taller',pendent:'Pendent d\'aprovar',baixa:'Donat de baixa'};
-const APP_PERM={correu:'quote',copies:'admin',quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'admin',diag:'diag',hist:'admin'};
+const APP_PERM={proveidors:'quote',correu:'quote',copies:'admin',quote:'quote',tariff:'prices',auto:'auto',clients:'clients',users:'admin',rend:'prices',zic:'admin',diag:'diag',hist:'admin'};
 const teamNames=()=>PROFILES.filter(p=>['taller','oficina','admin'].includes(p.role)).map(p=>p.nom||p.email);
 const AVC=['#d10000','#0a7cff','#1f8f4e','#9b51e0','#e67e22','#16a085','#c2185b','#5d6d7e'];
 let ME=null,PROFILES=[];
@@ -4181,13 +4265,13 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
 }};
 
 /* =================== Escriptori i menú =================== */
-const ORDER=['correu','quote','board','agenda','arxiu','stock','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','copies','hist'];
+const ORDER=['correu','quote','board','proveidors','agenda','arxiu','stock','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','copies','hist'];
 /* ---- Escriptori: carpetes ----
    Model: cada app és exactament a una carpeta (o a «Sense carpeta») i en un ordre.
    La posició a la pantalla es calcula sempre a partir del model: no hi ha posicions lliures. */
 const LABELS={arxiu:'Arxiu de feines',hist:'Historial',auto:'Automatit­zacions',dpi:'Comprovador d’arxius',info:'Horari i contacte'};
 const FOLD_DEF=[
-  {id:'com',nom:'Comercial',fc:'255,70,70',apps:['correu','quote','clients','tariff','ressenya']},
+  {id:'com',nom:'Comercial',fc:'255,70,70',apps:['correu','quote','clients','proveidors','tariff','ressenya']},
   {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','stock','dpi','guide']},
   {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','copies','hist']},
   {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info']}
@@ -4397,6 +4481,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.61',d:'2026-12-27',c:['Nova app Proveïdors (com la de Clients): contacte, dades fiscals, què ens subministren, materials de l\'estoc que hi van lligats i últims correus.','Correu: botó «Afegeix com a proveïdor» i accés a la fitxa del proveïdor.','Els correus associats a comandes o pressupostos es guarden sempre a Deneon OS: encara que s\'esborrin de la bústia o es tregui la bústia, i encara que siguin antics.']},
   {v:'2.60',d:'2026-12-27',c:['Correu: els adjunts de menys de 50 kB (logotips de signatures, icones…) queden plegats sota «Veure més adjunts».']},
   {v:'2.59',d:'2026-12-27',c:['Correu: signatura en HTML per a cada persona, amb vista prèvia i plantilla de Deneon. L\'administració pot editar la de qualsevol persona de l\'oficina. S\'afegeix sola en respondre i en escriure correus nous.','Configuració de bústies més ràpida: botons per a retols@deneon.es i disseny@deneon.es amb els servidors d\'IONOS ja posats; només cal la contrasenya.']},
   {v:'2.58',d:'2026-12-27',c:['La finestra del Correu ja no es va eixamplant sola cap a la dreta.']},
