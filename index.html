@@ -4794,11 +4794,11 @@ APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de l
   const LP={on:false,R:64,Z:2.6,buf:null};
   function loupe(x,y,show){const el=$('#vslp',b),st=$('#vsst',b);if(!el||!st)return;
     if(!show){if(LP.on){LP.on=false;el.classList.remove('on');el.classList.add('off')}return}
-    const W=st.clientWidth,H=st.clientHeight,R=LP.R,d=devicePixelRatio||1;let lx=x-R,ly=y-R-96;if(ly<6){ly=Math.max(6,y-R);lx=x>W/2?x-2*R-56:x+56}lx=Math.max(6,Math.min(W-2*R-6,lx));ly=Math.max(6,Math.min(H-2*R-6,ly));
+    const W=st.clientWidth,H=st.clientHeight,RD=LP.R,d=devicePixelRatio||1;let lx=x-RD,ly=y-RD-96;if(ly<6){ly=Math.max(6,y-RD);lx=x>W/2?x-2*RD-56:x+56}lx=Math.max(6,Math.min(W-2*RD-6,lx));ly=Math.max(6,Math.min(H-2*RD-6,ly));
     el.style.transform=`translate(${lx}px,${ly}px)`;el.style.setProperty('--ox',(x-lx)+'px');el.style.setProperty('--oy',(y-ly)+'px');
     if(!LP.on){LP.on=true;el.classList.remove('off');void el.offsetWidth;el.classList.add('on')}
-    const c=el.querySelector('canvas'),N=Math.round(2*R*d);if(c.width!==N){c.width=c.height=N;c.style.width=c.style.height=2*R+'px'}
-    const sp=snapP||[x,y],srcR=R/LP.Z,S=Math.ceil(2*srcR*d)+8;if(!LP.buf||LP.buf.width!==S){LP.buf=document.createElement('canvas');LP.buf.width=LP.buf.height=S}
+    const c=el.querySelector('canvas'),N=Math.round(2*RD*d);if(c.width!==N){c.width=c.height=N;c.style.width=c.style.height=2*RD+'px'}
+    const sp=snapP||[x,y],srcR=RD/LP.Z,S=Math.ceil(2*srcR*d)+8;if(!LP.buf||LP.buf.width!==S){LP.buf=document.createElement('canvas');LP.buf.width=LP.buf.height=S}
     const bx=LP.buf.getContext('2d',{willReadFrequently:true});bx.fillStyle=bgM==='fosc'?'#0d0d10':bgM==='clar'?'#e9e9ec':'#fff';bx.fillRect(0,0,S,S);
     const sx=(sp[0]-srcR)*d-4,sy=(sp[1]-srcR)*d-4;// a dins: el dibuix i el contorn del regle (sense etiquetes, que taparien)
     // el dibuix es pren de la imatge d'anàlisi (més resolució que la pantalla) i el contorn, de la pantalla
