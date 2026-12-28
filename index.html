@@ -4576,6 +4576,8 @@ const CW_=100,CH_=100,FH=32,FP=0,GAP=12,PAD=12,PER=3,IW=88,IH=100,SNAP=8,GC=100,
 function deskGrid(){const host=$('#icons'),W=(host&&host.clientWidth)||innerWidth,H=(host&&host.clientHeight)||innerHeight-80;
   const n=Math.max(PER,Math.floor((W-2*PAD+GAP)/GC));return {W,H,n,x0:Math.round((W-(n*GC-GAP))/2),y0:PAD,wc:wList('d').length?PER:0}}
 const WGW=PER*GC-GAP;
+// posició d'una icona dins d'una carpeta: amb marge a banda i banda, repartides a parts iguals
+const FIP=8,slotX=(F,i)=>{const p=(F.w-2*FIP)/PER;return Math.round(F.x+FIP+(i%PER)*p+(p-IW)/2)};
 function blockers(L,raw){
   const m=raw?0:6,R=L.folders.map(F=>({x:F.x-m,y:F.y-m,w:F.w+m*2,h:F.h+m*2}));
   const w=$('#widget'),host=$('#icons');
@@ -4628,7 +4630,7 @@ function deskLayout(){
     const closed=!!m.closed[g.f.id],rows=Math.max(1,Math.ceil(g.apps.length/PER));
     const h=closed?FH+4:FH+rows*CH_+FP,ci=k++%ncol,x=x0+ci*(fw+GAP),y=colH[ci];
     L.folders.push({g,x,y,w:fw,h,closed});
-    if(!closed)g.apps.forEach((a,i)=>L.icons[a]={x:x+FP+(i%PER)*CW_+2,y:y+FH+Math.floor(i/PER)*CH_});
+    if(!closed)g.apps.forEach((a,i)=>L.icons[a]={x:slotX({x,w:fw},i),y:y+FH+Math.floor(i/PER)*CH_});
     colH[ci]=y+h+GAP;
   });
   // icones soltes: on les ha deixat l'usuari, desplaçades només si toparien amb alguna cosa
@@ -4644,7 +4646,7 @@ function deskLayoutD(){
   const fw=WGW,cols=Math.max(1,Math.floor((g.n-g.wc)/PER)),colH=Array(cols).fill(g.y0);
   const groups=m.folders.map(f=>({f,apps:f.apps.filter(a=>vis.has(a)),total:f.apps.length})).filter(gr=>!(gr.total>0&&!gr.apps.length));
   const size=gr=>{const closed=!!m.closed[gr.f.id],rows=Math.max(1,Math.ceil(gr.apps.length/PER));return {closed,h:closed?2*GR-GAP:FH+rows*CH_+6}}; // sempre acaba just abans d'una línia de la quadrícula
-  const put=(gr,x,y)=>{const {closed,h}=size(gr);const F={g:gr,x,y,w:fw,h,closed,fixed:!!m.fpos[gr.f.id]};L.folders.push(F);if(!closed)gr.apps.forEach((a,i)=>L.icons[a]={x:x+(i%PER)*GC,y:y+FH+Math.floor(i/PER)*CH_});return F};
+  const put=(gr,x,y)=>{const {closed,h}=size(gr);const F={g:gr,x,y,w:fw,h,closed,fixed:!!m.fpos[gr.f.id]};L.folders.push(F);if(!closed)gr.apps.forEach((a,i)=>L.icons[a]={x:slotX(F,i),y:y+FH+Math.floor(i/PER)*CH_});return F};
   const over=(x,y,h,ex)=>L.folders.find(F=>F!==ex&&x<F.x+F.w+GAP/2&&F.x<x+fw+GAP/2&&y<F.y+F.h+GAP/2&&F.y<y+h+GAP/2);
   // 1) les carpetes que s'han deixat en un lloc concret (es poden moure lliurement per la quadrícula)
   groups.filter(gr=>m.fpos[gr.f.id]).forEach(gr=>{const p=m.fpos[gr.f.id],{h}=size(gr);let c=Math.max(0,Math.min(g.n-PER,p.gc|0)),r=Math.max(0,p.gr|0);
@@ -4707,7 +4709,7 @@ function slotTarget(p,me,tl){
   const taken=Object.entries(DL.icons).filter(([a,q])=>q.loose&&a!==me).map(([,q])=>q);
   return {loose:true,nom:'l\'escriptori',pos:freeSpot(tl||{x:p.x,y:p.y},DL,taken),F:null};
 }
-function nearestSlot(F,n,p){let best=0,bd=1e9;for(let i=0;i<=n;i++){const cx=F.x+(i%PER)*CW_+IW/2,cy=F.y+FH+Math.floor(i/PER)*CH_+CH_/2,d=Math.hypot(p.x-cx,p.y-cy);if(d<bd){bd=d;best=i}}return best}
+function nearestSlot(F,n,p){let best=0,bd=1e9;for(let i=0;i<=n;i++){const cx=slotX(F,i)+IW/2,cy=F.y+FH+Math.floor(i/PER)*CH_+CH_/2,d=Math.hypot(p.x-cx,p.y-cy);if(d<bd){bd=d;best=i}}return best}
 function moveApp(me,t){
   const m=deskModel(),from=(m.folders.find(f=>f.apps.includes(me))||{}).id||null;
   m.folders.forEach(f=>f.apps=f.apps.filter(a=>a!==me));m.loose=m.loose.filter(a=>a!==me);
@@ -4783,7 +4785,7 @@ function buildIcons(){
       move:e=>{const p=hostXY(e);x.style.left=(p.x-off.x)+'px';x.style.top=(p.y-off.y)+'px';
         t=slotTarget({x:p.x,y:p.y},me,{x:p.x-off.x,y:p.y-off.y});const gh=$('#ghost');
         if(t.loose){gh.style.display='block';gh.style.left=t.pos.x+'px';gh.style.top=t.pos.y+'px'}
-        else if(!t.F.closed){gh.style.display='block';gh.style.left=(t.F.x+(t.idx%PER)*CW_)+'px';gh.style.top=(t.F.y+FH+Math.floor(t.idx/PER)*CH_)+'px'}else gh.style.display='none';
+        else if(!t.F.closed){gh.style.display='block';gh.style.left=slotX(t.F,t.idx)+'px';gh.style.top=(t.F.y+FH+Math.floor(t.idx/PER)*CH_)+'px'}else gh.style.display='none';
         $$('.fold').forEach(f=>f.classList.toggle('drop',!t.loose&&f.dataset.f===t.fid));
         const inF=!!deskModel().folders.find(f=>f.apps.includes(me));hint(t.loose?(inF?'Treu de la carpeta':''):'→ '+t.nom,e)},
       end:(e,cancel)=>{hint('');$('#ghost').style.display='none';x.classList.remove('drag');$$('.fold.drop').forEach(f=>f.classList.remove('drop'));
@@ -4818,6 +4820,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.77',d:'2026-12-28',c:['Escriptori: les aplicacions de dins de les carpetes ja no queden a ras de les vores; tenen marge a banda i banda i estan repartides a parts iguals.']},
   {v:'2.76',d:'2026-12-28',c:['Clients i proveïdors: en desar la fitxa es torna a la llista; si la fitxa s\'havia obert des del Correu, la finestra es tanca i tornes al correu. «Afegeix com a client» obre directament la fitxa nova.','Correu: en fer clic al cercle del remitent s\'obre la seva fitxa de client o proveïdor; si encara no en té, s\'obre «Vincula a una fitxa».','Correu: un correu ja assignat a un client o proveïdor diu per què hi és (adreça, domini o a mà) i es pot canviar a una altra fitxa o desvincular, amb opció de desfer.','Correu: la icona de comprovar correus nous ja no queda desplaçada cap amunt.']},
   {v:'2.75',d:'2026-12-28',c:['Correu: la finestra s\'obre ocupant el 60 % de la pantalla (com a mínim, la mida d\'abans). El requadre del missatge s\'allarga quan acaben de carregar les imatges perquè no quedin tallades.']},
   {v:'2.74',d:'2026-12-28',c:['Correu: botó «Vincula a una fitxa» per lligar un remitent desconegut amb un client o proveïdor que ja existeix, només aquella adreça o tot el domini (@empresa.com), sense crear fitxes duplicades.','Clients i proveïdors: cada fitxa pot tenir diversos correus i dominis. Tot el que arribi d\'aquestes adreces o dominis queda agrupat a la fitxa.','Clients: la fitxa mostra els últims correus del client.','Correu: els correus de clients i proveïdors registrats es consideren segurs i les seves imatges es mostren sempre, sense haver de prémer «Mostra-les».']},
