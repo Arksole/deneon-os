@@ -4635,7 +4635,7 @@ async function visDetail(R,ox,oy,z,W,H,dpr){const cv=document.createElement('can
     const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'}));try{await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{x.drawImage(im,0,0,cv.width,cv.height);ok()};im.onerror=ko;im.src=u})}finally{URL.revokeObjectURL(u)}return cv}
   return null}
 // Contorn vectorial per al regle: els mateixos traçats del fitxer dibuixats amb una línia d'1 píxel, sense farciment ni gruix de traç
-async function visOutline(R,ox,oy,z,W,H,dpr){const cv=document.createElement('canvas');cv.width=Math.ceil(W*dpr);cv.height=Math.ceil(H*dpr);const x=cv.getContext('2d'),k=z*dpr,COL='#22d3ee';
+async function visOutline(R,ox,oy,z,W,H,dpr){const cv=document.createElement('canvas');cv.width=Math.ceil(W*dpr);cv.height=Math.ceil(H*dpr);const x=cv.getContext('2d'),k=z*dpr,COL='#0284c7';
   if(R.pg){const thin=()=>{const m=x.getTransform(),sc=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1;x.lineWidth=1/sc;x.strokeStyle=COL;x.setLineDash([])};
     const line=(f)=>{x.save();thin();x.globalAlpha=1;x.globalCompositeOperation='source-over';f();x.restore()};
     const P=new Proxy(x,{get(t,p){
@@ -4678,7 +4678,7 @@ APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de l
         <aside class="vsside" id="vsside"></aside></div></div>`;
     const fi=e=>{const f=e.target.files[0];if(!f)return;src={blob:f,name:f.name};page=1;sel.clear();selCol=null;rule=null;area=null;load()};
     [$('#vsf',b),$('#vsf2',b)].forEach(x=>{if(x)x.onchange=fi});
-    $$('[data-vt]',b).forEach(x=>x.onclick=()=>{tool=x.dataset.vt;snapP=null;$$('[data-vt]',b).forEach(y=>y.setAttribute('aria-pressed',y===x));rule=null;area=null;paint()});
+    $$('[data-vt]',b).forEach(x=>x.onclick=()=>{tool=x.dataset.vt;snapP=null;edg=null;$$('[data-vt]',b).forEach(y=>y.setAttribute('aria-pressed',y===x));rule=null;area=null;paint()});
     $('#vszi',b).onclick=()=>zoomAt(1.4);$('#vszo',b).onclick=()=>zoomAt(1/1.4);$('#vsfit',b).onclick=()=>{fit();paint()};
     $('#vsbg',b).onclick=()=>{bgM={fosc:'clar',clar:'quad',quad:'fosc'}[bgM];$('#vsst',b).className='vsstage bg-'+bgM;paint()};
     const st=$('#vsst',b);st.ondragover=e=>{e.preventDefault()};st.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f){src={blob:f,name:f.name};page=1;load()}};
@@ -4724,10 +4724,12 @@ APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de l
     const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=z<2;x.imageSmoothingQuality='high';
     x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=bgM==='fosc'?18:6;x.fillStyle=bgM==='fosc'?'#fff':'transparent';if(bgM==='fosc')x.fillRect(ox,oy,R.w*z,R.h*z);x.restore();
     const key=[ox,oy,z,W,H].map(v=>Math.round(v*100)).join(',');
+    // amb el regle, en vectorials el dibuix es veu esvaït i només destaca el traçat (com el mode «filferro»): una sola línia encara que el traç tingui gruix
+    x.globalAlpha=tool==='regle'&&(R.pg||R.svgDoc)?.22:1;
     if(det&&det.key===key)x.drawImage(det.cv,0,0,W,H);else{x.drawImage(R.cv,ox,oy,R.w*z,R.h*z);
       // nitidesa: si s'ha apropat més que la resolució d'anàlisi, es redibuixa la zona visible en vectorial
       if(z*(devicePixelRatio||1)>1.05&&(R.pg||R.svgDoc)){clearTimeout(detT);detT=setTimeout(async()=>{const RR=R;try{const c=await visDetail(R,ox,oy,z,W,H,devicePixelRatio||1);if(c&&R===RR&&key===[ox,oy,z,W,H].map(v=>Math.round(v*100)).join(',')){det={key,cv:c};paint()}}catch(e){}},180)}}
-    x.strokeStyle='rgba(127,127,127,.5)';x.lineWidth=1;x.strokeRect(ox-.5,oy-.5,R.w*z+1,R.h*z+1);
+    x.globalAlpha=1;x.strokeStyle='rgba(127,127,127,.5)';x.lineWidth=1;x.strokeRect(ox-.5,oy-.5,R.w*z+1,R.h*z+1);
     const o=ov.getContext('2d');o.setTransform(dpr,0,0,dpr,0,0);o.clearRect(0,0,W,H);
     if(showThin&&thinDone)thinList.forEach(c=>{const [a,b2]=toScr(c.x0,c.y0),[c2,d]=toScr(c.x1+1,c.y1+1);o.strokeStyle='#f87171';o.lineWidth=1.5;o.setLineDash([4,3]);o.strokeRect(a-2,b2-2,c2-a+4,d-b2+4);o.setLineDash([])});
     const S=[...sel].map(i=>R.comps[i]).filter(Boolean);S.forEach(c=>box(o,c,'#22d3ee',.18));
@@ -5319,7 +5321,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
-  {v:'2.84',d:'2026-12-28',c:['Pressupostos: quan el client tria o canvia l\'opció (des de l\'enllaç o marcant-la al pressupost), la comanda s\'actualitza sola amb la feina, el tipus, l\'import i la previsió d\'hores i material d\'aquella opció. Si la descripció de la comanda s\'havia escrit a mà, es manté; les comandes ja entregades no es toquen.','Visor de cotes: s\'obre maximitzat; en apropar-se, el PDF, AI o SVG es torna a dibuixar en vectorial i ja no es veu pixelat; les cotes només mostren l\'ample i l\'alt (el gruix es mesura amb el regle).','Visor de cotes: amb el regle es veu el contorn fi del dibuix: en PDF, AI i SVG són els traçats reals del fitxer amb una línia d\'1 píxel (una sola línia per traç, encara que el traç tingui gruix) i els extrems s\'hi enganxen com un imant, per mesurar exactament de vora a vora (amb Alt es mesura lliure).']},
+  {v:'2.84',d:'2026-12-28',c:['Pressupostos: quan el client tria o canvia l\'opció (des de l\'enllaç o marcant-la al pressupost), la comanda s\'actualitza sola amb la feina, el tipus, l\'import i la previsió d\'hores i material d\'aquella opció. Si la descripció de la comanda s\'havia escrit a mà, es manté; les comandes ja entregades no es toquen.','Visor de cotes: s\'obre maximitzat; en apropar-se, el PDF, AI o SVG es torna a dibuixar en vectorial i ja no es veu pixelat; les cotes només mostren l\'ample i l\'alt (el gruix es mesura amb el regle).','Visor de cotes: amb el regle es veu el contorn fi del dibuix: en PDF, AI i SVG són els traçats reals del fitxer amb una línia d\'1 píxel (una sola línia per traç, encara que el traç tingui gruix; mentre el regle està triat, el dibuix es veu esvaït perquè només destaqui el traçat) i els extrems s\'hi enganxen com un imant, per mesurar exactament de vora a vora (amb Alt es mesura lliure).']},
   {v:'2.83',d:'2026-12-28',c:['Nova app Visor de cotes (a Eines): obre els PDF, AI (amb compatibilitat PDF), SVG i imatges, maximitzat. En passar el cursor per sobre d\'una lletra o forma en surten les cotes d\'ample i alt. En apropar-se, els vectors es tornen a dibuixar i no es veuen pixelats.','Visor: escala del dibuix (1:1, 1:10…) i calibratge amb una mida real, regle per mesurar distàncies, envolupant de diversos elements (Maj.+clic o arrossegant un rectangle), zoom i desplaçament, fons fosc, clar o de quadrícula.','Visor: dades de disseny: mida de pàgina, envolupant del dibuix, nombre d\'elements, alçada de lletra, contorn total de tall, colors amb la superfície i l\'envolupant de cada un, i avisos de text sense convertir a corbes, imatges incrustades i parts massa primes per tallar.','Comandes: els PDF, AI i SVG es veuen en miniatura i al visor de fitxers, amb el botó «Visor de cotes». El Comprovador d\'arxius també hi obre l\'arxiu.']},
   {v:'2.82',d:'2026-12-28',c:['Estoc: la bobina es dibuixa més real: en el vinil, la cara de color per fora i el paper protector (crema, amb la quadrícula) a les capes del cantó i a la punta de la tira, que es gira; la lona, en canvi, és igual per les dues cares.','Estoc: a dalt a l\'esquerra surt la mida de la bobina i a la dreta quantes n\'hi ha. Quan una bobina és plena ja no se\'n dibuixa una altra al darrere: es queda plena i només canvia el número.']},
   {v:'2.81',d:'2026-12-28',c:['Estoc: el taller també pot afegir materials nous (amb la quantitat que hi ha). Els preus de compra, el proveïdor i eliminar materials continuen sent de l\'oficina.']},
