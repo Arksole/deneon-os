@@ -3739,6 +3739,9 @@ function mailUnread(){if(!MS.loaded)return 0;if(Date.now()-MAIL_UNR.t<1500)retur
 function mailUnread0(){const X=mailIdx();return MS.list.filter(m=>!m.llegit&&!m.arxivat&&mailCls(m,X).cat==='rel').length}
 function mailFor(kind,id){const X=mailIdx();return MS.list.filter(m=>{const a=mailAssoc(m,X);return kind==='o'?a.o.has(id):a.q.has(id)})}
 /* Visor d'adjunts del correu: PDF (amb pdf.js) i imatges JPG, PNG, GIF i WebP */
+// ordre dels adjunts: primer els PDF, després els altres fitxers i al final les imatges
+const mailAttRank=a=>{const v=MAIL_VIEW(a);return v==='pdf'?0:v==='img'?2:1};
+const mailAttSort=L=>L.map((a,k)=>[a,k]).sort((x,y)=>mailAttRank(x[0])-mailAttRank(y[0])||x[1]-y[1]).map(x=>x[0]);
 const MAIL_VIEW=a=>{const t=String(a.tipus||'').toLowerCase(),n=String(a.nom||'').toLowerCase();
   if(/^image\/(jpe?g|png|gif|webp)$/.test(t)||/\.(jpe?g|png|gif|webp)$/.test(n))return 'img';if(t==='application/pdf'||/\.pdf$/.test(n))return 'pdf';return null};
 async function mailAttBlob(m,a){
@@ -3748,7 +3751,7 @@ async function mailAttBlob(m,a){
   const res=await fetch(r.url);if(!res.ok)throw new Error('No s\'ha pogut baixar l\'adjunt ('+res.status+')');return await res.blob()}
 async function pdfLib(){if(!window.pdfjsLib){await loadScript(PDFJS+'pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}return window.pdfjsLib}
 function mailViewer(m,idx){
-  const A=(m.adjunts||[]).filter(a=>!a.inline&&MAIL_VIEW(a));if(!A.length)return;let i=Math.max(0,A.findIndex(a=>a.i===idx)),zoom=1,url=null,blob=null,doc=null,tok=0;
+  const A=mailAttSort((m.adjunts||[]).filter(a=>!a.inline&&MAIL_VIEW(a)));if(!A.length)return;let i=Math.max(0,A.findIndex(a=>a.i===idx)),zoom=1,url=null,blob=null,doc=null,tok=0;
   const old=$('#mlView');if(old)old.remove();
   const el=document.createElement('div');el.id='mlView';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Visor d\'adjunts');
   el.innerHTML=`<div class="mvbar"><div class="mvt"><b id="mvn"></b><small id="mvs"></small></div>
@@ -3849,7 +3852,7 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
         ${a.o.size||a.q.size?`<p class="muted" style="font-size:12px;margin:6px 0 0">${ICONS.shield.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} Desat amb la comanda: es conserva a Deneon OS encara que s'esborri de la bústia.</p>`:''}${!m.account&&MAIL.kind==='server'?`<p class="muted" style="font-size:12px;margin:4px 0 0">La bústia d'aquest correu ja no està configurada.</p>`:''}${asoc?sugg():''}</div>
       <div class="mlacts">${m.enviat?'':`${MAIL.kind==='server'&&cAcc&&cAcc.envia?`<button class="btn pri sm" data-rp="1">${ICONS.edit} Respon</button>${(m.a||[]).length+(m.cc||[]).length>1?'<button class="btn sm" data-rp="all">Respon a tots</button>':''}`:`<a class="btn pri sm" href="mailto:${encodeURIComponent(m.de)}?subject=${encodeURIComponent(/^re:/i.test(m.assumpte||'')?m.assumpte:'Re: '+(m.assumpte||''))}" target="_blank" rel="noopener">${ICONS.edit} Respon amb el programa de correu</a>`}`}
         <button class="btn sm" id="mlarx">${m.arxivat?'Treu de l\'arxiu':'Arxiva'}</button>${m.enviat?'':`<button class="btn sm ghost" id="mlunr">Marca com a no llegit</button>`}</div>
-      ${(()=>{const A=(m.adjunts||[]).filter(x=>!x.inline);if(!A.length)return '';
+      ${(()=>{const A=mailAttSort((m.adjunts||[]).filter(x=>!x.inline));if(!A.length)return '';
         // els adjunts de menys de 50 kB (logotips de signatures, icones…) queden plegats
         // si hi ha algun PDF, les imatges JPG (logotips, captures de la signatura…) també queden plegades
         const hasPdf=A.some(x=>MAIL_VIEW(x)==='pdf'),isJpg=x=>/^image\/jpe?g$/i.test(x.tipus||'')||/\.jpe?g$/i.test(x.nom||'');
@@ -4639,6 +4642,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.71',d:'2026-12-28',c:['Correu: els PDF adjunts surten primer, davant de les imatges, tant a la llista d\'adjunts com al visor.']},
   {v:'2.70',d:'2026-12-28',c:['Correu: si un correu porta algun PDF, les imatges JPG adjuntes queden plegades sota «Veure més adjunts».']},
   {v:'2.69',d:'2026-12-28',c:['Fitxes de clients i proveïdors: botó «Converteix en proveïdor» / «Converteix en client» al costat d\'«Elimina la fitxa», que passa totes les dades a l\'altra llista.']},
   {v:'2.68',d:'2026-12-28',c:['Correu: als correus de clients i proveïdors ja no surten «No és rellevant» ni «Recorda-ho»; el nom del client o del proveïdor es pot clicar per obrir-ne la fitxa.','Etiqueta de color cian per als proveïdors a la llista de correus (i la verda dels clients surt sempre).']},
