@@ -3851,9 +3851,11 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
         <button class="btn sm" id="mlarx">${m.arxivat?'Treu de l\'arxiu':'Arxiva'}</button>${m.enviat?'':`<button class="btn sm ghost" id="mlunr">Marca com a no llegit</button>`}</div>
       ${(()=>{const A=(m.adjunts||[]).filter(x=>!x.inline);if(!A.length)return '';
         // els adjunts de menys de 50 kB (logotips de signatures, icones…) queden plegats
-        const big=A.filter(x=>!(x.mida>0&&x.mida<51200)),small=A.filter(x=>x.mida>0&&x.mida<51200);
+        // si hi ha algun PDF, les imatges JPG (logotips, captures de la signatura…) també queden plegades
+        const hasPdf=A.some(x=>MAIL_VIEW(x)==='pdf'),isJpg=x=>/^image\/jpe?g$/i.test(x.tipus||'')||/\.jpe?g$/i.test(x.nom||'');
+        const hide=x=>(x.mida>0&&x.mida<51200)||(hasPdf&&isJpg(x)),big=A.filter(x=>!hide(x)),small=A.filter(hide),why=small.every(x=>x.mida>0&&x.mida<51200)?' de menys de 50 kB':(small.every(x=>isJpg(x))?' JPG':'');
         const f=x=>`<button class="mlfile${MAIL_VIEW(x)?' mlvw':''}" data-at="${x.i}" title="${MAIL_VIEW(x)?(matchMedia('(pointer:coarse)').matches?'Toca per veure-ho':'Doble clic per veure-ho · un clic per descarregar-ho'):'Clic per descarregar-ho'}" ${det&&det.id===m.id&&det.adjunts&&!(det.adjunts.find(y=>y.i===x.i)||{}).baixa?'disabled title="Massa gran per guardar-lo"':''}>${ICONS.file}<span>${esc(x.nom)}<small>${fmtBytes(x.mida||0)}</small></span></button>`;
-        return `<div class="mlatt">${big.map(f).join('')}${small.length?(attMore?small.map(f).join('')+`<button class="btn sm ghost mlmore" id="mlattl">Amaga els petits</button>`:`<button class="btn sm ghost mlmore" id="mlattm" aria-expanded="false">${big.length?'Veure més adjunts':'Veure els adjunts'} (${small.length} de menys de 50 kB)</button>`):''}</div>`})()}
+        return `<div class="mlatt">${big.map(f).join('')}${small.length?(attMore?small.map(f).join('')+`<button class="btn sm ghost mlmore" id="mlattl">Amaga'ls</button>`:`<button class="btn sm ghost mlmore" id="mlattm" aria-expanded="false">${big.length?'Veure més adjunts':'Veure els adjunts'} (${small.length}${why})</button>`):''}</div>`})()}
       <div class="mlcos" id="mlcos">${det&&det.id===m.id?'':'<p class="muted">Carregant…</p>'}</div>
       ${thread.length?`<h4 class="dlh" style="margin-top:22px">Conversa (${thread.length+1})</h4>${thread.map(x=>`<button class="mlth" data-mi="${x.id}"><b>${esc(x.enviat?'Deneon':(x.de_nom||x.de))}</b><span>${esc(x.snippet||'')}</span><time>${mailDate(x.data)}</time></button>`).join('')}`:''}
     </div>`;
@@ -4637,6 +4639,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.70',d:'2026-12-28',c:['Correu: si un correu porta algun PDF, les imatges JPG adjuntes queden plegades sota «Veure més adjunts».']},
   {v:'2.69',d:'2026-12-28',c:['Fitxes de clients i proveïdors: botó «Converteix en proveïdor» / «Converteix en client» al costat d\'«Elimina la fitxa», que passa totes les dades a l\'altra llista.']},
   {v:'2.68',d:'2026-12-28',c:['Correu: als correus de clients i proveïdors ja no surten «No és rellevant» ni «Recorda-ho»; el nom del client o del proveïdor es pot clicar per obrir-ne la fitxa.','Etiqueta de color cian per als proveïdors a la llista de correus (i la verda dels clients surt sempre).']},
   {v:'2.67',d:'2026-12-28',c:['Correu: visor d\'adjunts. Fes doble clic (o toca\'l al mòbil) en un PDF o una imatge JPG, PNG, GIF o WebP per veure\'l sense descarregar-lo, amb zoom i fletxes per passar d\'un adjunt a l\'altre.']},
