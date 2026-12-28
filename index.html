@@ -1498,7 +1498,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     // 1 · client i feina
     $$('[data-h]',b).forEach(x=>{const ev=x.type==='checkbox'||x.tagName==='SELECT'?'change':'input';x.addEventListener(ev,()=>{const k=x.dataset.h;q[k]=x.type==='checkbox'?x.checked:x.value;
       if(k==='client'){const c=findClient(x.value);if(c){if(!q.tel)q.tel=c.tel||'';if(!q.contacte)q.contacte=c.nom||'';if(!q.poblacio)q.poblacio=c.poblacio||''}}
-      save();if(k==='chosen'){persist();draw()}else drawTotals()})});
+      save();if(k==='chosen'){persist().then(()=>quoteSyncOrder(q));draw()}else drawTotals()})});
     {const pickC=c=>{q.client=c.empresa||c.nom;q.tel=c.tel||'';q.contacte=c.nom||'';q.poblacio=c.poblacio||'';save();draw();const d=$('[data-h="desc"]',b);if(d&&!q.desc&&!matchMedia('(pointer:coarse)').matches)d.focus()};
       const qs=$('#qcs',b);if(qs){clientSuggest(qs,pickC);qs.addEventListener('input',()=>{$('#qcskip',b).hidden=!qs.value.trim()});
         qs.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.defaultPrevented&&qs.value.trim()&&$('#'+qs.id+'-sug').hidden){e.preventDefault();cnew={empresa:qs.value.trim()};draw();const n=$('#qn2',b);if(n)n.focus()}});
@@ -1550,7 +1550,7 @@ APPS.quote={title:'Pressupostos',icon:'quote',desc:'Comptador de preus, opcions 
     const qm=$('#qmail',b);if(qm)qm.onclick=()=>{const L=mailFor('q',q.id).sort((x,y)=>String(y.data).localeCompare(String(x.data)));openCorreu({id:L[0].id})};
     $('#qnew',b).onclick=()=>{const go=()=>{q=qBlank();addOpen=null;amenu=false;save(false);draw()};if(q.dirty&&!confirmSwitch(go))return;go()};
     $('#qsave',b).onclick=()=>persist(true);$('#qsave2',b).onclick=()=>persist(true);
-    $$('[data-st]',b).forEach(x=>x.onclick=async()=>{q.status=x.dataset.st;if((q.status==='acceptat'||q.status==='facturat')&&!q.chosen)q.chosen=O().id;save();await persist(false);toast('Estat: '+QSTAT[q.status].n);draw()});
+    $$('[data-st]',b).forEach(x=>x.onclick=async()=>{q.status=x.dataset.st;if((q.status==='acceptat'||q.status==='facturat')&&!q.chosen)q.chosen=O().id;save();await persist(false);quoteSyncOrder(q);toast('Estat: '+QSTAT[q.status].n);draw()});
     const ql=$('#qlink',b);if(ql)ql.onclick=async()=>{
       if(!SHARE){$('#qlinkp',b).innerHTML='<p class="muted" style="font-size:12.5px;margin:8px 0 0">L\'enllaç perquè el client accepti el pressupost funciona a l\'app de l\'equip (necessita el servidor).</p>';return}
       if(!q.opts.some(o=>o.lines.length))return toast('Afegeix almenys un concepte');ql.disabled=true;ql.textContent='Preparant l\'enllaç…';
@@ -1651,6 +1651,15 @@ function quoteHasOrder(q){return !!q.ref&&orders().some(o=>o.ref===q.ref)}
 function pendingQuotes(client){const n=client?normTxt(client):'';return quotes().filter(q=>q.num&&(q.status==='enviat'||q.status==='acceptat')&&!quoteHasOrder(q)&&(!n||normTxt(q.client)===n)).sort((a,b)=>(b.status==='acceptat')-(a.status==='acceptat')||(b.num||0)-(a.num||0))}
 function orderFromQuote(q,optId){const o=q.opts.find(x=>x.id===optId)||q.opts.find(x=>x.id===q.chosen)||q.opts[0],c=oCalc(o),cl=findClient(q.client)||{};
   return {qid:q.id,opt:o.id,ref:q.ref,client:q.client||'',desc:(q.desc||o.nom)+(q.opts.length>1&&!normTxt(q.desc||o.nom).includes(normTxt(o.nom))?' · '+o.nom:''),tel:q.tel||cl.tel||'',email:cl.email||'',adreca:q.poblacio||cl.poblacio||'',import:c.base,tipus:o.nom,est:orderEst(o),optNom:o.nom,nOpts:q.opts.length}}
+// Quan el client tria (o canvia) l'opció del pressupost, la comanda que en surt s'actualitza: feina, tipus, import i previsió.
+// La descripció només es canvia si encara és l'automàtica (no la toquem si algú l'ha escrit a mà). Les comandes entregades no es toquen.
+function quoteSyncOrder(q,quiet){if(!q||!q.ref||!q.chosen||!['acceptat','facturat'].includes(q.status))return false;const O=orders(),i=O.findIndex(x=>x.ref===q.ref);if(i<0)return false;
+  const o=O[i];if(o.col===4||!q.opts.some(x=>x.id===q.chosen))return false;const p=orderFromQuote(q,q.chosen);
+  const same=o.qopt===p.opt&&o.tipus===p.tipus&&(!OFFICE()||Math.abs((+o.import||0)-p.import)<.005);if(same)return false;
+  const autos=q.opts.map(x=>orderFromQuote(q,x.id).desc),n={...o,tipus:p.tipus,qopt:p.opt,est:p.est};
+  if(autos.includes(o.desc)||o.via==='enllaç'||!o.desc)n.desc=p.desc;if(OFFICE())n.import=p.import;
+  O[i]=n;store.set('orders',O);bus.emit('orders');if(!quiet)toast(`Comanda actualitzada amb l'opció «${p.optNom}»`);return true}
+bus.on('quotes:view',()=>{if(typeof OFFICE==='function'&&OFFICE())quotes().forEach(q=>quoteSyncOrder(q,true))});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-oq]');if(t){e.preventDefault();openQuoteById(t.dataset.oq)}});
 function openQuoteById(id){QUOTE_OPEN=id;const w=[...WINS.values()].find(x=>x.app==='quote');if(w&&w.rerender){w.rerender();focusWin(w);return}openApp('quote')}
 /* ---- Suggeriments de clients registrats en escriure un nom ---- */
@@ -1712,7 +1721,7 @@ APPS.neworder={title:'Nova comanda',icon:'board',desc:'',w:560,h:620,minH:520,re
   f.onsubmit=e=>{e.preventDefault();const okC=chk(...req[0]),okD=chk(...req[1]);if(!okC||!okD){$('#'+(okC?'kd':'kc'),b).focus();return}
     const O=orders(),cl=$('#kc',b).value.trim(),c=findClient(cl)||{},id=uid();
     const ord={id,client:cl,desc:$('#kd',b).value.trim(),tel:$('#kt',b).value.trim()||c.tel||'',email:$('#km',b).value.trim()||c.email||'',adreca:$('#ka',b).value.trim()||c.poblacio||'',entrega:$('#ke',b).value,import:+(($('#ki',b)||{}).value)||(link?link.import:0),resp:$('#kr',b).value.trim(),col:0,created:Date.now()};
-    if(link){Object.assign(ord,{ref:link.ref,tipus:link.tipus,est:link.est});const Q=quotes(),q=Q.find(x=>x.id===link.qid);if(q){q.chosen=link.opt;if(q.status!=='facturat')q.status='acceptat';store.set('quotes',Q);bus.emit('quotes:view')}
+    if(link){Object.assign(ord,{ref:link.ref,tipus:link.tipus,est:link.est,qopt:link.opt});const Q=quotes(),q=Q.find(x=>x.id===link.qid);if(q){q.chosen=link.opt;if(q.status!=='facturat')q.status='acceptat';store.set('quotes',Q);bus.emit('quotes:view')}
       const d=store.get('quoteDraft',null);if(d&&d.id===link.qid){d.chosen=link.opt;if(d.status!=='facturat')d.status='acceptat';store.set('quoteDraft',d)}}
     O.push(ord);KNEW_HL=id;store.set('orders',O);bus.emit('orders');closeWin(win);
     const bw=[...WINS.values()].find(x=>x.app==='board');if(bw)focusWin(bw);else openApp('board');toast('Comanda creada per a '+cl)};
@@ -5263,6 +5272,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.84',d:'2026-12-28',c:['Pressupostos: quan el client tria o canvia l\'opció (des de l\'enllaç o marcant-la al pressupost), la comanda s\'actualitza sola amb la feina, el tipus, l\'import i la previsió d\'hores i material d\'aquella opció. Si la descripció de la comanda s\'havia escrit a mà, es manté; les comandes ja entregades no es toquen.']},
   {v:'2.83',d:'2026-12-28',c:['Nova app Visor de cotes (a Eines): obre els PDF, AI (amb compatibilitat PDF), SVG i imatges. En passar el cursor per sobre d\'una lletra o forma en surten les cotes: ample, alt i el gruix als punts més ample i més estret.','Visor: escala del dibuix (1:1, 1:10…) i calibratge amb una mida real, regle per mesurar distàncies, envolupant de diversos elements (Maj.+clic o arrossegant un rectangle), zoom i desplaçament, fons fosc, clar o de quadrícula.','Visor: dades de disseny: mida de pàgina, envolupant del dibuix, nombre d\'elements, alçada de lletra, contorn total de tall, colors amb la superfície i l\'envolupant de cada un, i avisos de text sense convertir a corbes, imatges incrustades i parts massa primes per tallar.','Comandes: els PDF, AI i SVG es veuen en miniatura i al visor de fitxers, amb el botó «Visor de cotes». El Comprovador d\'arxius també hi obre l\'arxiu.']},
   {v:'2.82',d:'2026-12-28',c:['Estoc: la bobina es dibuixa més real: en el vinil, la cara de color per fora i el paper protector (crema, amb la quadrícula) a les capes del cantó i a la punta de la tira, que es gira; la lona, en canvi, és igual per les dues cares.','Estoc: a dalt a l\'esquerra surt la mida de la bobina i a la dreta quantes n\'hi ha. Quan una bobina és plena ja no se\'n dibuixa una altra al darrere: es queda plena i només canvia el número.']},
   {v:'2.81',d:'2026-12-28',c:['Estoc: el taller també pot afegir materials nous (amb la quantitat que hi ha). Els preus de compra, el proveïdor i eliminar materials continuen sent de l\'oficina.']},
