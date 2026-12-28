@@ -281,6 +281,20 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 #lbox{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.94);display:none;flex-direction:column}#lbox.on{display:flex}
 .lbt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;color:#fff;flex-wrap:wrap}
 .lbt small{display:block;color:#aaa;font-size:12px}.lba{display:flex;gap:6px;flex-wrap:wrap}
+.lbdoc{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.lbcv{max-width:100%;max-height:calc(100% - 26px);object-fit:contain;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5)}.lbdim{color:#ccc;font-size:12.5px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:6px}@keyframes spin{to{transform:rotate(360deg)}}
+.fdoc.fvec{position:relative;padding:0;overflow:hidden;background:#fff}.fdoc.fvec img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px;box-sizing:border-box}.fdoc.fvec svg{display:none}.fdoc.fvec small{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;border-radius:5px;padding:1px 5px;font-size:10px}
+.inp.sm{height:30px;padding:0 8px;font-size:12.5px}.seg.sm button{height:30px;display:inline-flex;align-items:center;gap:5px}.seg.sm button svg{width:15px;height:15px}
+.vswrap{display:flex;flex-direction:column;height:100%;min-height:0}.vstool{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}.vstool .seg{align-self:center;width:auto}.vssp{flex:1}
+.vsbody{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}.vsstage{position:relative;overflow:hidden;min-height:300px;touch-action:none}.vsstage canvas{position:absolute;inset:0}#vsov{cursor:grab}
+.vsstage.bg-fosc{background:#0d0d10}.vsstage.bg-clar{background:#e9e9ec}.vsstage.bg-quad{background:#fff;background-image:linear-gradient(45deg,#e6e6e6 25%,transparent 25%,transparent 75%,#e6e6e6 75%),linear-gradient(45deg,#e6e6e6 25%,transparent 25%,transparent 75%,#e6e6e6 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+.vsmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;color:var(--tx2);font-size:13px}.vsmsg.err{color:#fca5a5}.vsmsg b{color:var(--tx);font-size:15px}.vsmsg span{max-width:380px}.vsdrop{cursor:pointer;border:2px dashed var(--line2);border-radius:16px;margin:24px}.vsdrop:hover{border-color:var(--tx2)}
+.vsside{border-left:1px solid var(--line);overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:14px;font-size:13px}.vsside h4{margin:0 0 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--tx2);word-break:break-all}.vsside section{display:flex;flex-direction:column;gap:2px}
+.vsr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04)}.vsr span{color:var(--tx2)}.vsr b{text-align:right;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
+.vssw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.3);flex:none}.vsnote{font-size:12px;margin:4px 0 0}.vscal{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:12.5px}
+.vscols{display:flex;flex-direction:column;gap:3px}.vscol{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--tx);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}.vscol:hover{background:rgba(255,255,255,.05)}.vscol.on{border-color:#22d3ee;background:rgba(34,211,238,.08)}.vscol span{display:flex;flex-direction:column}.vscol small{color:var(--tx2);font-size:11.5px}
+.vswarn{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04);margin-top:4px}.vswarn svg{width:16px;height:16px;flex:none;margin-top:1px}.vswarn.bad{background:rgba(248,113,113,.1);color:#fecaca}.vswarn.ok{background:rgba(10,172,35,.1);color:#86efac}
+@media (max-width:760px){.vsbody{grid-template-columns:1fr;grid-template-rows:minmax(320px,60%) auto;overflow:auto}.vsside{border-left:0;border-top:1px solid var(--line)}.vshide{display:none}}
 .lbi{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:0 56px 16px}.lbi img{max-width:100%;max-height:100%;object-fit:contain}
 .lbn{position:absolute;top:50%;width:44px;height:44px;border-radius:50%;border:1px solid #444;background:rgba(20,20,24,.8);color:#fff;display:grid;place-items:center}.lbn svg{width:20px;height:20px}
 .lbn.p{left:8px}.lbn.n{right:8px}
@@ -1088,7 +1102,7 @@ const ICONS={
   ukey:I('<circle cx="9" cy="8" r="4"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5 1.4 0 2.7.4 3.7 1.1"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="M19.3 18.3l2.2 2.2M20.2 19.7l1-1"/>'),
   diag:I('<path d="M3 12h4l2-6 4 12 2-6h6"/>'),
   info:I('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3 2"/>'),
-  close:I('<path d="M6 6l12 12M18 6L6 18"/>'),min:I('<path d="M5 12h14"/>'),max:I('<rect x="5" y="5" width="14" height="14" rx="1.5"/>'),alert:I('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),full:I('<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>'),
+  close:I('<path d="M6 6l12 12M18 6L6 18"/>'),min:I('<path d="M5 12h14"/>'),max:I('<rect x="5" y="5" width="14" height="14" rx="1.5"/>'),ruler:I('<path d="M3 15.5 15.5 3 21 8.5 8.5 21z"/><path d="M7 11.5l1.8 1.8M10 8.5l1.8 1.8M13 5.5l1.8 1.8"/>'),crop:I('<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>'),sun:I('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),download:I('<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'),alert:I('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),full:I('<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>'),
   plus:I('<path d="M12 5v14M5 12h14"/>'),print:I('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),
   shield:I('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>'),down:I('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>'),xls:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'),
   sync:I('<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18 3v4.2h-4.2M6 21v-4.2h4.2"/>'),
@@ -1920,7 +1934,10 @@ async function addFiles(orderId,kind,list){
 const canDelFile=m=>OFFICE()||(ME&&m.whoId===ME.id);
 async function delFile(m){try{await FILES.del(m)}catch(e){}store.set('files',fmeta().filter(x=>x.id!==m.id));bus.emit('files')}
 function thumbHTML(m,extra=''){return `<button class="fth" data-fid="${m.id}" ${extra} aria-label="${esc(m.name)}">${isImg(m)?'<img alt="" loading="lazy">':`<span class="fdoc">${ICONS.file}<small>${esc((m.name.split('.').pop()||'').toUpperCase().slice(0,4))}</small></span>`}<span class="fcap">${esc(m.name)}</span></button>`}
-function fillThumbs(root){$$('.fth[data-fid]',root).forEach(async t=>{const im=t.querySelector('img');if(!im||im.src)return;const m=fmeta().find(x=>x.id===t.dataset.fid);if(!m)return;const u=await FILES.url(m,true);if(u)im.src=u})}
+const VIS_TH={};
+async function visThumb(t,m){if(t.dataset.th)return;t.dataset.th=1;try{let u=VIS_TH[m.id];if(!u){if(+m.size>15e6)return;const bl=await FILES.blob(m);if(!bl)return;const r=await visRender({blob:bl,name:m.name,mx:320});u=VIS_TH[m.id]=r.cv.toDataURL('image/png')}
+  const d=t.querySelector('.fdoc');if(d){d.classList.add('fvec');d.insertAdjacentHTML('afterbegin',`<img alt="" src="${u}">`)}}catch(e){}}
+function fillThumbs(root){$$('.fth[data-fid]',root).forEach(t=>{const m=fmeta().find(x=>x.id===t.dataset.fid);if(m&&!isImg(m)&&visCan(m))visThumb(t,m)});$$('.fth[data-fid]',root).forEach(async t=>{const im=t.querySelector('img');if(!im||im.src)return;const m=fmeta().find(x=>x.id===t.dataset.fid);if(!m)return;const u=await FILES.url(m,true);if(u)im.src=u})}
 function lightbox(list,i,opts={}){
   let el=$('#lbox');if(!el){el=document.createElement('div');el.id='lbox';el.setAttribute('role','dialog');el.setAttribute('aria-label','Visor de fitxers');document.body.appendChild(el)}
   const close=()=>{el.classList.remove('on');document.removeEventListener('keydown',key)};
@@ -1928,8 +1945,8 @@ function lightbox(list,i,opts={}){
   async function show(){
     const m=list[i],o=orders().find(x=>x.id===m.order);
     el.innerHTML=`<div class="lbt"><div style="min-width:0"><b>${esc(o?o.client:m.name)}</b><small>${KINDS[m.kind]||''} · ${new Date(m.d).toLocaleDateString('ca-ES')}${m.who?' · '+esc(m.who):''}${list.length>1?` · ${i+1} de ${list.length}`:''}</small></div>
-      <div class="lba">${o&&opts.open?`<button class="btn sm" data-lo>Obre la comanda</button>`:''}<button class="btn sm" data-ld>Descarrega</button>${canDelFile(m)?`<button class="btn sm" data-lx aria-label="Elimina">${ICONS.trash}</button>`:''}<button class="btn sm" data-lc>${ICONS.close} Tanca</button></div></div>
-      <div class="lbi">${isImg(m)?'<img alt="">':`<div class="empty" style="color:#ddd">${ICONS.file.replace('<svg','<svg style="width:40px;height:40px;margin-bottom:8px"')}<b>${esc(m.name)}</b>${fmtSize(m.size)} · Descarrega'l per obrir-lo</div>`}</div>
+      <div class="lba">${visCan(m)?`<button class="btn sm pri" data-lv>${ICONS.ruler} Visor de cotes</button>`:''}${o&&opts.open?`<button class="btn sm" data-lo>Obre la comanda</button>`:''}<button class="btn sm" data-ld>Descarrega</button>${canDelFile(m)?`<button class="btn sm" data-lx aria-label="Elimina">${ICONS.trash}</button>`:''}<button class="btn sm" data-lc>${ICONS.close} Tanca</button></div></div>
+      <div class="lbi">${isImg(m)?'<img alt="">':visCan(m)?`<div class="lbdoc"><span class="spin"></span></div>`:`<div class="empty" style="color:#ddd">${ICONS.file.replace('<svg','<svg style="width:40px;height:40px;margin-bottom:8px"')}<b>${esc(m.name)}</b>${fmtSize(m.size)} · Descarrega'l per obrir-lo</div>`}</div>
       ${list.length>1?`<button class="lbn p" data-lp aria-label="Anterior">${ICONS.left}</button><button class="lbn n" data-ln aria-label="Següent">${ICONS.right}</button>`:''}`;
     el.classList.add('on');
     const q=s=>el.querySelector(s);
@@ -1940,6 +1957,9 @@ function lightbox(list,i,opts={}){
     if(q('[data-lx]'))q('[data-lx]').onclick=()=>{const a=q('.lba');a.innerHTML=`<span style="align-self:center">Eliminar aquest fitxer?</span><button class="btn sm pri" data-y>Elimina</button><button class="btn sm" data-n>Cancel·la</button>`;
       a.querySelector('[data-n]').onclick=show;a.querySelector('[data-y]').onclick=async()=>{await delFile(m);list.splice(i,1);if(!list.length)return close();i=Math.min(i,list.length-1);show()}};
     if(isImg(m)){const u=await FILES.url(m);const im=q('.lbi img');if(im&&u)im.src=u}
+    if(q('[data-lv]'))q('[data-lv]').onclick=()=>{close();openVisor({m})};
+    if(!isImg(m)&&visCan(m)){const box=q('.lbdoc');try{const bl=await FILES.blob(m);const r=await visRender({blob:bl,name:m.name,mx:1600});if(!box.isConnected)return;r.cv.className='lbcv';box.innerHTML='';box.appendChild(r.cv);
+      const p=document.createElement('small');p.className='lbdim';p.textContent=`${visMM(r.wmm)} × ${visMM(r.hmm)}${r.pages>1?' · '+r.pages+' pàgines':''}`;box.appendChild(p)}catch(e){if(box.isConnected)box.innerHTML=`<div class="empty" style="color:#ddd"><b>${esc(m.name)}</b>${esc(e.message||'No s\'ha pogut previsualitzar')}</div>`}}
   }
   document.addEventListener('keydown',key);show();
 }
@@ -2943,7 +2963,7 @@ APPS.dpi={title:'Comprovador d\'arxius',icon:'dpi',desc:'Dades de l\'arxiu, mida
       else T.push(tile('Contingut','Vectorial',i.images?i.images+' imatges incrustades':'es pot ampliar sense perdre qualitat'));
       if(i.creator)T.push(tile('Creat amb',esc(i.creator)));
     }
-    el.innerHTML=`<section class="dcsec dcfile"><div class="dcprev${st.prev?'':' none'}">${st.prev?`<img src="${st.prev}" alt="Previsualització de ${esc(i.name)}">`:`${ICONS.dpi}<small>Sense previsualització</small>`}</div>
+    el.innerHTML=`${st.file&&visCan({name:st.file.name,type:st.file.type})?`<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn sm pri" id="dvis">${ICONS.ruler} Obre al visor de cotes</button></div>`:''}<section class="dcsec dcfile"><div class="dcprev${st.prev?'':' none'}">${st.prev?`<img src="${st.prev}" alt="Previsualització de ${esc(i.name)}">`:`${ICONS.dpi}<small>Sense previsualització</small>`}</div>
       <div class="dcdata"><div class="dcname"><b title="${esc(i.name)}">${esc(i.name)}</b><button class="lnk" id="dchg">Canvia l'arxiu</button></div><div class="dctiles">${T.join('')}</div></div></section>
       ${R.length?`<section class="dcsec"><h3>Mides en cm segons la resolució</h3><table class="tbl dctab"><tbody>${R.join('')}</tbody></table></section>`:''}`;
     I_('dchg').onclick=()=>I_('file').click();
@@ -2983,7 +3003,7 @@ APPS.dpi={title:'Comprovador d\'arxius',icon:'dpi',desc:'Dades de l\'arxiu, mida
   I_('dw').oninput=()=>{keep('w');calc()};I_('dh').oninput=()=>{keep('h');calc()};
   I_('dpx').oninput=I_('dpy').oninput=()=>{keep('w');calc()};I_('dd').onchange=calc;
   I_('dlock').onclick=()=>{st.lock=!st.lock;I_('dlock').classList.toggle('on',st.lock);I_('dlock').setAttribute('aria-pressed',st.lock);if(st.lock){keep('w');calc()}};
-  async function load(f){if(!f)return;
+  async function load(f){if(!f)return;st.file=f;
     I_('dinfo').innerHTML='<div class="empty">Llegint l\'arxiu…</div>';
     let i=null;try{i=await IMGINFO.read(f)}catch(e){console.warn(e)}
     if(!i){I_('dinfo').innerHTML='';drawInfo();return toast('No es pot llegir aquest tipus d\'arxiu')}
@@ -3002,6 +3022,7 @@ APPS.dpi={title:'Comprovador d\'arxius',icon:'dpi',desc:'Dades de l\'arxiu, mida
       if(i.dpi&&i.dpi[0]>=20){I_('dw').value=+cmAt(i.w,i.dpi[0]).toFixed(1);I_('dh').value=+cmAt(i.h,i.dpi[1]).toFixed(1)}else{keep('w')}}
     else if(i.cm){I_('dw').value=+i.cm[0].toFixed(1);I_('dh').value=+i.cm[1].toFixed(1)}
     drawInfo();calc()}
+  b.addEventListener('click',e=>{if(e.target.closest('#dvis')&&st.file)openVisor({blob:st.file,name:st.file.name})});
   I_('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
   const d=I_('drop');d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();I_('file').click()}};
   b.ondragover=e=>{e.preventDefault();d.classList.add('over')};b.ondragleave=e=>{if(!b.contains(e.relatedTarget))d.classList.remove('over')};b.ondrop=e=>{e.preventDefault();d.classList.remove('over');load(e.dataTransfer.files[0])};
@@ -4514,6 +4535,204 @@ APPS.incid={title:'Incidències',icon:'alert',desc:'Encàrrecs de proveïdors qu
   ['incidencies','incidencies:view','proveidors','stock','stockMov','files','files:view','orders:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b)&&!(mode==='form'&&b.querySelector('#incf')&&document.activeElement&&b.contains(document.activeElement)))draw()}));
 }};
 
+/* ---- Visor de cotes: PDF, AI, SVG i imatges de les comandes, amb mides, gruixos i dades de disseny ---- */
+const VIS_MAXPX=2600,VIS_PT=25.4/72;
+let VIS_OPEN=null;
+function openVisor(src){VIS_OPEN=src;const w=[...WINS.values()].find(x=>x.app==='visor');if(w&&w.rerender){w.rerender();focusWin(w);return w}return openApp('visor')}
+const visExt=n=>(String(n||'').split('.').pop()||'').toLowerCase();
+const visKind=(name,type)=>{const e=visExt(name);if(e==='pdf'||e==='ai'||/pdf/.test(type||''))return 'pdf';if(e==='svg'||/svg/.test(type||''))return 'svg';if(/^(png|jpe?g|webp|gif|bmp)$/.test(e)||/^image\/(png|jpe?g|webp|gif|bmp)/.test(type||''))return 'img';if(e==='eps')return 'eps';return ''};
+const visCan=m=>!!visKind(m.name,m.type)&&visKind(m.name,m.type)!=='eps';
+// mides llegibles: mm fins a 1 m, després m
+function visMM(mm){if(!isFinite(mm))return '—';const a=Math.abs(mm);if(a>=1000)return (mm/1000).toLocaleString('ca-ES',{maximumFractionDigits:2})+' m';if(a>=100)return Math.round(mm).toLocaleString('ca-ES')+' mm';return mm.toLocaleString('ca-ES',{maximumFractionDigits:1})+' mm'}
+function visM2(mm2){const m2=mm2/1e6;return m2>=0.01?m2.toLocaleString('ca-ES',{maximumFractionDigits:2})+' m²':(mm2/100).toLocaleString('ca-ES',{maximumFractionDigits:1})+' cm²'}
+// resolució d'una imatge (JPEG JFIF/EXIF i PNG pHYs); si no en té, null
+async function visImgDpi(blob){try{const u=new Uint8Array(await blob.slice(0,65536).arrayBuffer());
+  if(u[0]===0x89&&u[1]===0x50){for(let i=8;i<u.length-20;){const len=(u[i]<<24|u[i+1]<<16|u[i+2]<<8|u[i+3])>>>0,t=String.fromCharCode(u[i+4],u[i+5],u[i+6],u[i+7]);if(t==='pHYs'){const px=(u[i+8]<<24|u[i+9]<<16|u[i+10]<<8|u[i+11])>>>0;if(u[i+16]===1&&px)return px*0.0254;return null}if(t==='IDAT')break;i+=12+len}}
+  if(u[0]===0xFF&&u[1]===0xD8){for(let i=2;i<u.length-18;){if(u[i]!==0xFF)break;const mk=u[i+1],len=u[i+2]<<8|u[i+3];if(mk===0xE0&&u[i+4]===0x4A){const un=u[i+11],x=u[i+12]<<8|u[i+13];if(x>1&&un===1)return x;if(x>1&&un===2)return x*2.54}i+=2+len}}}catch(e){}return null}
+// SVG: mida real a partir de width/height (amb unitats) o del viewBox; Illustrator fa servir px = punts
+function visSvgSize(svg,txt){const ai=/Adobe Illustrator/i.test(txt.slice(0,2000)),pxmm=ai?VIS_PT:25.4/96;
+  const U={mm:1,cm:10,in:25.4,pt:VIS_PT,pc:12*VIS_PT,px:pxmm,'':pxmm};
+  const rd=a=>{const m=/^\s*([\d.]+)\s*(mm|cm|in|pt|pc|px)?\s*$/i.exec(svg.getAttribute(a)||'');return m?(+m[1])*U[(m[2]||'').toLowerCase()]:null};
+  const vb=(svg.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);const hasVb=vb.length===4&&vb[2]>0&&vb[3]>0;
+  let w=rd('width'),h=rd('height');if(w==null&&hasVb)w=vb[2]*pxmm;if(h==null&&hasVb)h=vb[3]*pxmm;if(w==null)w=300*pxmm;if(h==null)h=150*pxmm;
+  return {w,h,vb:hasVb?vb:null,ai}}
+// Carrega l'arxiu i el rasteritza per analitzar-lo. Torna {cv, mmpx (mm reals per píxel de l'anàlisi, a escala 1:1), wmm, hmm, pages, page, warn[], fonts[], meta}
+async function visRender(src,page=1){
+  const blob=src.blob,name=src.name||'arxiu',kind=visKind(name,blob.type),cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});
+  const out={cv,kind,name,warn:[],fonts:[],pages:1,page:1,meta:[]};
+  if(kind==='eps')throw new Error('Els arxius EPS no es poden obrir al navegador. Desa\'l des de l\'Illustrator com a PDF (o AI amb compatibilitat PDF) i torna-ho a provar.');
+  if(kind==='pdf'){const L=await pdfLib(),doc=src._pdf||(src._pdf=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise);
+    out.pages=doc.numPages;out.page=Math.min(Math.max(1,page),doc.numPages);const pg=await doc.getPage(out.page),v1=pg.getViewport({scale:1});
+    const s=Math.min((src.mx||VIS_MAXPX)/Math.max(v1.width,v1.height),10),vp=pg.getViewport({scale:s});cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
+    await pg.render({canvasContext:ctx,viewport:vp,background:'rgba(0,0,0,0)'}).promise;
+    out.mmpx=VIS_PT/s;out.wmm=v1.width*VIS_PT;out.hmm=v1.height*VIS_PT;
+    try{const tc=await pg.getTextContent(),txt=tc.items.filter(i=>(i.str||'').trim());if(txt.length){const F=[...new Set(txt.map(i=>(tc.styles[i.fontName]||{}).fontFamily||i.fontName))].filter(Boolean);out.fonts=F;out.warn.push({t:'warn',m:`Hi ha text sense convertir a corbes (${txt.length} línies${F.length?': '+F.slice(0,4).join(', '):''}). Si no tenim la font, la lletra pot canviar.`})}}catch(e){}
+    try{const ol=await pg.getOperatorList(),O=L.OPS,n=ol.fnArray.filter(f=>f===O.paintImageXObject||f===O.paintInlineImageXObject||f===O.paintImageXObjectRepeat).length;if(n)out.warn.push({t:'info',m:`Conté ${n} ${n===1?'imatge incrustada':'imatges incrustades'} (no són vectors).`})}catch(e){}
+    try{const md=await doc.getMetadata();const I=md.info||{};if(I.Creator)out.meta.push(['Creat amb',I.Creator]);if(I.Producer&&I.Producer!==I.Creator)out.meta.push(['Programa PDF',I.Producer]);if(I.PDFFormatVersion)out.meta.push(['Versió PDF',I.PDFFormatVersion])}catch(e){}
+    if(visExt(name)==='ai')out.meta.push(['Format','Illustrator (part PDF)']);
+  }else if(kind==='svg'){const txt=await blob.text(),d=new DOMParser().parseFromString(txt,'image/svg+xml'),svg=d.documentElement;if(!svg||svg.nodeName.toLowerCase()!=='svg')throw new Error('Aquest SVG no es pot llegir.');
+    const S=visSvgSize(svg,txt),s=Math.min((src.mx||VIS_MAXPX)/Math.max(S.w,S.h),40);cv.width=Math.max(1,Math.round(S.w*s));cv.height=Math.max(1,Math.round(S.h*s));
+    if(!S.vb){const w0=parseFloat(svg.getAttribute('width'))||cv.width,h0=parseFloat(svg.getAttribute('height'))||cv.height;svg.setAttribute('viewBox',`0 0 ${w0} ${h0}`)}
+    svg.setAttribute('width',cv.width);svg.setAttribute('height',cv.height);svg.setAttribute('preserveAspectRatio','none');
+    const nt=d.getElementsByTagName('text').length,ni=d.getElementsByTagName('image').length;
+    if(nt){const F=[...new Set([...d.getElementsByTagName('text')].map(t=>(t.getAttribute('font-family')||(t.style&&t.style.fontFamily)||'').replace(/['"]/g,'').split(',')[0].trim()).filter(Boolean))];out.fonts=F;out.warn.push({t:'warn',m:`Hi ha ${nt} ${nt===1?'text':'textos'} sense convertir a corbes${F.length?' ('+F.slice(0,4).join(', ')+')':''}.`})}
+    if(ni)out.warn.push({t:'info',m:`Conté ${ni} ${ni===1?'imatge':'imatges'} (no són vectors).`});
+    const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'}));
+    try{await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{ctx.drawImage(im,0,0,cv.width,cv.height);ok()};im.onerror=()=>ko(new Error('Aquest SVG no es pot dibuixar.'));im.src=u})}finally{URL.revokeObjectURL(u)}
+    out.mmpx=S.w/cv.width;out.wmm=S.w;out.hmm=S.h;if(S.ai)out.meta.push(['Creat amb','Adobe Illustrator']);
+  }else if(kind==='img'){const dpi=await visImgDpi(blob),u=URL.createObjectURL(blob);let im;
+    try{im=await new Promise((ok,ko)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=()=>ko(new Error('No s\'ha pogut obrir la imatge.'));x.src=u})}finally{URL.revokeObjectURL(u)}
+    const s=Math.min(1,(src.mx||VIS_MAXPX)/Math.max(im.naturalWidth,im.naturalHeight));cv.width=Math.round(im.naturalWidth*s);cv.height=Math.round(im.naturalHeight*s);ctx.drawImage(im,0,0,cv.width,cv.height);
+    const d=dpi||72;out.mmpx=25.4/d/s;out.wmm=im.naturalWidth*25.4/d;out.hmm=im.naturalHeight*25.4/d;out.meta.push(['Píxels',im.naturalWidth+' × '+im.naturalHeight],['Resolució',dpi?Math.round(dpi)+' ppp':'sense dada (es compta a 72 ppp)']);
+    out.warn.push({t:'info',m:'És una imatge de píxels: les mesures són aproximades. Si saps la mida real d\'un element, calibra l\'escala.'});
+  }else throw new Error('Aquest tipus d\'arxiu no es pot veure al visor.');
+  return out;
+}
+// Separa el dibuix en elements: zones del mateix color que es toquen (cada lletra, cada forma)
+function visSegment(R){const {cv}=R,w=cv.width,h=cv.height,D=cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,lab=new Int32Array(w*h),Q=new Int32Array(w*h),C=[null];let n=0;
+  for(let p=0;p<w*h;p++){if(lab[p]||D[p*4+3]<128)continue;n++;const r0=D[p*4],g0=D[p*4+1],b0=D[p*4+2];let qh=0,qt=0,x0=w,y0=h,x1=0,y1=0,a=0,sr=0,sg=0,sb=0;Q[qt++]=p;lab[p]=n;
+    while(qh<qt){const q=Q[qh++],x=q%w,y=(q-x)/w;a++;sr+=D[q*4];sg+=D[q*4+1];sb+=D[q*4+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      const nb=[x>0?q-1:-1,x<w-1?q+1:-1,y>0?q-w:-1,y<h-1?q+w:-1];for(const t of nb){if(t<0||lab[t]||D[t*4+3]<128)continue;if(Math.abs(D[t*4]-r0)+Math.abs(D[t*4+1]-g0)+Math.abs(D[t*4+2]-b0)>96)continue;lab[t]=n;Q[qt++]=t}}
+    C.push({id:n,a,x0,y0,x1,y1,r:Math.round(sr/a),g:Math.round(sg/a),b:Math.round(sb/a),per:0})}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x,L=lab[p];if(!L)continue;if(x===0||y===0||x===w-1||y===h-1||lab[p-1]!==L||lab[p+1]!==L||lab[p-w]!==L||lab[p+w]!==L)C[L].per++}
+  const minA=Math.max(12,w*h*2e-6);C.forEach(c=>{if(c){c.small=c.a<minA;c.hex='#'+[c.r,c.g,c.b].map(v=>v.toString(16).padStart(2,'0')).join('');c.bg=c.x0===0&&c.y0===0&&c.x1===w-1&&c.y1===h-1&&c.a>w*h*.25}});
+  R.lab=lab;R.comps=C;R.w=w;R.h=h;return R}
+// Distància a la vora (EDT exacta de Felzenszwalb) dins de la caixa d'un element → gruix màxim i mínim
+function visEdt1(f,n,d,v,z){let k=0;v[0]=0;z[0]=-Infinity;z[1]=Infinity;for(let q=1;q<n;q++){let s;while(true){s=((f[q]+q*q)-(f[v[k]]+v[k]*v[k]))/(2*q-2*v[k]);if(s<=z[k]){k--;if(k<0){k=0;break}}else break}k++;v[k]=q;z[k]=s;z[k+1]=Infinity}k=0;for(let q=0;q<n;q++){while(z[k+1]<q)k++;d[q]=(q-v[k])*(q-v[k])+f[v[k]]}}
+function visThick(R,c){if(c.th)return c.th;const P=2,X0=Math.max(0,c.x0-P),Y0=Math.max(0,c.y0-P),X1=Math.min(R.w-1,c.x1+P),Y1=Math.min(R.h-1,c.y1+P),W=X1-X0+1,H=Y1-Y0+1,INF=1e12,F=new Float64Array(W*H);
+  const inC=(x,y)=>x>=0&&y>=0&&x<R.w&&y<R.h&&R.lab[y*R.w+x]===c.id;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)F[y*W+x]=inC(X0+x,Y0+y)?INF:0;
+  const N=Math.max(W,H),f=new Float64Array(N),d=new Float64Array(N),v=new Int32Array(N),z=new Float64Array(N+1);
+  for(let x=0;x<W;x++){for(let y=0;y<H;y++)f[y]=F[y*W+x];visEdt1(f,H,d,v,z);for(let y=0;y<H;y++)F[y*W+x]=d[y]}
+  for(let y=0;y<H;y++){for(let x=0;x<W;x++)f[x]=F[y*W+x];visEdt1(f,W,d,v,z);for(let x=0;x<W;x++)F[y*W+x]=Math.sqrt(d[x])}
+  let mx=0,mxp=null,mn=Infinity,mnp=null;const g=(x,y)=>x<0||y<0||x>=W||y>=H?0:F[y*W+x];const cand=[];
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const r=F[y*W+x];if(!r)continue;if(r>mx){mx=r;mxp=[X0+x,Y0+y]}
+    // punts de l'eix (cresta): candidats a mesurar-hi el gruix
+    const rd=(a,b)=>(r>a&&r>=b)||(r>=a&&r>b);if(r>=1.2&&(rd(g(x-1,y),g(x+1,y))||rd(g(x,y-1),g(x,y+1))||rd(g(x-1,y-1),g(x+1,y+1))||rd(g(x+1,y-1),g(x-1,y+1))))cand.push(x,y,r)}
+  // del més prim al més gruixut: el primer punt amb la vora més propera a banda i banda (no una cantonada) és el gruix mínim
+  const idx=[];for(let k=0;k<cand.length;k+=3)idx.push(k);idx.sort((a,b)=>cand[a+2]-cand[b+2]);
+  for(const k of idx){const x=cand[k],y=cand[k+1],r=cand[k+2];let up=0;
+    // en una cantonada el radi creix ràpidament cap a dins (no és un gruix); en un traç, al llarg de l'eix gairebé no canvia
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const v=g(x+dx,y+dy)-r;if(v>up)up=v}
+    if(up<.45){mn=2*r;mnp=[X0+x,Y0+y];break}}
+  return c.th={max:2*mx,pmax:mxp,min:isFinite(mn)?mn:2*mx,pmin:mnp||mxp}}
+
+APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de les comandes amb les mides de les lletres, els gruixos i les dades de disseny',w:1180,h:760,minH:560,noFit:true,pct:.7,render(b,win){
+  let src=null,R=null,err='',busy=false,page=1,esc_=1,minG=2,tool='cotes',bgM='fosc',z=1,ox=0,oy=0,hov=0,sel=new Set(),selCol=null,rule=null,area=null,showThin=true,thinDone=false,thinList=[],calib=null;
+  const take=()=>{const o=VIS_OPEN;VIS_OPEN=null;if(o){src=o;R=null;err='';page=1;sel.clear();selCol=null;rule=null;area=null;thinDone=false;thinList=[];load()}};
+  win.rerender=()=>{take();if(!busy)draw()};
+  const mm=px=>px*R.mmpx*esc_,mm2=px=>px*R.mmpx*R.mmpx*esc_*esc_;
+  async function load(){busy=true;draw();try{if(src.m&&!src.blob){src.blob=await FILES.blob(src.m);if(!src.blob)throw new Error('No s\'ha pogut descarregar l\'arxiu.');src.name=src.m.name}
+      R=await visRender(src,page);visSegment(R);thinDone=false;thinList=[];err=''}catch(e){err=e.message||String(e);R=null}busy=false;draw();if(R){fit();paint();setTimeout(scanThin,60)}}
+  function scanThin(){if(!R)return;const RR=R,L=R.comps.filter(c=>c&&!c.small&&!c.bg);let i=0;const lim=minG/(R.mmpx*esc_);
+    const step=()=>{if(R!==RR)return;const t0=performance.now();while(i<L.length&&performance.now()-t0<30){visThick(R,L[i]);i++}if(i<L.length)return setTimeout(step,0);thinList=L.filter(c=>c.th&&c.th.min<lim);thinDone=true;side()};step()}
+  const big=()=>R.comps.filter(c=>c&&!c.small);
+  function envOf(L){if(!L.length)return null;let x0=1e9,y0=1e9,x1=-1,y1=-1;L.forEach(c=>{x0=Math.min(x0,c.x0);y0=Math.min(y0,c.y0);x1=Math.max(x1,c.x1);y1=Math.max(y1,c.y1)});return {x0,y0,x1,y1}}
+  function colours(){const M=new Map();big().forEach(c=>{const k=Math.round(c.r/12)+','+Math.round(c.g/12)+','+Math.round(c.b/12);const g=M.get(k)||{hex:c.hex,a:0,n:0,L:[]};g.a+=c.a;g.n++;g.L.push(c);M.set(k,g)});return [...M.values()].sort((a,b2)=>b2.a-a.a)}
+  function draw(){
+    const kindTxt=R?({pdf:visExt(R.name)==='ai'?'Illustrator (AI)':'PDF',svg:'SVG',img:'Imatge'})[R.kind]:'';
+    b.innerHTML=`<div class="vswrap">
+      <div class="vstool" role="toolbar" aria-label="Eines del visor">
+        <label class="btn sm" title="Obre un arxiu">${ICONS.upload}<span class="vshide"> Obre</span><input type="file" id="vsf" accept=".pdf,.ai,.svg,image/*" hidden></label>
+        <div class="seg sm" role="group" aria-label="Eina">${[['cotes','Cotes',ICONS.ruler],['regle','Regle',ICONS.minus],['area','Envolupant',ICONS.crop]].map(([k,n,ic])=>`<button type="button" data-vt="${k}" aria-pressed="${tool===k}" title="${({cotes:'Passa el cursor per sobre d\'un element per veure\'n les mides',regle:'Arrossega per mesurar una distància',area:'Arrossega un rectangle per mesurar l\'envolupant de tot el que hi ha a dins'})[k]}">${ic}<span class="vshide"> ${n}</span></button>`).join('')}</div>
+        <span class="vssp"></span>
+        <button class="wbtn" id="vszo" title="Allunya" aria-label="Allunya">${ICONS.minus}</button><button class="wbtn" id="vsfit" title="Ajusta a la finestra" aria-label="Ajusta">${ICONS.full}</button><button class="wbtn" id="vszi" title="Apropa" aria-label="Apropa">${ICONS.plus}</button>
+        <button class="wbtn" id="vsbg" title="Canvia el fons" aria-label="Canvia el fons">${ICONS.sun}</button></div>
+      <div class="vsbody"><div class="vsstage bg-${bgM}" id="vsst">${busy?`<div class="vsmsg"><span class="spin"></span>Obrint ${esc(src&&src.name||'l\'arxiu')}…</div>`:err?`<div class="vsmsg err">${esc(err)}</div>`:!R?`<label class="vsmsg vsdrop" for="vsf2">${ICONS.ruler.replace('<svg','<svg style="width:34px;height:34px"')}<b>Obre un PDF, AI, SVG o imatge</b><span>Passa el cursor per sobre de les lletres per veure'n l'ample, l'alt i el gruix. També s'obre des dels fitxers de cada comanda.</span><input type="file" id="vsf2" accept=".pdf,.ai,.svg,image/*" hidden></label>`:`<canvas id="vscv"></canvas><canvas id="vsov"></canvas><div class="vstip" id="vstip" hidden></div>`}</div>
+        <aside class="vsside" id="vsside"></aside></div></div>`;
+    const fi=e=>{const f=e.target.files[0];if(!f)return;src={blob:f,name:f.name};page=1;sel.clear();selCol=null;rule=null;area=null;load()};
+    [$('#vsf',b),$('#vsf2',b)].forEach(x=>{if(x)x.onchange=fi});
+    $$('[data-vt]',b).forEach(x=>x.onclick=()=>{tool=x.dataset.vt;$$('[data-vt]',b).forEach(y=>y.setAttribute('aria-pressed',y===x));rule=null;area=null;paint()});
+    $('#vszi',b).onclick=()=>zoomAt(1.4);$('#vszo',b).onclick=()=>zoomAt(1/1.4);$('#vsfit',b).onclick=()=>{fit();paint()};
+    $('#vsbg',b).onclick=()=>{bgM={fosc:'clar',clar:'quad',quad:'fosc'}[bgM];$('#vsst',b).className='vsstage bg-'+bgM;paint()};
+    const st=$('#vsst',b);st.ondragover=e=>{e.preventDefault()};st.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f){src={blob:f,name:f.name};page=1;load()}};
+    side();if(R)wire();
+  }
+  function side(){const el=$('#vsside',b);if(!el)return;if(!R){el.innerHTML=`<p class="muted" style="font-size:12.5px">Les dades del disseny sortiran aquí.</p>`;return}
+    const L=big().filter(c=>!c.bg),E=envOf(L),cur=hov&&R.comps[hov],S=[...sel].map(i=>R.comps[i]).filter(Boolean),SE=envOf(S),C=colours(),kindTxt=({pdf:visExt(R.name)==='ai'?'Illustrator (AI)':'PDF',svg:'SVG',img:'Imatge'})[R.kind];
+    const row=(k,v)=>`<div class="vsr"><span>${k}</span><b>${v}</b></div>`;
+    const elInfo=c=>{const th=visThick(R,c);return `${row('Ample',visMM(mm(c.x1-c.x0+1)))}${row('Alt',visMM(mm(c.y1-c.y0+1)))}${row('Gruix màxim',visMM(mm(th.max)))}${row('Gruix mínim',`<span style="color:${th.min*R.mmpx*esc_<minG?'#f87171':'inherit'}">${visMM(mm(th.min))}</span>`)}${row('Superfície',visM2(mm2(c.a)))}${row('Contorn (tall)',visMM(mm(c.per)))}${row('Color',`<i class="vssw" style="background:${c.hex}"></i>${c.hex.toUpperCase()}`)}`};
+    el.innerHTML=`<section><h4>${esc(R.name)}</h4>${row('Format',kindTxt)}${R.pages>1?`<div class="vsr"><span>Pàgina</span><b><select class="inp sm" id="vspg">${Array.from({length:R.pages},(_,i)=>`<option ${i+1===R.page?'selected':''}>${i+1}</option>`).join('')}</select> de ${R.pages}</b></div>`:''}
+        ${row(R.kind==='img'?'Mida a la resolució':'Mida de la pàgina',visMM(R.wmm*esc_)+' × '+visMM(R.hmm*esc_))}${R.meta.map(([k,v])=>row(esc(k),esc(v))).join('')}</section>
+      <section><h4>Escala del dibuix</h4><div class="row" style="gap:6px;flex-wrap:wrap"><select class="inp sm" id="vsesc" aria-label="Escala">${[1,2,5,10,20,50,100].map(v=>`<option value="${v}" ${esc_===v?'selected':''}>1:${v}</option>`).join('')}${[1,2,5,10,20,50,100].includes(esc_)?'':`<option value="${esc_}" selected>1:${esc_.toLocaleString('ca-ES',{maximumFractionDigits:3})}</option>`}</select>
+        <button class="btn sm" id="vscal" title="Tria un element i escriu-ne la mida real">${ICONS.ruler} Calibra</button></div>
+        ${calib?`<div class="vscal"><label for="vscv2">Ample real de l'element triat (mm)</label><div class="row" style="gap:6px"><input id="vscv2" class="inp sm" type="number" min="0" step="any" style="width:110px"><button class="btn sm pri" id="vscok">Aplica</button><button class="btn sm ghost" id="vscx">Cancel·la</button></div></div>`:''}
+        <p class="muted vsnote">Molts dissenys de rètols es fan a escala (1:10). Totes les mides es multipliquen per l'escala.</p></section>
+      <section><h4>${S.length?(S.length===1?'Element triat':S.length+' elements triats'):cur?'Sota el cursor':'Element'}</h4>${S.length===1?elInfo(S[0]):S.length>1?`${row('Envolupant',visMM(mm(SE.x1-SE.x0+1))+' × '+visMM(mm(SE.y1-SE.y0+1)))}${row('Alçada màx. de lletra',visMM(mm(Math.max(...S.map(c=>c.y1-c.y0+1)))))}${row('Gruix mínim',visMM(mm(Math.min(...S.map(c=>visThick(R,c).min)))))}${row('Superfície',visM2(mm2(S.reduce((s,c)=>s+c.a,0))))}`:cur&&!cur.small?elInfo(cur):`<p class="muted vsnote">${matchMedia('(pointer:coarse)').matches?'Toca':'Passa el cursor per sobre d\''}un element per veure'n les cotes. Clica per fixar-lo; amb Maj. en tries diversos i en veus l'envolupant.</p>`}
+        ${S.length?`<button class="btn sm ghost" id="vsclr">Treu la selecció</button>`:''}</section>
+      <section><h4>Conjunt</h4>${E?row('Envolupant del dibuix',visMM(mm(E.x1-E.x0+1))+' × '+visMM(mm(E.y1-E.y0+1))):''}${row('Elements',L.length)}${row('Alçada de lletra més gran',L.length?visMM(mm(Math.max(...L.map(c=>c.y1-c.y0+1)))):'—')}${row('Contorn total (tall)',visMM(mm(L.reduce((s,c)=>s+c.per,0))))}</section>
+      <section><h4>Colors</h4><div class="vscols">${C.slice(0,10).map((g,i)=>{const e=envOf(g.L.filter(c=>!c.bg));return `<button type="button" class="vscol${selCol===i?' on':''}" data-vc="${i}" title="Marca els elements d'aquest color"><i class="vssw" style="background:${g.hex}"></i><span><b>${g.hex.toUpperCase()}</b><small>${g.n} elem. · ${visM2(mm2(g.a))}${e?' · '+visMM(mm(e.x1-e.x0+1))+' × '+visMM(mm(e.y1-e.y0+1)):''}</small></span></button>`}).join('')}</div>
+        <p class="muted vsnote">Per a cada color: la superfície pintada i l'envolupant (orientatiu per calcular el vinil).</p></section>
+      <section><h4>Comprovacions</h4><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><label for="vsmg" style="font-size:12.5px">Gruix mínim per tallar</label><input id="vsmg" class="inp sm" type="number" min="0" step="0.1" value="${minG}" style="width:70px"><span class="muted" style="font-size:12.5px">mm</span></div>
+        ${!thinDone?'<p class="muted vsnote"><span class="spin"></span> Revisant els gruixos…</p>':thinList.length?`<div class="vswarn bad">${ICONS.alert}<span>${thinList.length} ${thinList.length===1?'element té':'elements tenen'} parts de menys de ${visMM(minG)}. <button class="lnk" id="vsthin">${showThin?'Amaga\'ls':'Marca\'ls'}</button></span></div>`:`<div class="vswarn ok">${ICONS.check}<span>Cap element de menys de ${visMM(minG)} de gruix.</span></div>`}
+        ${R.warn.map(w=>`<div class="vswarn ${w.t==='warn'?'bad':''}">${w.t==='warn'?ICONS.alert:ICONS.info}<span>${esc(w.m)}</span></div>`).join('')}</section>
+      <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" id="vscopy">${ICONS.copy} Copia les mides</button>${src&&src.blob?`<button class="btn sm" id="vsdl">${ICONS.download} Descarrega l'arxiu</button>`:''}</div>`;
+    const q=s=>el.querySelector(s);
+    if(q('#vspg'))q('#vspg').onchange=e=>{page=+e.target.value;sel.clear();selCol=null;load()};
+    q('#vsesc').onchange=e=>{esc_=+e.target.value;thinDone=false;scanThin();side();paint()};
+    q('#vscal').onclick=()=>{if(sel.size!==1&&!hov){toast('Primer tria un element (clica-hi)');return}if(sel.size!==1&&hov)sel=new Set([hov]);calib=true;side();paint();const i=q('#vscv2');i&&i.focus()};
+    if(q('#vscok')){const ap=()=>{const v=+q('#vscv2').value,c=R.comps[[...sel][0]];if(!(v>0)||!c)return;esc_=v/((c.x1-c.x0+1)*R.mmpx);calib=false;thinDone=false;scanThin();toast('Escala: 1:'+esc_.toLocaleString('ca-ES',{maximumFractionDigits:2}));side();paint()};q('#vscok').onclick=ap;q('#vscv2').onkeydown=e=>{if(e.key==='Enter')ap()};q('#vscx').onclick=()=>{calib=false;side()}}
+    if(q('#vsclr'))q('#vsclr').onclick=()=>{sel.clear();selCol=null;side();paint()};
+    $$('[data-vc]',el).forEach(x=>x.onclick=()=>{const i=+x.dataset.vc;if(selCol===i){selCol=null;sel.clear()}else{selCol=i;sel=new Set(C[i].L.filter(c=>!c.bg).map(c=>c.id))}side();paint()});
+    q('#vsmg').onchange=e=>{minG=Math.max(0,+e.target.value||0);thinDone=false;scanThin();side()};
+    if(q('#vsthin'))q('#vsthin').onclick=()=>{showThin=!showThin;side();paint()};
+    q('#vscopy').onclick=async()=>{const t=[`${R.name}${R.pages>1?' · pàgina '+R.page:''} · escala 1:${esc_.toLocaleString('ca-ES',{maximumFractionDigits:2})}`,E?`Envolupant: ${visMM(mm(E.x1-E.x0+1))} × ${visMM(mm(E.y1-E.y0+1))}`:'',`Elements: ${L.length}`,...(S.length?[`Triats: ${S.length} · envolupant ${visMM(mm(SE.x1-SE.x0+1))} × ${visMM(mm(SE.y1-SE.y0+1))}`]:[]),'Colors:',...C.slice(0,10).map(g=>`  ${g.hex.toUpperCase()}: ${visM2(mm2(g.a))}`)].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t)}catch(e){}toast('Mides copiades')};
+    if(q('#vsdl'))q('#vsdl').onclick=()=>downloadBlob(src.name,src.blob);
+  }
+  // --- dibuix i interacció ---
+  function fit(){const st=$('#vsst',b);if(!st||!R)return;const W=st.clientWidth,H=st.clientHeight;z=Math.min((W-40)/R.w,(H-40)/R.h);ox=(W-R.w*z)/2;oy=(H-R.h*z)/2}
+  function zoomAt(f,cx,cy){const st=$('#vsst',b);if(!st||!R)return;if(cx==null){cx=st.clientWidth/2;cy=st.clientHeight/2}const nz=Math.max(.02,Math.min(40,z*f));ox=cx-(cx-ox)*nz/z;oy=cy-(cy-oy)*nz/z;z=nz;paint()}
+  const toArt=(x,y)=>[(x-ox)/z,(y-oy)/z],toScr=(x,y)=>[x*z+ox,y*z+oy];
+  function paint(){const cv=$('#vscv',b),ov=$('#vsov',b),st=$('#vsst',b);if(!cv||!R)return;const dpr=devicePixelRatio||1,W=st.clientWidth,H=st.clientHeight;
+    [cv,ov].forEach(c=>{c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px'});
+    const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=z<2;x.imageSmoothingQuality='high';
+    x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=bgM==='fosc'?18:6;x.fillStyle=bgM==='fosc'?'#fff':'transparent';if(bgM==='fosc')x.fillRect(ox,oy,R.w*z,R.h*z);x.restore();
+    x.drawImage(R.cv,ox,oy,R.w*z,R.h*z);x.strokeStyle='rgba(127,127,127,.5)';x.lineWidth=1;x.strokeRect(ox-.5,oy-.5,R.w*z+1,R.h*z+1);
+    const o=ov.getContext('2d');o.setTransform(dpr,0,0,dpr,0,0);o.clearRect(0,0,W,H);
+    if(showThin&&thinDone)thinList.forEach(c=>{const [a,b2]=toScr(c.x0,c.y0),[c2,d]=toScr(c.x1+1,c.y1+1);o.strokeStyle='#f87171';o.lineWidth=1.5;o.setLineDash([4,3]);o.strokeRect(a-2,b2-2,c2-a+4,d-b2+4);o.setLineDash([])});
+    const S=[...sel].map(i=>R.comps[i]).filter(Boolean);S.forEach(c=>box(o,c,'#22d3ee',.18));
+    if(S.length>1){const e=envOf(S);dims(o,e,'#22d3ee')}else if(S.length===1)cotes(o,S[0]);
+    if(hov&&!sel.has(hov)&&tool==='cotes'){const c=R.comps[hov];if(c&&!c.small){box(o,c,'#facc15',.12);if(!S.length)cotes(o,c)}}
+    if(area){const e={x0:Math.min(area[0],area[2]),y0:Math.min(area[1],area[3]),x1:Math.max(area[0],area[2]),y1:Math.max(area[1],area[3])};const [a,b2]=toScr(e.x0,e.y0),[c2,d]=toScr(e.x1,e.y1);o.strokeStyle='#22d3ee';o.setLineDash([5,4]);o.strokeRect(a,b2,c2-a,d-b2);o.setLineDash([])}
+    if(rule){const [a,b2]=toScr(rule[0],rule[1]),[c2,d]=toScr(rule[2],rule[3]);o.strokeStyle='#e879f9';o.lineWidth=2;o.beginPath();o.moveTo(a,b2);o.lineTo(c2,d);o.stroke();[[a,b2],[c2,d]].forEach(([p,q])=>{o.beginPath();o.arc(p,q,4,0,7);o.fillStyle='#e879f9';o.fill()});
+      const L=Math.hypot(rule[2]-rule[0],rule[3]-rule[1]);pill(o,(a+c2)/2,(b2+d)/2-14,visMM(mm(L))+`  (${visMM(mm(Math.abs(rule[2]-rule[0])))} × ${visMM(mm(Math.abs(rule[3]-rule[1])))})`,'#e879f9')}
+  }
+  function box(o,c,col,fa){const [a,b2]=toScr(c.x0,c.y0),[c2,d]=toScr(c.x1+1,c.y1+1);o.fillStyle=col;o.globalAlpha=fa;o.fillRect(a,b2,c2-a,d-b2);o.globalAlpha=1;o.strokeStyle=col;o.lineWidth=1.2;o.strokeRect(a+.5,b2+.5,c2-a-1,d-b2-1)}
+  function pill(o,x,y,t,col){o.font='600 12px system-ui,-apple-system,Segoe UI,sans-serif';const w=o.measureText(t).width+14;o.fillStyle='rgba(15,15,18,.92)';o.strokeStyle=col;o.lineWidth=1;o.beginPath();o.roundRect(x-w/2,y-10,w,20,10);o.fill();o.stroke();o.fillStyle='#fff';o.textAlign='center';o.textBaseline='middle';o.fillText(t,x,y+.5)}
+  function dims(o,e,col){const [a,b2]=toScr(e.x0,e.y0),[c2,d]=toScr(e.x1+1,e.y1+1),off=16;o.strokeStyle=col;o.lineWidth=1;
+    o.beginPath();o.moveTo(a,b2-4);o.lineTo(a,b2-off-6);o.moveTo(c2,b2-4);o.lineTo(c2,b2-off-6);o.moveTo(a,b2-off);o.lineTo(c2,b2-off);o.moveTo(a-4,b2);o.lineTo(a-off-6,b2);o.moveTo(a-4,d);o.lineTo(a-off-6,d);o.moveTo(a-off,b2);o.lineTo(a-off,d);o.stroke();
+    [[a,b2-off,1,0],[c2,b2-off,-1,0],[a-off,b2,0,1],[a-off,d,0,-1]].forEach(([x,y,dx,dy])=>{o.beginPath();o.moveTo(x,y);o.lineTo(x+dx*6-dy*3,y+dy*6-dx*3);o.lineTo(x+dx*6+dy*3,y+dy*6+dx*3);o.closePath();o.fillStyle=col;o.fill()});
+    pill(o,(a+c2)/2,b2-off,visMM(mm(e.x1-e.x0+1)),col);o.save();o.translate(a-off,(b2+d)/2);o.rotate(-Math.PI/2);pill(o,0,0,visMM(mm(e.y1-e.y0+1)),col);o.restore()}
+  function cotes(o,c){dims(o,c,'#22d3ee');const th=visThick(R,c),[,b0]=toScr(c.x0,c.y0),[bx]=toScr(c.x1+1,c.y1+1);let k=0;
+    [[th.pmax,th.max,'#f59e0b','màx.'],[th.pmin,th.min,'#e879f9','mín.']].forEach(([p,t,col,l],i)=>{if(!p)return;if(i===1&&Math.abs(th.max-th.min)<.6)return;const [x,y]=toScr(p[0]+.5,p[1]+.5),r=Math.max(3,t/2*z);
+      o.strokeStyle=col;o.lineWidth=1.6;o.beginPath();o.arc(x,y,r,0,7);o.stroke();o.beginPath();o.moveTo(x-r,y);o.lineTo(x+r,y);o.stroke();
+      // etiquetes a la dreta de l'element, amb una línia fins al punt, perquè no tapin el dibuix
+      const tx='Gruix '+l+' '+visMM(mm(t));o.font='600 12px system-ui,-apple-system,Segoe UI,sans-serif';const lw=o.measureText(tx).width+14,lx=bx+14+lw/2,ly=b0+12+k*26;k++;
+      o.setLineDash([3,3]);o.beginPath();o.moveTo(x+r,y);o.lineTo(lx-lw/2,ly);o.stroke();o.setLineDash([]);pill(o,lx,ly,tx,col)})}
+  function hitAt(px,py){const x=Math.floor(px),y=Math.floor(py);if(x<0||y<0||x>=R.w||y>=R.h)return 0;let L=R.lab[y*R.w+x];if(L&&!R.comps[L].small)return L;
+    for(let r=1;r<=3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=R.w||Y>=R.h)continue;L=R.lab[Y*R.w+X];if(L&&!R.comps[L].small)return L}return 0}
+  function wire(){const st=$('#vsst',b),ov=$('#vsov',b);if(!ov)return;let drag=null,pts=new Map(),pinch=null,moved=false,raf=0;
+    const pos=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+    ov.onwheel=e=>{e.preventDefault();const [x,y]=pos(e);zoomAt(Math.exp(-e.deltaY*.0018),x,y)};
+    ov.onpointerdown=e=>{ov.setPointerCapture(e.pointerId);pts.set(e.pointerId,pos(e));moved=false;
+      if(pts.size===2){const [p1,p2]=[...pts.values()];pinch={d:Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),z,ox,oy,cx:(p1[0]+p2[0])/2,cy:(p1[1]+p2[1])/2};drag=null;return}
+      const [x,y]=pos(e),[ax,ay]=toArt(x,y);if(tool==='regle')rule=[ax,ay,ax,ay];else if(tool==='area')area=[ax,ay,ax,ay];drag={x,y,ox,oy,ax,ay}};
+    ov.onpointermove=e=>{const [x,y]=pos(e);if(pts.has(e.pointerId))pts.set(e.pointerId,[x,y]);
+      if(pinch&&pts.size===2){const [p1,p2]=[...pts.values()],d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),nz=Math.max(.02,Math.min(40,pinch.z*d/pinch.d));z=nz;ox=pinch.cx-(pinch.cx-pinch.ox)*nz/pinch.z;oy=pinch.cy-(pinch.cy-pinch.oy)*nz/pinch.z;moved=true;paint();return}
+      if(drag){if(Math.hypot(x-drag.x,y-drag.y)>3)moved=true;const [ax,ay]=toArt(x,y);if(tool==='regle'){rule[2]=ax;rule[3]=ay;if(e.shiftKey){if(Math.abs(rule[2]-rule[0])>Math.abs(rule[3]-rule[1]))rule[3]=rule[1];else rule[2]=rule[0]}}else if(tool==='area'){area[2]=ax;area[3]=ay}else{ox=drag.ox+x-drag.x;oy=drag.oy+y-drag.y}cancelAnimationFrame(raf);raf=requestAnimationFrame(paint);return}
+      if(e.pointerType==='mouse'&&tool==='cotes'){const [ax,ay]=toArt(x,y),h=hitAt(ax,ay);if(h!==hov){hov=h;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{paint();side()})}st.style.cursor=h?'crosshair':'grab'}};
+    const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!drag)return;const d=drag;drag=null;
+      if(tool==='area'&&area){const e2={x0:Math.min(area[0],area[2]),y0:Math.min(area[1],area[3]),x1:Math.max(area[0],area[2]),y1:Math.max(area[1],area[3])};const L=big().filter(c=>!c.bg&&c.x0>=e2.x0&&c.y0>=e2.y0&&c.x1<=e2.x1&&c.y1<=e2.y1);area=null;if(L.length){sel=new Set(L.map(c=>c.id));selCol=null}side();paint();return}
+      if(tool==='regle'){paint();return}
+      if(!moved){const [ax,ay]=toArt(...pos(e)),h=hitAt(ax,ay);selCol=null;if(!h){sel.clear()}else if(e.shiftKey||e.metaKey||e.ctrlKey){sel.has(h)?sel.delete(h):sel.add(h)}else sel=sel.size===1&&sel.has(h)?new Set():new Set([h]);hov=e.pointerType==='mouse'?h:0;side();paint()}};
+    ov.onpointerup=up;ov.onpointercancel=up;ov.onpointerleave=e=>{if(e.pointerType==='mouse'&&!drag&&hov){hov=0;paint();side()}};
+    ov.ondblclick=()=>{fit();paint()};
+    const ro=new ResizeObserver(()=>{if(b.isConnected)paint()});ro.observe(st);
+  }
+  b.tabIndex=-1;b.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.key==='Escape'){sel.clear();selCol=null;rule=null;area=null;side();paint()}else if(e.key==='+'||e.key==='=')zoomAt(1.25);else if(e.key==='-')zoomAt(.8);else if(e.key==='0'){fit();paint()}});
+  take();if(!src)draw();
+}};
+
 /* ---- Usuaris i sessió (Supabase Auth) ---- */
 const ROLES={admin:{nom:'Administració',d:'Tot, inclosos usuaris i resultats de la diagnosi',perms:['prices','admin','diag','auto','clients','quote']},
   oficina:{nom:'Oficina',d:'Pressupostos, clients, preus i automatitzacions',perms:['prices','auto','clients','quote']},
@@ -4781,7 +5000,7 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
 }};
 
 /* =================== Escriptori i menú =================== */
-const ORDER=['correu','quote','board','proveidors','agenda','arxiu','stock','incid','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','copies','hist'];
+const ORDER=['correu','quote','board','proveidors','agenda','arxiu','stock','incid','visor','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','copies','hist'];
 /* ---- Escriptori: carpetes ----
    Model: cada app és exactament a una carpeta (o a «Sense carpeta») i en un ordre.
    La posició a la pantalla es calcula sempre a partir del model: no hi ha posicions lliures. */
@@ -4790,7 +5009,7 @@ const FOLD_DEF=[
   {id:'com',nom:'Comercial',fc:'255,70,70',apps:['correu','quote','clients','proveidors','tariff','ressenya']},
   {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','stock','incid']},
   {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','copies','hist']},
-  {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info','dpi','guide']}
+  {id:'eines',nom:'Eines',fc:'40,200,120',apps:['visor','dpi','guide','notes','info']}
 ];
 const CW_=100,CH_=100,FH=32,FP=0,GAP=12,PAD=12,PER=3,IW=88,IH=100,SNAP=8,GC=100,GR=25;
 /* Quadrícula de l'escriptori (ordinador): columnes de 100 px (88 + 12 de separació) i files de 25 px.
@@ -5044,6 +5263,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.83',d:'2026-12-28',c:['Nova app Visor de cotes (a Eines): obre els PDF, AI (amb compatibilitat PDF), SVG i imatges. En passar el cursor per sobre d\'una lletra o forma en surten les cotes: ample, alt i el gruix als punts més ample i més estret.','Visor: escala del dibuix (1:1, 1:10…) i calibratge amb una mida real, regle per mesurar distàncies, envolupant de diversos elements (Maj.+clic o arrossegant un rectangle), zoom i desplaçament, fons fosc, clar o de quadrícula.','Visor: dades de disseny: mida de pàgina, envolupant del dibuix, nombre d\'elements, alçada de lletra, contorn total de tall, colors amb la superfície i l\'envolupant de cada un, i avisos de text sense convertir a corbes, imatges incrustades i parts massa primes per tallar.','Comandes: els PDF, AI i SVG es veuen en miniatura i al visor de fitxers, amb el botó «Visor de cotes». El Comprovador d\'arxius també hi obre l\'arxiu.']},
   {v:'2.82',d:'2026-12-28',c:['Estoc: la bobina es dibuixa més real: en el vinil, la cara de color per fora i el paper protector (crema, amb la quadrícula) a les capes del cantó i a la punta de la tira, que es gira; la lona, en canvi, és igual per les dues cares.','Estoc: a dalt a l\'esquerra surt la mida de la bobina i a la dreta quantes n\'hi ha. Quan una bobina és plena ja no se\'n dibuixa una altra al darrere: es queda plena i només canvia el número.']},
   {v:'2.81',d:'2026-12-28',c:['Estoc: el taller també pot afegir materials nous (amb la quantitat que hi ha). Els preus de compra, el proveïdor i eliminar materials continuen sent de l\'oficina.']},
   {v:'2.80',d:'2026-12-28',c:['Estoc: cada material té els botons «Gastat» i «Rebut» a la mateixa llista, perquè el taller pugui apuntar el que fa servir o el que arriba en un moment; després de desar, torna a la llista.','Estoc: en apuntar una entrada es pot dir de quin proveïdor ve.','Estoc: les llistes de proveïdors només mostren els que tenen marcat aquell material (vinil, lona, alumini o metacrilat) i van per ordre alfabètic.']},
