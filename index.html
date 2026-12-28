@@ -1072,7 +1072,7 @@ const ICONS={
   ukey:I('<circle cx="9" cy="8" r="4"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5 1.4 0 2.7.4 3.7 1.1"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="M19.3 18.3l2.2 2.2M20.2 19.7l1-1"/>'),
   diag:I('<path d="M3 12h4l2-6 4 12 2-6h6"/>'),
   info:I('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3 2"/>'),
-  close:I('<path d="M6 6l12 12M18 6L6 18"/>'),min:I('<path d="M5 12h14"/>'),max:I('<rect x="5" y="5" width="14" height="14" rx="1.5"/>'),
+  close:I('<path d="M6 6l12 12M18 6L6 18"/>'),min:I('<path d="M5 12h14"/>'),max:I('<rect x="5" y="5" width="14" height="14" rx="1.5"/>'),full:I('<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>'),
   plus:I('<path d="M12 5v14M5 12h14"/>'),print:I('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),
   shield:I('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>'),down:I('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>'),xls:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'),
   sync:I('<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18 3v4.2h-4.2M6 21v-4.2h4.2"/>'),
@@ -3547,7 +3547,7 @@ APPS.ressenya={title:'Ressenyes Google',icon:'star',desc:'Codi QR i enllaç perq
     b.innerHTML=`<div class="pad rev">
       <div class="revg"><div class="card revqr"><div class="revst" aria-hidden="true">★★★★★</div><b>Deixa'ns la teva opinió a Google</b>
           <div class="revbox">${qrSVG(url)}</div><span class="muted">Escaneja el codi amb la càmera del mòbil</span>
-          <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="rvf">${ICONS.max} Pantalla completa</button><button class="btn" id="rvc">${ICONS.copy} Copia l'enllaç</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${QRI.web} Obre</a><button class="btn" id="rvd">${ICONS.print} Targeta per imprimir</button></div></div>
+          <div class="row" style="justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="rvf">${ICONS.full} Pantalla completa</button><button class="btn" id="rvc">${ICONS.copy} Copia l'enllaç</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${QRI.web} Obre</a><button class="btn" id="rvd">${ICONS.print} Targeta per imprimir</button></div></div>
         <div class="card"><b>Envia-li l'enllaç per WhatsApp</b><p class="muted" style="font-size:13px;margin:4px 0 10px">Busca el client i s'obrirà WhatsApp amb el missatge a punt.</p>
           <div class="fld" style="position:relative"><label for="rvn">Client</label><input id="rvn" class="inp" autocomplete="off" placeholder="Nom, empresa o telèfon" value="${esc(cli?(cli.empresa||cli.nom):'')}"></div>
           <div class="fld" style="margin-top:8px"><label for="rvt">Telèfon</label><input id="rvt" class="inp" type="tel" value="${esc(cli?cli.tel||'':'')}" placeholder="Mòbil del client"></div>
@@ -4757,6 +4757,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.73',d:'2026-12-28',c:['Ressenyes Google: el botó «Pantalla completa» té una icona de pantalla completa de veritat (abans semblava un caràcter que no es trobava).']},
   {v:'2.72',d:'2026-12-28',c:['Correu: gestió en massa. Amb el botó de selecció (o la casella que surt en passar per sobre d\'un correu) en pots triar diversos, o tots, i marcar-los com a llegits o no llegits, arxivar-los, o marcar-los com a rellevants o no rellevants. Amb Maj. es tria un tros sencer.','Rendiment: tret el fons negre que sortia darrere de les barres.','Rendiment: a «Tot» les gràfiques ja són de tota la història: evolució mes a mes amb la mitjana de 12 mesos i la facturació acumulada, en una línia contínua de tota la història o any per any (amb una llegenda per amagar o mostrar cada any), amb el creixement anual mitjà i el millor any.','Rendiment: nova taula per trimestre amb base, IVA i total (per a la declaració), quant falta per igualar l\'any passat, dies mitjans de cobrament, retenció de clients d\'un any a l\'altre i llista de clients per recuperar.','Correu: la columna de la llista es pot fer més ampla o més estreta arrossegant-ne la vora; es recorda. Doble clic a la vora per tornar a la mida de sempre.']},
   {v:'2.71',d:'2026-12-28',c:['Correu: els PDF adjunts surten primer, davant de les imatges, tant a la llista d\'adjunts com al visor.']},
   {v:'2.70',d:'2026-12-28',c:['Correu: si un correu porta algun PDF, les imatges JPG adjuntes queden plegades sota «Veure més adjunts».']},
