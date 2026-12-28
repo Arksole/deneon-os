@@ -1213,7 +1213,7 @@ function openApp(id){
   dragify(el,el.querySelector('.tbar'));resizify(el,el.querySelector('.rsz'));
   keepScroll(el.querySelector('.wbody'));
   A.render(el.querySelector('.wbody'),win);
-  fitWin(el,A,n);if(A.noFit)el.classList.add('nofit');else watchFit(el);
+  fitWin(el,A,n);if(A.noFit)el.classList.add('nofit');else watchFit(el);if(A.maxi)el.classList.add('max');
   focusWin(win);
   return win;
 }
@@ -1655,7 +1655,8 @@ function orderFromQuote(q,optId){const o=q.opts.find(x=>x.id===optId)||q.opts.fi
 // La descripció només es canvia si encara és l'automàtica (no la toquem si algú l'ha escrit a mà). Les comandes entregades no es toquen.
 function quoteSyncOrder(q,quiet){if(!q||!q.ref||!q.chosen||!['acceptat','facturat'].includes(q.status))return false;const O=orders(),i=O.findIndex(x=>x.ref===q.ref);if(i<0)return false;
   const o=O[i];if(o.col===4||!q.opts.some(x=>x.id===q.chosen))return false;const p=orderFromQuote(q,q.chosen);
-  const same=o.qopt===p.opt&&o.tipus===p.tipus&&(!OFFICE()||Math.abs((+o.import||0)-p.import)<.005);if(same)return false;
+  // només quan l'opció ha canviat (així no es desfan els canvis fets a mà a la comanda, com l'import)
+  const changed=o.qopt?o.qopt!==p.opt:o.tipus!==p.tipus;if(!changed)return false;
   const autos=q.opts.map(x=>orderFromQuote(q,x.id).desc),n={...o,tipus:p.tipus,qopt:p.opt,est:p.est};
   if(autos.includes(o.desc)||o.via==='enllaç'||!o.desc)n.desc=p.desc;if(OFFICE())n.import=p.import;
   O[i]=n;store.set('orders',O);bus.emit('orders');if(!quiet)toast(`Comanda actualitzada amb l'opció «${p.optNom}»`);return true}
@@ -4574,7 +4575,7 @@ async function visRender(src,page=1){
     out.pages=doc.numPages;out.page=Math.min(Math.max(1,page),doc.numPages);const pg=await doc.getPage(out.page),v1=pg.getViewport({scale:1});
     const s=Math.min((src.mx||VIS_MAXPX)/Math.max(v1.width,v1.height),10),vp=pg.getViewport({scale:s});cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
     await pg.render({canvasContext:ctx,viewport:vp,background:'rgba(0,0,0,0)'}).promise;
-    out.mmpx=VIS_PT/s;out.wmm=v1.width*VIS_PT;out.hmm=v1.height*VIS_PT;
+    out.mmpx=VIS_PT/s;out.wmm=v1.width*VIS_PT;out.hmm=v1.height*VIS_PT;out.pg=pg;out.s=s;
     try{const tc=await pg.getTextContent(),txt=tc.items.filter(i=>(i.str||'').trim());if(txt.length){const F=[...new Set(txt.map(i=>(tc.styles[i.fontName]||{}).fontFamily||i.fontName))].filter(Boolean);out.fonts=F;out.warn.push({t:'warn',m:`Hi ha text sense convertir a corbes (${txt.length} línies${F.length?': '+F.slice(0,4).join(', '):''}). Si no tenim la font, la lletra pot canviar.`})}}catch(e){}
     try{const ol=await pg.getOperatorList(),O=L.OPS,n=ol.fnArray.filter(f=>f===O.paintImageXObject||f===O.paintInlineImageXObject||f===O.paintImageXObjectRepeat).length;if(n)out.warn.push({t:'info',m:`Conté ${n} ${n===1?'imatge incrustada':'imatges incrustades'} (no són vectors).`})}catch(e){}
     try{const md=await doc.getMetadata();const I=md.info||{};if(I.Creator)out.meta.push(['Creat amb',I.Creator]);if(I.Producer&&I.Producer!==I.Creator)out.meta.push(['Programa PDF',I.Producer]);if(I.PDFFormatVersion)out.meta.push(['Versió PDF',I.PDFFormatVersion])}catch(e){}
@@ -4582,7 +4583,7 @@ async function visRender(src,page=1){
   }else if(kind==='svg'){const txt=await blob.text(),d=new DOMParser().parseFromString(txt,'image/svg+xml'),svg=d.documentElement;if(!svg||svg.nodeName.toLowerCase()!=='svg')throw new Error('Aquest SVG no es pot llegir.');
     const S=visSvgSize(svg,txt),s=Math.min((src.mx||VIS_MAXPX)/Math.max(S.w,S.h),40);cv.width=Math.max(1,Math.round(S.w*s));cv.height=Math.max(1,Math.round(S.h*s));
     if(!S.vb){const w0=parseFloat(svg.getAttribute('width'))||cv.width,h0=parseFloat(svg.getAttribute('height'))||cv.height;svg.setAttribute('viewBox',`0 0 ${w0} ${h0}`)}
-    svg.setAttribute('width',cv.width);svg.setAttribute('height',cv.height);svg.setAttribute('preserveAspectRatio','none');
+    svg.setAttribute('width',cv.width);svg.setAttribute('height',cv.height);svg.setAttribute('preserveAspectRatio','none');out.svgDoc=d;
     const nt=d.getElementsByTagName('text').length,ni=d.getElementsByTagName('image').length;
     if(nt){const F=[...new Set([...d.getElementsByTagName('text')].map(t=>(t.getAttribute('font-family')||(t.style&&t.style.fontFamily)||'').replace(/['"]/g,'').split(',')[0].trim()).filter(Boolean))];out.fonts=F;out.warn.push({t:'warn',m:`Hi ha ${nt} ${nt===1?'text':'textos'} sense convertir a corbes${F.length?' ('+F.slice(0,4).join(', ')+')':''}.`})}
     if(ni)out.warn.push({t:'info',m:`Conté ${ni} ${ni===1?'imatge':'imatges'} (no són vectors).`});
@@ -4626,8 +4627,15 @@ function visThick(R,c){if(c.th)return c.th;const P=2,X0=Math.max(0,c.x0-P),Y0=Ma
     if(up<.45){mn=2*r;mnp=[X0+x,Y0+y];break}}
   return c.th={max:2*mx,pmax:mxp,min:isFinite(mn)?mn:2*mx,pmin:mnp||mxp}}
 
-APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de les comandes amb les mides de les lletres, els gruixos i les dades de disseny',w:1180,h:760,minH:560,noFit:true,pct:.7,render(b,win){
-  let src=null,R=null,err='',busy=false,page=1,esc_=1,minG=2,tool='cotes',bgM='fosc',z=1,ox=0,oy=0,hov=0,sel=new Set(),selCol=null,rule=null,area=null,showThin=true,thinDone=false,thinList=[],calib=null;
+// Quan s'apropa, es torna a dibuixar en vectorial només la part que es veu, a la resolució de la pantalla (perquè no es vegi pixelat)
+async function visDetail(R,ox,oy,z,W,H,dpr){const cv=document.createElement('canvas');cv.width=Math.ceil(W*dpr);cv.height=Math.ceil(H*dpr);const x=cv.getContext('2d'),k=z*dpr;
+  if(R.pg){const vp=R.pg.getViewport({scale:R.s*k});await R.pg.render({canvasContext:x,viewport:vp,transform:[1,0,0,1,ox*dpr,oy*dpr],background:'rgba(0,0,0,0)'}).promise;return cv}
+  if(R.svgDoc){const d=R.svgDoc.cloneNode(true),svg=d.documentElement,vb=(svg.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);if(vb.length!==4)return null;
+    const sx=vb[2]/R.w,sy=vb[3]/R.h,ax=-ox/z,ay=-oy/z;svg.setAttribute('viewBox',`${vb[0]+ax*sx} ${vb[1]+ay*sy} ${W/z*sx} ${H/z*sy}`);svg.setAttribute('width',cv.width);svg.setAttribute('height',cv.height);
+    const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(d)],{type:'image/svg+xml'}));try{await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>{x.drawImage(im,0,0,cv.width,cv.height);ok()};im.onerror=ko;im.src=u})}finally{URL.revokeObjectURL(u)}return cv}
+  return null}
+APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de les comandes amb les mides de les lletres i les dades de disseny',w:1180,h:760,minH:560,noFit:true,pct:.7,maxi:true,render(b,win){
+  let det=null,detT=0,src=null,R=null,err='',busy=false,page=1,esc_=1,minG=2,tool='cotes',bgM='fosc',z=1,ox=0,oy=0,hov=0,sel=new Set(),selCol=null,rule=null,area=null,showThin=true,thinDone=false,thinList=[],calib=null;
   const take=()=>{const o=VIS_OPEN;VIS_OPEN=null;if(o){src=o;R=null;err='';page=1;sel.clear();selCol=null;rule=null;area=null;thinDone=false;thinList=[];load()}};
   win.rerender=()=>{take();if(!busy)draw()};
   const mm=px=>px*R.mmpx*esc_,mm2=px=>px*R.mmpx*R.mmpx*esc_*esc_;
@@ -4660,14 +4668,14 @@ APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de l
   function side(){const el=$('#vsside',b);if(!el)return;if(!R){el.innerHTML=`<p class="muted" style="font-size:12.5px">Les dades del disseny sortiran aquí.</p>`;return}
     const L=big().filter(c=>!c.bg),E=envOf(L),cur=hov&&R.comps[hov],S=[...sel].map(i=>R.comps[i]).filter(Boolean),SE=envOf(S),C=colours(),kindTxt=({pdf:visExt(R.name)==='ai'?'Illustrator (AI)':'PDF',svg:'SVG',img:'Imatge'})[R.kind];
     const row=(k,v)=>`<div class="vsr"><span>${k}</span><b>${v}</b></div>`;
-    const elInfo=c=>{const th=visThick(R,c);return `${row('Ample',visMM(mm(c.x1-c.x0+1)))}${row('Alt',visMM(mm(c.y1-c.y0+1)))}${row('Gruix màxim',visMM(mm(th.max)))}${row('Gruix mínim',`<span style="color:${th.min*R.mmpx*esc_<minG?'#f87171':'inherit'}">${visMM(mm(th.min))}</span>`)}${row('Superfície',visM2(mm2(c.a)))}${row('Contorn (tall)',visMM(mm(c.per)))}${row('Color',`<i class="vssw" style="background:${c.hex}"></i>${c.hex.toUpperCase()}`)}`};
+    const elInfo=c=>{const th=c.th;return `${row('Ample',visMM(mm(c.x1-c.x0+1)))}${row('Alt',visMM(mm(c.y1-c.y0+1)))}${th&&th.min*R.mmpx*esc_<minG?row('Avís',`<span style="color:#f87171">té parts de menys de ${visMM(minG)}</span>`):''}${row('Superfície',visM2(mm2(c.a)))}${row('Contorn (tall)',visMM(mm(c.per)))}${row('Color',`<i class="vssw" style="background:${c.hex}"></i>${c.hex.toUpperCase()}`)}`};
     el.innerHTML=`<section><h4>${esc(R.name)}</h4>${row('Format',kindTxt)}${R.pages>1?`<div class="vsr"><span>Pàgina</span><b><select class="inp sm" id="vspg">${Array.from({length:R.pages},(_,i)=>`<option ${i+1===R.page?'selected':''}>${i+1}</option>`).join('')}</select> de ${R.pages}</b></div>`:''}
         ${row(R.kind==='img'?'Mida a la resolució':'Mida de la pàgina',visMM(R.wmm*esc_)+' × '+visMM(R.hmm*esc_))}${R.meta.map(([k,v])=>row(esc(k),esc(v))).join('')}</section>
       <section><h4>Escala del dibuix</h4><div class="row" style="gap:6px;flex-wrap:wrap"><select class="inp sm" id="vsesc" aria-label="Escala">${[1,2,5,10,20,50,100].map(v=>`<option value="${v}" ${esc_===v?'selected':''}>1:${v}</option>`).join('')}${[1,2,5,10,20,50,100].includes(esc_)?'':`<option value="${esc_}" selected>1:${esc_.toLocaleString('ca-ES',{maximumFractionDigits:3})}</option>`}</select>
         <button class="btn sm" id="vscal" title="Tria un element i escriu-ne la mida real">${ICONS.ruler} Calibra</button></div>
         ${calib?`<div class="vscal"><label for="vscv2">Ample real de l'element triat (mm)</label><div class="row" style="gap:6px"><input id="vscv2" class="inp sm" type="number" min="0" step="any" style="width:110px"><button class="btn sm pri" id="vscok">Aplica</button><button class="btn sm ghost" id="vscx">Cancel·la</button></div></div>`:''}
         <p class="muted vsnote">Molts dissenys de rètols es fan a escala (1:10). Totes les mides es multipliquen per l'escala.</p></section>
-      <section><h4>${S.length?(S.length===1?'Element triat':S.length+' elements triats'):cur?'Sota el cursor':'Element'}</h4>${S.length===1?elInfo(S[0]):S.length>1?`${row('Envolupant',visMM(mm(SE.x1-SE.x0+1))+' × '+visMM(mm(SE.y1-SE.y0+1)))}${row('Alçada màx. de lletra',visMM(mm(Math.max(...S.map(c=>c.y1-c.y0+1)))))}${row('Gruix mínim',visMM(mm(Math.min(...S.map(c=>visThick(R,c).min)))))}${row('Superfície',visM2(mm2(S.reduce((s,c)=>s+c.a,0))))}`:cur&&!cur.small?elInfo(cur):`<p class="muted vsnote">${matchMedia('(pointer:coarse)').matches?'Toca':'Passa el cursor per sobre d\''}un element per veure'n les cotes. Clica per fixar-lo; amb Maj. en tries diversos i en veus l'envolupant.</p>`}
+      <section><h4>${S.length?(S.length===1?'Element triat':S.length+' elements triats'):cur?'Sota el cursor':'Element'}</h4>${S.length===1?elInfo(S[0]):S.length>1?`${row('Envolupant',visMM(mm(SE.x1-SE.x0+1))+' × '+visMM(mm(SE.y1-SE.y0+1)))}${row('Alçada màx. de lletra',visMM(mm(Math.max(...S.map(c=>c.y1-c.y0+1)))))}${row('Superfície',visM2(mm2(S.reduce((s,c)=>s+c.a,0))))}`:cur&&!cur.small?elInfo(cur):`<p class="muted vsnote">${matchMedia('(pointer:coarse)').matches?'Toca':'Passa el cursor per sobre d\''}un element per veure'n les cotes. Clica per fixar-lo; amb Maj. en tries diversos i en veus l'envolupant.</p>`}
         ${S.length?`<button class="btn sm ghost" id="vsclr">Treu la selecció</button>`:''}</section>
       <section><h4>Conjunt</h4>${E?row('Envolupant del dibuix',visMM(mm(E.x1-E.x0+1))+' × '+visMM(mm(E.y1-E.y0+1))):''}${row('Elements',L.length)}${row('Alçada de lletra més gran',L.length?visMM(mm(Math.max(...L.map(c=>c.y1-c.y0+1)))):'—')}${row('Contorn total (tall)',visMM(mm(L.reduce((s,c)=>s+c.per,0))))}</section>
       <section><h4>Colors</h4><div class="vscols">${C.slice(0,10).map((g,i)=>{const e=envOf(g.L.filter(c=>!c.bg));return `<button type="button" class="vscol${selCol===i?' on':''}" data-vc="${i}" title="Marca els elements d'aquest color"><i class="vssw" style="background:${g.hex}"></i><span><b>${g.hex.toUpperCase()}</b><small>${g.n} elem. · ${visM2(mm2(g.a))}${e?' · '+visMM(mm(e.x1-e.x0+1))+' × '+visMM(mm(e.y1-e.y0+1)):''}</small></span></button>`}).join('')}</div>
@@ -4696,7 +4704,11 @@ APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de l
     [cv,ov].forEach(c=>{c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px'});
     const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=z<2;x.imageSmoothingQuality='high';
     x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=bgM==='fosc'?18:6;x.fillStyle=bgM==='fosc'?'#fff':'transparent';if(bgM==='fosc')x.fillRect(ox,oy,R.w*z,R.h*z);x.restore();
-    x.drawImage(R.cv,ox,oy,R.w*z,R.h*z);x.strokeStyle='rgba(127,127,127,.5)';x.lineWidth=1;x.strokeRect(ox-.5,oy-.5,R.w*z+1,R.h*z+1);
+    const key=[ox,oy,z,W,H].map(v=>Math.round(v*100)).join(',');
+    if(det&&det.key===key)x.drawImage(det.cv,0,0,W,H);else{x.drawImage(R.cv,ox,oy,R.w*z,R.h*z);
+      // nitidesa: si s'ha apropat més que la resolució d'anàlisi, es redibuixa la zona visible en vectorial
+      if(z*(devicePixelRatio||1)>1.05&&(R.pg||R.svgDoc)){clearTimeout(detT);detT=setTimeout(async()=>{const RR=R;try{const c=await visDetail(R,ox,oy,z,W,H,devicePixelRatio||1);if(c&&R===RR&&key===[ox,oy,z,W,H].map(v=>Math.round(v*100)).join(',')){det={key,cv:c};paint()}}catch(e){}},180)}}
+    x.strokeStyle='rgba(127,127,127,.5)';x.lineWidth=1;x.strokeRect(ox-.5,oy-.5,R.w*z+1,R.h*z+1);
     const o=ov.getContext('2d');o.setTransform(dpr,0,0,dpr,0,0);o.clearRect(0,0,W,H);
     if(showThin&&thinDone)thinList.forEach(c=>{const [a,b2]=toScr(c.x0,c.y0),[c2,d]=toScr(c.x1+1,c.y1+1);o.strokeStyle='#f87171';o.lineWidth=1.5;o.setLineDash([4,3]);o.strokeRect(a-2,b2-2,c2-a+4,d-b2+4);o.setLineDash([])});
     const S=[...sel].map(i=>R.comps[i]).filter(Boolean);S.forEach(c=>box(o,c,'#22d3ee',.18));
@@ -4712,12 +4724,7 @@ APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de l
     o.beginPath();o.moveTo(a,b2-4);o.lineTo(a,b2-off-6);o.moveTo(c2,b2-4);o.lineTo(c2,b2-off-6);o.moveTo(a,b2-off);o.lineTo(c2,b2-off);o.moveTo(a-4,b2);o.lineTo(a-off-6,b2);o.moveTo(a-4,d);o.lineTo(a-off-6,d);o.moveTo(a-off,b2);o.lineTo(a-off,d);o.stroke();
     [[a,b2-off,1,0],[c2,b2-off,-1,0],[a-off,b2,0,1],[a-off,d,0,-1]].forEach(([x,y,dx,dy])=>{o.beginPath();o.moveTo(x,y);o.lineTo(x+dx*6-dy*3,y+dy*6-dx*3);o.lineTo(x+dx*6+dy*3,y+dy*6+dx*3);o.closePath();o.fillStyle=col;o.fill()});
     pill(o,(a+c2)/2,b2-off,visMM(mm(e.x1-e.x0+1)),col);o.save();o.translate(a-off,(b2+d)/2);o.rotate(-Math.PI/2);pill(o,0,0,visMM(mm(e.y1-e.y0+1)),col);o.restore()}
-  function cotes(o,c){dims(o,c,'#22d3ee');const th=visThick(R,c),[,b0]=toScr(c.x0,c.y0),[bx]=toScr(c.x1+1,c.y1+1);let k=0;
-    [[th.pmax,th.max,'#f59e0b','màx.'],[th.pmin,th.min,'#e879f9','mín.']].forEach(([p,t,col,l],i)=>{if(!p)return;if(i===1&&Math.abs(th.max-th.min)<.6)return;const [x,y]=toScr(p[0]+.5,p[1]+.5),r=Math.max(3,t/2*z);
-      o.strokeStyle=col;o.lineWidth=1.6;o.beginPath();o.arc(x,y,r,0,7);o.stroke();o.beginPath();o.moveTo(x-r,y);o.lineTo(x+r,y);o.stroke();
-      // etiquetes a la dreta de l'element, amb una línia fins al punt, perquè no tapin el dibuix
-      const tx='Gruix '+l+' '+visMM(mm(t));o.font='600 12px system-ui,-apple-system,Segoe UI,sans-serif';const lw=o.measureText(tx).width+14,lx=bx+14+lw/2,ly=b0+12+k*26;k++;
-      o.setLineDash([3,3]);o.beginPath();o.moveTo(x+r,y);o.lineTo(lx-lw/2,ly);o.stroke();o.setLineDash([]);pill(o,lx,ly,tx,col)})}
+  function cotes(o,c){dims(o,c,'#22d3ee')}
   function hitAt(px,py){const x=Math.floor(px),y=Math.floor(py);if(x<0||y<0||x>=R.w||y>=R.h)return 0;let L=R.lab[y*R.w+x];if(L&&!R.comps[L].small)return L;
     for(let r=1;r<=3;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=R.w||Y>=R.h)continue;L=R.lab[Y*R.w+X];if(L&&!R.comps[L].small)return L}return 0}
   function wire(){const st=$('#vsst',b),ov=$('#vsov',b);if(!ov)return;let drag=null,pts=new Map(),pinch=null,moved=false,raf=0;
@@ -5272,8 +5279,8 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
-  {v:'2.84',d:'2026-12-28',c:['Pressupostos: quan el client tria o canvia l\'opció (des de l\'enllaç o marcant-la al pressupost), la comanda s\'actualitza sola amb la feina, el tipus, l\'import i la previsió d\'hores i material d\'aquella opció. Si la descripció de la comanda s\'havia escrit a mà, es manté; les comandes ja entregades no es toquen.']},
-  {v:'2.83',d:'2026-12-28',c:['Nova app Visor de cotes (a Eines): obre els PDF, AI (amb compatibilitat PDF), SVG i imatges. En passar el cursor per sobre d\'una lletra o forma en surten les cotes: ample, alt i el gruix als punts més ample i més estret.','Visor: escala del dibuix (1:1, 1:10…) i calibratge amb una mida real, regle per mesurar distàncies, envolupant de diversos elements (Maj.+clic o arrossegant un rectangle), zoom i desplaçament, fons fosc, clar o de quadrícula.','Visor: dades de disseny: mida de pàgina, envolupant del dibuix, nombre d\'elements, alçada de lletra, contorn total de tall, colors amb la superfície i l\'envolupant de cada un, i avisos de text sense convertir a corbes, imatges incrustades i parts massa primes per tallar.','Comandes: els PDF, AI i SVG es veuen en miniatura i al visor de fitxers, amb el botó «Visor de cotes». El Comprovador d\'arxius també hi obre l\'arxiu.']},
+  {v:'2.84',d:'2026-12-28',c:['Pressupostos: quan el client tria o canvia l\'opció (des de l\'enllaç o marcant-la al pressupost), la comanda s\'actualitza sola amb la feina, el tipus, l\'import i la previsió d\'hores i material d\'aquella opció. Si la descripció de la comanda s\'havia escrit a mà, es manté; les comandes ja entregades no es toquen.','Visor de cotes: s\'obre maximitzat; en apropar-se, el PDF, AI o SVG es torna a dibuixar en vectorial i ja no es veu pixelat; les cotes només mostren l\'ample i l\'alt (el gruix es mesura amb el regle).']},
+  {v:'2.83',d:'2026-12-28',c:['Nova app Visor de cotes (a Eines): obre els PDF, AI (amb compatibilitat PDF), SVG i imatges, maximitzat. En passar el cursor per sobre d\'una lletra o forma en surten les cotes d\'ample i alt. En apropar-se, els vectors es tornen a dibuixar i no es veuen pixelats.','Visor: escala del dibuix (1:1, 1:10…) i calibratge amb una mida real, regle per mesurar distàncies, envolupant de diversos elements (Maj.+clic o arrossegant un rectangle), zoom i desplaçament, fons fosc, clar o de quadrícula.','Visor: dades de disseny: mida de pàgina, envolupant del dibuix, nombre d\'elements, alçada de lletra, contorn total de tall, colors amb la superfície i l\'envolupant de cada un, i avisos de text sense convertir a corbes, imatges incrustades i parts massa primes per tallar.','Comandes: els PDF, AI i SVG es veuen en miniatura i al visor de fitxers, amb el botó «Visor de cotes». El Comprovador d\'arxius també hi obre l\'arxiu.']},
   {v:'2.82',d:'2026-12-28',c:['Estoc: la bobina es dibuixa més real: en el vinil, la cara de color per fora i el paper protector (crema, amb la quadrícula) a les capes del cantó i a la punta de la tira, que es gira; la lona, en canvi, és igual per les dues cares.','Estoc: a dalt a l\'esquerra surt la mida de la bobina i a la dreta quantes n\'hi ha. Quan una bobina és plena ja no se\'n dibuixa una altra al darrere: es queda plena i només canvia el número.']},
   {v:'2.81',d:'2026-12-28',c:['Estoc: el taller també pot afegir materials nous (amb la quantitat que hi ha). Els preus de compra, el proveïdor i eliminar materials continuen sent de l\'oficina.']},
   {v:'2.80',d:'2026-12-28',c:['Estoc: cada material té els botons «Gastat» i «Rebut» a la mateixa llista, perquè el taller pugui apuntar el que fa servir o el que arriba en un moment; després de desar, torna a la llista.','Estoc: en apuntar una entrada es pot dir de quin proveïdor ve.','Estoc: les llistes de proveïdors només mostren els que tenen marcat aquell material (vinil, lona, alumini o metacrilat) i van per ordre alfabètic.']},
