@@ -4812,8 +4812,13 @@ APPS.visor={title:'Visor de cotes',icon:'ruler',desc:'Veu els PDF, AI i SVG de l
       const o=(j*N+i)*4,u=dx*k*f,v=dy*k*f,rr=r||1,ex=dx/rr/cx,ey=dy/rr/cx;
       const smp=(ox_,oy_,ch)=>{const X=Math.min(S-1,Math.max(0,Math.round(S/2+u+ox_))),Y=Math.min(S-1,Math.max(0,Math.round(S/2+v+oy_)));return I[(Y*S+X)*4+ch]};
       D[o]=smp(ex*ab*d,ey*ab*d,0);D[o+1]=smp(0,0,1);D[o+2]=smp(-ex*ab*d,-ey*ab*d,2);D[o+3]=255}
-    ctx.putImageData(O,0,0);ctx.save();ctx.beginPath();ctx.arc(cx,cx,cx*edge,0,7);ctx.clip();
-    if(rule){const m=([px,py])=>[(px-sp[0])*LP.Z*d+cx,(py-sp[1])*LP.Z*d+cx],[a1,b1]=m(toScr(rule[0],rule[1])),[a2,b2]=m(toScr(rule[2],rule[3]));ctx.strokeStyle='#e879f9';ctx.lineWidth=2*d;ctx.beginPath();ctx.moveTo(a1,b1);ctx.lineTo(a2,b2);ctx.stroke()}
+    ctx.putImageData(O,0,0);ctx.save();ctx.beginPath();ctx.arc(cx,cx,cx,0,7);ctx.clip();
+    // la línia del regle arriba fins a la vora de la lupa i es corba igual que la imatge a l'anell de vidre
+    if(rule){const fr=r=>r>edge?1+.16*Math.pow((r-edge)/(1-edge),3):1,inv=rs=>{if(rs<=edge)return rs;let lo=edge,hi=1;for(let n=0;n<18;n++){const m2=(lo+hi)/2;if(m2*fr(m2)<rs)lo=m2;else hi=m2}return (lo+hi)/2},rmax=fr(1);
+      const P1=toScr(rule[0],rule[1]),P2=toScr(rule[2],rule[3]),seg=[];const L=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]),n=Math.max(2,Math.ceil(L*LP.Z/2));
+      for(let t=0;t<=n;t++){const px=P1[0]+(P2[0]-P1[0])*t/n,py=P1[1]+(P2[1]-P1[1])*t/n,ux=(px-sp[0])*LP.Z*d/cx,uy=(py-sp[1])*LP.Z*d/cx,rs=Math.hypot(ux,uy);
+        if(rs>rmax){seg.push(null);continue}const r=inv(rs),q=rs?r/rs:1;seg.push([cx+ux*q*cx,cx+uy*q*cx])}
+      ctx.strokeStyle='#e879f9';ctx.lineWidth=2*d;ctx.lineCap='round';ctx.beginPath();let pen=false;seg.forEach(p=>{if(!p){pen=false;return}if(pen)ctx.lineTo(p[0],p[1]);else{ctx.moveTo(p[0],p[1]);pen=true}});ctx.stroke()}
     ctx.restore();ctx.save();ctx.translate(cx,cx);ctx.strokeStyle=snapP?'#e879f9':'rgba(120,120,130,.95)';ctx.lineWidth=1.5*d;ctx.beginPath();ctx.moveTo(-10*d,0);ctx.lineTo(-3*d,0);ctx.moveTo(3*d,0);ctx.lineTo(10*d,0);ctx.moveTo(0,-10*d);ctx.lineTo(0,-3*d);ctx.moveTo(0,3*d);ctx.lineTo(0,10*d);ctx.stroke();ctx.restore()}
   function wire(){const st=$('#vsst',b),ov=$('#vsov',b);if(!ov)return;let drag=null,pts=new Map(),pinch=null,moved=false,raf=0;
     const pos=e=>{const r=st.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
