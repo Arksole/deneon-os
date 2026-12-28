@@ -3687,20 +3687,22 @@ function mailIdx(){
   const oq=new Map();OL.forEach(o=>{if(o.quote){if(!oq.has(o.quote))oq.set(o.quote,[]);oq.get(o.quote).push(o.id)}});
   return {cE,cD,pE,pD,qRef,mid,own,R,oq,CL,QL,OL,cById,qById,oById,qre:/\bP-\d{4}-\d{3,5}\b/gi,cls:new Map(),as:new Map()};
 }
-function mailParent(m,X){if(m.inreply&&X.mid.has(m.inreply))return X.mid.get(m.inreply);for(const r of (m.refs||[]).slice().reverse())if(X.mid.has(r))return X.mid.get(r);return null}
+function mailParent(m,X){const ok=p=>p&&p!==m&&p.id!==m.id&&!(m.msgid&&p.msgid===m.msgid);if(m.inreply&&ok(X.mid.get(m.inreply)))return X.mid.get(m.inreply);for(const r of (m.refs||[]).slice().reverse()){const p=X.mid.get(r);if(ok(p))return p}return null}
 function mailWho(m,X){// client o proveïdor de l'altra banda
   const ext=m.enviat?(m.a||[]).concat(m.cc||[]):[m.de];let c=null,p=null;
   if(m.client_id)c=(X.cById?X.cById.get(m.client_id):store.get('clients',[]).find(x=>x.id===m.client_id))||null;
   for(const e of ext){if(!c&&X.cE.has(e))c=X.cE.get(e);if(!p&&X.pE.has(e))p=X.pE.get(e)}
   for(const e of ext){const d=mailDom(e);if(!c&&X.cD.get(d))c=X.cD.get(d);if(!p&&X.pD.get(d))p=X.pD.get(d)}
   return {c,p}}
-function mailAssoc(m,X,depth=0){if(X.as&&X.as.has(m.id))return X.as.get(m.id);const q=new Set(m.quotes||[]),o=new Set(m.orders||[]),auto=new Set();
+function mailAssoc(m,X,depth=0,seen){if(X.as&&X.as.has(m.id))return X.as.get(m.id);seen=seen||new Set();seen.add(m.id);const q=new Set(m.quotes||[]),o=new Set(m.orders||[]),auto=new Set();
   ((m.assumpte||'')+' '+(m.snippet||'')).replace(X.qre,r=>{const Q=X.qRef.get(r.toUpperCase());if(Q&&!q.has(Q.id)){q.add(Q.id);auto.add('q:'+Q.id)}return r});
-  const par=depth<6?mailParent(m,X):null;if(par){const a=mailAssoc(par,X,depth+1);a.q.forEach(id=>{if(!q.has(id)){q.add(id);auto.add('q:'+id)}});a.o.forEach(id=>{if(!o.has(id)){o.add(id);auto.add('o:'+id)}})}
+  const par=depth<6?mailParent(m,X):null;if(par&&!seen.has(par.id)){const a=mailAssoc(par,X,depth+1,seen);a.q.forEach(id=>{if(!q.has(id)){q.add(id);auto.add('q:'+id)}});a.o.forEach(id=>{if(!o.has(id)){o.add(id);auto.add('o:'+id)}})}
   q.forEach(qid=>(X.oq.get(qid)||[]).forEach(id=>{if(!o.has(id)){o.add(id);auto.add('o:'+id)}}));
   const r={q,o,auto};if(X.as)X.as.set(m.id,r);return r}
-function mailCls(m,X){if(X.cls&&X.cls.has(m.id))return X.cls.get(m.id);const r=mailCls0(m,X);if(X.cls)X.cls.set(m.id,r);return r}
-function mailCls0(m,X){
+function mailCls(m,X,depth=0){if(X.cls&&X.cls.has(m.id))return X.cls.get(m.id);if(depth>12)return {cat:'rev',motiu:''};
+  if(X.cls)X.cls.set(m.id,{cat:'rev',motiu:''}); // provisional: talla les converses que es refereixen a elles mateixes
+  const r=mailCls0(m,X,depth);if(X.cls)X.cls.set(m.id,r);return r}
+function mailCls0(m,X,depth=0){
   if(m.enviat)return {cat:'env',motiu:'Enviat des de Deneon OS'};
   if(m.cat_man==='rel')return {cat:'rel',motiu:'L\'has marcat com a rellevant'};
   if(m.cat_man==='filt')return {cat:'filt',motiu:'L\'has marcat com a no rellevant'};
@@ -3711,7 +3713,7 @@ function mailCls0(m,X){
   const w=mailWho(m,X);
   if(w.c)return {cat:'rel',motiu:'Client: '+(w.c.empresa||w.c.nom),c:w.c,p:w.p};
   if(w.p)return {cat:'rel',motiu:'Proveïdor: '+w.p.nom,p:w.p};
-  const par=mailParent(m,X);if(par&&(par.enviat||mailCls(par,X).cat==='rel'))return {cat:'rel',motiu:'Resposta dins d\'una conversa rellevant'};
+  const par=mailParent(m,X);if(par&&(par.enviat||mailCls(par,X,depth+1).cat==='rel'))return {cat:'rel',motiu:'Resposta dins d\'una conversa rellevant'};
   const a=mailAssoc(m,X);if(a.q.size||a.o.size)return {cat:'rel',motiu:'Parla d\'un pressupost'};
   if(s.promo)return {cat:'filt',motiu:s.promo};if(s.auto)return {cat:'filt',motiu:s.auto};if(s.noreply)return {cat:'filt',motiu:'Remitent automàtic (no-reply)'};
   return {cat:'rev',motiu:'Remitent desconegut: pot ser un client nou'};
@@ -4556,6 +4558,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.64',d:'2026-12-28',c:['Correu: arreglat el bloqueig amb converses que es refereixen a elles mateixes (per exemple, el mateix correu rebut a les dues bústies).']},
   {v:'2.63',d:'2026-12-28',c:['Escriptori: les carpetes es poden moure lliurement per la quadrícula (arrossegant-les per la capçalera) i es queden on les deixes.','Clic dret sobre una icona: obrir, treure de la carpeta o moure a una altra carpeta. Clic dret sobre una carpeta: plegar, canviar el nom i el color, tornar-la al seu lloc o eliminar el grup.','Correu: si alguna dada fa fallar la pantalla, ara ho explica i es pot tornar a carregar, en lloc de quedar en blanc.']},
   {v:'2.62',d:'2026-12-28',c:['El Correu s\'obre molt més de pressa: ensenya a l\'instant els correus que ja tenia, demana al servidor només els nous en una sola petició, i els correus nous van apareixent mentre es descarreguen.','La llista es dibuixa unes tres vegades més ràpid i la cerca no s\'encalla mentre escrius.']},
   {v:'2.61',d:'2026-12-27',c:['Nova app Proveïdors (com la de Clients): contacte, dades fiscals, què ens subministren, materials de l\'estoc que hi van lligats i últims correus.','Correu: botó «Afegeix com a proveïdor» i accés a la fitxa del proveïdor.','Els correus associats a comandes o pressupostos es guarden sempre a Deneon OS: encara que s\'esborrin de la bústia o es tregui la bústia, i encara que siguin antics.']},
