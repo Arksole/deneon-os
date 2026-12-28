@@ -2671,13 +2671,18 @@ APPS.clients={title:'Clients',icon:'clients',desc:'Fitxa de primer contacte i ll
           <div style="display:flex;flex-wrap:wrap;gap:8px 18px">${TIPUS.map(t=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="tipus" value="${t}" ${(c.tipus||[]).includes(t)?'checked':''}> ${t}</label>`).join('')}</div></fieldset>
         <div class="fld"><label for="f7">Notes (mides, terminis, ubicació, pressupost orientatiu)</label><textarea id="f7" name="notes" class="inp">${esc(c.notes)}</textarea></div>
         <div class="row" style="justify-content:space-between;margin-top:14px">
-          ${editId?`<button type="button" class="btn ghost" id="cdel">${ICONS.trash} Elimina la fitxa</button>`:'<span></span>'}
+          ${editId?`<span class="row" style="gap:8px;flex-wrap:wrap" id="cleft"><button type="button" class="btn ghost" id="cdel">${ICONS.trash} Elimina la fitxa</button>${allowed('proveidors')?`<button type="button" class="btn ghost" id="cconv">${ICONS.truck} Converteix en proveïdor</button>`:''}</span>`:'<span></span>'}
           <div class="row"><button type="button" class="btn" id="cquote">${ICONS.quote} Fes-li un pressupost</button><button class="btn pri">Desa la fitxa</button></div></div></form>`;
       $('#cback',b).onclick=()=>{mode='list';draw()};
       const read=()=>{const f=$('#cf',b);return {...c,id:editId||uid(),data:c.codi?(c.data||0):(c.data||Date.now()),nom:f.nom.value.trim(),empresa:f.empresa.value.trim(),tel:f.tel.value.trim(),email:f.email.value.trim(),poblacio:f.poblacio.value.trim(),origen:f.origen.value,tipus:$$('[name=tipus]:checked',f).map(x=>x.value),notes:f.notes.value,
         rao:f.rao.value.trim(),nif:f.nif.value.trim().toUpperCase(),tel2:f.tel2.value.trim(),adreca:f.adreca.value.trim(),cp:f.cp.value.trim(),provincia:f.provincia.value.trim(),web:f.web.value.trim()}};
       $('#cf',b).onsubmit=e=>{e.preventDefault();const n=read();if(!n.nom&&!n.empresa&&!n.rao){toast('Escriu el nom o l\'empresa');$('#f1',b).focus();return}if(!n.nom)n.nom=n.empresa||n.rao;const C=store.get('clients',[]);const i=C.findIndex(x=>x.id===n.id);i>=0?C[i]=n:C.unshift(n);store.set('clients',C);editId=n.id;toast('Fitxa desada');mode='list';draw()};
       $('#cquote',b).onclick=()=>{const n=read();if(!n.nom&&!n.empresa)return toast('Escriu el nom del client');let d=store.get('quoteDraft',null);if(!d||!d.opts||d.num||d.dirty)d=qBlank();Object.assign(d,{client:n.empresa||n.nom,contacte:n.nom,tel:n.tel,poblacio:n.poblacio});store.set('quoteDraft',d);const w=[...WINS.values()].find(w=>w.app==='quote');if(w)closeWin(w);openApp('quote')};
+      const cv=$('#cconv',b);if(cv)cv.onclick=()=>{const L=$('#cleft',b);L.innerHTML=`<span>Convertir ${esc(c.empresa||c.nom)} en proveïdor? La fitxa de client desapareixerà i es crearà la de proveïdor amb les mateixes dades.</span><button type="button" class="btn sm pri" id="ccvy">Converteix</button><button type="button" class="btn sm" id="ccvn">Cancel·la</button>`;
+        $('#ccvn',b).onclick=draw;$('#ccvy',b).onclick=()=>{const n=read(),dup=proveidors().find(p=>n.email&&mailEmails(p.email).some(e=>mailEmails(n.email).includes(e)));
+          if(dup){toast('Ja hi ha un proveïdor amb aquest correu: '+dup.nom);openProveidor(dup.id);return}
+          const pv=provSave({id:uid()+uid(),data:Date.now(),nom:n.empresa||n.rao||n.nom,contacte:n.empresa?n.nom:'',tel:n.tel||'',tel2:n.tel2||'',email:n.email||'',web:n.web||'',nif:n.nif||'',adreca:n.adreca||'',cp:n.cp||'',poblacio:n.poblacio||'',provincia:n.provincia||'',notes:n.notes||'',tipus:[],origen:'Client'});
+          store.set('clients',store.get('clients',[]).filter(x=>x.id!==editId));mode='list';editId=null;draw();if(typeof bus!=='undefined')bus.emit('correu');toast('Convertit en proveïdor: '+pv.nom);openProveidor(pv.id)}};
       const del=$('#cdel',b);if(del)del.onclick=()=>{del.outerHTML=`<span class="row"><span>Eliminar ${esc(c.nom)}?</span><button type="button" class="btn sm pri" id="cdy">Elimina</button><button type="button" class="btn sm" id="cdn">Cancel·la</button></span>`;
         $('#cdy',b).onclick=()=>{store.set('clients',store.get('clients',[]).filter(x=>x.id!==editId));mode='list';draw();toast('Fitxa eliminada')};$('#cdn',b).onclick=draw};
     }
@@ -4081,7 +4086,7 @@ APPS.proveidors={title:'Proveïdors',icon:'truck',desc:'Fitxes dels proveïdors:
       ${U.length?`<h3 class="h3" style="margin:18px 0 8px">Materials de l'estoc</h3><div class="card" style="padding:4px 14px">${U.map(s=>{const c=C[s.id]||{};return `<div class="rrow"><span style="flex:1">${esc(stkName(s))}</span>${can('prices')&&c.preu?`<span class="muted">${eur(+c.preu)} / ${esc(stkUnit(s,1))}</span>`:''}<button type="button" class="btn sm" data-stk="${s.id}">Obre</button></div>`}).join('')}</div>`:''}
       ${mails.length?`<h3 class="h3" style="margin:18px 0 8px">Últims correus</h3>${mails.map(m=>`<button type="button" class="mlth" data-pm="${m.id}"><b>${esc(m.enviat?'Deneon → '+((m.a||[])[0]||''):(m.de_nom||m.de))}</b><span>${esc(m.assumpte||'')}</span><time>${mailDate(m.data)}</time></button>`).join('')}`:''}
       <div class="row" style="justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px">
-        ${editId?`<button type="button" class="btn ghost" id="pdel">${ICONS.trash} Elimina la fitxa</button>`:'<span></span>'}
+        ${editId?`<span class="row" style="gap:8px;flex-wrap:wrap" id="pleft"><button type="button" class="btn ghost" id="pdel">${ICONS.trash} Elimina la fitxa</button><button type="button" class="btn ghost" id="pconv">${ICONS.clients} Converteix en client</button></span>`:'<span></span>'}
         <div class="row" style="flex-wrap:wrap">${editId&&p.email&&MAIL.kind==='server'&&MS.comptes.some(c=>c.envia)?`<button type="button" class="btn" id="pmail">${ICONS.mail} Escriu-li</button>`:''}<button class="btn pri">Desa la fitxa</button></div></div></form>`;
     $('#pback',b).onclick=()=>{mode='list';draw()};
     $$('[data-stk]',b).forEach(x=>x.onclick=()=>handleObre('stock:'+x.dataset.stk));
@@ -4092,6 +4097,12 @@ APPS.proveidors={title:'Proveïdors',icon:'truck',desc:'Fitxes dels proveïdors:
       if(!n.nom){toast('Escriu el nom del proveïdor');$('#pv1',b).focus();return}
       if(!editId&&n.email&&proveidors().some(x=>mailEmails(x.email).some(e=>mailEmails(n.email).includes(e)))){toast('Ja hi ha un proveïdor amb aquest correu');return}
       provSave(n);const wasNew=!editId;editId=n.id;nou=null;bus.emit('correu');toast(wasNew?'Proveïdor desat':'Fitxa desada');draw()};
+    const cv=$('#pconv',b);if(cv)cv.onclick=()=>{const u=provUses(editId).length,L=$('#pleft',b);L.innerHTML=`<span>Convertir ${esc(p.nom)} en client? La fitxa de proveïdor desapareixerà i es crearà la de client amb les mateixes dades.${u?` Té ${u} material${u>1?'s':''} a l'estoc, que quedaran sense proveïdor.`:''}</span><button type="button" class="btn sm pri" id="pcvy">Converteix</button><button type="button" class="btn sm" id="pcvn">Cancel·la</button>`;
+      $('#pcvn',b).onclick=draw;$('#pcvy',b).onclick=()=>{const f=$('#pf',b),email=f.email.value.trim(),C=store.get('clients',[]),dup=C.find(c=>email&&mailEmails(c.email).some(e=>mailEmails(email).includes(e)));
+        if(dup){toast('Ja hi ha un client amb aquest correu: '+(dup.empresa||dup.nom));openClient(dup.id);return}
+        const g=k=>(f[k]?f[k].value:'').trim();const cl={id:uid(),data:Date.now(),nom:g('contacte')||g('nom'),empresa:g('nom'),tel:g('tel'),tel2:g('tel2'),email,web:g('web'),nif:g('nif').toUpperCase(),adreca:g('adreca'),cp:g('cp'),poblacio:g('poblacio'),provincia:g('provincia'),notes:g('notes'),tipus:[],origen:'Proveïdor'};
+        store.set('clients',[cl,...C]);store.set('proveidors',proveidors().filter(x=>x.id!==editId));const SC=stockCost();let ch=false;Object.values(SC).forEach(c=>{if(c.prov===editId){c.prov='';ch=true}});if(ch)store.set('stockCost',SC);
+        mode='list';editId=null;draw();bus.emit('correu');toast('Convertit en client: '+(cl.empresa||cl.nom));openClient(cl.id)}};
     const del=$('#pdel',b);if(del)del.onclick=()=>{const u=provUses(editId).length;del.outerHTML=`<span class="row" style="flex-wrap:wrap"><span>Eliminar ${esc(p.nom)}?${u?` Té ${u} material${u>1?'s':''} a l'estoc, que quedaran sense proveïdor.`:''}</span><button type="button" class="btn sm pri" id="pdy">Elimina</button><button type="button" class="btn sm" id="pdn">Cancel·la</button></span>`;
       $('#pdy',b).onclick=()=>{store.set('proveidors',proveidors().filter(x=>x.id!==editId));const C=stockCost();let ch=false;Object.values(C).forEach(c=>{if(c.prov===editId){c.prov='';ch=true}});if(ch)store.set('stockCost',C);mode='list';editId=null;draw();toast('Fitxa eliminada')};$('#pdn',b).onclick=draw};
   }
@@ -4626,6 +4637,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.69',d:'2026-12-28',c:['Fitxes de clients i proveïdors: botó «Converteix en proveïdor» / «Converteix en client» al costat d\'«Elimina la fitxa», que passa totes les dades a l\'altra llista.']},
   {v:'2.68',d:'2026-12-28',c:['Correu: als correus de clients i proveïdors ja no surten «No és rellevant» ni «Recorda-ho»; el nom del client o del proveïdor es pot clicar per obrir-ne la fitxa.','Etiqueta de color cian per als proveïdors a la llista de correus (i la verda dels clients surt sempre).']},
   {v:'2.67',d:'2026-12-28',c:['Correu: visor d\'adjunts. Fes doble clic (o toca\'l al mòbil) en un PDF o una imatge JPG, PNG, GIF o WebP per veure\'l sense descarregar-lo, amb zoom i fletxes per passar d\'un adjunt a l\'altre.']},
   {v:'2.66',d:'2026-12-28',c:['Correu: si el remitent ja és client o proveïdor, ja no surten els botons «Afegeix com a client» i «Afegeix com a proveïdor», encara que l\'hagis marcat a mà o hi hagi un filtre.']},
