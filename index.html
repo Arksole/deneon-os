@@ -4764,9 +4764,9 @@ const ORDER=['correu','quote','board','proveidors','agenda','arxiu','stock','inc
 const LABELS={arxiu:'Arxiu de feines',hist:'Historial',auto:'Automatit­zacions',dpi:'Comprovador d’arxius',info:'Horari i contacte'};
 const FOLD_DEF=[
   {id:'com',nom:'Comercial',fc:'255,70,70',apps:['correu','quote','clients','proveidors','tariff','ressenya']},
-  {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','stock','incid','dpi','guide']},
+  {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','stock','incid']},
   {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','copies','hist']},
-  {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info']}
+  {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info','dpi','guide']}
 ];
 const CW_=100,CH_=100,FH=32,FP=0,GAP=12,PAD=12,PER=3,IW=88,IH=100,SNAP=8,GC=100,GR=25;
 /* Quadrícula de l'escriptori (ordinador): columnes de 100 px (88 + 12 de separació) i files de 25 px.
@@ -4809,6 +4809,8 @@ function deskModel(){
   FOLD_DEF.forEach(d=>{if(!m.removed.includes(d.id)&&!m.folders.find(f=>f.id===d.id))m.folders.push({...d,apps:[]})});
   m.folders.forEach(f=>{const d=FOLD_DEF.find(x=>x.id===f.id);if(d&&!f.custom){f.nom=f.nomU||d.nom;f.fc=f.fcU||d.fc}f.apps=(f.apps||[]).filter(ok)});
   m.loose=(m.loose||[]).filter(ok);
+  // 2.79: el comprovador i la guia d'arxius passen de Producció a Eines (si encara eren a Producció)
+  if(!m.mig279){const pr=m.folders.find(f=>f.id==='prod'),ei=m.folders.find(f=>f.id==='eines');if(pr&&ei)['dpi','guide'].forEach(a=>{const k=pr.apps.indexOf(a);if(k>=0){pr.apps.splice(k,1);ei.apps.push(a)}});m.mig279=true}
   ORDER.forEach(a=>{if(seen.has(a))return;const d=FOLD_DEF.find(f=>f.apps.includes(a));const t=d&&m.folders.find(f=>f.id===d.id);(t?t.apps:m.loose).push(a);seen.add(a)});
   m.closed=m.closed||{};m.fpos=m.fpos&&typeof m.fpos==='object'?m.fpos:{};
   return m;
@@ -5018,6 +5020,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.79',d:'2026-12-28',c:['Escriptori: el Comprovador d\'arxius i la Guia d\'arxius passen de la carpeta Producció a Eines (si els havies mogut a una altra carpeta, es queden on són).']},
   {v:'2.78',d:'2026-12-28',c:['Nova app Incidències (a Producció): per apuntar els encàrrecs de proveïdors que no arriben, arriben tard, equivocats o danyats, i els errors propis (disseny, impressió, tall, muntatge, instal·lació…).','Cada incidència té número (INC-any-núm.), importància, estat (oberta, comunicada, en curs, resolta, tancada, rebutjada), responsable i data límit, fotos i documents, i un historial de seguiment amb notes.','Reclamació al proveïdor redactada automàticament amb totes les dades; s\'obre al Correu, al programa de correu o es copia, i la incidència passa a «Comunicada».','Lligada a l\'estoc (baixa del material malmès i entrada de la reposició), a la comanda afectada (pestanya «Incidències»), a la fitxa del proveïdor i al Correu: qualsevol correu es pot associar a una incidència des de «Associa», i els correus de proveïdors tenen el botó «Obre una incidència».','Cost (material i hores perdudes), import reclamat i recuperat; anàlisi per proveïdor i per motiu, i exportació a Excel.']},
   {v:'2.77',d:'2026-12-28',c:['Escriptori: les aplicacions de dins de les carpetes ja no queden a ras de les vores; tenen marge a banda i banda i estan repartides a parts iguals.']},
   {v:'2.76',d:'2026-12-28',c:['Clients i proveïdors: en desar la fitxa es torna a la llista; si la fitxa s\'havia obert des del Correu, la finestra es tanca i tornes al correu. «Afegeix com a client» obre directament la fitxa nova.','Correu: en fer clic al cercle del remitent s\'obre la seva fitxa de client o proveïdor; si encara no en té, s\'obre «Vincula a una fitxa».','Correu: un correu ja assignat a un client o proveïdor diu per què hi és (adreça, domini o a mà) i es pot canviar a una altra fitxa o desvincular, amb opció de desfer.','Correu: la icona de comprovar correus nous ja no queda desplaçada cap amunt.']},
