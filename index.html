@@ -3300,38 +3300,54 @@ let STK_N=0;
    Si n'hi ha més d'una, les bobines senceres es veuen darrere. Quan l'estoc canvia, la bobina s'aprima o s'engruixeix animada. */
 const RL_CORE=7.6,RL_MAX=30;
 function rollParts(lv,cap){if(!(lv>0))return {full:0,part:0};let full=Math.floor(lv/cap+1e-9),part=lv-full*cap;if(part<=cap*1e-6&&full>0){full--;part=cap}return {full,part}}
-function rollShape(k,hex,fin,R,empty,strip,dx=0,dy=0,op=1,print=false){
-  const cy=42+dy,x0=30+dx,x1=110+dx,ex=.3,top=cy-R,bot=cy+R,tr=fin==='transp'?.55:1,sh=a=>stkShade(hex,a);
-  const G=fin==='metal'?[[0,-.5],[.16,.6],[.34,-.1],[.55,.35],[.8,-.25],[1,-.55]]:fin==='mat'?[[0,-.4],[.25,.1],[.5,0],[.85,-.15],[1,-.45]]:[[0,-.45],[.14,.55],[.24,.12],[.5,0],[.85,-.12],[1,-.5]];
-  const wraps=empty?0:Math.max(1,Math.round((R-RL_CORE-.6)/1.6)),rings=[];for(let i=1;i<=wraps;i++)rings.push(`<circle r="${(RL_CORE+.6+(R-RL_CORE-.6)*i/wraps).toFixed(2)}"/>`);
-  let sp='';if(!empty&&R-RL_CORE>2){const pts=[],turns=wraps,step=(R-RL_CORE-.6)/Math.max(1,turns);for(let a=0;a<=Math.PI*2*turns;a+=.3){const r=RL_CORE+.6+step*a/(Math.PI*2);pts.push((r*Math.cos(a)).toFixed(2)+','+(r*Math.sin(a)).toFixed(2))}sp=`<polyline points="${pts.join(' ')}" fill="none" stroke="${sh(.45)}" stroke-opacity=".5" stroke-width=".7"/>`}
-  const spd=(2.2+5.5*(R-RL_CORE)/(RL_MAX-RL_CORE)).toFixed(2);
-  const sp_=`M${x0} ${bot}H${x1}L${x1+4} ${104+dy}Q${(x0+x1)/2+2} ${101+dy} ${x0+4} ${104+dy}Z`;
-  const defs=`<linearGradient id="${k}b" x1="0" y1="${top}" x2="0" y2="${bot}" gradientUnits="userSpaceOnUse">${empty?'<stop offset="0" stop-color="#8a6a44"/><stop offset=".3" stop-color="#d8b88a"/><stop offset="1" stop-color="#7a5a36"/>':G.map(([o,a])=>`<stop offset="${o}" stop-color="${sh(a)}"/>`).join('')}</linearGradient>`+(strip?`
-    <linearGradient id="${k}s" x1="0" y1="${bot}" x2="0" y2="${104+dy}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${sh(-.45)}"/><stop offset=".12" stop-color="${sh(fin==='mat'?-.05:.08)}"/><stop offset="1" stop-color="${sh(fin==='metal'?-.2:-.1)}"/></linearGradient>
-    <linearGradient id="${k}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${fin==='mat'?.12:fin==='metal'?.5:.32}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <clipPath id="${k}c"><path d="${sp_}"/></clipPath>${print?`<linearGradient id="${k}p" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#00a6d6"/><stop offset=".38" stop-color="#e6007e"/><stop offset=".72" stop-color="#ffd400"/><stop offset="1" stop-color="#1d1d1b"/></linearGradient>`:''}`:'');
-  const body=`<g opacity="${op}">${strip&&!empty?`<g class="rl-strip"><path d="${sp_}" fill="url(#${k}s)" fill-opacity="${tr}" ${stkLight(hex)?'':'stroke="#fff" stroke-opacity=".14" stroke-width=".6"'}/>
-      ${print?`<g clip-path="url(#${k}c)" opacity=".85"><rect x="${x0-10}" y="${bot+3}" width="${x1-x0+20}" height="${104+dy-bot}" fill="url(#${k}p)"/><circle cx="${x0+24}" cy="${bot+(104+dy-bot)*.55}" r="${Math.max(4,(104+dy-bot)*.22).toFixed(1)}" fill="#fff" fill-opacity=".85"/><path d="M${x0+40} ${bot+(104+dy-bot)*.45}h${(x1-x0)*.42}M${x0+40} ${bot+(104+dy-bot)*.65}h${(x1-x0)*.28}" stroke="#fff" stroke-opacity=".9" stroke-width="2.2" stroke-linecap="round"/></g>`:''}
-      <g clip-path="url(#${k}c)"><rect class="rl-sheen" x="${x0-6}" y="${dy}" width="${x1-x0+16}" height="22" fill="url(#${k}h)"/></g>
-      <path d="M${x0} ${bot}H${x1}" stroke="${sh(-.55)}" stroke-opacity=".6" stroke-width="1.4"/></g>`:''}
-    <path d="M${x0} ${top}H${x1}A${(R*ex).toFixed(2)} ${R.toFixed(2)} 0 0 1 ${x1} ${bot}H${x0}Z" fill="url(#${k}b)" fill-opacity="${empty?1:tr}" ${stkLight(hex)||empty?'':'stroke="#fff" stroke-opacity=".12" stroke-width=".6"'}/>
+// Bobina de vinil o lona: la cara de color per fora, i el paper protector (blanc) que es veu a les capes del cantó i al revers de la tira
+const RL_LINER='#efe9da',RL_LINER2='#c9c1ab';
+function rollShape(k,hex,fin,R,empty,print,liner=true){
+  const cy=44,x0=34,x1=114,ex=.32,top=cy-R,bot=cy+R,tr=fin==='transp'?.6:1,sh=a=>stkShade(hex,a),light=stkLight(hex);
+  const G=fin==='metal'?[[0,-.55],[.14,.55],[.3,-.1],[.52,.3],[.78,-.25],[1,-.6]]:fin==='mat'?[[0,-.45],[.22,.08],[.5,0],[.82,-.18],[1,-.5]]:[[0,-.5],[.12,.5],[.22,.1],[.5,0],[.84,-.15],[1,-.55]];
+  const wraps=empty?0:Math.max(1,Math.round((R-RL_CORE-.8)/1.5)),rings=[];
+  for(let i=1;i<=wraps;i++){const r=RL_CORE+.8+(R-RL_CORE-.8)*i/wraps;rings.push(`<circle r="${(r-.45).toFixed(2)}" stroke="${!liner?sh(-.35):light?'#b3aa92':RL_LINER}" stroke-opacity="${light?.75:.55}" stroke-width=".55"/>`)}
+  const spd=(2.4+5.5*(R-RL_CORE)/(RL_MAX-RL_CORE)).toFixed(2);
+  // tira que penja: de color per davant; a baix fa una girada i es veu el paper del revers
+  const sb=bot,se=Math.max(sb+8,90),sp=`M${x0} ${sb}H${x1}L${x1+3} ${se}H${x0+3}Z`;
+  // la punta es gira cap endavant: es veu el paper protector (crema, amb la quadrícula impresa)
+  const curl=`M${x0+3} ${se}H${x1+3}C${x1+7} ${se+7} ${x1+2} ${se+14} ${x1-6} ${se+13}H${x0-6}C${x0-2} ${se+14} ${x0+7} ${se+7} ${x0+3} ${se}Z`;
+  const defs=`<linearGradient id="${k}b" x1="0" y1="${top}" x2="0" y2="${bot}" gradientUnits="userSpaceOnUse">${empty?'<stop offset="0" stop-color="#8a6a44"/><stop offset=".3" stop-color="#d8b88a"/><stop offset="1" stop-color="#7a5a36"/>':G.map(([o,a])=>`<stop offset="${o}" stop-color="${sh(a)}"/>`).join('')}</linearGradient>
+    <linearGradient id="${k}s" x1="0" y1="${sb}" x2="0" y2="${se}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${sh(-.5)}"/><stop offset=".14" stop-color="${sh(fin==='mat'?-.06:.06)}"/><stop offset=".7" stop-color="${sh(-.04)}"/><stop offset="1" stop-color="${sh(-.22)}"/></linearGradient>
+    <linearGradient id="${k}l" x1="0" y1="${se}" x2="0" y2="${se+14}" gradientUnits="userSpaceOnUse">${liner?`<stop offset="0" stop-color="#9d9580"/><stop offset=".3" stop-color="${RL_LINER}"/><stop offset=".7" stop-color="#f7f3ea"/><stop offset="1" stop-color="#b9b29e"/>`:`<stop offset="0" stop-color="${sh(-.45)}"/><stop offset=".5" stop-color="${sh(-.12)}"/><stop offset="1" stop-color="${sh(-.4)}"/>`}</linearGradient><clipPath id="${k}q"><path d="${curl}"/></clipPath>
+    <linearGradient id="${k}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${fin==='mat'?.1:fin==='metal'?.45:.28}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="${k}c"><path d="${sp}"/></clipPath>${print?`<linearGradient id="${k}p" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#00a6d6"/><stop offset=".38" stop-color="#e6007e"/><stop offset=".72" stop-color="#ffd400"/><stop offset="1" stop-color="#1d1d1b"/></linearGradient>`:''}`;
+  const strip=empty?'':`<g class="rl-strip">
+      <path d="M${x0-4} ${se+14.5}H${x1-2}" stroke="#000" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+      <path d="${curl}" fill="url(#${k}l)"/> ${liner?'':'<!--'}<g clip-path="url(#${k}q)" stroke="#8fb3d9" stroke-opacity=".55" stroke-width=".45">${Array.from({length:9},(_,i)=>`<path d="M${x0+2+i*(x1-x0)/8} ${se}v15"/>`).join('')}<path d="M${x0-6} ${se+6}H${x1+6}M${x0-6} ${se+10.5}H${x1+6}"/></g>${liner?'':'-->'}
+      <path d="M${x0+3} ${se}H${x1+3}" stroke="#000" stroke-opacity=".3" stroke-width=".8"/>
+      <path d="${sp}" fill="url(#${k}s)" fill-opacity="${tr}"/>
+      ${print?`<g clip-path="url(#${k}c)" opacity=".85"><rect x="${x0-6}" y="${sb+3}" width="${x1-x0+14}" height="${se-sb}" fill="url(#${k}p)"/><circle cx="${x0+22}" cy="${sb+(se-sb)*.55}" r="${Math.max(4,(se-sb)*.22).toFixed(1)}" fill="#fff" fill-opacity=".85"/><path d="M${x0+38} ${sb+(se-sb)*.45}h${(x1-x0)*.42}M${x0+38} ${sb+(se-sb)*.65}h${(x1-x0)*.28}" stroke="#fff" stroke-opacity=".9" stroke-width="2.2" stroke-linecap="round"/></g>`:''}
+      <g clip-path="url(#${k}c)"><rect class="rl-sheen" x="${x0-6}" y="0" width="${x1-x0+16}" height="20" fill="url(#${k}h)"/></g>
+      <path d="M${x0} ${sb}L${x0+3} ${se}M${x1} ${sb}L${x1+3} ${se}" stroke="${liner?RL_LINER:sh(-.3)}" stroke-opacity=".85" stroke-width=".9"/>
+      <path d="M${x0} ${sb}H${x1}" stroke="#000" stroke-opacity=".35" stroke-width="1.2"/></g>`;
+  const body=`${strip}
+    <path d="M${x0} ${top}H${x1}A${(R*ex).toFixed(2)} ${R.toFixed(2)} 0 0 1 ${x1} ${bot}H${x0}Z" fill="url(#${k}b)" fill-opacity="${empty?1:tr}"/>
+    ${!empty?`<path d="M${x0} ${top+.6}H${x1}" stroke="#fff" stroke-opacity="${fin==='mat'?.12:.3}" stroke-width=".8"/>`:''}
     ${fin==='transp'&&!empty?`<path d="M${x0+6} ${top+R*.35}H${x1-4}" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>`:''}
-    <g transform="translate(${x0} ${cy}) scale(${ex} 1)"><circle r="${R.toFixed(2)}" fill="${empty?'#b8945f':sh(-.12)}" fill-opacity="${empty?1:tr}" stroke="${empty?'#7a5a36':sh(-.4)}" stroke-width="1.4"/>
-      <g class="rl-spin" style="--spd:${spd}s"><g fill="none" stroke="${sh(-.38)}" stroke-opacity=".4" stroke-width=".55">${rings.join('')}</g>${sp}
-      <circle r="${RL_CORE-.4}" fill="#caa676" stroke="#8a6a44" stroke-width="1"/><path d="M0 -${RL_CORE-.4}V-4.6" stroke="#8a6a44" stroke-width="1.2"/><circle r="4.4" fill="#232326"/></g></g>
-    ${strip?`<rect x="${4+dx}" y="${cy-1.6}" width="26" height="3.2" rx="1.6" fill="#5d5d66"/>`:''}</g>`;
+    <g transform="translate(${x0} ${cy}) scale(${ex} 1)">
+      <circle r="${R.toFixed(2)}" fill="${empty?'#b8945f':sh(-.1)}" fill-opacity="${empty?1:tr}" stroke="${empty?'#7a5a36':liner?RL_LINER:sh(-.35)}" stroke-opacity="${empty?1:.9}" stroke-width="${empty?1.4:1.6}"/>
+      <g class="rl-spin" style="--spd:${spd}s"><g fill="none">${rings.join('')}</g>
+        <circle r="${RL_CORE-.4}" fill="#caa676" stroke="#8a6a44" stroke-width="1"/><path d="M0 -${RL_CORE-.4}V-4.6" stroke="#8a6a44" stroke-width="1.2"/><circle r="4.4" fill="#232326"/></g></g>
+    ${empty?'':`<rect x="8" y="${cy-1.6}" width="26" height="3.2" rx="1.6" fill="#5d5d66"/>`}`;
   return {defs,body};
 }
 function rollSVG(s,lv,cls='',still=false){
   // la bobina es dibuixa amb el gruix que es veia fins ara i després s'anima fins al valor nou
   let anim='';if(!still&&s.id){const shown=STK_PREV[s.id];if(shown!=null&&Math.abs(shown-lv)>1e-9){anim=` data-from="${shown}" data-to="${lv}" data-sid="${s.id}" data-cls="${esc(cls)}"`;lv=shown}else STK_PREV[s.id]=lv}
-  const k='rl'+(++STK_N),hex=s.hex||'#cccccc',fin=s.acabat||'brillant',cap=+s.llarg||50,{full,part}=rollParts(lv,cap),empty=!(lv>0);
-  const fr=Math.max(0,Math.min(1,part/cap)),R=empty?RL_CORE:RL_CORE+1.2+fr*(RL_MAX-RL_CORE-1.2);
-  const back=[];for(let i=Math.min(full,2);i>=1;i--)back.push(rollShape(k+'f'+i,hex,fin,RL_MAX,false,false,9*i,-6*i,.6-.15*(i-1)));
-  const front=rollShape(k,hex,fin,R,empty,true,0,0,1,s.tipus==='vimp');
-  const badge=full>0?`<g><rect x="104" y="-11" width="40" height="17" rx="8.5" fill="#000" fill-opacity=".72" stroke="#fff" stroke-opacity=".2"/><text x="124" y="1.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff" font-family="inherit">+${full}</text></g>`:'';
-  return `<svg class="stkart roll ${cls} ${empty?'buit':''}" viewBox="-2 -14 148 122"${anim} aria-hidden="true"><defs>${back.map(b=>b.defs).join('')}${front.defs}</defs>${back.map(b=>b.body).join('')}${front.body}${badge}</svg>`;
+  const k='rl'+(++STK_N),hex=s.hex||'#cccccc',fin=s.acabat||'brillant',cap=+s.llarg||50,empty=!(lv>0);
+  // una sola bobina: creix fins que és plena; a partir d'aquí es queda plena i es compten les unitats
+  const fr=Math.max(0,Math.min(1,lv/cap)),R=empty?RL_CORE:RL_CORE+1.2+fr*(RL_MAX-RL_CORE-1.2),n=lv>0?Math.ceil(lv/cap-1e-9):0;
+  const sh=rollShape(k,hex,fin,R,empty,s.tipus==='vimp',s.tipus!=='lona');
+  const mida=`${fmtN(+s.ample||0)} cm × ${fmtN(cap)} m`,ut=`${n} ${n===1?'bobina':'bobines'}`;
+  const head=`<text x="0" y="-3" font-size="9.5" font-weight="600" fill="#a9a9b2" font-family="inherit">${mida}</text>
+    <g><rect x="${146-(ut.length*5.4+12)}" y="-13.5" width="${ut.length*5.4+12}" height="15" rx="7.5" fill="${n>1?'#fff':'#000'}" fill-opacity="${n>1?.14:.45}" stroke="#fff" stroke-opacity=".18"/><text x="${146-(ut.length*5.4+12)/2}" y="-3" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff" font-family="inherit">${ut}</text></g>`;
+  return `<svg class="stkart roll ${cls} ${empty?'buit':''}" viewBox="-2 -16 150 124"${anim} aria-hidden="true"><defs>${sh.defs}</defs>${sh.body}${head}</svg>`;
 }
 const STK_PREV={};
 // Anima el canvi de gruix: es redibuixa la bobina amb la quantitat intermèdia durant 1,1 s
@@ -5028,6 +5044,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.82',d:'2026-12-28',c:['Estoc: la bobina es dibuixa més real: en el vinil, la cara de color per fora i el paper protector (crema, amb la quadrícula) a les capes del cantó i a la punta de la tira, que es gira; la lona, en canvi, és igual per les dues cares.','Estoc: a dalt a l\'esquerra surt la mida de la bobina i a la dreta quantes n\'hi ha. Quan una bobina és plena ja no se\'n dibuixa una altra al darrere: es queda plena i només canvia el número.']},
   {v:'2.81',d:'2026-12-28',c:['Estoc: el taller també pot afegir materials nous (amb la quantitat que hi ha). Els preus de compra, el proveïdor i eliminar materials continuen sent de l\'oficina.']},
   {v:'2.80',d:'2026-12-28',c:['Estoc: cada material té els botons «Gastat» i «Rebut» a la mateixa llista, perquè el taller pugui apuntar el que fa servir o el que arriba en un moment; després de desar, torna a la llista.','Estoc: en apuntar una entrada es pot dir de quin proveïdor ve.','Estoc: les llistes de proveïdors només mostren els que tenen marcat aquell material (vinil, lona, alumini o metacrilat) i van per ordre alfabètic.']},
   {v:'2.79',d:'2026-12-28',c:['Escriptori: el Comprovador d\'arxius i la Guia d\'arxius passen de la carpeta Producció a Eines (si els havies mogut a una altra carpeta, es queden on són).']},
