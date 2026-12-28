@@ -731,12 +731,14 @@ body.wedit #ver{display:none}
 .mlck{flex:none;width:0;height:20px;margin-right:-10px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;align-self:center;opacity:0;overflow:hidden;transition:width .12s,opacity .12s,margin .12s;color:#fff}
 .mlit:hover .mlck,.mllist.selm .mlck{width:20px;margin-right:0;opacity:1}.mlit.ck .mlck{background:var(--red);border-color:var(--red)}.mlck svg{width:13px;height:13px}.mlit.ck{background:rgba(255,0,0,.07)}
 .mllnk{margin-top:10px;padding:10px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px}.mllr{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}.mllo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:9px;background:none;color:var(--tx);font:inherit;font-size:13px;cursor:pointer}.mllo:hover{background:rgba(255,255,255,.05)}.mllo.on{border-color:var(--red);background:rgba(255,0,0,.08)}.mllo small{flex-basis:100%}.mllc{display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+.mlavb{border:0;color:inherit;font:inherit;cursor:pointer;padding:0}.mlavb:hover{box-shadow:0 0 0 2px rgba(255,255,255,.35)}.mlavb:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mlch{font-size:12px;color:var(--tx2);margin-left:4px}.mlch:hover{color:var(--tx)}
 .mlsafe{font-size:12px;margin:0 0 6px}
 .mlbulk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 12px 8px;padding:8px 8px 8px 10px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.04)}
 .mlball{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-right:auto}.mlbacts{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%;order:3}.mlbacts:empty{display:none}.mltop .wbtn.on{background:rgba(255,255,255,.1);color:var(--tx)}.mlwrap>*{min-width:0}
 .mlside{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;border-right:1px solid var(--line);background:rgba(0,0,0,.12)}.mlwrap.narrow .mlside{border-right:0}
 .mltop{display:flex;gap:6px;align-items:center;padding:12px 12px 8px;min-width:0}.mltop .wbtn{flex:none}.mlsearch{flex:1;position:relative;min-width:0}.mlsearch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--tx2);pointer-events:none}.mlsearch .inp{width:100%;padding-left:34px}
-.mltop .wbtn svg{width:18px;height:18px}.mlspin{display:inline-flex;animation:mlspin 1s linear infinite}@keyframes mlspin{to{transform:rotate(360deg)}}
+.mltop .wbtn svg{width:18px;height:18px}#mlsync>span{display:grid;place-items:center;width:18px;height:18px;line-height:0}#mlsync>span svg{display:block}.mlspin{animation:mlspin 1s linear infinite;transform-origin:50% 50%}@keyframes mlspin{to{transform:rotate(360deg)}}
 .mlcats{display:flex;gap:4px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}.mlcat{flex:none;display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx2);font:inherit;font-size:13px;cursor:pointer}
 .mlcat.on{background:var(--tx);color:#111;border-color:var(--tx)}.mlcat b{font-size:11px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;display:grid;place-items:center;padding:0 5px}
 .mlacc{margin:0 12px 8px;width:calc(100% - 24px)}.mlerr{margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:rgba(220,60,61,.12);color:#ff8a8a;font-size:12.5px}
@@ -2715,12 +2717,13 @@ async function clientImport(file,box,done){
     HMUTE=true;try{store.set('clients',L)}finally{HMUTE=false}bus.emit('clients');box.innerHTML='';done&&done();
     toastUndo(`${add.toLocaleString('ca-ES')} clients importats${upd?' · '+upd+' completats':''}`,()=>{HMUTE=true;try{store.set('clients',before)}finally{HMUTE=false}bus.emit('clients');done&&done()})};
 }
-let CLIENT_OPEN=null;
-function openClient(id){CLIENT_OPEN=id;const w=[...WINS.values()].find(x=>x.app==='clients');if(w&&w.rerender){w.rerender();focusWin(w);return w}return openApp('clients')}
+let CLIENT_OPEN=null,CLIENT_FROM=null;
+// from='correu': en desar, es tanca la finestra si s'ha obert per això (o torna a la llista si ja era oberta)
+function openClient(id,from){CLIENT_OPEN=id;const w=[...WINS.values()].find(x=>x.app==='clients');CLIENT_FROM=from?(w?'back':'close'):null;if(w&&w.rerender){w.rerender();focusWin(w);return w}return openApp('clients')}
 APPS.clients={title:'Clients',icon:'clients',desc:'Fitxa de primer contacte i llistat',w:900,h:600,render(b,win){
-  let mode='list',q='',editId=null,lim=200;
-  if(CLIENT_OPEN){mode='form';editId=CLIENT_OPEN;CLIENT_OPEN=null}
-  if(win)win.rerender=()=>{if(CLIENT_OPEN){mode='form';editId=CLIENT_OPEN;CLIENT_OPEN=null}draw()};
+  let mode='list',q='',editId=null,lim=200,fromM=null;
+  if(CLIENT_OPEN){mode='form';editId=CLIENT_OPEN;CLIENT_OPEN=null;fromM=CLIENT_FROM;CLIENT_FROM=null}
+  if(win)win.rerender=()=>{if(CLIENT_OPEN){mode='form';editId=CLIENT_OPEN;CLIENT_OPEN=null;fromM=CLIENT_FROM;CLIENT_FROM=null}draw()};
   const TIPUS=['Rètol lluminós','Lona','Vinil','Retolació de vehicle','Metacrilat','Tanca publicitària','Pancarta','Altres'];
   function draw(){
     const C=store.get('clients',[]);
@@ -2773,7 +2776,7 @@ APPS.clients={title:'Clients',icon:'clients',desc:'Fitxa de primer contacte i ll
       $$('[data-cm]',b).forEach(x=>x.onclick=()=>openCorreu({id:x.dataset.cm}));
       const read=()=>{const f=$('#cf',b);return {...c,id:editId||uid(),data:c.codi?(c.data||0):(c.data||Date.now()),nom:f.nom.value.trim(),empresa:f.empresa.value.trim(),tel:f.tel.value.trim(),email:f.email.value.trim(),email2:'',correus:parseMails(f.correus.value).filter(e=>e!==mailLc(f.email.value.trim())),dominis:parseDoms(f.dominis.value),poblacio:f.poblacio.value.trim(),origen:f.origen.value,tipus:$$('[name=tipus]:checked',f).map(x=>x.value),notes:f.notes.value,
         rao:f.rao.value.trim(),nif:f.nif.value.trim().toUpperCase(),tel2:f.tel2.value.trim(),adreca:f.adreca.value.trim(),cp:f.cp.value.trim(),provincia:f.provincia.value.trim(),web:f.web.value.trim()}};
-      $('#cf',b).onsubmit=e=>{e.preventDefault();const n=read();if(!n.nom&&!n.empresa&&!n.rao){toast('Escriu el nom o l\'empresa');$('#f1',b).focus();return}if(!n.nom)n.nom=n.empresa||n.rao;const C=store.get('clients',[]);const i=C.findIndex(x=>x.id===n.id);i>=0?C[i]=n:C.unshift(n);store.set('clients',C);editId=n.id;toast('Fitxa desada');mode='list';draw()};
+      $('#cf',b).onsubmit=e=>{e.preventDefault();const n=read();if(!n.nom&&!n.empresa&&!n.rao){toast('Escriu el nom o l\'empresa');$('#f1',b).focus();return}if(!n.nom)n.nom=n.empresa||n.rao;const C=store.get('clients',[]);const i=C.findIndex(x=>x.id===n.id);i>=0?C[i]=n:C.unshift(n);store.set('clients',C);editId=n.id;toast('Fitxa desada');if(fromM==='close'&&win){closeWin(win);return}fromM=null;mode='list';draw()};
       $('#cquote',b).onclick=()=>{const n=read();if(!n.nom&&!n.empresa)return toast('Escriu el nom del client');let d=store.get('quoteDraft',null);if(!d||!d.opts||d.num||d.dirty)d=qBlank();Object.assign(d,{client:n.empresa||n.nom,contacte:n.nom,tel:n.tel,poblacio:n.poblacio});store.set('quoteDraft',d);const w=[...WINS.values()].find(w=>w.app==='quote');if(w)closeWin(w);openApp('quote')};
       const cv=$('#cconv',b);if(cv)cv.onclick=()=>{const L=$('#cleft',b);L.innerHTML=`<span>Convertir ${esc(c.empresa||c.nom)} en proveïdor? La fitxa de client desapareixerà i es crearà la de proveïdor amb les mateixes dades.</span><button type="button" class="btn sm pri" id="ccvy">Converteix</button><button type="button" class="btn sm" id="ccvn">Cancel·la</button>`;
         $('#ccvn',b).onclick=draw;$('#ccvy',b).onclick=()=>{const n=read(),dup=proveidors().find(p=>n.email&&mailEmails(p.email).some(e=>mailEmails(n.email).includes(e)));
@@ -3798,8 +3801,8 @@ async function mailSync(force){if(MS.syncing||MAIL.kind==='local')return null;MS
 function mailIdx(){
   const cE=new Map(),cD=new Map(),pE=new Map(),pD=new Map(),qRef=new Map(),mid=new Map(),own=new Set(MS.comptes.map(c=>mailLc(c.email)));
   const arr=v=>(Array.isArray(v)?v:[]).filter(x=>x&&typeof x==='object');const CL=arr(store.get('clients',[])),QL=arr(quotes()),OL=arr(orders()),cById=new Map(CL.map(c=>[c.id,c])),qById=new Map(QL.map(q=>[q.id,q])),oById=new Map(OL.map(o=>[o.id,o]));
-  CL.forEach(c=>contEmails(c).forEach(e=>{if(!cE.has(e))cE.set(e,c);const d=mailDom(e);if(d&&!MAIL_GEN.test(d)){cD.set(d,cD.has(d)&&cD.get(d)!==c?null:c)}}));
-  arr(proveidors()).forEach(p=>{contEmails(p).forEach(e=>{pE.set(e,p);const d=mailDom(e);if(d&&!MAIL_GEN.test(d))pD.set(d,p)});const w=mailWebDom(p.web);if(w&&w.includes('.')&&!MAIL_GEN.test(w))pD.set(w,p)});
+  CL.forEach(c=>contEmails(c).forEach(e=>{if(!cE.has(e))cE.set(e,c);const d=mailDom(e);if(d&&!MAIL_GEN.test(d)&&!(c.nodom||[]).includes(d)){cD.set(d,cD.has(d)&&cD.get(d)!==c?null:c)}}));
+  arr(proveidors()).forEach(p=>{const nd=p.nodom||[];contEmails(p).forEach(e=>{pE.set(e,p);const d=mailDom(e);if(d&&!MAIL_GEN.test(d)&&!nd.includes(d))pD.set(d,p)});const w=mailWebDom(p.web);if(w&&w.includes('.')&&!MAIL_GEN.test(w)&&!nd.includes(w))pD.set(w,p)});
   // els dominis vinculats a mà manen sobre els deduïts de les adreces
   CL.forEach(c=>contDoms(c).forEach(d=>cD.set(d,c)));arr(proveidors()).forEach(p=>contDoms(p).forEach(d=>pD.set(d,p)));
   QL.forEach(q=>{if(q.ref)qRef.set(String(q.ref).toUpperCase(),q)});
@@ -3815,6 +3818,13 @@ function mailWho(m,X){// client o proveïdor de l'altra banda
   for(const e of ext){if(!c&&X.cE.has(e))c=X.cE.get(e);if(!p&&X.pE.has(e))p=X.pE.get(e)}
   for(const e of ext){const d=mailDom(e);if(!c&&X.cD.get(d))c=X.cD.get(d);if(!p&&X.pD.get(d))p=X.pD.get(d)}
   return {c,p}}
+// per què un correu va a parar a una fitxa, i com desfer-ho
+function mailLinkWhy(m,x,k){const ext=(m.enviat?(m.a||[]).concat(m.cc||[]):[m.de]).map(mailLc),em=contEmails(x);
+  if(k==='c'&&m.client_id===x.id)return 'assignat a mà';const e=ext.find(a=>em.includes(a));if(e)return 'per l\'adreça '+e;const d=ext.map(mailDom).find(Boolean);return d?'pel domini @'+d:''}
+function mailUnlink(m,x){const ext=(m.enviat?(m.a||[]).concat(m.cc||[]):[m.de]).map(mailLc),r={...x};
+  r.correus=(r.correus||[]).filter(e=>!ext.includes(mailLc(e)));if(ext.includes(mailLc(r.email||'')))r.email='';if(ext.includes(mailLc(r.email2||'')))r.email2='';
+  const D=ext.map(mailDom).filter(Boolean);r.dominis=(r.dominis||[]).filter(d=>!D.includes(d));
+  const auto=new Set(contEmails(r).map(mailDom));if(mailWebDom(r.web||''))auto.add(mailWebDom(r.web));const nd=D.filter(d=>auto.has(d)&&!MAIL_GEN.test(d));if(nd.length)r.nodom=[...new Set([...(r.nodom||[]),...nd])];return r}
 function mailAssoc(m,X,depth=0,seen){if(X.as&&X.as.has(m.id))return X.as.get(m.id);seen=seen||new Set();seen.add(m.id);const q=new Set(m.quotes||[]),o=new Set(m.orders||[]),auto=new Set();
   ((m.assumpte||'')+' '+(m.snippet||'')).replace(X.qre,r=>{const Q=X.qRef.get(r.toUpperCase());if(Q&&!q.has(Q.id)){q.add(Q.id);auto.add('q:'+Q.id)}return r});
   const par=depth<6?mailParent(m,X):null;if(par&&!seen.has(par.id)){const a=mailAssoc(par,X,depth+1,seen);a.q.forEach(id=>{if(!q.has(id)){q.add(id);auto.add('q:'+id)}});a.o.forEach(id=>{if(!o.has(id)){o.add(id);auto.add('o:'+id)}})}
@@ -3953,10 +3963,10 @@ APPS.correu={noFit:true,pct:.6,title:'Correu',icon:'mail',desc:'Correus de clien
     const who=m.enviat?(m.a||[]).join(', '):m.de;
     return `<div class="mlread">${mob()?`<button class="btn sm ghost" id="mlback">← ${MAIL_CAT[cat]}</button>`:''}
       <h2 class="mlh">${esc(m.assumpte||'(sense assumpte)')}</h2>
-      <div class="mlfrom"><span class="mlav mlavl" style="--h:${mailHue(m.enviat?(m.a||[])[0]:m.de)}">${esc(((m.enviat?(m.a||[])[0]:(m.de_nom||m.de))||'?')[0]).toUpperCase()}</span>
+      <div class="mlfrom"><button type="button" class="mlav mlavl mlavb" id="mlprof" style="--h:${mailHue(m.enviat?(m.a||[])[0]:m.de)}" title="${wh.c?'Obre la fitxa del client':wh.p?'Obre la fitxa del proveïdor':'Vincula a una fitxa'}" aria-label="${wh.c?'Obre la fitxa del client':wh.p?'Obre la fitxa del proveïdor':'Vincula a una fitxa'}">${esc(((m.enviat?(m.a||[])[0]:(m.de_nom||m.de))||'?')[0]).toUpperCase()}</button>
         <div><b>${m.enviat?'Enviat per Deneon OS':esc(m.de_nom||m.de)}</b> ${m.enviat?'':`<span class="muted">&lt;${esc(m.de)}&gt;</span>`}<div class="muted" style="font-size:12.5px">${m.enviat?'Per a':'Per a'} ${esc(m.enviat?who:(m.a||[]).join(', ')||'')}${(m.cc||[]).length?' · Cc '+esc(m.cc.join(', ')):''}</div>
         <div class="muted" style="font-size:12.5px">${mailFull(m.data)}${cAcc?' · bústia '+esc(cAcc.email):''}</div></div></div>
-      <div class="mlcls ${cl.cat}">${wh.c||wh.p?`<span class="mlwho">${wh.c?`<span>Client: <button class="lnk mlcli" id="mlopc">${esc(wh.c.empresa||wh.c.nom||wh.c.rao||'')}</button></span>`:''}${wh.p?`<span>Proveïdor: <button class="lnk mlprv" id="mlopp2">${esc(wh.p.nom||'')}</button></span>`:''}</span>`
+      <div class="mlcls ${cl.cat}">${wh.c||wh.p?`<span class="mlwho">${wh.c?`<span>Client: <button class="lnk mlcli" id="mlopc">${esc(wh.c.empresa||wh.c.nom||wh.c.rao||'')}</button> <small class="muted">${esc(mailLinkWhy(m,wh.c,'c'))}</small> <button class="lnk mlch" data-ul="c" data-ch="1">Canvia</button> <button class="lnk mlch" data-ul="c">Desvincula</button></span>`:''}${wh.p?`<span>Proveïdor: <button class="lnk mlprv" id="mlopp2">${esc(wh.p.nom||'')}</button> <small class="muted">${esc(mailLinkWhy(m,wh.p,'p'))}</small> <button class="lnk mlch" data-ul="p" data-ch="1">Canvia</button> <button class="lnk mlch" data-ul="p">Desvincula</button></span>`:''}</span>`
           :cl.cat==='rev'?`<span><b>No sabem si és rellevant.</b> ${esc(cl.motiu)}</span>`:`<span>${esc(cl.motiu)}</span>`}
         ${m.enviat||((wh.c||wh.p)&&cl.cat==='rel'&&!m.cat_man)?'':`<span class="row" style="gap:6px;flex-wrap:wrap">${cl.cat!=='rel'?`<button class="btn sm" data-set="rel">És rellevant</button>`:''}${cl.cat!=='filt'&&!(wh.c||wh.p)?`<button class="btn sm" data-set="filt">No és rellevant</button>`:''}${m.cat_man?`<button class="btn sm ghost" data-set="">Desfés</button>`:''}</span>
         ${wh.c||wh.p?'':`<label class="umck" style="flex-basis:100%;font-size:12.5px"><input type="checkbox" id="mlrem" ${remember?'checked':''}><span>Recorda-ho per a tot el que enviï ${MAIL_GEN.test(mailDom(m.de))?esc(m.de):'@'+esc(mailDom(m.de))}</span></label>`}`}</div>
@@ -4122,7 +4132,14 @@ APPS.correu={noFit:true,pct:.6,title:'Correu',icon:'mail',desc:'Correus de clien
       $$('[data-uq]',b).forEach(x=>x.onclick=()=>act({quotes:(m.quotes||[]).filter(i=>i!==x.dataset.uq)}));
       $$('[data-oo]',b).forEach(x=>x.onclick=()=>openOrder(x.dataset.oo,'correu'));
       $$('[data-oq]',b).forEach(x=>x.onclick=()=>openQuoteById(x.dataset.oq));
-      const adc=$('#mladdc',b);if(adc)adc.onclick=()=>{const L=store.get('clients',[]);const c={id:uid(),nom:m.de_nom||'',empresa:'',email:m.de,tel:'',poblacio:'',tipus:[],origen:'Correu',notes:'',data:todayISO()};store.set('clients',[c,...L]);bus.emit('clients');act({client_id:c.id});toast('Client afegit: '+(c.nom||c.email)+'. Completa la fitxa a Clients.')};
+      const adc=$('#mladdc',b);if(adc)adc.onclick=()=>{const L=store.get('clients',[]);const c={id:uid(),nom:m.de_nom||'',empresa:'',email:m.de,tel:'',poblacio:'',tipus:[],origen:'Correu',notes:'',data:todayISO()};store.set('clients',[c,...L]);bus.emit('clients');act({client_id:c.id});toast('Client afegit. Completa la fitxa.');openClient(c.id,'correu')};
+      const pf=$('#mlprof',b);if(pf)pf.onclick=()=>{const w=mailWho(m,mailIdx());if(w.c)openClient(w.c.id,'correu');else if(w.p)openProveidor(w.p.id,null,'correu');else if(!m.enviat){lnk=true;lnSel=null;lnq='';draw();const i=$('#mllq',b);if(i){i.focus();i.scrollIntoView({block:'nearest'})}}};
+      $$('[data-ul]',b).forEach(x=>x.onclick=async()=>{const X=mailIdx(),w=mailWho(m,X),k=x.dataset.ul,o=k==='c'?w.c:w.p;if(!o)return;const chg=!!x.dataset.ch,nm=k==='c'?(o.empresa||o.nom||o.rao):o.nom;
+        const save=v=>{if(k==='c'){const L=store.get('clients',[]),i=L.findIndex(c=>c.id===v.id);if(i>=0){L[i]=v;store.set('clients',L);bus.emit('clients')}}else{provSave(v);bus.emit('proveidors')}};
+        const n=mailUnlink(m,o),hadCid=k==='c'&&m.client_id===o.id;save(n);if(hadCid)await act({client_id:null});
+        const still=mailWho(m,mailIdx());if(k==='c'?still.c&&still.c.id===o.id:still.p&&still.p.id===o.id){save(o);if(hadCid)await act({client_id:o.id});toast('No s\'ha pogut desvincular automàticament: revisa els correus i dominis de la fitxa.');return}
+        if(chg){lnk=true;lnSel=null;lnq=''}draw();
+        toastUndo(chg?`Desvinculat de ${nm}. Tria la fitxa nova.`:`Correu desvinculat de ${nm}.`,async()=>{save(o);if(hadCid)await act({client_id:o.id});lnk=false;draw()})});
       const lk=$('#mllnk',b);if(lk)lk.onclick=()=>{lnk=!lnk;lnSel=null;lnq='';draw();const i=$('#mllq',b);if(i)i.focus()};
       const lq=$('#mllq',b);if(lq)lq.oninput=()=>{lnq=lq.value;const p=lq.selectionStart;draw();const i=$('#mllq',b);if(i){i.focus();i.setSelectionRange(p,p)}};
       $$('[data-lk]',b).forEach(x=>x.onclick=()=>{lnSel={k:x.dataset.lk,id:x.dataset.li};draw()});
@@ -4133,10 +4150,10 @@ APPS.correu={noFit:true,pct:.6,title:'Correu',icon:'mail',desc:'Correus de clien
         let n='';if(lnSel.k==='c'){const L=store.get('clients',[]),i=L.findIndex(c=>c.id===lnSel.id);if(i<0)return;L[i]=add(L[i]);n=L[i].empresa||L[i].rao||L[i].nom;store.set('clients',L);bus.emit('clients')}
         else{const p=proveidors().find(x=>x.id===lnSel.id);if(!p)return;provSave(add(p));n=p.nom;bus.emit('proveidors')}
         lnk=false;lnSel=null;lnq='';toast(`${dom?'Tot el que arribi de @'+d:e} queda vinculat a ${n}.`);badge();draw()};
-      const adp=$('#mladdp',b);if(adp)adp.onclick=()=>{const d=mailDom(m.de);openProveidor(null,{nom:m.de_nom&&!/@/.test(m.de_nom)?m.de_nom:(MAIL_GEN.test(d)?'':d.split('.')[0].replace(/^./,c=>c.toUpperCase())),contacte:'',email:m.de,web:MAIL_GEN.test(d)?'':d,origen:'Correu'})};
-      const opp=$('#mlopp',b);if(opp)opp.onclick=()=>{const w=mailWho(m,mailIdx());if(w.p)openProveidor(w.p.id)};
-      const opp2=$('#mlopp2',b);if(opp2)opp2.onclick=()=>{const w=mailWho(m,mailIdx());if(w.p)openProveidor(w.p.id)};
-      const opc=$('#mlopc',b);if(opc)opc.onclick=()=>{const w=mailWho(m,mailIdx());if(w.c)openClient(w.c.id)};
+      const adp=$('#mladdp',b);if(adp)adp.onclick=()=>{const d=mailDom(m.de);openProveidor(null,{nom:m.de_nom&&!/@/.test(m.de_nom)?m.de_nom:(MAIL_GEN.test(d)?'':d.split('.')[0].replace(/^./,c=>c.toUpperCase())),contacte:'',email:m.de,web:MAIL_GEN.test(d)?'':d,origen:'Correu'},'correu')};
+      const opp=$('#mlopp',b);if(opp)opp.onclick=()=>{const w=mailWho(m,mailIdx());if(w.p)openProveidor(w.p.id,null,'correu')};
+      const opp2=$('#mlopp2',b);if(opp2)opp2.onclick=()=>{const w=mailWho(m,mailIdx());if(w.p)openProveidor(w.p.id,null,'correu')};
+      const opc=$('#mlopc',b);if(opc)opc.onclick=()=>{const w=mailWho(m,mailIdx());if(w.c)openClient(w.c.id,'correu')};
       $$('[data-rp]',b).forEach(x=>x.onclick=()=>startReply(m,x.dataset.rp==='all'));
       const ar=$('#mlarx',b);if(ar)ar.onclick=()=>{act({arxivat:!m.arxivat});toast(m.arxivat?'Tornat a la safata':'Arxivat. El trobaràs a «Arxivats».')};
       const un=$('#mlunr',b);if(un)un.onclick=async()=>{await act({llegit:false});sel=null;view='llista';det=null;draw()};
@@ -4200,10 +4217,10 @@ const PROV_TIPUS=['Vinil','Lona','Alumini','Metacrilat','PVC i forex','Tinta i c
 function provSave(p){const P=proveidors(),i=P.findIndex(x=>x.id===p.id);if(i>=0)P[i]=p;else P.unshift(p);store.set('proveidors',P);return p}
 function provUses(id){const C=stockCost();return stock().filter(s=>C[s.id]&&C[s.id].prov===id)}
 let PROV_OPEN=null;
-function openProveidor(id,nou){PROV_OPEN={id,nou};const w=[...WINS.values()].find(x=>x.app==='proveidors');if(w&&w.rerender){w.rerender();focusWin(w);return w}return openApp('proveidors')}
+function openProveidor(id,nou,from){const w=[...WINS.values()].find(x=>x.app==='proveidors');PROV_OPEN={id,nou,from:from?(w?'back':'close'):null};if(w&&w.rerender){w.rerender();focusWin(w);return w}return openApp('proveidors')}
 APPS.proveidors={title:'Proveïdors',icon:'truck',desc:'Fitxes dels proveïdors: contacte, què ens subministren, materials i correus',w:900,h:600,render(b,win){
-  let mode='list',q='',editId=null,tf='',nou=null;
-  win.rerender=()=>{const o=PROV_OPEN||{};PROV_OPEN=null;if(o.id){mode='form';editId=o.id;nou=null}else if(o.nou){mode='form';editId=null;nou=o.nou}draw()};
+  let mode='list',q='',editId=null,tf='',nou=null,fromM=null;
+  win.rerender=()=>{const o=PROV_OPEN||{};PROV_OPEN=null;fromM=o.from||null;if(o.id){mode='form';editId=o.id;nou=null}else if(o.nou){mode='form';editId=null;nou=o.nou}draw()};
   function draw(){
     const P=proveidors();
     if(mode==='list'){
@@ -4260,7 +4277,7 @@ APPS.proveidors={title:'Proveïdors',icon:'truck',desc:'Fitxes dels proveïdors:
       nif:f.nif.value.trim().toUpperCase(),tel2:f.tel2.value.trim(),adreca:f.adreca.value.trim(),cp:f.cp.value.trim(),poblacio:f.poblacio.value.trim(),provincia:f.provincia.value.trim(),notes:f.notes.value.trim(),tipus:[...f.querySelectorAll('[name=tipus]:checked')].map(x=>x.value)};
       if(!n.nom){toast('Escriu el nom del proveïdor');$('#pv1',b).focus();return}
       if(!editId&&n.email&&proveidors().some(x=>mailEmails(x.email).some(e=>mailEmails(n.email).includes(e)))){toast('Ja hi ha un proveïdor amb aquest correu');return}
-      provSave(n);const wasNew=!editId;editId=n.id;nou=null;bus.emit('correu');toast(wasNew?'Proveïdor desat':'Fitxa desada');draw()};
+      provSave(n);const wasNew=!editId;editId=n.id;nou=null;bus.emit('correu');toast(wasNew?'Proveïdor desat':'Fitxa desada');if(fromM==='close'){closeWin(win);return}fromM=null;mode='list';draw()};
     const cv=$('#pconv',b);if(cv)cv.onclick=()=>{const u=provUses(editId).length,L=$('#pleft',b);L.innerHTML=`<span>Convertir ${esc(p.nom)} en client? La fitxa de proveïdor desapareixerà i es crearà la de client amb les mateixes dades.${u?` Té ${u} material${u>1?'s':''} a l'estoc, que quedaran sense proveïdor.`:''}</span><button type="button" class="btn sm pri" id="pcvy">Converteix</button><button type="button" class="btn sm" id="pcvn">Cancel·la</button>`;
       $('#pcvn',b).onclick=draw;$('#pcvy',b).onclick=()=>{const f=$('#pf',b),email=f.email.value.trim(),C=store.get('clients',[]),dup=C.find(c=>email&&mailEmails(c.email).some(e=>mailEmails(email).includes(e)));
         if(dup){toast('Ja hi ha un client amb aquest correu: '+(dup.empresa||dup.nom));openClient(dup.id);return}
@@ -4270,7 +4287,7 @@ APPS.proveidors={title:'Proveïdors',icon:'truck',desc:'Fitxes dels proveïdors:
     const del=$('#pdel',b);if(del)del.onclick=()=>{const u=provUses(editId).length;del.outerHTML=`<span class="row" style="flex-wrap:wrap"><span>Eliminar ${esc(p.nom)}?${u?` Té ${u} material${u>1?'s':''} a l'estoc, que quedaran sense proveïdor.`:''}</span><button type="button" class="btn sm pri" id="pdy">Elimina</button><button type="button" class="btn sm" id="pdn">Cancel·la</button></span>`;
       $('#pdy',b).onclick=()=>{store.set('proveidors',proveidors().filter(x=>x.id!==editId));const C=stockCost();let ch=false;Object.values(C).forEach(c=>{if(c.prov===editId){c.prov='';ch=true}});if(ch)store.set('stockCost',C);mode='list';editId=null;draw();toast('Fitxa eliminada')};$('#pdn',b).onclick=draw};
   }
-  const o=PROV_OPEN||{};PROV_OPEN=null;if(o.id){mode='form';editId=o.id}else if(o.nou){mode='form';nou=o.nou}
+  const o=PROV_OPEN||{};PROV_OPEN=null;fromM=o.from||null;if(o.id){mode='form';editId=o.id}else if(o.nou){mode='form';nou=o.nou}
   draw();if(allowed('correu'))mailEnsure().then(()=>{if(b.isConnected&&mode==='form'&&editId)draw()});
   bus.on('proveidors:view',()=>{if(b.isConnected&&mode==='list')draw()});
 }};
@@ -4801,6 +4818,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.76',d:'2026-12-28',c:['Clients i proveïdors: en desar la fitxa es torna a la llista; si la fitxa s\'havia obert des del Correu, la finestra es tanca i tornes al correu. «Afegeix com a client» obre directament la fitxa nova.','Correu: en fer clic al cercle del remitent s\'obre la seva fitxa de client o proveïdor; si encara no en té, s\'obre «Vincula a una fitxa».','Correu: un correu ja assignat a un client o proveïdor diu per què hi és (adreça, domini o a mà) i es pot canviar a una altra fitxa o desvincular, amb opció de desfer.','Correu: la icona de comprovar correus nous ja no queda desplaçada cap amunt.']},
   {v:'2.75',d:'2026-12-28',c:['Correu: la finestra s\'obre ocupant el 60 % de la pantalla (com a mínim, la mida d\'abans). El requadre del missatge s\'allarga quan acaben de carregar les imatges perquè no quedin tallades.']},
   {v:'2.74',d:'2026-12-28',c:['Correu: botó «Vincula a una fitxa» per lligar un remitent desconegut amb un client o proveïdor que ja existeix, només aquella adreça o tot el domini (@empresa.com), sense crear fitxes duplicades.','Clients i proveïdors: cada fitxa pot tenir diversos correus i dominis. Tot el que arribi d\'aquestes adreces o dominis queda agrupat a la fitxa.','Clients: la fitxa mostra els últims correus del client.','Correu: els correus de clients i proveïdors registrats es consideren segurs i les seves imatges es mostren sempre, sense haver de prémer «Mostra-les».']},
   {v:'2.73',d:'2026-12-28',c:['Ressenyes Google: el botó «Pantalla completa» té una icona de pantalla completa de veritat (abans semblava un caràcter que no es trobava).']},
