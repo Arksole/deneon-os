@@ -725,15 +725,15 @@ body.wedit #ver{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .bkst{display:flex;gap:14px;align-items:flex-start;padding:16px}.bkst b{display:block;margin-bottom:4px;font-size:15px}.bkst .muted{font-size:13px;line-height:1.45}
-.mlwrap{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);height:100%;min-height:0;min-width:0;overflow:hidden}.mlwrap.narrow{grid-template-columns:1fr}
-.mlside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:rgba(0,0,0,.12)}.mlwrap.narrow .mlside{border-right:0}
-.mltop{display:flex;gap:6px;align-items:center;padding:12px 12px 8px}.mlsearch{flex:1;position:relative;min-width:0}.mlsearch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--tx2);pointer-events:none}.mlsearch .inp{width:100%;padding-left:34px}
+.mlwrap{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);height:100%;min-height:0;min-width:0;overflow:hidden}.mlwrap.narrow{grid-template-columns:minmax(0,1fr)}.mlwrap>*{min-width:0}
+.mlside{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;border-right:1px solid var(--line);background:rgba(0,0,0,.12)}.mlwrap.narrow .mlside{border-right:0}
+.mltop{display:flex;gap:6px;align-items:center;padding:12px 12px 8px;min-width:0}.mltop .wbtn{flex:none}.mlsearch{flex:1;position:relative;min-width:0}.mlsearch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--tx2);pointer-events:none}.mlsearch .inp{width:100%;padding-left:34px}
 .mltop .wbtn svg{width:18px;height:18px}.mlspin{display:inline-flex;animation:mlspin 1s linear infinite}@keyframes mlspin{to{transform:rotate(360deg)}}
 .mlcats{display:flex;gap:4px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}.mlcat{flex:none;display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx2);font:inherit;font-size:13px;cursor:pointer}
 .mlcat.on{background:var(--tx);color:#111;border-color:var(--tx)}.mlcat b{font-size:11px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;display:grid;place-items:center;padding:0 5px}
 .mlacc{margin:0 12px 8px;width:calc(100% - 24px)}.mlerr{margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:rgba(220,60,61,.12);color:#ff8a8a;font-size:12.5px}
 .mllist{flex:1;overflow:auto;min-height:0;padding:0 6px 8px}.mlfoot{font-size:11.5px;padding:6px 14px;border-top:1px solid var(--line)}
-.mlit{display:flex;gap:10px;width:100%;text-align:left;padding:10px 8px;border:0;border-radius:12px;background:none;color:var(--tx);font:inherit;cursor:pointer}.mlit:hover{background:rgba(255,255,255,.04)}.mlit.on{background:rgba(255,255,255,.08)}
+.mlit{display:flex;gap:10px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;text-align:left;padding:10px 8px;border:0;border-radius:12px;background:none;color:var(--tx);font:inherit;cursor:pointer}.mlit:hover{background:rgba(255,255,255,.04)}.mlit.on{background:rgba(255,255,255,.08)}
 .mlav{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:hsl(var(--h),45%,42%)}.mlav.mlavl{width:44px;height:44px;font-size:18px;align-self:flex-start}.mlav{aspect-ratio:1/1;line-height:1}
 .mlbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mlr1{display:flex;gap:8px;justify-content:space-between;align-items:baseline}.mlr1 b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlr1 time{flex:none;font-size:12px;color:var(--tx2)}
 .mlsub{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlsn{font-size:12.5px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -4558,6 +4558,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.65',d:'2026-12-28',c:['Correu al mòbil: la llista ja no surt tallada per la dreta.']},
   {v:'2.64',d:'2026-12-28',c:['Correu: arreglat el bloqueig amb converses que es refereixen a elles mateixes (per exemple, el mateix correu rebut a les dues bústies).']},
   {v:'2.63',d:'2026-12-28',c:['Escriptori: les carpetes es poden moure lliurement per la quadrícula (arrossegant-les per la capçalera) i es queden on les deixes.','Clic dret sobre una icona: obrir, treure de la carpeta o moure a una altra carpeta. Clic dret sobre una carpeta: plegar, canviar el nom i el color, tornar-la al seu lloc o eliminar el grup.','Correu: si alguna dada fa fallar la pantalla, ara ho explica i es pot tornar a carregar, en lloc de quedar en blanc.']},
   {v:'2.62',d:'2026-12-28',c:['El Correu s\'obre molt més de pressa: ensenya a l\'instant els correus que ja tenia, demana al servidor només els nous en una sola petició, i els correus nous van apareixent mentre es descarreguen.','La llista es dibuixa unes tres vegades més ràpid i la cerca no s\'encalla mentre escrius.']},
