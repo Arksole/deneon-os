@@ -725,7 +725,13 @@ body.wedit #ver{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .bkst{display:flex;gap:14px;align-items:flex-start;padding:16px}.bkst b{display:block;margin-bottom:4px;font-size:15px}.bkst .muted{font-size:13px;line-height:1.45}
-.mlwrap{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);height:100%;min-height:0;min-width:0;overflow:hidden}.mlwrap.narrow{grid-template-columns:minmax(0,1fr)}.mlwrap>*{min-width:0}
+.mlwrap{display:grid;grid-template-columns:var(--mlw,minmax(300px,380px)) minmax(0,1fr);height:100%;min-height:0;min-width:0;overflow:hidden;position:relative}.mlwrap.narrow{grid-template-columns:minmax(0,1fr)}
+.mlrs{position:absolute;top:0;bottom:0;left:var(--mlw,380px);width:9px;margin-left:-5px;cursor:col-resize;z-index:3;touch-action:none}.mlrs::after{content:'';position:absolute;left:4px;top:0;bottom:0;width:1px;background:transparent;transition:background .12s}
+.mlrs:hover::after,.mlrs.on::after,.mlrs:focus-visible::after{background:var(--red);width:2px;left:3px}.mlwrap.mldrag{cursor:col-resize;user-select:none}.mlwrap.mldrag iframe{pointer-events:none}
+.mlck{flex:none;width:0;height:20px;margin-right:-10px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;align-self:center;opacity:0;overflow:hidden;transition:width .12s,opacity .12s,margin .12s;color:#fff}
+.mlit:hover .mlck,.mllist.selm .mlck{width:20px;margin-right:0;opacity:1}.mlit.ck .mlck{background:var(--red);border-color:var(--red)}.mlck svg{width:13px;height:13px}.mlit.ck{background:rgba(255,0,0,.07)}
+.mlbulk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 12px 8px;padding:8px 8px 8px 10px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.04)}
+.mlball{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-right:auto}.mlbacts{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%;order:3}.mlbacts:empty{display:none}.mltop .wbtn.on{background:rgba(255,255,255,.1);color:var(--tx)}.mlwrap>*{min-width:0}
 .mlside{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;border-right:1px solid var(--line);background:rgba(0,0,0,.12)}.mlwrap.narrow .mlside{border-right:0}
 .mltop{display:flex;gap:6px;align-items:center;padding:12px 12px 8px;min-width:0}.mltop .wbtn{flex:none}.mlsearch{flex:1;position:relative;min-width:0}.mlsearch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--tx2);pointer-events:none}.mlsearch .inp{width:100%;padding-left:34px}
 .mltop .wbtn svg{width:18px;height:18px}.mlspin{display:inline-flex;animation:mlspin 1s linear infinite}@keyframes mlspin{to{transform:rotate(360deg)}}
@@ -811,6 +817,8 @@ body.wedit #ver{display:none}
 .rcard{padding:12px 14px}.rsvg{display:block;width:100%;height:auto;overflow:visible}
 .rleg{display:flex;gap:16px;font-size:12px;color:#9c9c9c;margin:0 0 4px}.rleg i,.rtip i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 18px}
+.rcard .hbar,.hbar.cl{position:static;flex-wrap:nowrap;justify-content:normal;background:none;border-top:0;border-radius:6px}.rych{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}.rych .seg button{height:30px}.rylg{display:flex;flex-wrap:wrap;gap:4px}.ryb{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--tx);font:inherit;font-size:12.5px;cursor:pointer}.ryb i{width:10px;height:10px;border-radius:3px}.ryb[aria-pressed=false]{color:var(--tx2);opacity:.55;text-decoration:line-through}.ryb[aria-pressed=false] i{background:transparent!important;border:1.5px solid var(--tx2)}.ryb.all{border-style:dashed}.ryb:hover{background:rgba(255,255,255,.05)}
+.rq td,.rq th{white-space:nowrap}@media (max-width:760px){.rq .rqb,.rq th:nth-child(2),.rq td:nth-child(2){display:none}.rq td,.rq th{padding-left:6px;padding-right:6px}}.rq td.up{color:#0aac23}.rq td.dn{color:#f18a59}.rqb{width:22%;min-width:80px}.rqb i{display:block;height:10px;border-radius:0 4px 4px 0;background:rgba(255,255,255,.04)}.rqb em{display:block;height:100%;border-radius:0 4px 4px 0;background:#338ced;min-width:2px}
 .hbar{display:grid;grid-template-columns:minmax(60px,150px) 1fr 70px 46px;gap:10px;align-items:center;font-size:12.5px;padding:4px 0;font-variant-numeric:tabular-nums}
 .hbar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbar i{height:12px;display:block;border-radius:0 4px 4px 0;background:rgba(255,255,255,.04)}.hbar em{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
 .hbar b{text-align:right}.hbar small{text-align:right;color:var(--tx2)}.hbar small.up{color:#0aac23}.hbar small.dn{color:#f18a59}.hbar:hover{background:rgba(255,255,255,.03)}
@@ -2192,7 +2200,7 @@ const RV={s1:'#338ced',s2:'#e76624',grid:'#303030',ink2:'#9c9c9c',good:'#0aac23'
 const MESOS=['gen.','febr.','març','abr.','maig','juny','jul.','ag.','set.','oct.','nov.','des.'],MES1=['G','F','M','A','M','J','J','A','S','O','N','D'];
 const eur0=n=>(Math.round(+n||0)).toLocaleString('ca-ES')+' €';
 const eurK=n=>{n=+n||0;const a=Math.abs(n);return a>=1e6?(n/1e6).toLocaleString('ca-ES',{maximumFractionDigits:1})+' M€':a>=1e4?Math.round(n/1e3).toLocaleString('ca-ES')+' k€':a>=1e3?(n/1e3).toLocaleString('ca-ES',{maximumFractionDigits:1})+' k€':Math.round(n)+' €'};
-const pctTxt=(a,b)=>{if(!b)return null;const p=(a-b)/Math.abs(b)*100;return {p,t:(p>=0?'+':'')+p.toLocaleString('ca-ES',{maximumFractionDigits:p>-10&&p<10?1:0})+' %'}};
+const pctTxt=(a,b)=>{if(!b)return null;const p=(a-b)/Math.abs(b)*100;const d=p>-10&&p<10?1:0,r=Math.round(p*10**d)/10**d;return {p,t:(r>0?'+':'')+(r||0).toLocaleString('ca-ES',{maximumFractionDigits:d})+' %'}};
 const dlt=(a,b,lab)=>{const d=pctTxt(a,b);return d?`<span class="rdl ${d.p>=0?'up':'dn'}">${d.p>=0?'▲':'▼'} ${d.t}</span> <span class="muted">${lab}</span>`:''};
 // tooltip comú per a totes les gràfiques de Rendiment
 function rTip(root){const tip=document.createElement('div');tip.className='rtip';tip.setAttribute('role','tooltip');tip.hidden=true;root.appendChild(tip);
@@ -2227,8 +2235,51 @@ function rCumChart(cur,prev,yc,yp,upto,W=720){
     <circle cx="${x(n-1)}" cy="${y(ac[n-1])}" r="4.5" fill="${RV.s1}" stroke="#191919" stroke-width="2"/>
     ${ends.map((e,i)=>`<text x="${x(e[3])+8}" y="${ly[i]+4}" font-size="12" font-weight="700" fill="#efefef">${e[1]} <tspan fill="${RV.ink2}" font-weight="400">${eurK(e[0])}</tspan></text>`).join('')}${hov}</svg>`;
 }
+// tota la història mes a mes, amb la mitjana mòbil de 12 mesos
+function rTrendChart(S,W=720){
+  const H=Math.round(Math.min(280,Math.max(190,W*.32))),L=50,B=24,T=12,R=8,n=S.length,mx=Math.max(1,...S.map(p=>p.v)),step=niceStep(mx),top=Math.ceil(mx/step)*step,cw=(W-L-R)/Math.max(1,n),bw=Math.max(1.5,Math.min(14,cw-(cw>6?2:0.6)));
+  const y=v=>T+(H-T-B)*(1-v/top),xc=i=>L+cw*i+cw/2;let g='';
+  for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${RV.grid}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${RV.ink2}">${eurK(v)}</text>`;
+  const yrs=S.filter(p=>p.m===0).length,every=Math.max(1,Math.ceil(yrs*44/(W-L-R)));let k=0;
+  S.forEach((p,i)=>{if(p.m===0||i===0){if(p.m===0&&i>0)g+=`<line x1="${L+cw*i}" x2="${L+cw*i}" y1="${T}" y2="${H-B}" stroke="${RV.grid}" stroke-dasharray="2 3"/>`;if(p.m===0&&(k++%every===0))g+=`<text x="${L+cw*i+3}" y="${H-6}" font-size="11" fill="${RV.ink2}">${p.y}</text>`}});
+  const avg=S.map((p,i)=>i<11?null:S.slice(i-11,i+1).reduce((s,q)=>s+q.v,0)/12);
+  let bars='';S.forEach((p,i)=>{const h=Math.max(0,y(0)-y(p.v)),r=Math.min(3,bw/2,h);
+    bars+=`<g data-tip="<b>${MESOS[p.m]} ${p.y}</b><br><i style='background:${RV.s1}'></i>Facturat: ${eur0(p.v)}${avg[i]!=null?`<br><i style='background:${RV.s2}'></i>Mitjana 12 mesos: ${eur0(avg[i])}`:''}"><rect x="${L+cw*i}" y="${T}" width="${cw}" height="${H-T-B}" fill="transparent"/>${h>=1?`<path d="M${xc(i)-bw/2} ${y(0)}V${y(p.v)+r}q0 -${r} ${r} -${r}h${Math.max(0,bw-2*r)}q${r} 0 ${r} ${r}V${y(0)}Z" fill="${RV.s1}" opacity="${p.part?.55:1}"/>`:''}</g>`});
+  const ln=avg.map((v,i)=>v==null?'':(avg[i-1]==null?'M':'L')+xc(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  return `<svg class="rsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Facturació de cada mes des del principi">${g}${bars}<path d="${ln}" fill="none" stroke="${RV.s2}" stroke-width="2" pointer-events="none"/></svg>`;
+}
+// acumulat de cada any, tots junts (l'any en curs i l'anterior destacats)
+const rYCol=CY=>Y=>+Y===CY?RV.s1:+Y===CY-1?RV.s2:'#5b6472';
+// acumulat de tota la història en una sola línia contínua
+function rCumAll(S,W=720){
+  const H=Math.round(Math.min(280,Math.max(190,W*.32))),L=56,B=24,T=12,R=12,n=S.length;let a=0,ya=0;const A=S.map((p,i)=>{if(p.m===0)ya=0;a+=p.v;ya+=p.v;return {...p,a,ya}});
+  const mx=Math.max(1,a),step=niceStep(mx),top=Math.ceil(mx/step)*step,x=i=>L+(W-L-R)*(n<2?0:i/(n-1)),y=v=>T+(H-T-B)*(1-v/top);let g='';
+  for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${RV.grid}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${RV.ink2}">${eurK(v)}</text>`;
+  const yrs=A.filter(p=>p.m===0).length,every=Math.max(1,Math.ceil(yrs*44/(W-L-R)));let k=0;
+  A.forEach((p,i)=>{if(p.m===0&&i>0){g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="${RV.grid}" stroke-dasharray="2 3"/>`;if(k++%every===0)g+=`<text x="${x(i)+3}" y="${H-6}" font-size="11" fill="${RV.ink2}">${p.y}</text>`}});
+  const ln=A.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(p.a).toFixed(1)).join(''),ar=ln+`L${x(n-1).toFixed(1)} ${y(0)}L${x(0)} ${y(0)}Z`;
+  const cw=(W-L-R)/Math.max(1,n-1);let hov='';A.forEach((p,i)=>{hov+=`<rect x="${x(i)-cw/2}" y="${T}" width="${cw}" height="${H-T-B}" fill="transparent" data-tip="<b>${MESOS[p.m]} ${p.y}</b><br><i style='background:${RV.s1}'></i>Acumulat total: ${eur0(p.a)}<br>Aquest mes: ${eur0(p.v)}<br>${p.y} fins aquí: ${eur0(p.ya)}"/>`});
+  return n?`<svg class="rsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Facturació acumulada des del principi"><defs><linearGradient id="rcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${RV.s1}" stop-opacity=".28"/><stop offset="1" stop-color="${RV.s1}" stop-opacity="0"/></linearGradient></defs>${g}<path d="${ar}" fill="url(#rcg)"/><path d="${ln}" fill="none" stroke="${RV.s1}" stroke-width="2.5"/><circle cx="${x(n-1)}" cy="${y(a)}" r="4.5" fill="${RV.s1}" stroke="#191919" stroke-width="2"/><text x="${Math.max(L+40,x(n-1)-8)}" y="${y(a)-10}" text-anchor="end" font-size="12" font-weight="700" fill="#efefef">${eurK(a)}</text>${hov}</svg>`:'';
+}
+function rYearsCum(HM,YK,CY,nowM,W=720){
+  if(!YK.length)return '<p class="muted" style="margin:8px 0;font-size:13px">Activa algun any a la llegenda.</p>';
+  const H=Math.round(Math.min(280,Math.max(190,W*.32))),L=50,B=24,T=12,R=78,acc={};let mx=1;
+  YK.forEach(Y=>{let a=0;acc[Y]=HM[Y].map((v,m)=>{a+=v;return a});const n=+Y===CY?nowM+1:12;mx=Math.max(mx,acc[Y][n-1])});
+  const step=niceStep(mx),top=Math.ceil(mx/step)*step,x=m=>L+(W-L-R)*m/11,y=v=>T+(H-T-B)*(1-v/top);let g='';
+  for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${RV.grid}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="${RV.ink2}">${eurK(v)}</text>`;
+  for(let m=0;m<12;m++)g+=`<text x="${x(m)}" y="${H-6}" text-anchor="middle" font-size="11" fill="${RV.ink2}">${(W-L-R)/11<40?MES1[m]:MESOS[m]}</text>`;
+  const len=Y=>+Y===CY?nowM+1:12,col=rYCol(CY),path=Y=>acc[Y].slice(0,len(Y)).map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  const ord=YK.slice().sort((a,b)=>(+a===CY)-(+b===CY)||(+a===CY-1)-(+b===CY-1));
+  const lines=ord.map(Y=>`<path d="${path(Y)}" fill="none" stroke="${col(Y)}" stroke-width="${+Y>=CY-1?2.5:1.5}" opacity="${+Y>=CY-1?1:.7}"/>`).join('');
+  let ends=YK.map(Y=>({Y,v:acc[Y][len(Y)-1],m:len(Y)-1,yy:y(acc[Y][len(Y)-1])})).filter(e=>e.m===11||+e.Y===CY).sort((a,b)=>a.yy-b.yy);
+  for(let i=1;i<ends.length;i++)if(ends[i].yy-ends[i-1].yy<14)ends[i].yy=ends[i-1].yy+14;
+  const lab=ends.filter(e=>e.yy<H-B+6).map(e=>`<text x="${x(e.m)+8}" y="${e.yy+4}" font-size="11.5" font-weight="${+e.Y>=CY-1?700:400}" fill="${+e.Y>=CY-1?'#efefef':RV.ink2}">${e.Y} <tspan fill="${RV.ink2}" font-weight="400">${eurK(e.v)}</tspan></text>`).join('');
+  const dot=YK.includes(String(CY))?`<circle cx="${x(nowM)}" cy="${y(acc[CY][nowM])}" r="4.5" fill="${RV.s1}" stroke="#191919" stroke-width="2"/>`:'';
+  let hov='';for(let m=0;m<12;m++)hov+=`<rect x="${x(m)-(W-L-R)/22}" y="${T}" width="${(W-L-R)/11}" height="${H-T-B}" fill="transparent" data-tip="<b>Fins a ${MESOS[m]}</b>${YK.slice().reverse().slice(0,8).filter(Y=>m<len(Y)).map(Y=>`<br><i style='background:${col(Y)}'></i>${Y}: ${eur0(acc[Y][m])}`).join('')}"/>`;
+  return `<svg class="rsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Facturació acumulada de cada any">${g}${lines}${dot}${lab}${hov}</svg>`;
+}
 APPS.rend={title:'Rendiment',icon:'chart',desc:'Facturació, clients, cobraments i benefici real de les feines',w:1060,h:720,minH:560,render(b){
-  let per='any',yearSel=null;
+  let per='any',yearSel=null,yView='cont';const yOff=new Set();
   b.style.position='relative';
   function draw(){
     const FA=factures().filter(f=>f.data),now=new Date(),today=localISO(now),CY=now.getFullYear();
@@ -2248,6 +2299,7 @@ APPS.rend={title:'Rendiment',icon:'chart',desc:'Facturació, clients, cobraments
     // clients: primera factura de cada client (per saber si és nou)
     const first={};FA.slice().sort((x,y)=>x.data.localeCompare(y.data)).forEach(f=>{const k=ck(f);if(!(k in first))first[k]=f.data});
     const cliP=new Set(P.map(ck)),cliC=new Set(C.map(ck)),nous=[...cliP].filter(k=>first[k]>=a&&first[k]<=z).length,rec=cliP.size-nous;
+    const yrsC={};FA.forEach(f=>{(yrsC[ck(f)]=yrsC[ck(f)]||new Set()).add(f.data.slice(0,4))});const multi=Object.values(yrsC).filter(x=>x.size>1).length;
     const iva=P.reduce((s,f)=>s+((+f.total||0)-(+f.base||0)),0);
     // cobraments (sempre a avui, no depenen del període)
     const PEN=FA.filter(f=>+f.pend>0.004),pendT=PEN.reduce((s,f)=>s+(+f.pend),0),dies=f=>Math.floor((now-new Date((f.venc||f.data)+'T12:00'))/864e5);
@@ -2286,6 +2338,26 @@ APPS.rend={title:'Rendiment',icon:'chart',desc:'Facturació, clients, cobraments
     const fromT=new Date(a.length<10?'2000-01-01':a+'T00:00').getTime(),O=orders().filter(o=>!o.created||o.created>=fromT),R=O.map(o=>({o,r:orderReal(o)})).filter(x=>x.r.n>0);
     const done=R.filter(x=>x.o.col===4),imp=done.reduce((s,x)=>s+x.r.imp,0),mar=done.reduce((s,x)=>s+x.r.marg,0),HH=R.filter(x=>x.r.est&&x.r.est.h>0),hr=HH.reduce((s,x)=>s+x.r.h,0),hp=HH.reduce((s,x)=>s+x.r.est.h,0);
     const byOT={};done.forEach(x=>{const t=x.o.tipus||'Sense tipus';(byOT[t]=byOT[t]||{n:0,imp:0,marg:0,h:0,hp:0});const g=byOT[t];g.n++;g.imp+=x.r.imp;g.marg+=x.r.marg;if(x.r.est&&x.r.est.h){g.h+=x.r.h;g.hp+=x.r.est.h}});
+    // tota la història mes a mes (per a «Tot»)
+    const TS=[];if(YK.length){let y0=+YK[0],m0=Math.max(0,HM[YK[0]].findIndex(v=>v)),yl=Math.max(+YK[YK.length-1],0),ml=yl===CY?now.getMonth():11;
+      for(let Y=y0,m=m0;Y<yl||(Y===yl&&m<=ml);){TS.push({y:Y,m,v:(HM[Y]||[])[m]||0,part:Y===CY&&m===now.getMonth()});if(++m>11){m=0;Y++}}}
+    const fullY=YK.filter(Y=>+Y<CY&&HM[Y].filter(v=>v).length>=10),cagr=fullY.length>=2?Math.pow(byY[fullY[fullY.length-1]].s/Math.max(1,byY[fullY[0]].s),1/(fullY.length-1))-1:null;
+    const best=YK.length?YK.reduce((a,Y)=>byY[Y].s>byY[a].s?Y:a,YK[0]):null;
+    // trimestres (base, IVA i total) del període
+    const byQ={};P.forEach(f=>{const k=f.data.slice(0,4)+'-'+(Math.floor((+f.data.slice(5,7)-1)/3)+1);(byQ[k]=byQ[k]||{n:0,b:0,i:0});byQ[k].n++;byQ[k].b+=+f.base||0;byQ[k].i+=(+f.total||0)-(+f.base||0)});
+    const allQ={};FA.forEach(f=>{const k=f.data.slice(0,4)+'-'+(Math.floor((+f.data.slice(5,7)-1)/3)+1);allQ[k]=(allQ[k]||0)+(+f.base||0)});
+    const QK=Object.keys(byQ).sort().reverse().slice(0,per==='tot'?12:8),qMax=Math.max(1,...QK.map(k=>byQ[k].b));
+    // clients que fa més d'un any que no compren (a dia d'avui)
+    const lastF={},lifeS={},lifeN={};FA.forEach(f=>{const k=ck(f);if(!lastF[k]||f.data>lastF[k].data)lastF[k]=f;lifeS[k]=(lifeS[k]||0)+(+f.base||0);lifeN[k]=(lifeN[k]||0)+1});
+    const lim1=localISO(new Date(now.getTime()-365*864e5)),lim3=localISO(new Date(now.getTime()-3*365*864e5));
+    const DORM=Object.keys(lastF).filter(k=>k!=='—'&&lastF[k].data<lim1&&lastF[k].data>=lim3&&lifeN[k]>=2).map(k=>({n:lastF[k].client,d:lastF[k].data,s:lifeS[k],c:lifeN[k]})).sort((x,y)=>y.s-x.s);
+    const mesos=d=>Math.round((now-new Date(d+'T12:00'))/(30.44*864e5));
+    // retenció: clients de l'any anterior que han tornat
+    const ret=Y=>{const a=byY[Y],p=byY[String(+Y-1)];if(!a||!p||!p.c.size)return null;let r=0;p.c.forEach(k=>{if(a.c.has(k))r++});return r/p.c.size};
+    // objectiu: igualar l'any passat
+    let obj=null;if(per==='any'&&byY[String(CY-1)]){const ant=byY[String(CY-1)].s,rest=12-now.getMonth()-now.getDate()/new Date(CY,now.getMonth()+1,0).getDate();obj={ant,falta:Math.max(0,ant-fact),mes:rest>0?Math.max(0,ant-fact)/rest:0}}
+    // dies mitjans de cobrament (aprox.): pendent respecte a la facturació amb IVA dels darrers 90 dies
+    const l90=localISO(new Date(now.getTime()-90*864e5)),f90=FA.filter(f=>f.data>=l90).reduce((s,f)=>s+(+f.total||+f.base||0),0),dso=f90>0&&pendT>0?Math.round(pendT/f90*90):null;
     const ch=settings().costHora,noF=!FA.length,CW=Math.max(300,Math.round((b.clientWidth||900)-62));
     const sec=(t,sub,body,id)=>`<section class="rsec"${id?` id="${id}"`:''}><h3 class="h3">${t}${sub?` <span class="rsub">${sub}</span>`:''}</h3>${body}</section>`;
     const legend=`<div class="rleg"><span><i style="background:${RV.s1}"></i>${RY}</span><span><i style="background:${RV.s2}"></i>${RY-1}</span></div>`;
@@ -2296,18 +2368,30 @@ APPS.rend={title:'Rendiment',icon:'chart',desc:'Facturació, clients, cobraments
       ${noF?`<div class="empty" style="margin-bottom:16px"><b>Encara no hi ha factures</b>Importa-les des de l'app Ziclope (pestanya «Importa factures») per veure la facturació, els clients i els cobraments.</div>`:`
       <div class="kpis rk">
         <div class="kpi hero"><small>Facturat · ${esc(lab)}</small><b>${eur0(fact)}</b><span>${per==='tot'?`${years.length} anys · ${eur0(fact/Math.max(1,years.length))} de mitjana`:dlt(fact,factC,cmpLab)}</span></div>
+        ${per==='tot'&&cagr!=null?`<div class="kpi"><small>Creixement anual mitjà</small><b style="color:${cagr>=0?RV.good:RV.serious}">${(cagr>=0?'+':'')+(cagr*100).toLocaleString('ca-ES',{maximumFractionDigits:1})} %</b><span>de ${fullY[0]} a ${fullY[fullY.length-1]} (anys sencers)</span></div>`:''}
+        ${per==='tot'&&best?`<div class="kpi"><small>Millor any</small><b>${best}</b><span>${eur0(byY[best].s)}</span></div>`:''}
+        ${obj?`<div class="kpi"><small>Per igualar ${CY-1}</small><b>${obj.falta>0?eur0(obj.falta):'Superat ✓'}</b><span>${obj.falta>0?`cal ${eur0(obj.mes)} al mes fins a final d'any`:`${eur0(fact-obj.ant)} per sobre de ${CY-1}`}</span></div>`:''}
         ${prev?`<div class="kpi"><small>Previsió de tancament ${CY}</small><b>${eur0(prev.v)}</b><span>${dlt(prev.v,prev.ant,'que '+(CY-1))}</span></div>`:''}
         <div class="kpi"><small>Factures</small><b>${P.length.toLocaleString('ca-ES')}</b><span>${per==='tot'?'':dlt(P.length,C.length,cmpLab)}</span></div>
         <div class="kpi"><small>Import mitjà per factura</small><b>${eur0(tick)}</b><span>${per==='tot'?'base imposable':dlt(tick,tickC,cmpLab)}</span></div>
-        <div class="kpi"><small>Clients facturats</small><b>${cliP.size.toLocaleString('ca-ES')}</b><span>${nous} nous · ${rec} que repeteixen</span></div>
+        <div class="kpi"><small>Clients facturats</small><b>${cliP.size.toLocaleString('ca-ES')}</b><span>${per==='tot'?`${multi} han comprat en més d'un any`:`${nous} nous · ${rec} que repeteixen`}</span></div>
         <div class="kpi"><small>IVA repercutit</small><b>${eur0(iva)}</b><span>total amb IVA ${eur0(fact+iva)}</span></div>
         <div class="kpi"><small>Pendent de cobrar</small><b style="color:${venc>0?RV.serious:'var(--tx)'}">${eur0(pendT)}</b><span>${PEN.length} factures${venc>0?` · <strong style="color:${RV.serious}">${eur0(venc)} vençut</strong>`:''}</span></div>
+        ${dso!=null?`<div class="kpi"><small>Dies de cobrament (aprox.)</small><b style="color:${dso>60?RV.serious:'var(--tx)'}">${dso} dies</b><span>pendent respecte al facturat els darrers 90 dies</span></div>`:''}
       </div>
-      ${sec('Facturació per mes',`${RY} comparat amb ${RY-1}`,`<div class="card rcard">${legend}${rMonthChart(curM,prevM,RY,RY-1,CW)}</div>`)}
-      ${sec('Facturació acumulada',`com va l'any ${RY} respecte al ${RY-1}`,`<div class="card rcard">${rCumChart(curM,prevM,RY,RY-1,upto,CW)}</div>`)}
+      ${per==='tot'?`${sec('Evolució de la facturació',`cada mes des de ${TS.length?MESOS[TS[0].m]+' '+TS[0].y:'el principi'}`,`<div class="card rcard"><div class="rleg"><span><i style="background:${RV.s1}"></i>Facturat cada mes</span><span><i style="background:${RV.s2};height:3px"></i>Mitjana dels darrers 12 mesos</span></div>${rTrendChart(TS,CW)}
+        <p class="muted rnote">La línia taronja treu el soroll de cada mes: si puja, l'empresa creix; si baixa, cal mirar per què.${TS.length&&TS[TS.length-1].part?' El darrer mes encara no ha acabat.':''}</p></div>`)}
+      ${sec('Facturació acumulada',yView==='cont'?'tota la història en una sola línia':'cada any per separat, sobreposats',`<div class="card rcard"><div class="rych"><div class="seg sm" role="group" aria-label="Vista"><button type="button" data-yv="cont" aria-pressed="${yView==='cont'}">Contínua</button><button type="button" data-yv="sol" aria-pressed="${yView==='sol'}">Any per any</button></div>
+        ${yView==='sol'?`<div class="rylg" role="group" aria-label="Anys que es mostren">${YK.slice().reverse().map(Y=>`<button type="button" class="ryb" data-yy="${Y}" aria-pressed="${!yOff.has(Y)}" title="${yOff.has(Y)?'Mostra':'Amaga'} ${Y}"><i style="background:${rYCol(CY)(Y)}"></i>${Y}</button>`).join('')}${yOff.size?`<button type="button" class="ryb all" data-yy="*">Tots</button>`:''}</div>`:''}</div>
+        ${yView==='cont'?rCumAll(TS,CW):rYearsCum(HM,YK.filter(Y=>!yOff.has(Y)),CY,now.getMonth(),CW)}
+        <p class="muted rnote">${yView==='cont'?`Des de ${TS.length?MESOS[TS[0].m]+' '+TS[0].y:'el principi'} s'han facturat <b>${eur0(fact)}</b>. Com més inclinada la línia, més de pressa es factura.`:'Toca un any de la llegenda per amagar-lo o tornar-lo a mostrar.'}</p></div>`)}`
+      :`${sec('Facturació per mes',`${RY} comparat amb ${RY-1}`,`<div class="card rcard">${legend}${rMonthChart(curM,prevM,RY,RY-1,CW)}</div>`)}
+      ${sec('Facturació acumulada',`com va l'any ${RY} respecte al ${RY-1}`,`<div class="card rcard">${rCumChart(curM,prevM,RY,RY-1,upto,CW)}</div>`)}`}
+      ${QK.length?sec('Per trimestre',esc(lab)+' · base, IVA i total',`<div class="card rcard" style="overflow-x:auto"><table class="rtbl rq"><thead><tr><th>Trimestre</th><th>Factures</th><th>Base imposable</th><th class="rqb"></th><th>IVA</th><th>Total</th><th>Vs. any anterior</th></tr></thead><tbody>${QK.map(k=>{const q=byQ[k],[Y,T]=k.split('-'),pv=allQ[(+Y-1)+'-'+T],cur=+Y===CY&&+T===Math.floor(now.getMonth()/3)+1,d=pv&&!cur?pctTxt(q.b,pv):null;return `<tr><td><b>${T}T ${Y}</b>${cur?' <small class="muted">en curs</small>':''}</td><td>${q.n}</td><td>${eur0(q.b)}</td><td class="rqb"><i><em style="width:${q.b/qMax*100}%"></em></i></td><td>${eur0(q.i)}</td><td>${eur0(q.b+q.i)}</td><td class="${d?d.p>=0?'up':'dn':''}">${d?d.t:'—'}</td></tr>`}).join('')}</tbody></table>
+        <p class="muted rnote">L'IVA de cada trimestre és el repercutit a les factures: serveix per preparar la declaració trimestral.</p></div>`):''}
       <div class="rgrid">
       ${sec('Per any','base imposable · creixement',`<div class="card rcard">${YK.slice().reverse().map((Y,i,A)=>{const g=byY[Y],pv=byY[String(+Y-1)],d=pv?pctTxt(g.s,pv.s):null;return `<div class="hbar" data-tip="<b>${Y}</b><br>${eur0(g.s)} · ${g.n} factures<br>${g.c.size} clients (${g.nou} nous)${+Y===CY?'<br>Any en curs':''}"><span>${Y}</span><i><em style="width:${g.s/yMax*100}%;background:${+Y===RY?RV.s1:'#4a5a70'}"></em></i><b>${eurK(g.s)}</b><small class="${d?d.p>=0?'up':'dn':''}">${d?d.t:''}</small></div>`}).join('')}</div>`)}
-      ${sec('Clients per any','nous i que repeteixen',`<div class="card rcard"><table class="rtbl"><thead><tr><th>Any</th><th>Clients</th><th>Nous</th><th>Repeteixen</th><th>Per client</th></tr></thead><tbody>${YK.slice().reverse().map(Y=>{const g=byY[Y];return `<tr><td>${Y}</td><td>${g.c.size}</td><td>${g.nou}</td><td>${g.c.size-g.nou} <small class="muted">(${g.c.size?Math.round((g.c.size-g.nou)/g.c.size*100):0} %)</small></td><td>${eur0(g.s/Math.max(1,g.c.size))}</td></tr>`}).join('')}</tbody></table></div>`)}
+      ${sec('Clients per any','nous i que repeteixen',`<div class="card rcard"><table class="rtbl"><thead><tr><th>Any</th><th>Clients</th><th>Nous</th><th>Repeteixen</th><th>Tornen de l'any anterior</th><th>Per client</th></tr></thead><tbody>${YK.slice().reverse().map(Y=>{const g=byY[Y];return `<tr><td>${Y}</td><td>${g.c.size}</td><td>${g.nou}</td><td>${g.c.size-g.nou} <small class="muted">(${g.c.size?Math.round((g.c.size-g.nou)/g.c.size*100):0} %)</small></td><td>${(r=>r==null?'—':Math.round(r*100)+' %')(ret(Y))}</td><td>${eur0(g.s/Math.max(1,g.c.size))}</td></tr>`}).join('')}</tbody></table></div>`)}
       </div>
       ${sec('Estacionalitat','facturació de cada mes; com més fosc, més facturat',`<div class="card rcard" style="overflow-x:auto"><table class="rhm"><thead><tr><th></th>${MESOS.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr></thead><tbody>
         ${YK.slice().reverse().map(Y=>`<tr><th>${Y}</th>${HM[Y].map((v,m)=>{const fut=+Y===CY&&m>now.getMonth();const pre=!v&&!YK.some(y=>+y<+Y);return `<td${fut||pre?' class="fut"':` style="background:${hCol(v)};color:${v/hMax>.5?'#fff':'#0b0b0b'}" data-tip="<b>${MESOS[m]} ${Y}</b><br>${eur0(v)}"`}>${fut||pre?'':eurK(v)}</td>`}).join('')}<td class="tot">${eurK(byY[Y].s)}</td></tr>`).join('')}
@@ -2325,6 +2409,8 @@ APPS.rend={title:'Rendiment',icon:'chart',desc:'Facturació, clients, cobraments
       ${sec('Per població',esc(lab),PB.length?`<div class="card rcard">${PB.map(([p,s])=>`<div class="hbar" data-tip="<b>${esc(p)}</b><br>${eur0(s)}"><span>${esc(p)}</span><i><em style="width:${s/pMax*100}%;background:${RV.s1}"></em></i><b>${eurK(s)}</b><small>${Math.round(s/Math.max(1,fact)*100)} %</small></div>`).join('')}
         ${senseP>0?`<p class="muted rnote">${eur0(senseP)} són de clients sense població a la fitxa.</p>`:''}</div>`:'<div class="card rcard"><p class="muted" style="margin:0;font-size:13px">Importa els clients amb la població per veure d\'on ve la facturació.</p></div>')}
       </div>
+      ${DORM.length?sec('Clients per recuperar','fa més d\'un any que no compren',`<div class="card rcard">${DORM.slice(0,10).map(x=>`<div class="rrow"><span style="flex:2;min-width:150px"><b>${esc(x.n)}</b></span><span class="muted" style="min-width:150px">darrera factura fa ${mesos(x.d)} mesos</span><span class="muted" style="min-width:80px">${x.c} factures</span><b style="min-width:90px;text-align:right">${eur0(x.s)}</b></div>`).join('')}
+        <p class="muted rnote">Clients que havien repetit i que ara fa entre 1 i 3 anys que no facturen. Junts havien fet <b>${eur0(DORM.reduce((s,x)=>s+x.s,0))}</b>${DORM.length>10?` (se'n mostren 10 de ${DORM.length})`:''}: una trucada pot valer la pena.</p></div>`):''}
       ${sec('Cobraments','pendent a dia d\'avui',`<div class="card rcard"><div class="ragg">${AG.map(g=>`<div class="ragi"><span class="rst" style="background:${g.c}" aria-hidden="true">${g.ic}</span><div><small>${g.n}</small><b>${eur0(g.s)}</b><span class="muted">${g.L.length} factures</span></div></div>`).join('')}</div>
         ${PEN.length?`<div class="rpl">${PEN.sort((x,y)=>dies(y)-dies(x)).slice(0,12).map(f=>{const d=dies(f);return `<div class="rrow"><span style="min-width:84px"><b>${esc(f.num)}</b></span><span style="flex:2;min-width:140px">${esc(f.client)}</span><span class="muted" style="min-width:90px">${new Date(f.data+'T12:00').toLocaleDateString('ca-ES')}</span><b style="min-width:90px;text-align:right">${eur(+f.pend)}</b><span style="min-width:120px;color:${d>90?RV.crit:d>30?RV.serious:d>0?RV.warn:RV.good}">${d>0?`Vençuda fa ${d} dies`:d===0?'Venç avui':`Venç en ${-d} dies`}</span></div>`}).join('')}</div>`:'<p class="muted rnote">No hi ha res pendent de cobrar.</p>'}</div>`)}
       `}
@@ -2342,6 +2428,9 @@ APPS.rend={title:'Rendiment',icon:'chart',desc:'Facturació, clients, cobraments
       </div>`;
     rTip(b.querySelector('.rend'));
     $$('[data-p]',b).forEach(x=>x.onclick=()=>{per=x.dataset.p;draw()});
+    const keep=f=>{const st=b.scrollTop;f();draw();b.scrollTop=st};
+    $$('[data-yv]',b).forEach(x=>x.onclick=()=>keep(()=>{yView=x.dataset.yv}));
+    $$('[data-yy]',b).forEach(x=>x.onclick=()=>keep(()=>{const Y=x.dataset.yy;if(Y==='*')yOff.clear();else yOff.has(Y)?yOff.delete(Y):yOff.add(Y)}));
     const ys=$('#rys',b);if(ys)ys.onchange=()=>{if(ys.value){per='y';yearSel=+ys.value}else per='any';draw()};
     $('#rch',b).onchange=()=>{const S=store.get('settings',{});S.costHora=+$('#rch',b).value||0;store.set('settings',S);draw();bus.emit('work')};
     $$('[data-o]',b).forEach(x=>x.onclick=()=>openOrder(x.dataset.o,'feina'));
@@ -3799,7 +3888,7 @@ function mailTextHTML(t){return esc(t||'').replace(/(https?:\/\/[^\s<]+)/g,'<a h
 const MAIL_CAT={rel:'Rellevants',rev:'Per revisar',filt:'Filtrats',env:'Enviats',arx:'Arxivats'};
 
 APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i proveïdors, units i associats a comandes i pressupostos',w:1140,h:700,minH:520,render(b,win){
-  let cat='rel',acc='',q='',sel=null,view='llista',comp=null,det=null,imgs=false,asoc=false,asq='',conf=null,cerr='',busy=false,ctest=null,remember=false,sg=null,attMore=false,lim=150,qT=null;
+  let cat='rel',acc='',q='',sel=null,view='llista',comp=null,det=null,imgs=false,asoc=false,asq='',conf=null,cerr='',busy=false,ctest=null,remember=false,sg=null,attMore=false,lim=150,qT=null,selMode=false,curL=[],lastCk=null;const chk=new Set();
   const X0=()=>mailIdx();
   win.rerender=()=>{const o=CORREU_OPEN||{};CORREU_OPEN=null;if(o.id){sel=o.id;view='llegeix';const m=MS.list.find(x=>x.id===o.id);if(m){const X=X0();cat=m.arxivat?'arx':mailCls(m,X).cat}}if(o.compose){comp=o.compose;view='escriu'}if(o.conf){view='conf'}draw()};
   const mob=()=>b.clientWidth<760;
@@ -3807,17 +3896,26 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
     const L=MS.list.filter(m=>{if(acc&&m.account!==acc)return false;const c=mailCls(m,X).cat;if(cat==='arx'){if(!m.arxivat)return false}else{if(m.arxivat&&cat!=='env')return false;if(c!==cat)return false}
       if(q){const t=normTxt(q);return normTxt([m.de,m.de_nom,m.assumpte,m.snippet,(m.a||[]).join(' ')].join(' ')).includes(t)}return true});
     const cnt=k=>MS.list.filter(m=>(!acc||m.account===acc)&&!m.arxivat&&mailCls(m,X).cat===k&&(k==='rev'||!m.llegit)).length;
+    curL=L.map(m=>m.id);[...chk].forEach(id=>{if(!curL.includes(id))chk.delete(id)});
+    const S=L.filter(m=>chk.has(m.id)),allSel=L.length&&S.length===L.length;
+    const bulk=selMode?`<div class="mlbulk" role="toolbar" aria-label="Accions amb els seleccionats">
+      <label class="mlball"><input type="checkbox" id="mlball" ${allSel?'checked':''} ${L.length?'':'disabled'}><span>${S.length?S.length+' seleccionat'+(S.length>1?'s':''):'Selecciona\'ls tots'}</span></label>
+      <span class="mlbacts">${S.length?`<button class="btn sm" data-bk="llegit" title="Marca com a llegits">Llegits</button><button class="btn sm" data-bk="nollegit" title="Marca com a no llegits">No llegits</button>
+        ${cat==='arx'?`<button class="btn sm" data-bk="desarx">Treu de l'arxiu</button>`:`<button class="btn sm" data-bk="arx">Arxiva</button>`}
+        ${cat!=='rel'&&cat!=='env'?`<button class="btn sm" data-bk="rel">Rellevants</button>`:''}${cat!=='filt'&&cat!=='env'?`<button class="btn sm" data-bk="filt">No rellevants</button>`:''}`:'<span class="muted" style="font-size:12.5px">Toca els correus per triar-los. Amb Maj. en tries un tros.</span>'}</span>
+      <button class="wbtn" id="mlbx" aria-label="Surt de la selecció" title="Surt de la selecció">${ICONS.close}</button></div>`:'';
     return `<div class="mlside"><div class="mltop"><div class="mlsearch">${ICONS.search}<input class="inp" id="mlq" placeholder="Busca per nom, adreça o text" value="${esc(q)}" aria-label="Busca correus"></div>
       ${MAIL.kind==='local'?'':`<button class="wbtn" id="mlsync" title="Comprova si hi ha correus nous" aria-label="Comprova si hi ha correus nous"><span class="${MS.syncing?'mlspin':''}">${ICONS.sync}</span></button>`}
       ${MAIL.kind==='server'&&MS.comptes.some(c=>c.envia)?`<button class="wbtn" id="mlnew" title="Correu nou" aria-label="Correu nou">${ICONS.edit}</button>`:''}
+      <button class="wbtn${selMode?' on':''}" id="mlsel" title="Selecciona diversos correus" aria-label="Selecciona diversos correus" aria-pressed="${selMode}">${ICONS.check}</button>
       <button class="wbtn" id="mlsig" title="Signatura" aria-label="Signatura">${ICONS.notes}</button>
       ${can('admin')||MAIL.kind==='local'?`<button class="wbtn" id="mlconf" title="${MAIL.kind==='local'?'Importa correus':'Bústies i filtres'}" aria-label="${MAIL.kind==='local'?'Importa correus':'Bústies i filtres'}">${MAIL.kind==='local'?ICONS.upload:ICONS.key}</button>`:''}</div>
       <div class="mlcats" role="tablist" data-hscroll>${Object.entries(MAIL_CAT).map(([k,n])=>{const c=k==='rel'||k==='rev'?cnt(k):0;return `<button class="mlcat${cat===k?' on':''}" data-mc="${k}" role="tab" aria-selected="${cat===k}">${n}${c?`<b>${c}</b>`:''}</button>`}).join('')}</div>
       ${MS.comptes.length>1?`<select class="inp mlacc" id="mlacc" aria-label="Bústia"><option value="">Totes les bústies</option>${MS.comptes.map(c=>`<option value="${c.id}" ${acc===c.id?'selected':''}>${esc(c.nom||c.email)} · ${esc(c.email)}</option>`).join('')}</select>`:''}
-      ${MS.err?`<div class="mlerr" role="status">${esc(MS.err)}</div>`:''}
-      <div class="mllist" role="list">${!MS.loaded?'<p class="muted pad">Carregant…</p>':L.length?L.slice(0,lim).map(m=>{const cl=mailCls(m,X),a=mailAssoc(m,X),nm=m.enviat?'Per a '+((m.a||[])[0]||''):(m.de_nom||m.de);
+      ${MS.err?`<div class="mlerr" role="status">${esc(MS.err)}</div>`:''}${bulk}
+      <div class="mllist${selMode?' selm':''}" role="list">${!MS.loaded?'<p class="muted pad">Carregant…</p>':L.length?L.slice(0,lim).map(m=>{const cl=mailCls(m,X),a=mailAssoc(m,X),nm=m.enviat?'Per a '+((m.a||[])[0]||''):(m.de_nom||m.de);
         const tags=[...a.q].slice(0,2).map(id=>{const Q=X.qById.get(id);return Q?`<span class="mltag q">${esc(Q.ref||'Pressupost')}</span>`:''}).join('')+(a.q.size?'':[...a.o].slice(0,1).map(id=>{const O=X.oById.get(id);return O?`<span class="mltag o">${esc(O.desc||'Comanda').slice(0,24)}</span>`:''}).join(''));const wl=mailWho(m,X);const tags2=tags+(wl.c?`<span class="mltag c">${esc(wl.c.empresa||wl.c.nom||'')}</span>`:'')+(wl.p?`<span class="mltag p">${esc(wl.p.nom||'')}</span>`:'');
-        return `<button class="mlit${sel===m.id?' on':''}${m.llegit||m.enviat?'':' nou'}" data-mi="${m.id}" role="listitem"><span class="mlav" style="--h:${mailHue(m.enviat?(m.a||[])[0]:m.de)}">${esc((nm||'?').replace(/^Per a /,'').trim()[0]||'?').toUpperCase()}</span>
+        return `<button class="mlit${sel===m.id&&!selMode?' on':''}${chk.has(m.id)?' ck':''}${m.llegit||m.enviat?'':' nou'}" data-mi="${m.id}" role="listitem" ${selMode?`aria-pressed="${chk.has(m.id)}"`:''}><span class="mlck" data-ck="${m.id}" title="Selecciona" aria-hidden="true">${chk.has(m.id)?ICONS.check:''}</span><span class="mlav" style="--h:${mailHue(m.enviat?(m.a||[])[0]:m.de)}">${esc((nm||'?').replace(/^Per a /,'').trim()[0]||'?').toUpperCase()}</span>
           <span class="mlbody"><span class="mlr1"><b>${esc(nm)}</b><time>${mailDate(m.data)}</time></span><span class="mlsub">${esc(m.assumpte||'(sense assumpte)')}</span><span class="mlsn">${esc(m.snippet||'')}</span>
           ${tags2||((m.adjunts||[]).filter(x=>!x.inline&&!(x.mida>0&&x.mida<51200)).length)?`<span class="mltags">${tags2}${(m.adjunts||[]).filter(x=>!x.inline&&!(x.mida>0&&x.mida<51200)).length?`<span class="mlclip" title="Té adjunts">${ICONS.file}</span>`:''}</span>`:''}</span></button>`}).join('')+(L.length>lim?`<button class="btn sm ghost" id="mlmorel" style="margin:10px auto;display:block">Mostra'n més (${L.length-lim})</button>`:''):`<div class="empty" style="margin:16px"><b>${q?'Cap correu coincideix amb la cerca':cat==='rel'?'No hi ha correus rellevants':cat==='rev'?'Res per revisar':'Aquí no hi ha res'}</b>${!q&&cat==='rel'&&!MS.list.length?(MAIL.kind==='local'?'Importa correus (.eml) amb el botó de dalt.':MS.comptes.length?'Quan arribin correus de clients o proveïdors sortiran aquí.':can('admin')?'Configura les bústies amb el botó de la clau.':'L\'administració encara no ha configurat les bústies.'):cat==='rev'?'Aquí surten els correus de remitents que no són clients ni proveïdors.':''}</div>`}</div>
       ${MS.last?`<div class="mlfoot muted">Comprovat ${mailDate(MS.last)}</div>`:''}</div>`;
@@ -3941,8 +4039,15 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
     const ls=$('.mllist',b),lst=ls?ls.scrollTop:0;
     const X=X0(),narrow=mob();
     const showList=!narrow||view==='llista',showRight=!narrow||view!=='llista';
-    b.innerHTML=`<div class="mlwrap${narrow?' narrow':''}">${showList?listHTML(X):''}${showRight?(view==='escriu'&&comp?compHTML():view==='conf'?confHTML():view==='sig'&&sg?sigHTML():readHTML(X)):''}</div>`;
+    const mw=+(localStorage.getItem('dnos:mlw')||0);
+    b.innerHTML=`<div class="mlwrap${narrow?' narrow':''}" ${!narrow&&mw?`style="--mlw:${mw}px"`:''}>${showList?listHTML(X):''}${!narrow&&showList?'<div class="mlrs" role="separator" aria-orientation="vertical" aria-label="Amplada de la llista de correus" tabindex="0" title="Arrossega per canviar l\'amplada · doble clic per tornar-hi"></div>':''}${showRight?(view==='escriu'&&comp?compHTML():view==='conf'?confHTML():view==='sig'&&sg?sigHTML():readHTML(X)):''}</div>`;
     const nl=$('.mllist',b);if(nl&&lst)nl.scrollTop=lst;
+    const rs=$('.mlrs',b);if(rs){const W=()=>$('.mlwrap',b),SW=()=>{const sd=$('.mlside',b);return sd?sd.getBoundingClientRect().width:380},lim=w=>Math.round(Math.max(260,Math.min(Math.min(700,(W()?.clientWidth||1000)-360),w)));
+      const setW=w=>{w=lim(w);const wr=W();if(wr)wr.style.setProperty('--mlw',w+'px');const r=$('.mlrs',b);if(r)r.style.left=w+'px';return w};rs.style.left=SW()+'px';
+      rs.onpointerdown=e=>{e.preventDefault();rs.setPointerCapture(e.pointerId);const x0=e.clientX,w0=SW();rs.classList.add('on');W().classList.add('mldrag');let w=w0;
+        rs.onpointermove=ev=>{w=setW(w0+ev.clientX-x0)};rs.onpointerup=rs.onpointercancel=()=>{rs.onpointermove=rs.onpointerup=rs.onpointercancel=null;rs.classList.remove('on');W()?.classList.remove('mldrag');try{localStorage.setItem('dnos:mlw',String(w))}catch(e){}}};
+      rs.ondblclick=()=>{try{localStorage.removeItem('dnos:mlw')}catch(e){}W()?.style.removeProperty('--mlw');rs.style.left=SW()+'px'};
+      rs.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const w=setW(SW()+(e.key==='ArrowRight'?20:-20));try{localStorage.setItem('dnos:mlw',String(w))}catch(er){}}}}
     wire(X);if(sel&&(view==='llegeix'||!narrow)&&view!=='escriu'&&view!=='conf'&&view!=='sig')loadDet();
   }
   function wire(X){
@@ -3950,7 +4055,17 @@ APPS.correu={noFit:true,title:'Correu',icon:'mail',desc:'Correus de clients i pr
     const mo=$('#mlmorel',b);if(mo)mo.onclick=()=>{const st=$('.mllist',b).scrollTop;lim+=150;draw();const l=$('.mllist',b);if(l)l.scrollTop=st};
     $$('[data-mc]',b).forEach(x=>x.onclick=()=>{cat=x.dataset.mc;lim=150;view=mob()?'llista':view==='conf'||view==='escriu'?'llegeix':view;draw()});
     const ac=$('#mlacc',b);if(ac)ac.onchange=()=>{acc=ac.value;draw()};
-    $$('[data-mi]',b).forEach(x=>x.onclick=()=>{sel=x.dataset.mi;det=null;imgs=false;asoc=false;asq='';remember=false;attMore=false;view='llegeix';draw()});
+    const tgl=(id,range)=>{if(range&&lastCk&&curL.includes(lastCk)){const a=curL.indexOf(lastCk),z=curL.indexOf(id),on=!chk.has(id);curL.slice(Math.min(a,z),Math.max(a,z)+1).forEach(k=>on?chk.add(k):chk.delete(k))}else chk.has(id)?chk.delete(id):chk.add(id);lastCk=id;draw()};
+    const se=$('#mlsel',b);if(se)se.onclick=()=>{selMode=!selMode;if(!selMode)chk.clear();draw()};
+    const bx=$('#mlbx',b);if(bx)bx.onclick=()=>{selMode=false;chk.clear();draw()};
+    const ba=$('#mlball',b);if(ba)ba.onchange=()=>{if(ba.checked)curL.forEach(id=>chk.add(id));else chk.clear();draw()};
+    $$('.mllist [data-ck]',b).forEach(x=>x.onclick=e=>{e.stopPropagation();e.preventDefault();if(!selMode)selMode=true;tgl(x.dataset.ck,e.shiftKey)});
+    $$('[data-bk]',b).forEach(x=>x.onclick=async()=>{const ids=[...chk],k=x.dataset.bk,set={llegit:{llegit:true},nollegit:{llegit:false},arx:{arxivat:true},desarx:{arxivat:false},rel:{cat_man:'rel'},filt:{cat_man:'filt'}}[k];if(!ids.length||!set)return;
+      x.disabled=true;try{for(let i=0;i<ids.length;i+=400)mailMerge(await MAIL.marca(ids.slice(i,i+400),set));
+        toast(`${ids.length} correu${ids.length>1?'s':''} ${({llegit:'marcats com a llegits',nollegit:'marcats com a no llegits',arx:'arxivats',desarx:'tornats a la safata',rel:'marcats com a rellevants',filt:'marcats com a no rellevants'})[k]}`);
+        if(k!=='llegit'&&k!=='nollegit')chk.clear();badge();bus.emit('correu')}catch(e){toast(e.message)}draw()});
+    $$('[data-mi]',b).forEach(x=>{if(selMode)x.onclick=e=>tgl(x.dataset.mi,e.shiftKey)});
+    if(!selMode)$$('[data-mi]',b).forEach(x=>x.onclick=()=>{sel=x.dataset.mi;det=null;imgs=false;asoc=false;asq='';remember=false;attMore=false;view='llegeix';draw()});
     const sy=$('#mlsync',b);if(sy)sy.onclick=async()=>{const r=await mailSync(true);if(r)toast(r.nous?`${r.nous} correus nous`:'No hi ha correus nous')};
     const nw=$('#mlnew',b);if(nw)nw.onclick=()=>{comp={account:(MS.comptes.find(c=>c.envia)||{}).id,to:[],cc:[],assumpte:'',text:'',adj:[]};cerr='';view='escriu';draw()};
     const sgb=$('#mlsig',b);if(sgb)sgb.onclick=()=>{view='sig';cerr='';sigLoad(ME.id)};
@@ -4642,6 +4757,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.72',d:'2026-12-28',c:['Correu: gestió en massa. Amb el botó de selecció (o la casella que surt en passar per sobre d\'un correu) en pots triar diversos, o tots, i marcar-los com a llegits o no llegits, arxivar-los, o marcar-los com a rellevants o no rellevants. Amb Maj. es tria un tros sencer.','Rendiment: tret el fons negre que sortia darrere de les barres.','Rendiment: a «Tot» les gràfiques ja són de tota la història: evolució mes a mes amb la mitjana de 12 mesos i la facturació acumulada, en una línia contínua de tota la història o any per any (amb una llegenda per amagar o mostrar cada any), amb el creixement anual mitjà i el millor any.','Rendiment: nova taula per trimestre amb base, IVA i total (per a la declaració), quant falta per igualar l\'any passat, dies mitjans de cobrament, retenció de clients d\'un any a l\'altre i llista de clients per recuperar.','Correu: la columna de la llista es pot fer més ampla o més estreta arrossegant-ne la vora; es recorda. Doble clic a la vora per tornar a la mida de sempre.']},
   {v:'2.71',d:'2026-12-28',c:['Correu: els PDF adjunts surten primer, davant de les imatges, tant a la llista d\'adjunts com al visor.']},
   {v:'2.70',d:'2026-12-28',c:['Correu: si un correu porta algun PDF, les imatges JPG adjuntes queden plegades sota «Veure més adjunts».']},
   {v:'2.69',d:'2026-12-28',c:['Fitxes de clients i proveïdors: botó «Converteix en proveïdor» / «Converteix en client» al costat d\'«Elimina la fitxa», que passa totes les dades a l\'altra llista.']},
