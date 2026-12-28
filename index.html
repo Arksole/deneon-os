@@ -733,6 +733,16 @@ body.wedit #ver{display:none}
 .mllnk{margin-top:10px;padding:10px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px}.mllr{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}.mllo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:9px;background:none;color:var(--tx);font:inherit;font-size:13px;cursor:pointer}.mllo:hover{background:rgba(255,255,255,.05)}.mllo.on{border-color:var(--red);background:rgba(255,0,0,.08)}.mllo small{flex-basis:100%}.mllc{display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
 .mlavb{border:0;color:inherit;font:inherit;cursor:pointer;padding:0}.mlavb:hover{box-shadow:0 0 0 2px rgba(255,255,255,.35)}.mlavb:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .mlch{font-size:12px;color:var(--tx2);margin-left:4px}.mlch:hover{color:var(--tx)}
+.incgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.incl2{display:block;font-size:12.5px;font-weight:600;color:var(--tx2);margin-bottom:6px}
+.incf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.incf select.inp{width:auto}
+.incl{display:flex;flex-direction:column;gap:6px}.inci{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);color:var(--tx);font:inherit;font-size:13px;cursor:pointer;margin-bottom:6px}.inci:hover{background:rgba(255,255,255,.05)}.inci.done{opacity:.62}
+.incn{font-variant-numeric:tabular-nums;font-weight:700;font-size:12px;color:var(--tx2);min-width:92px}.inct{flex:1;min-width:180px;display:flex;flex-direction:column;gap:2px}.inct .muted{font-size:12px}.incd{font-size:12px;min-width:70px;text-align:right}
+.ince{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);white-space:nowrap}.ince.e-oberta{background:rgba(241,138,89,.16);color:#f6a77f}.ince.e-comunicada{background:rgba(51,140,237,.16);color:#7db6f5}.ince.e-curs{background:rgba(251,179,21,.15);color:#fbc84f}.ince.e-resolta,.ince.e-tancada{background:rgba(10,172,35,.15);color:#4fd36a}.ince.e-rebutjada{background:rgba(255,255,255,.08);color:var(--tx2)}
+.incg{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}.incg i{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border-radius:5px;font-style:normal;font-size:10px;font-weight:800;color:#111}
+.incst{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.incres{border:1px solid var(--line);border-radius:12px;margin:16px 0 0;padding:10px 14px 14px}.incres legend{font-size:12px;color:var(--tx2);font-weight:700;padding:0 6px}
+.incstk,.incclaim{display:flex;flex-direction:column;gap:6px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025)}.incclaim .btn,.incstk .btn{align-self:flex-start}.ok-t{color:var(--ok);font-size:12.5px;font-weight:600}
+.inclog{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto}.incli{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;padding:6px 8px;border-left:2px solid var(--line2)}.incli.estat{border-left-color:#338ced}.incli time{color:var(--tx2);min-width:96px}.incli span{flex-basis:100%}
+.mlas.i{background:rgba(241,138,89,.12);border-color:rgba(241,138,89,.35)}
 .mlsafe{font-size:12px;margin:0 0 6px}
 .mlbulk{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 12px 8px;padding:8px 8px 8px 10px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.04)}
 .mlball{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-right:auto}.mlbacts{display:flex;flex-wrap:wrap;gap:4px;flex-basis:100%;order:3}.mlbacts:empty{display:none}.mltop .wbtn.on{background:rgba(255,255,255,.1);color:var(--tx)}.mlwrap>*{min-width:0}
@@ -978,7 +988,7 @@ const SHARED={
   tariffs:{kind:'list'},rules:{kind:'list'},dq:{kind:'list'},
   zicDone:{kind:'idset'},phaseLog:{kind:'map'},
   work:{kind:'bag',sort:'d'},files:{kind:'bag',sort:'d'},agenda:{kind:'bag'},settings:{kind:'map'},factures:{kind:'bag'},horari:{kind:'map'},
-  stock:{kind:'bag',sort:'created'},stockMov:{kind:'bag',sort:'d'},stockCost:{kind:'map'},proveidors:{kind:'bag'}
+  stock:{kind:'bag',sort:'created'},stockMov:{kind:'bag',sort:'d'},stockCost:{kind:'map'},proveidors:{kind:'bag'},incidencies:{kind:'bag',sort:'-d'}
 };
 const ROWS={};let COLR={};
 const rowsOf=c=>ROWS[c]||(ROWS[c]=new Map());
@@ -1076,7 +1086,7 @@ const ICONS={
   ukey:I('<circle cx="9" cy="8" r="4"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5 1.4 0 2.7.4 3.7 1.1"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="M19.3 18.3l2.2 2.2M20.2 19.7l1-1"/>'),
   diag:I('<path d="M3 12h4l2-6 4 12 2-6h6"/>'),
   info:I('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3 2"/>'),
-  close:I('<path d="M6 6l12 12M18 6L6 18"/>'),min:I('<path d="M5 12h14"/>'),max:I('<rect x="5" y="5" width="14" height="14" rx="1.5"/>'),full:I('<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>'),
+  close:I('<path d="M6 6l12 12M18 6L6 18"/>'),min:I('<path d="M5 12h14"/>'),max:I('<rect x="5" y="5" width="14" height="14" rx="1.5"/>'),alert:I('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),full:I('<path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/>'),
   plus:I('<path d="M12 5v14M5 12h14"/>'),print:I('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),
   shield:I('<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/>'),down:I('<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>'),xls:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'),
   sync:I('<path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18 3v4.2h-4.2M6 21v-4.2h4.2"/>'),
@@ -1815,7 +1825,7 @@ const factures=()=>store.get('factures',[]);
 const settings=()=>Object.assign({costHora:25},store.get('settings',{}));
 const OFFICE=()=>can('prices');
 const TASKS=['Disseny','Impressió','Taller','Instal·lació','Desplaçament','Altres'];
-const KINDS={disseny:'Disseny',facana:'Façana (abans)',instal:'Instal·lació acabada',altres:'Altres'};
+const KINDS={disseny:'Disseny',facana:'Façana (abans)',instal:'Instal·lació acabada',altres:'Altres',inc:'Incidència'};
 const RECS=['Furgoneta','Escala','Bastida','Plataforma elevadora','Grua','Taladre i fixacions'];
 const fmtH=h=>(Math.round((+h||0)*100)/100).toLocaleString('ca-ES')+' h';
 const isImg=m=>/^image\//.test(m.type||'');
@@ -2032,6 +2042,10 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
       body=`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><b>Visites programades</b>${OFFICE()?`<button class="btn pri" id="oag">${ICONS.cal} Programa la col·locació</button>`:''}</div>
         ${A.map(e=>`<button class="agev ${e.fet?'fet':''}" data-ev="${e.id}"><b>${new Date(e.date+'T12:00').toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'})}${e.hora?' · '+e.hora:''}</b><span>${esc(e.adreca||'Sense adreça')}</span><span class="muted">${(e.qui||[]).map(esc).join(', ')||'Sense equip assignat'}${(e.rec||[]).length?' · '+e.rec.map(esc).join(', '):''}</span>${e.fet?'<span class="pill g">Feta</span>':''}</button>`).join('')||'<div class="empty"><b>Cap visita programada</b>Quan es programi la col·locació sortirà aquí i a l\'Agenda.</div>'}`;
     }
+    if(tab==='inc'){const IL=incid().filter(i=>i.order===o.id).sort((a,b2)=>(incOpen(b2)-incOpen(a))||b2.d-a.d);
+      body=`<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px"><p class="muted" style="margin:0;font-size:13px">Material que no ha arribat bé o errors en aquesta feina.</p><button class="btn sm pri" id="oinc">${ICONS.plus} Nova incidència</button></div>
+        ${IL.length?`<div class="incl">${IL.map(i=>`<button type="button" class="inci${incOpen(i)?'':' done'}" data-oinc="${i.id}"><span class="incn">${esc(i.num)}</span><span class="inct"><b>${esc(incTitle(i))}</b><span class="muted">${esc(i.origen==='prov'?((incProv(i)||{}).nom||'Proveïdor'):'Pròpia')}</span></span><span class="ince e-${i.estat}">${esc(INC_ESTN[i.estat])}</span></button>`).join('')}</div>`:'<div class="empty"><b>Cap incidència</b>Si falta material o hi ha hagut algun error, apunta-ho perquè quedi registrat.</div>'}`;
+    }
     if(tab==='correu'){
       if(!MS.loaded){body='<p class="muted">Carregant els correus…</p>';mailEnsure().then(()=>{if(b.isConnected)draw()})}
       else{const X=mailIdx(),L=mailFor('o',o.id).sort((x,y)=>String(y.data).localeCompare(String(x.data)));
@@ -2058,9 +2072,10 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
     b.innerHTML=`<div class="pad" style="padding-bottom:6px"><div class="otop"><div style="min-width:0"><h2 class="h" style="margin:0">${esc(o.client)}</h2><div class="muted">${esc(o.desc)}</div></div>
         <div class="ometa"><span class="pill">${COLS[o.col]}</span>${o.ref?(()=>{const q=quotes().find(x=>x.ref===o.ref);return q&&allowed('quote')?`<button class="pill pillbtn" data-oq="${q.id}" title="Obre el pressupost">${ICONS.quote} ${esc(o.ref)}</button>`:`<span class="pill">${esc(o.ref)}</span>`})():''}${dissenyPill(o)}${nv?`<span class="pill">${ICONS.cal.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${dShort(nv.date)}</span>`:''}</div></div>
         <div class="row" style="margin-top:10px"><button class="btn sm" data-ph="-1" ${o.col===0?'disabled':''}>${ICONS.left} ${o.col>0?COLS[o.col-1]:''}</button><button class="btn sm" data-ph="1" ${o.col===4?'disabled':''}>${o.col<4?COLS[o.col+1]:''} ${ICONS.right}</button></div></div>
-      <div class="tabs" role="tablist">${T('feina','Feina i cost')}${T('fitxers','Fitxers'+(F.length?' ('+F.length+')':''))}${T('inst','Instal·lació'+(A.length?' ('+A.length+')':''))}${allowed('correu')?T('correu','Correus'+(MS.loaded&&mailFor('o',o.id).length?' ('+mailFor('o',o.id).length+')':'')):''}${T('dades','Dades')}</div>
+      <div class="tabs" role="tablist">${T('feina','Feina i cost')}${T('fitxers','Fitxers'+(F.length?' ('+F.length+')':''))}${T('inst','Instal·lació'+(A.length?' ('+A.length+')':''))}${allowed('correu')?T('correu','Correus'+(MS.loaded&&mailFor('o',o.id).length?' ('+mailFor('o',o.id).length+')':'')):''}${T('inc','Incidències'+(incid().some(i=>i.order===o.id)?' ('+incid().filter(i=>i.order===o.id).length+')':''))}${T('dades','Dades')}</div>
       <div class="pad">${body}</div>`;
     $$('[data-ot]',b).forEach(x=>x.onclick=()=>{tab=x.dataset.ot;pick=null;shareOut=null;draw()});
+    {const oi=$('#oinc',b);if(oi)oi.onclick=()=>openIncidencia(null,{order:o.id},'comanda');$$('[data-oinc]',b).forEach(x=>x.onclick=()=>openIncidencia(x.dataset.oinc,null,'comanda'))}
     $$('[data-ph]',b).forEach(x=>x.onclick=()=>{const O=orders(),y=O.find(z=>z.id===o.id);y.col=Math.max(0,Math.min(4,y.col+ +x.dataset.ph));store.set('orders',O);bus.emit('orders');draw()});
     if(tab==='feina'){
       $$('[data-wm]',b).forEach(x=>x.onclick=()=>{wmode=x.dataset.wm;draw()});
@@ -3369,7 +3384,7 @@ APPS.stock={title:'Estoc',icon:'stock',desc:'Vinils, lones i planxes del taller,
     const s=stock().find(x=>x.id===cur);if(!s){view='list';return list()}
     const lv=stkLv(s.id),low=stkLow(s,lv),M=stockMov().filter(m=>m.stk===s.id).sort((a,b)=>b.d-a.d),C=stockCost()[s.id]||{},P=proveidors(),pv=P.find(p=>p.id===C.prov),T=tariffs(),tar=T.find(t=>t.id===s.tar),m2=stkM2(s,C.preu);
     const roll=STK_T[s.tipus].roll,cap=+s.llarg||50;
-    const MT={inicial:'Estoc inicial',entrada:'Entrada',consum:'Consum',ajust:'Recompte'};
+    const MT={inicial:'Estoc inicial',entrada:'Entrada',consum:'Consum',ajust:'Recompte',incidencia:'Baixa per incidència'};
     const actForm=act?`<form class="card stact" id="stf"><b>${act==='entrada'?'Entrada de material':act==='consum'?'Consum':'Recompte'}</b>
         <p class="muted" style="margin:4px 0 10px;font-size:13px">${act==='entrada'?'Suma el material que ha arribat.':act==='consum'?'Resta el material gastat. Si és d\'una comanda, millor apuntar-lo a la comanda (Feina i cost): es descompta sol.':'Escriu la quantitat que hi ha realment: es corregeix la diferència.'}</p>
         <div class="qlb" style="margin:0"><div class="fld" style="max-width:150px"><label for="stfq">${act==='ajust'?'Hi ha':'Quantitat'} (${stkUnit(s,2)})</label><input id="stfq" class="inp" type="number" inputmode="decimal" step="any" min="0" required></div>
@@ -3620,7 +3635,9 @@ const XS={
   stock:()=>{const P=can('prices'),L=stkLevels(),C=stockCost(),PV=proveidors();return {name:'Estoc',head:['Material','Tipus','Marca','Codi','Acabat','Color','Quantitat','Unitat','Mínim','Queda poc','Amplada (cm)','Metres per bobina',...(P?['Proveïdor','Preu de compra','Valor de l\'estoc']:[])],
     rows:stock().map(s=>{const lv=L[s.id]||0,c=C[s.id]||{},pv=PV.find(p=>p.id===c.prov);return [stkName(s),STK_T[s.tipus].n,s.marca||'',s.codi||'',STK_FIN[s.acabat]||'',s.hex||'',Math.round(lv*100)/100,stkUnit(s,2),s.min===''?'':+s.min,stkLow(s,lv)?'Sí':'',s.ample||'',s.llarg||'',...(P?[pv?pv.nom:'',c.preu!==''&&c.preu!=null?+c.preu:'',c.preu>0?Math.round(c.preu*Math.max(0,lv)*100)/100:'']:[])]})}},
   stockMov:()=>({name:'Moviments d\'estoc',head:['Data','Material','Moviment','Quantitat','Unitat','Comanda','Qui','Nota'],
-    rows:stockMov().slice().sort((a,b)=>b.d-a.d).map(m=>{const s=stock().find(x=>x.id===m.stk)||{tipus:'altres'},o=m.order&&orders().find(x=>x.id===m.order);return [xDate(m.d),s.nom?stkName(s):'(eliminat)',({inicial:'Estoc inicial',entrada:'Entrada',consum:'Consum',ajust:'Recompte'})[m.tipus]||m.tipus,+m.q,stkUnit(s,2),o?o.client:'',m.who||'',m.nota||'']})}),
+    rows:stockMov().slice().sort((a,b)=>b.d-a.d).map(m=>{const s=stock().find(x=>x.id===m.stk)||{tipus:'altres'},o=m.order&&orders().find(x=>x.id===m.order);return [xDate(m.d),s.nom?stkName(s):'(eliminat)',({inicial:'Estoc inicial',entrada:'Entrada',consum:'Consum',ajust:'Recompte',incidencia:'Baixa per incidència'})[m.tipus]||m.tipus,+m.q,stkUnit(s,2),o?o.client:'',m.who||'',m.nota||'']})}),
+  incidencies:()=>({name:'Incidències',head:['Número','Data','Tipus','Motiu','Importància','Estat','Proveïdor','Albarà o comanda','Material','Quantitat','Comanda','Responsable','Solució demanada','Solució obtinguda',...(can('prices')?['Cost (€)','Reclamat (€)','Recuperat (€)']:[]),'Hores perdudes','Dies','Descripció'],
+    rows:incid().map(i=>{const p=incProv(i),s=incStk(i),o=incOrd(i);return [i.num,xDate(i.d),i.origen==='prov'?'Proveïdor':'Pròpia',incTitle(i),(INC_GRAV[i.grav]||[''])[0],INC_ESTN[i.estat]||i.estat,p?p.nom:'',i.provRef||'',s?stkName(s):(i.material||''),i.q===''||i.q==null?'':+i.q,o?o.client:'',i.resp||'',INC_SOL[i.sol]||'',INC_SOL[i.solFinal]||'',...(can('prices')?[+i.cost||0,+i.reclamat||0,+i.recuperat||0]:[]),+i.hores||0,incDies(i),i.desc||'']})}),
   proveidors:()=>can('prices')?{name:'Proveïdors',head:['Nom','Persona de contacte','Telèfon','Correu','Web','Notes'],rows:proveidors().map(p=>[p.nom,p.contacte||'',p.tel||'',p.email||'',p.web||'',p.notes||''])}:null,
   agenda:()=>({name:'Agenda',head:['Data','Hora','Durada (h)','Client','Comanda','Adreça','Equip','Feta','Notes'],rows:store.get('agenda',[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(e=>{const o=e.order&&orders().find(x=>x.id===e.order);return [xDate(e.date),e.hora||'',e.dur?+e.dur:'',e.client||(o?o.client:''),o?o.desc||'':'',e.adreca||'',(e.qui||[]).join(', '),e.fet?'Sí':'',e.notes||'']})}),
   rendY:()=>{const by={};factures().forEach(f=>{if(!f.data)return;const Y=f.data.slice(0,4);(by[Y]=by[Y]||{s:0,t:0,n:0,c:new Set(),p:0});by[Y].s+=+f.base||0;by[Y].t+=+f.total||0;by[Y].n++;by[Y].c.add(normName(f.client));by[Y].p+=+f.pend||0});
@@ -3631,7 +3648,7 @@ const XS={
     return {name:'Facturació per client',head:['Client','Base imposable','Factures','Primera factura','Última factura'],rows:Object.values(by).sort((a,b)=>b.s-a.s).map(g=>[g.n,Math.round(g.s*100)/100,g.c,xDate(g.a),xDate(g.z)])}}
 };
 // Exportació de cada app (botó a la barra de la finestra)
-const XP={clients:['Clients',['clients']],board:['Comandes',['orders','work']],quote:['Pressupostos',['quotes']],zic:['Factures',['factures']],stock:['Estoc',['stock','stockMov','proveidors']],agenda:['Agenda',['agenda']],rend:['Rendiment',['rendY','rendM','rendC','factures']]};
+const XP={clients:['Clients',['clients']],board:['Comandes',['orders','work']],quote:['Pressupostos',['quotes']],zic:['Factures',['factures']],stock:['Estoc',['stock','stockMov','proveidors']],agenda:['Agenda',['agenda']],rend:['Rendiment',['rendY','rendM','rendC','factures']],incid:['Incidències',['incidencies']]};
 async function exportApp(app){const x=XP[app];if(!x)return;const sh=x[1].map(k=>{try{return XS[k]()}catch(e){return null}}).filter(s=>s);if(!sh.some(s=>s.rows.length))return toast('No hi ha res per exportar');
   toast('Preparant l\'Excel…');await exportXLSX(`Deneon ${x[0]} ${localISO(new Date())}.xlsx`,sh)}
 async function exportAll(){const sh=['clients','orders','work','quotes','factures','stock','stockMov','proveidors','agenda','rendY','rendM','rendC'].map(k=>{try{return XS[k]()}catch(e){return null}}).filter(s=>s&&s.rows.length);
@@ -3955,11 +3972,13 @@ APPS.correu={noFit:true,pct:.6,title:'Correu',icon:'mail',desc:'Correus de clien
     const sugg=()=>{const cli=cl.c,t=normTxt(asq);
       const Q=X.QL.filter(x=>!a.q.has(x.id)&&(t?normTxt([x.ref,x.client,x.desc].join(' ')).includes(t):cli&&normName(x.client)===normName(cli.empresa||cli.nom))).sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,8);
       const O=X.OL.filter(x=>!a.o.has(x.id)&&(t?normTxt([x.client,x.desc].join(' ')).includes(t):cli&&normName(x.client)===normName(cli.empresa||cli.nom))&&(t||x.col<4)).sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,8);
-      return `<div class="mlpick card"><input class="inp" id="mlasq" placeholder="Busca una comanda o un pressupost" value="${esc(asq)}" aria-label="Busca una comanda o un pressupost">
-        ${!t&&!cli?'<p class="muted" style="font-size:12.5px;margin:8px 2px 0">Escriu el nom del client o el número del pressupost.</p>':''}
+      const wp=mailWho(m,X).p,IN=incid().filter(x=>!(x.mails||[]).includes(m.id)&&(t?normTxt([x.num,incTitle(x),x.provRef,x.material,x.desc,(incProv(x)||{}).nom].join(' ')).includes(t):(wp&&x.prov===wp.id&&incOpen(x)))).sort((x,y)=>y.d-x.d).slice(0,8);
+      return `<div class="mlpick card"><input class="inp" id="mlasq" placeholder="Busca una comanda, un pressupost o una incidència" value="${esc(asq)}" aria-label="Busca una comanda, un pressupost o una incidència">
+        ${!t&&!cli&&!IN.length?'<p class="muted" style="font-size:12.5px;margin:8px 2px 0">Escriu el nom del client, el número del pressupost o el de la incidència.</p>':''}
         ${O.map(x=>`<button class="mlpi" data-ao="${x.id}">${ICONS.board}<span><b>${esc(x.client)}</b> · ${esc(x.desc||'Comanda')}<small>${esc(COLS[x.col]||'')}</small></span></button>`).join('')}
         ${Q.map(x=>`<button class="mlpi" data-aq="${x.id}">${ICONS.quote}<span><b>${esc(x.ref||'Pressupost')}</b> · ${esc(x.client||'')}<small>${esc(x.status||'')}</small></span></button>`).join('')}
-        ${(t||cli)&&!O.length&&!Q.length?'<p class="muted" style="font-size:12.5px;margin:8px 2px 0">No n\'hi ha cap més.</p>':''}</div>`};
+        ${IN.map(x=>`<button class="mlpi" data-ai="${x.id}">${ICONS.alert}<span><b>${esc(x.num)}</b> · ${esc(incTitle(x))}<small>${esc([(incProv(x)||{}).nom,INC_ESTN[x.estat]].filter(Boolean).join(' · '))}</small></span></button>`).join('')}
+        ${(t||cli)&&!O.length&&!Q.length&&!IN.length?'<p class="muted" style="font-size:12.5px;margin:8px 2px 0">No n\'hi ha cap més.</p>':''}</div>`};
     const who=m.enviat?(m.a||[]).join(', '):m.de;
     return `<div class="mlread">${mob()?`<button class="btn sm ghost" id="mlback">← ${MAIL_CAT[cat]}</button>`:''}
       <h2 class="mlh">${esc(m.assumpte||'(sense assumpte)')}</h2>
@@ -3970,8 +3989,8 @@ APPS.correu={noFit:true,pct:.6,title:'Correu',icon:'mail',desc:'Correus de clien
           :cl.cat==='rev'?`<span><b>No sabem si és rellevant.</b> ${esc(cl.motiu)}</span>`:`<span>${esc(cl.motiu)}</span>`}
         ${m.enviat||((wh.c||wh.p)&&cl.cat==='rel'&&!m.cat_man)?'':`<span class="row" style="gap:6px;flex-wrap:wrap">${cl.cat!=='rel'?`<button class="btn sm" data-set="rel">És rellevant</button>`:''}${cl.cat!=='filt'&&!(wh.c||wh.p)?`<button class="btn sm" data-set="filt">No és rellevant</button>`:''}${m.cat_man?`<button class="btn sm ghost" data-set="">Desfés</button>`:''}</span>
         ${wh.c||wh.p?'':`<label class="umck" style="flex-basis:100%;font-size:12.5px"><input type="checkbox" id="mlrem" ${remember?'checked':''}><span>Recorda-ho per a tot el que enviï ${MAIL_GEN.test(mailDom(m.de))?esc(m.de):'@'+esc(mailDom(m.de))}</span></label>`}`}</div>
-      <div class="mlasso"><span class="muted" style="font-size:12px;font-weight:600">COMANDES I PRESSUPOSTOS</span><div class="mlasl">${[...a.o].map(id=>chip('o',id)).join('')}${[...a.q].map(id=>chip('q',id)).join('')}
-        <button class="btn sm" id="mlasb" aria-expanded="${asoc}">${ICONS.plus} Associa</button>${!wh.c&&!wh.p&&!m.enviat?`<button class="btn sm${lnk?' on':''}" id="mllnk" aria-expanded="${lnk}">${ICONS.clients} Vincula a una fitxa</button><button class="btn sm ghost" id="mladdc">${ICONS.clients} Afegeix com a client</button>${allowed('proveidors')?`<button class="btn sm ghost" id="mladdp">${ICONS.truck} Afegeix com a proveïdor</button>`:''}`:''}</div>
+      <div class="mlasso"><span class="muted" style="font-size:12px;font-weight:600">COMANDES, PRESSUPOSTOS I INCIDÈNCIES</span><div class="mlasl">${[...a.o].map(id=>chip('o',id)).join('')}${[...a.q].map(id=>chip('q',id)).join('')}${incid().filter(x=>(x.mails||[]).includes(m.id)).map(x=>`<span class="mlas i"><button class="lnk" data-oi="${x.id}">${esc(x.num)} · ${esc(incTitle(x))}</button><button class="mlx" data-ui="${x.id}" aria-label="Treu l'associació">${ICONS.close}</button></span>`).join('')}
+        <button class="btn sm" id="mlasb" aria-expanded="${asoc}">${ICONS.plus} Associa</button>${wh.p&&!m.enviat?`<button class="btn sm ghost" id="mlinc">${ICONS.alert} Obre una incidència</button>`:''}${!wh.c&&!wh.p&&!m.enviat?`<button class="btn sm${lnk?' on':''}" id="mllnk" aria-expanded="${lnk}">${ICONS.clients} Vincula a una fitxa</button><button class="btn sm ghost" id="mladdc">${ICONS.clients} Afegeix com a client</button>${allowed('proveidors')?`<button class="btn sm ghost" id="mladdp">${ICONS.truck} Afegeix com a proveïdor</button>`:''}`:''}</div>
         ${a.o.size||a.q.size?`<p class="muted" style="font-size:12px;margin:6px 0 0">${ICONS.shield.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} Desat amb la comanda: es conserva a Deneon OS encara que s'esborri de la bústia.</p>`:''}${!m.account&&MAIL.kind==='server'?`<p class="muted" style="font-size:12px;margin:4px 0 0">La bústia d'aquest correu ja no està configurada.</p>`:''}${asoc?sugg():''}${lnk&&!wh.c&&!wh.p&&!m.enviat?lnkHTML(m):''}</div>
       <div class="mlacts">${m.enviat?'':`${MAIL.kind==='server'&&cAcc&&cAcc.envia?`<button class="btn pri sm" data-rp="1">${ICONS.edit} Respon</button>${(m.a||[]).length+(m.cc||[]).length>1?'<button class="btn sm" data-rp="all">Respon a tots</button>':''}`:`<a class="btn pri sm" href="mailto:${encodeURIComponent(m.de)}?subject=${encodeURIComponent(/^re:/i.test(m.assumpte||'')?m.assumpte:'Re: '+(m.assumpte||''))}" target="_blank" rel="noopener">${ICONS.edit} Respon amb el programa de correu</a>`}`}
         <button class="btn sm" id="mlarx">${m.arxivat?'Treu de l\'arxiu':'Arxiva'}</button>${m.enviat?'':`<button class="btn sm ghost" id="mlunr">Marca com a no llegit</button>`}</div>
@@ -4128,6 +4147,9 @@ APPS.correu={noFit:true,pct:.6,title:'Correu',icon:'mail',desc:'Correus de clien
       const aq=$('#mlasq',b);if(aq)aq.oninput=()=>{asq=aq.value;const p=aq.selectionStart;draw();const n=$('#mlasq',b);n.focus();n.setSelectionRange(p,p)};
       $$('[data-ao]',b).forEach(x=>x.onclick=()=>{asoc=false;act({orders:[...new Set((m.orders||[]).concat([x.dataset.ao]))]})});
       $$('[data-aq]',b).forEach(x=>x.onclick=()=>{asoc=false;act({quotes:[...new Set((m.quotes||[]).concat([x.dataset.aq]))]})});
+      $$('[data-ai]',b).forEach(x=>x.onclick=()=>{const r=incid().find(y=>y.id===x.dataset.ai);if(!r)return;r.mails=[...new Set((r.mails||[]).concat([m.id]))];incLog(r,'nota','Correu associat: '+(m.assumpte||'(sense assumpte)'));incSave(r);asoc=false;toast('Associat a '+r.num);draw()});
+      $$('[data-ui]',b).forEach(x=>x.onclick=()=>{const r=incid().find(y=>y.id===x.dataset.ui);if(!r)return;r.mails=(r.mails||[]).filter(y=>y!==m.id);incSave(r);draw();toastUndo('Tret de '+r.num,()=>{r.mails=[...new Set((r.mails||[]).concat([m.id]))];incSave(r);draw()})});
+      $$('[data-oi]',b).forEach(x=>x.onclick=()=>openIncidencia(x.dataset.oi,null,'correu'));
       $$('[data-uo]',b).forEach(x=>x.onclick=()=>act({orders:(m.orders||[]).filter(i=>i!==x.dataset.uo)}));
       $$('[data-uq]',b).forEach(x=>x.onclick=()=>act({quotes:(m.quotes||[]).filter(i=>i!==x.dataset.uq)}));
       $$('[data-oo]',b).forEach(x=>x.onclick=()=>openOrder(x.dataset.oo,'correu'));
@@ -4140,6 +4162,7 @@ APPS.correu={noFit:true,pct:.6,title:'Correu',icon:'mail',desc:'Correus de clien
         const still=mailWho(m,mailIdx());if(k==='c'?still.c&&still.c.id===o.id:still.p&&still.p.id===o.id){save(o);if(hadCid)await act({client_id:o.id});toast('No s\'ha pogut desvincular automàticament: revisa els correus i dominis de la fitxa.');return}
         if(chg){lnk=true;lnSel=null;lnq=''}draw();
         toastUndo(chg?`Desvinculat de ${nm}. Tria la fitxa nova.`:`Correu desvinculat de ${nm}.`,async()=>{save(o);if(hadCid)await act({client_id:o.id});lnk=false;draw()})});
+      const mi=$('#mlinc',b);if(mi)mi.onclick=()=>{const w=mailWho(m,mailIdx());const ex=incid().find(i=>(i.mails||[]).includes(m.id));if(ex)return openIncidencia(ex.id,null,'correu');openIncidencia(null,{origen:'prov',prov:w.p?w.p.id:'',desc:(m.assumpte?'Correu «'+m.assumpte+'»: ':'')+(m.snippet||'').slice(0,300),mails:[m.id],dataRec:todayISO()},'correu')};
       const lk=$('#mllnk',b);if(lk)lk.onclick=()=>{lnk=!lnk;lnSel=null;lnq='';draw();const i=$('#mllq',b);if(i)i.focus()};
       const lq=$('#mllq',b);if(lq)lq.oninput=()=>{lnq=lq.value;const p=lq.selectionStart;draw();const i=$('#mllq',b);if(i){i.focus();i.setSelectionRange(p,p)}};
       $$('[data-lk]',b).forEach(x=>x.onclick=()=>{lnSel={k:x.dataset.lk,id:x.dataset.li};draw()});
@@ -4265,6 +4288,8 @@ APPS.proveidors={title:'Proveïdors',icon:'truck',desc:'Fitxes dels proveïdors:
         <div style="display:flex;flex-wrap:wrap;gap:8px 18px">${PROV_TIPUS.map(t=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="tipus" value="${esc(t)}" ${(p.tipus||[]).includes(t)?'checked':''}> ${esc(t)}</label>`).join('')}</div></fieldset>
       <div class="fld"><label for="pv12">Notes (condicions, terminis d'entrega, comanda mínima, ports)</label><textarea id="pv12" name="notes" class="inp">${esc(p.notes||'')}</textarea></div>
       ${U.length?`<h3 class="h3" style="margin:18px 0 8px">Materials de l'estoc</h3><div class="card" style="padding:4px 14px">${U.map(s=>{const c=C[s.id]||{};return `<div class="rrow"><span style="flex:1">${esc(stkName(s))}</span>${can('prices')&&c.preu?`<span class="muted">${eur(+c.preu)} / ${esc(stkUnit(s,1))}</span>`:''}<button type="button" class="btn sm" data-stk="${s.id}">Obre</button></div>`}).join('')}</div>`:''}
+      ${editId?(()=>{const IL=incid().filter(x=>x.prov===editId).sort((a,b2)=>(incOpen(b2)-incOpen(a))||b2.d-a.d),ob=IL.filter(incOpen).length;
+        return `<h3 class="h3" style="margin:18px 0 8px">Incidències <span class="muted" style="font-weight:400;font-size:12.5px">${IL.length?IL.length+' en total'+(ob?' · '+ob+' obertes':''):'cap'}</span> <button type="button" class="btn sm" id="pinc" style="margin-left:auto">${ICONS.plus} Nova incidència</button></h3>${IL.slice(0,8).map(x=>`<button type="button" class="inci${incOpen(x)?'':' done'}" data-pinc="${x.id}"><span class="incn">${esc(x.num)}</span><span class="inct"><b>${esc(incTitle(x))}</b><span class="muted">${new Date(x.d).toLocaleDateString('ca-ES')}${x.provRef?' · '+esc(x.provRef):''}</span></span><span class="ince e-${x.estat}">${esc(INC_ESTN[x.estat])}</span></button>`).join('')}`})():''}
       ${mails.length?`<h3 class="h3" style="margin:18px 0 8px">Últims correus</h3>${mails.map(m=>`<button type="button" class="mlth" data-pm="${m.id}"><b>${esc(m.enviat?'Deneon → '+((m.a||[])[0]||''):(m.de_nom||m.de))}</b><span>${esc(m.assumpte||'')}</span><time>${mailDate(m.data)}</time></button>`).join('')}`:''}
       <div class="row" style="justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:8px">
         ${editId?`<span class="row" style="gap:8px;flex-wrap:wrap" id="pleft"><button type="button" class="btn ghost" id="pdel">${ICONS.trash} Elimina la fitxa</button><button type="button" class="btn ghost" id="pconv">${ICONS.clients} Converteix en client</button></span>`:'<span></span>'}
@@ -4272,6 +4297,7 @@ APPS.proveidors={title:'Proveïdors',icon:'truck',desc:'Fitxes dels proveïdors:
     $('#pback',b).onclick=()=>{mode='list';draw()};
     $$('[data-stk]',b).forEach(x=>x.onclick=()=>handleObre('stock:'+x.dataset.stk));
     $$('[data-pm]',b).forEach(x=>x.onclick=()=>openCorreu({id:x.dataset.pm}));
+    {const pi=$('#pinc',b);if(pi)pi.onclick=()=>openIncidencia(null,{origen:'prov',prov:editId},'prov');$$('[data-pinc]',b).forEach(x=>x.onclick=()=>openIncidencia(x.dataset.pinc,null,'prov'))}
     const pm=$('#pmail',b);if(pm)pm.onclick=()=>openCorreu({compose:{account:(MS.comptes.find(c=>c.envia)||{}).id,to:mailEmails(p.email).slice(0,1),cc:[],assumpte:'',text:'',adj:[]}});
     $('#pf',b).onsubmit=e=>{e.preventDefault();const f=$('#pf',b);const n={...p,id:editId||uid()+uid(),data:p.data||Date.now(),nom:f.nom.value.trim(),contacte:f.contacte.value.trim(),tel:f.tel.value.trim(),email:f.email.value.trim(),correus:parseMails(f.correus.value).filter(e=>!mailEmails(f.email.value).includes(e)),dominis:parseDoms(f.dominis.value),web:f.web.value.trim(),
       nif:f.nif.value.trim().toUpperCase(),tel2:f.tel2.value.trim(),adreca:f.adreca.value.trim(),cp:f.cp.value.trim(),poblacio:f.poblacio.value.trim(),provincia:f.provincia.value.trim(),notes:f.notes.value.trim(),tipus:[...f.querySelectorAll('[name=tipus]:checked')].map(x=>x.value)};
@@ -4290,6 +4316,178 @@ APPS.proveidors={title:'Proveïdors',icon:'truck',desc:'Fitxes dels proveïdors:
   const o=PROV_OPEN||{};PROV_OPEN=null;fromM=o.from||null;if(o.id){mode='form';editId=o.id}else if(o.nou){mode='form';nou=o.nou}
   draw();if(allowed('correu'))mailEnsure().then(()=>{if(b.isConnected&&mode==='form'&&editId)draw()});
   bus.on('proveidors:view',()=>{if(b.isConnected&&mode==='list')draw()});
+}};
+
+/* ---- Incidències: encàrrecs de proveïdors que no arriben bé i errors propis ---- */
+const incid=()=>store.get('incidencies',[]);
+const INC_MOT={
+  prov:{noarr:'No ha arribat',tard:'Ha arribat tard',equiv:'Material o article equivocat',quant:'Quantitat incorrecta',dany:'Danyat o defectuós',mides:'Mides incorrectes',color:'Color o acabat incorrecte',fact:'Albarà o factura incorrecta',altres:'Altres'},
+  propia:{disseny:'Error de disseny',impr:'Error d\'impressió',tall:'Error de tall o de mides',munt:'Error de muntatge',inst:'Error d\'instal·lació',transp:'Dany en el transport',taller:'Material malmès al taller',comanda:'Error de pressupost o de comanda',altres:'Altres'}};
+const INC_EST=[['oberta','Oberta'],['comunicada','Comunicada al proveïdor'],['curs','En curs'],['resolta','Resolta'],['tancada','Tancada'],['rebutjada','Rebutjada']];
+const INC_ESTN=Object.fromEntries(INC_EST),INC_OBERT=new Set(['oberta','comunicada','curs']);
+const INC_GRAV={baixa:['Baixa','#0aac23','·'],mitjana:['Mitjana','#fbb315','!'],alta:['Alta','#f18a59','!!'],critica:['Crítica','#dc3c3d','!!!']};
+const INC_SOL={'':'—',reposicio:'Reposició del material',abonament:'Abonament',descompte:'Descompte en la propera comanda',reparacio:'Reparació',devolucio:'Devolució',refer:'Refer la feina',cap:'Sense compensació'};
+const incOpen=i=>INC_OBERT.has(i.estat);
+const incDies=i=>Math.max(0,Math.round(((i.tancada||Date.now())-i.d)/864e5));
+const incTitle=i=>(INC_MOT[i.origen]||{})[i.motiu]||'Incidència';
+const incProv=i=>i.prov&&proveidors().find(p=>p.id===i.prov);
+const incOrd=i=>i.order&&orders().find(o=>o.id===i.order);
+const incStk=i=>i.stk&&stock().find(s=>s.id===i.stk);
+const incCost=i=>(+i.cost||0)+(+i.hores||0)*(+settings().costHora||0);
+function incNum(){const Y=new Date().getFullYear(),n=incid().filter(i=>String(i.num||'').startsWith('INC-'+Y+'-')).map(i=>+String(i.num).split('-')[2]||0);return 'INC-'+Y+'-'+String((n.length?Math.max(...n):0)+1).padStart(3,'0')}
+function incSave(i){const L=incid(),k=L.findIndex(x=>x.id===i.id),old=k>=0?(L[k].mails||[]):[];if(k>=0)L[k]=i;else L.unshift(i);store.set('incidencies',L);bus.emit('incidencies');badge();incMailSync(i.id,old,i.mails||[]);return i}
+// el correu també recorda a quines incidències va lligat, perquè el servidor el conservi sempre
+async function incMailSync(id,before,after){const add=after.filter(x=>!before.includes(x)),del=before.filter(x=>!after.includes(x));if(!add.length&&!del.length)return;
+  try{for(const mid of add.concat(del)){const m=MS.list.find(x=>x.id===mid),cur=(m&&m.incs)||[],nx=add.includes(mid)?[...new Set(cur.concat([id]))]:cur.filter(x=>x!==id);
+    const r=await MAIL.marca([mid],{incs:nx});mailMerge(r)}}catch(e){console.warn(e)}}
+function incLog(i,t,txt,extra={}){i.log=(i.log||[]).concat([{d:Date.now(),who:ME?ME.nom:'',t,txt,...extra}]);return i}
+let INC_OPEN=null;
+function openIncidencia(id,nou,from){const w=[...WINS.values()].find(x=>x.app==='incid');INC_OPEN={id,nou,from:from?(w?'back':'close'):null};if(w&&w.rerender){w.rerender();focusWin(w);return w}return openApp('incid')}
+function incClaimText(i){const p=incProv(i),s=incStk(i),o=incOrd(i);
+  return `Bon dia${p&&p.contacte?' '+p.contacte.split(' ')[0]:''},\n\nUs escrivim per comunicar-vos una incidència amb ${i.provRef?'la comanda o albarà '+i.provRef:'un encàrrec que us vam fer'}${i.dataRec?', rebut el '+new Date(i.dataRec+'T12:00').toLocaleDateString('ca-ES'):''}.\n\n`+
+    `Motiu: ${incTitle(i)}\n${s?`Material: ${stkName(s)}${+i.q?' · quantitat afectada: '+fmtQ(s,+i.q):''}\n`:i.material?`Material: ${i.material}${+i.q?' · quantitat afectada: '+fmtN(+i.q):''}\n`:''}`+
+    `${i.desc?'\n'+i.desc+'\n':''}${(i.fotos||[]).length?'\nUs adjuntem fotos de l\'estat en què ha arribat.\n':''}`+
+    `\n${i.sol&&i.sol!=='cap'?'Us demanem '+({reposicio:'que ens el reposeu',abonament:'l\'abonament corresponent',descompte:'un descompte en la propera comanda',reparacio:'que ens el repareu',devolucio:'que el passeu a recollir per tornar-lo',refer:'que el torneu a fer'}[i.sol]||'una solució')+(+i.reclamat?' (import: '+eur(+i.reclamat)+')':'')+(i.limit?' abans del '+new Date(i.limit+'T12:00').toLocaleDateString('ca-ES'):'')+'.':'Us agrairíem que ens digueu com ho podem resoldre.'}${o?'\n\nAquest material és per a una feina en curs, i el retard ens afecta directament.':''}\n\nReferència nostra: ${i.num}\n\nGràcies,\nDeneon Rètols`}
+
+APPS.incid={title:'Incidències',icon:'alert',desc:'Encàrrecs de proveïdors que no arriben bé i errors propis: seguiment, reclamació i cost',w:1000,h:680,minH:540,render(b,win){
+  let mode='list',view='llista',flt='obertes',fo='',fp='',q='',editId=null,nou=null,fromM=null,claim=null;
+  const take=()=>{const o=INC_OPEN||{};INC_OPEN=null;fromM=o.from||null;if(o.id){mode='form';editId=o.id;nou=null}else if(o.nou){mode='form';editId=null;nou=o.nou}};
+  take();win.rerender=()=>{take();claim=null;draw()};
+  const P=()=>can('prices');
+  const chipE=i=>`<span class="ince e-${i.estat}">${esc(INC_ESTN[i.estat]||i.estat)}</span>`;
+  const chipG=g=>{const G=INC_GRAV[g]||INC_GRAV.mitjana;return `<span class="incg"><i style="background:${G[1]}" aria-hidden="true">${G[2]}</i>${G[0]}</span>`};
+  function draw(){if(mode==='form')return drawForm();win.el.querySelector('.ttl').textContent='Incidències';
+    const A=incid(),Y=new Date().getFullYear(),ob=A.filter(incOpen),yr=A.filter(i=>new Date(i.d).getFullYear()===Y);
+    const tanc=A.filter(i=>i.tancada&&!incOpen(i)),tm=tanc.length?Math.round(tanc.reduce((s,i)=>s+incDies(i),0)/tanc.length):null;
+    let L=A.filter(i=>flt==='obertes'?incOpen(i):flt==='tancades'?!incOpen(i):true).filter(i=>(!fo||i.origen===fo)&&(!fp||i.prov===fp));
+    if(q){const t=normTxt(q);L=L.filter(i=>{const p=incProv(i),o=incOrd(i),s=incStk(i);return normTxt([i.num,incTitle(i),i.desc,i.provRef,i.material,p&&p.nom,o&&o.client,o&&o.desc,s&&stkName(s)].join(' ')).includes(t)})}
+    L.sort((a,b2)=>(incOpen(b2)-incOpen(a))||(['critica','alta','mitjana','baixa'].indexOf(a.grav)-['critica','alta','mitjana','baixa'].indexOf(b2.grav))||b2.d-a.d);
+    const provs=[...new Set(A.map(i=>i.prov).filter(Boolean))].map(id=>proveidors().find(p=>p.id===id)).filter(Boolean);
+    let body='';
+    if(view==='llista'){
+      body=`<div class="incf"><div class="seg" role="group" aria-label="Estat">${[['obertes','Obertes'],['totes','Totes'],['tancades','Tancades']].map(([v,n])=>`<button type="button" data-if="${v}" aria-pressed="${flt===v}">${n}</button>`).join('')}</div>
+        <select class="inp" id="ifo" aria-label="Tipus"><option value="">Tots els tipus</option><option value="prov" ${fo==='prov'?'selected':''}>De proveïdors</option><option value="propia" ${fo==='propia'?'selected':''}>Pròpies</option></select>
+        ${provs.length?`<select class="inp" id="ifp" aria-label="Proveïdor"><option value="">Tots els proveïdors</option>${provs.map(p=>`<option value="${p.id}" ${fp===p.id?'selected':''}>${esc(p.nom)}</option>`).join('')}</select>`:''}
+        <div class="mlsearch" style="flex:1;min-width:180px">${ICONS.search}<input class="inp" id="iq" placeholder="Busca per número, material, proveïdor o client" value="${esc(q)}" aria-label="Busca incidències"></div></div>
+        ${L.length?`<div class="incl" role="list">${L.map(i=>{const p=incProv(i),o=incOrd(i),s=incStk(i);return `<button type="button" class="inci${incOpen(i)?'':' done'}" data-ii="${i.id}" role="listitem">
+          <span class="incn">${esc(i.num)}</span><span class="inct"><b>${esc(incTitle(i))}</b><span class="muted">${esc([i.origen==='prov'?(p?p.nom:'Proveïdor'):'Pròpia',s?stkName(s):i.material,o?o.client:''].filter(Boolean).join(' · '))}</span></span>
+          ${chipG(i.grav)}${chipE(i)}<span class="muted incd">${incOpen(i)?(incDies(i)?'fa '+incDies(i)+' d':'avui'):new Date(i.tancada||i.d).toLocaleDateString('ca-ES')}${i.limit&&incOpen(i)&&i.limit<todayISO()?' · <b style="color:#f18a59">venç</b>':''}</span></button>`}).join('')}</div>`
+          :`<div class="empty"><b>${A.length?'Cap incidència amb aquests filtres':'Encara no hi ha cap incidència'}</b>${A.length?'Canvia els filtres o la cerca.':'Quan un encàrrec no arribi bé o hi hagi un error al taller, apunta-ho aquí per fer-ne el seguiment.'}</div>`}`;
+    }else{
+      const by=(L2,k)=>{const M={};L2.forEach(i=>{const key=k(i);if(!key)return;(M[key]=M[key]||{n:0,ob:0,c:0,r:0,d:0,dn:0});const g=M[key];g.n++;if(incOpen(i))g.ob++;g.c+=incCost(i);g.r+=+i.recuperat||0;if(i.tancada){g.d+=incDies(i);g.dn++}});return Object.entries(M).sort((x,y)=>y[1].n-x[1].n)};
+      const BP=by(A.filter(i=>i.origen==='prov'),i=>i.prov),BM=by(A,i=>i.origen+':'+i.motiu),mx=Math.max(1,...BM.map(x=>x[1].n));
+      const pn=id=>{const p=proveidors().find(x=>x.id===id);return p?p.nom:'(proveïdor eliminat)'};
+      body=`<div class="rgrid"><section class="rsec"><h3 class="h3">Per proveïdor</h3>${BP.length?`<div class="card rcard"><table class="rtbl"><thead><tr><th>Proveïdor</th><th>Incidències</th><th>Obertes</th>${P()?'<th>Cost</th><th>Recuperat</th>':''}<th>Dies per resoldre</th></tr></thead><tbody>${BP.map(([id,g])=>`<tr><td><b>${esc(pn(id))}</b></td><td>${g.n}</td><td>${g.ob||'—'}</td>${P()?`<td>${eur0(g.c)}</td><td>${eur0(g.r)}</td>`:''}<td>${g.dn?Math.round(g.d/g.dn):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Encara no hi ha incidències de proveïdors.</p>'}</section>
+        <section class="rsec"><h3 class="h3">Per motiu</h3>${BM.length?`<div class="card rcard">${BM.map(([k,g])=>{const [o,m]=k.split(':');return `<div class="hbar"><span title="${esc(INC_MOT[o][m]||m)}">${esc(INC_MOT[o][m]||m)}</span><i><em style="width:${g.n/mx*100}%;background:${o==='prov'?'#338ced':'#9b51e0'}"></em></i><b>${g.n}</b><small>${o==='prov'?'prov.':'pròpia'}</small></div>`}).join('')}
+          <p class="muted rnote"><span style="color:#338ced">■</span> De proveïdors · <span style="color:#9b51e0">■</span> Pròpies</p></div>`:'<p class="muted">Sense dades.</p>'}</section></div>`;
+    }
+    b.innerHTML=`<div class="pad"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div class="seg" role="group" aria-label="Vista">${[['llista','Llista'],['analisi','Anàlisi']].map(([v,n])=>`<button type="button" data-iv="${v}" aria-pressed="${view===v}">${n}</button>`).join('')}</div>
+        <button class="btn pri" id="inew">${ICONS.plus} Nova incidència</button></div>
+      <div class="kpis rk2" style="margin-bottom:14px"><div class="kpi"><small>Obertes</small><b style="color:${ob.length?'#f18a59':'var(--tx)'}">${ob.length}</b><span>${ob.filter(i=>i.grav==='alta'||i.grav==='critica').length} d'importància alta o crítica</span></div>
+        <div class="kpi"><small>Aquest any</small><b>${yr.length}</b><span>${yr.filter(i=>i.origen==='prov').length} de proveïdors · ${yr.filter(i=>i.origen==='propia').length} pròpies</span></div>
+        ${P()?`<div class="kpi"><small>Cost aquest any</small><b>${eur0(yr.reduce((s,i)=>s+incCost(i),0))}</b><span>material i hores perdudes</span></div><div class="kpi"><small>Recuperat aquest any</small><b style="color:var(--ok)">${eur0(yr.reduce((s,i)=>s+(+i.recuperat||0),0))}</b><span>abonaments i descomptes</span></div>`:''}
+        <div class="kpi"><small>Temps per resoldre</small><b>${tm==null?'—':tm+' dies'}</b><span>mitjana de les tancades</span></div></div>${body}</div>`;
+    $('#inew',b).onclick=()=>{mode='form';editId=null;nou=null;fromM=null;draw()};
+    $$('[data-iv]',b).forEach(x=>x.onclick=()=>{view=x.dataset.iv;draw()});
+    $$('[data-if]',b).forEach(x=>x.onclick=()=>{flt=x.dataset.if;draw()});
+    const s1=$('#ifo',b);if(s1)s1.onchange=()=>{fo=s1.value;draw()};const s2=$('#ifp',b);if(s2)s2.onchange=()=>{fp=s2.value;draw()};
+    const iq=$('#iq',b);if(iq)iq.oninput=()=>{q=iq.value;const p=iq.selectionStart;draw();const n=$('#iq',b);n.focus();n.setSelectionRange(p,p)};
+    $$('[data-ii]',b).forEach(x=>x.onclick=()=>{mode='form';editId=x.dataset.ii;nou=null;fromM=null;claim=null;draw()});
+  }
+  function drawForm(){
+    const ex=editId&&incid().find(x=>x.id===editId);
+    if(editId&&!ex){mode='list';editId=null;return draw()}
+    const i=ex||{id:'',origen:'prov',motiu:'',grav:'mitjana',estat:'oberta',sol:'',resp:ME?ME.nom:'',fotos:[],log:[],...(nou||{})};
+    const team=[...new Set([ME?ME.nom:'',...teamNames()].filter(Boolean))],PV=proveidors().slice().sort((a,b2)=>(a.nom||'').localeCompare(b2.nom||'')),ST=stock(),O=orders().filter(o=>o.col!==4||o.id===i.order).slice(-200).reverse();
+    const s=incStk(i),F=fmeta().filter(f=>f.order==='inc-'+i.id),p=incProv(i);
+    win.el.querySelector('.ttl').textContent=ex?'Incidència · '+i.num:'Nova incidència';
+    const mot=INC_MOT[i.origen]||INC_MOT.prov;
+    b.innerHTML=`<form class="pad" id="incf" novalidate><button type="button" class="btn sm ghost" id="iback">${ICONS.left} Incidències</button>
+      <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0"><h2 class="h" style="margin:0">${ex?esc(i.num)+' · '+esc(incTitle(i)):'Nova incidència'}</h2>${ex?`<span class="row" style="gap:6px">${chipG(i.grav)}${chipE(i)}</span>`:''}</div>
+      ${ex?`<div class="incst" role="group" aria-label="Estat">${INC_EST.filter(([k])=>k!=='comunicada'||i.origen==='prov').map(([k,n])=>`<button type="button" class="btn sm${i.estat===k?' pri':''}" data-ie="${k}" aria-pressed="${i.estat===k}">${n}</button>`).join('')}</div>`:''}
+      <div class="incgrid">
+        <div class="fld"><span class="incl2">Tipus</span><div class="seg" role="group" aria-label="Tipus"><button type="button" data-io="prov" aria-pressed="${i.origen==='prov'}">D'un proveïdor</button><button type="button" data-io="propia" aria-pressed="${i.origen==='propia'}">Pròpia</button></div></div>
+        <div class="fld"><span class="incl2">Importància</span><div class="seg" role="group" aria-label="Importància">${Object.entries(INC_GRAV).map(([k,g])=>`<button type="button" data-ig="${k}" aria-pressed="${i.grav===k}">${g[0]}</button>`).join('')}</div></div>
+        <div class="fld"><label for="imot">Què ha passat</label><select id="imot" name="motiu" class="inp" required><option value="">Tria el motiu…</option>${Object.entries(mot).map(([k,n])=>`<option value="${k}" ${i.motiu===k?'selected':''}>${n}</option>`).join('')}</select></div>
+        ${i.origen==='prov'?`<div class="fld"><label for="iprov">Proveïdor</label><select id="iprov" name="prov" class="inp"><option value="">Tria el proveïdor…</option>${PV.map(x=>`<option value="${x.id}" ${i.prov===x.id?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></div>
+        <div class="fld"><label for="iref">Núm. de comanda o albarà del proveïdor</label><input id="iref" name="provRef" class="inp" value="${esc(i.provRef||'')}" placeholder="Ex.: ALB-2026-1234"></div>
+        <div class="fld"><label for="irec">Data de recepció</label><input id="irec" name="dataRec" type="date" class="inp" value="${esc(i.dataRec||'')}"></div>`:''}
+        <div class="fld"><label for="istk">Material de l'estoc</label><select id="istk" name="stk" class="inp"><option value="">— Cap / no és a l'estoc —</option>${ST.map(x=>`<option value="${x.id}" ${i.stk===x.id?'selected':''}>${esc(stkName(x))}</option>`).join('')}</select></div>
+        ${i.stk?'':`<div class="fld"><label for="imat">Material o article</label><input id="imat" name="material" class="inp" value="${esc(i.material||'')}" placeholder="Ex.: Planxa d'alumini composite blanc 3 mm"></div>`}
+        <div class="fld"><label for="iq2">Quantitat afectada${s?' ('+stkUnit(s,2)+')':''}</label><input id="iq2" name="q" type="number" min="0" step="any" class="inp" value="${esc(i.q??'')}"></div>
+        <div class="fld"><label for="iord">Comanda afectada</label><select id="iord" name="order" class="inp"><option value="">— Cap —</option>${O.map(o=>`<option value="${o.id}" ${i.order===o.id?'selected':''}>${esc(o.client)}${o.desc?' · '+esc(o.desc).slice(0,40):''}</option>`).join('')}</select></div>
+        <div class="fld" style="grid-column:1/-1"><label for="idesc">Descripció</label><textarea id="idesc" name="desc" class="inp" rows="3" placeholder="Què s'ha trobat, com s'ha detectat, què cal fer…">${esc(i.desc||'')}</textarea></div>
+        <div class="fld"><label for="iresp">Responsable del seguiment</label><select id="iresp" name="resp" class="inp"><option value="">—</option>${team.map(n=>`<option ${i.resp===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+        <div class="fld"><label for="ilim">Cal resoldre-ho abans de</label><input id="ilim" name="limit" type="date" class="inp" value="${esc(i.limit||'')}"></div>
+        <div class="fld"><label for="isol">Solució que demanem</label><select id="isol" name="sol" class="inp">${Object.entries(INC_SOL).map(([k,n])=>`<option value="${k}" ${i.sol===k?'selected':''}>${n}</option>`).join('')}</select></div>
+        ${P()?`<div class="fld"><label for="irecl">Import reclamat (€)</label><input id="irecl" name="reclamat" type="number" min="0" step="0.01" class="inp" value="${esc(i.reclamat??'')}"></div>
+        <div class="fld"><label for="icost">Cost del material perdut (€)</label><input id="icost" name="cost" type="number" min="0" step="0.01" class="inp" value="${esc(i.cost??'')}"></div>`:''}
+        <div class="fld"><label for="ihor">Hores perdudes</label><input id="ihor" name="hores" type="number" min="0" step="0.25" class="inp" value="${esc(i.hores??'')}"></div>
+      </div>
+      ${ex&&!incOpen(i)||ex&&i.estat==='resolta'?'':''}
+      ${ex?`<fieldset class="incres"><legend>Resolució</legend><div class="incgrid">
+        <div class="fld"><label for="isolf">Solució obtinguda</label><select id="isolf" name="solFinal" class="inp">${Object.entries(INC_SOL).map(([k,n])=>`<option value="${k}" ${i.solFinal===k?'selected':''}>${n}</option>`).join('')}</select></div>
+        ${P()?`<div class="fld"><label for="irecu">Import recuperat (€)</label><input id="irecu" name="recuperat" type="number" min="0" step="0.01" class="inp" value="${esc(i.recuperat??'')}"></div>`:''}
+        <div class="fld" style="grid-column:1/-1"><label for="inres">Com s'ha resolt</label><textarea id="inres" name="resNota" class="inp" rows="2">${esc(i.resNota||'')}</textarea></div></div>
+        ${P()&&(incCost(i)||+i.recuperat)?`<p class="muted" style="margin:6px 0 0;font-size:12.5px">Cost total: <b>${eur(incCost(i))}</b>${+i.hores&&settings().costHora?` (inclou ${fmtN(+i.hores)} h a ${eur(+settings().costHora)}/h)`:''} · recuperat: <b>${eur(+i.recuperat||0)}</b> · pèrdua neta: <b>${eur(incCost(i)-(+i.recuperat||0))}</b></p>`:''}</fieldset>`:''}
+      ${(i.mails||[]).length&&allowed('correu')?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:12px"><span class="muted" style="font-size:12.5px">Correus relacionats:</span>${i.mails.map(id=>{const m=MS.list.find(x=>x.id===id);return `<button type="button" class="btn sm ghost" data-imail="${id}">${ICONS.mail} ${esc(m?(m.assumpte||'(sense assumpte)').slice(0,50):'Correu')}</button>`}).join('')}</div>`:''}
+      ${ex?`<h3 class="h3" style="margin:16px 0 8px">Fotos i documents</h3>
+        <div class="fgrid">${F.map(f=>thumbHTML(f)).join('')}<label class="btn sm" style="cursor:pointer">${ICONS.cam} Afegeix fotos<input type="file" id="ifile" accept="image/*,application/pdf" multiple hidden></label></div>`:''}
+      ${ex&&(s||i.material)&&+i.q?`<div class="incstk"><b>Estoc</b>${s?`<span class="muted">${esc(stkName(s))}: queden ${fmtQ(s,stkLv(s.id))}</span>`:`<span class="muted">Aquest material no és a l'estoc.</span>`}
+        ${s?`<span class="row" style="gap:6px;flex-wrap:wrap">${(i.movs||[]).some(m=>m.t==='baixa')?'<span class="ok-t">✓ Baixa apuntada</span>':`<button type="button" class="btn sm" id="isb">Dona de baixa ${fmtQ(s,+i.q)} malmesos</button>`}${i.origen==='prov'?((i.movs||[]).some(m=>m.t==='repo')?'<span class="ok-t">✓ Reposició rebuda</span>':`<button type="button" class="btn sm" id="isr">Entra la reposició (${fmtQ(s,+i.q)})</button>`):''}</span>`:''}</div>`:''}
+      ${ex&&i.origen==='prov'?`<div class="incclaim"><b>Reclamació al proveïdor</b>
+        ${claim!=null?`<textarea class="inp" id="iclt" rows="10" aria-label="Text de la reclamació">${esc(claim)}</textarea><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+          ${allowed('correu')&&MAIL.kind==='server'&&MS.comptes.some(c=>c.envia)?`<button type="button" class="btn pri sm" id="icm">${ICONS.mail} Obre-la al Correu</button>`:''}
+          ${p&&contEmails(p)[0]?`<a class="btn sm" id="icmt" href="mailto:${encodeURIComponent(contEmails(p)[0])}?subject=${encodeURIComponent('Incidència '+i.num+(i.provRef?' · '+i.provRef:''))}&body=${encodeURIComponent(claim)}" target="_blank" rel="noopener">${ICONS.ext} Programa de correu</a>`:''}
+          <button type="button" class="btn sm" id="icc">${ICONS.copy} Copia el text</button><button type="button" class="btn sm ghost" id="icx">Tanca</button></div>
+          ${p&&!contEmails(p)[0]?'<p class="muted" style="font-size:12.5px;margin:6px 0 0">La fitxa del proveïdor no té correu electrònic.</p>':''}`
+        :`<span class="muted" style="font-size:12.5px">Prepara el correu per reclamar-ho, amb totes les dades de la incidència.</span><button type="button" class="btn sm" id="icl">${ICONS.edit} Redacta la reclamació</button>`}</div>`:''}
+      ${ex?`<h3 class="h3" style="margin:16px 0 8px">Seguiment</h3><div class="inclog">${(i.log||[]).slice().reverse().map(l=>`<div class="incli ${l.t}"><time>${new Date(l.d).toLocaleString('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</time><b>${esc(l.who||'')}</b><span>${esc(l.txt)}</span></div>`).join('')||'<p class="muted">Encara no hi ha cap nota.</p>'}</div>
+        <div class="row" style="gap:6px;margin-top:8px"><input class="inp" id="inote" style="flex:1" placeholder="Afegeix una nota (trucada, resposta del proveïdor…)" aria-label="Nota de seguiment"><button type="button" class="btn sm" id="inadd">${ICONS.plus} Afegeix</button></div>`:''}
+      <div class="row" style="justify-content:space-between;margin-top:16px;gap:8px;flex-wrap:wrap">
+        <span class="row" style="gap:8px">${ex&&OFFICE()?`<button type="button" class="btn ghost" id="idel">${ICONS.trash} Elimina</button>`:''}${i.order?`<button type="button" class="btn ghost" id="iopo">${ICONS.board} Obre la comanda</button>`:''}${p&&allowed('proveidors')?`<button type="button" class="btn ghost" id="iopp">${ICONS.truck} Fitxa del proveïdor</button>`:''}</span>
+        <button class="btn pri" id="isave">${ex?'Desa':'Crea la incidència'}</button></div></form>`;
+    fillThumbs(b);
+    const f=$('#incf',b);
+    const read=()=>{const v=k=>f[k]?f[k].value.trim():undefined,num=k=>{const x=v(k);return x===undefined?i[k]:x===''?'':+x};
+      const r={...i,motiu:v('motiu'),stk:v('stk')||'',material:f.material?v('material'):(i.stk?'':i.material||''),q:num('q'),order:v('order')||'',desc:v('desc'),resp:v('resp'),limit:v('limit')||'',sol:v('sol'),hores:num('hores')};
+      if(i.origen==='prov'){r.prov=v('prov')||'';r.provRef=v('provRef');r.dataRec=v('dataRec')||''}else{r.prov='';r.provRef='';r.dataRec=''}
+      if(f.reclamat)r.reclamat=num('reclamat');if(f.cost)r.cost=num('cost');if(f.solFinal)r.solFinal=v('solFinal');if(f.recuperat)r.recuperat=num('recuperat');if(f.resNota)r.resNota=v('resNota');return r};
+    const keep=fn=>{const st=b.scrollTop;Object.assign(i,read());fn();if(ex)incSave(i);else nou={...i};draw();b.scrollTop=st};
+    $('#iback',b).onclick=()=>{mode='list';editId=null;nou=null;claim=null;draw()};
+    $$('[data-imail]',b).forEach(x=>x.onclick=()=>openCorreu({id:x.dataset.imail}));
+    $$('[data-io]',b).forEach(x=>x.onclick=()=>keep(()=>{if(i.origen!==x.dataset.io){i.origen=x.dataset.io;i.motiu=''}}));
+    $$('[data-ig]',b).forEach(x=>x.onclick=()=>keep(()=>{i.grav=x.dataset.ig}));
+    $('#istk',b).onchange=()=>keep(()=>{});
+    $$('[data-ie]',b).forEach(x=>x.onclick=()=>{const k=x.dataset.ie;if(k===i.estat)return;Object.assign(i,read());const was=i.estat;i.estat=k;
+      if(!INC_OBERT.has(k)){i.tancada=i.tancada||Date.now()}else delete i.tancada;incLog(i,'estat',`${INC_ESTN[was]} → ${INC_ESTN[k]}`);incSave(i);toast('Estat: '+INC_ESTN[k]);draw()});
+    f.onsubmit=e=>{e.preventDefault();const r=read();if(!r.motiu){toast('Tria què ha passat');$('#imot',b).focus();return}
+      if(r.origen==='prov'&&!r.prov){toast('Tria el proveïdor');$('#iprov',b).focus();return}
+      if(!ex){r.id=uid()+uid();r.num=incNum();r.d=Date.now();r.who=ME?ME.nom:'';r.whoId=ME?ME.id:'';r.estat='oberta';incLog(r,'estat','Incidència oberta');incSave(r);editId=r.id;nou=null;toast(r.num+' creada. Hi pots afegir fotos.');draw();return}
+      incSave(r);toast('Incidència desada');if(fromM==='close'){closeWin(win);return}fromM=null;mode='list';editId=null;draw()};
+    if(!ex)return;
+    const fi=$('#ifile',b);if(fi)fi.onchange=async()=>{const L=[...fi.files];if(!L.length)return;const out=await addFiles('inc-'+i.id,'inc',L);if(out.length){const r=incid().find(x=>x.id===i.id);if(r){r.fotos=(r.fotos||[]).concat(out.map(m=>m.id));incLog(r,'nota',out.length+(out.length===1?' foto afegida':' fotos afegides'));incSave(r)}}draw()};
+    $$('.fth[data-fid]',b).forEach(t=>t.onclick=()=>{const L=fmeta().filter(x=>x.order==='inc-'+i.id);lightbox(L,Math.max(0,L.findIndex(x=>x.id===t.dataset.fid)))});
+    const na=$('#inadd',b),nt=$('#inote',b);const addN=()=>{const t=nt.value.trim();if(!t)return;Object.assign(i,read());incLog(i,'nota',t);incSave(i);draw();const n=$('#inote',b);if(n)n.focus()};
+    if(na)na.onclick=addN;if(nt)nt.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addN()}};
+    const sb=$('#isb',b);if(sb)sb.onclick=()=>{Object.assign(i,read());const mv=stkAddMov({stk:i.stk,q:-(+i.q),tipus:'incidencia',inc:i.id,nota:i.num+' · '+incTitle(i),...(i.order?{order:i.order}:{})});i.movs=(i.movs||[]).concat([{t:'baixa',id:mv.id}]);incLog(i,'nota','Baixa a l\'estoc: '+fmtQ(incStk(i),+i.q));incSave(i);toast('Baixa apuntada a l\'estoc');draw()};
+    const sr=$('#isr',b);if(sr)sr.onclick=()=>{Object.assign(i,read());const mv=stkAddMov({stk:i.stk,q:+i.q,tipus:'entrada',inc:i.id,nota:'Reposició '+i.num});i.movs=(i.movs||[]).concat([{t:'repo',id:mv.id}]);incLog(i,'nota','Reposició rebuda i entrada a l\'estoc: '+fmtQ(incStk(i),+i.q));incSave(i);toast('Reposició entrada a l\'estoc');draw()};
+    const cl=$('#icl',b);if(cl)cl.onclick=()=>{Object.assign(i,read());incSave(i);claim=incClaimText(i);draw();const t=$('#iclt',b);if(t)t.scrollIntoView({block:'nearest'})};
+    const cx=$('#icx',b);if(cx)cx.onclick=()=>{claim=null;draw()};
+    const ct=$('#iclt',b);if(ct)ct.oninput=()=>{claim=ct.value};
+    const sent=how=>{const r=incid().find(x=>x.id===i.id)||i;if(r.estat==='oberta'){r.estat='comunicada'}incLog(r,'estat','Reclamació enviada al proveïdor ('+how+')');incSave(r)};
+    const cc=$('#icc',b);if(cc)cc.onclick=async()=>{try{await navigator.clipboard.writeText(claim)}catch(e){}toast('Text copiat')};
+    const cm=$('#icm',b);if(cm)cm.onclick=()=>{const pp=incProv(i),to=pp?contEmails(pp).slice(0,1):[];sent('des del Correu');claim=null;draw();
+      openCorreu({compose:{account:(MS.comptes.find(c=>c.envia)||{}).id,to,cc:[],assumpte:'Incidència '+i.num+(i.provRef?' · '+i.provRef:'')+' · '+incTitle(i),text:incClaimText(incid().find(x=>x.id===i.id)||i),adj:[]}})};
+    const cmt=$('#icmt',b);if(cmt)cmt.onclick=()=>{sent('amb el programa de correu');setTimeout(()=>{claim=null;draw()},300)};
+    const del=$('#idel',b);if(del)del.onclick=()=>{const L=$('#idel',b).parentElement;L.innerHTML=`<span>Eliminar ${esc(i.num)}?</span><button type="button" class="btn sm pri" id="idy">Elimina</button><button type="button" class="btn sm" id="idn">Cancel·la</button>`;
+      $('#idn',b).onclick=draw;$('#idy',b).onclick=()=>{const old=incid().find(x=>x.id===i.id);store.set('incidencies',incid().filter(x=>x.id!==i.id));incMailSync(i.id,old.mails||[],[]);bus.emit('incidencies');badge();mode='list';editId=null;draw();toastUndo(i.num+' eliminada',()=>{incSave(old);draw()})}};
+    const op=$('#iopo',b);if(op)op.onclick=()=>openOrder(i.order,'inc');
+    const opp=$('#iopp',b);if(opp)opp.onclick=()=>openProveidor(i.prov);
+  }
+  draw();
+  ['incidencies','incidencies:view','proveidors','stock','stockMov','files','files:view','orders:view'].forEach(e=>bus.on(e,()=>{if(b.isConnected&&!typing(b)&&!(mode==='form'&&b.querySelector('#incf')&&document.activeElement&&b.contains(document.activeElement)))draw()}));
 }};
 
 /* ---- Usuaris i sessió (Supabase Auth) ---- */
@@ -4559,14 +4757,14 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
 }};
 
 /* =================== Escriptori i menú =================== */
-const ORDER=['correu','quote','board','proveidors','agenda','arxiu','stock','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','copies','hist'];
+const ORDER=['correu','quote','board','proveidors','agenda','arxiu','stock','incid','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','copies','hist'];
 /* ---- Escriptori: carpetes ----
    Model: cada app és exactament a una carpeta (o a «Sense carpeta») i en un ordre.
    La posició a la pantalla es calcula sempre a partir del model: no hi ha posicions lliures. */
 const LABELS={arxiu:'Arxiu de feines',hist:'Historial',auto:'Automatit­zacions',dpi:'Comprovador d’arxius',info:'Horari i contacte'};
 const FOLD_DEF=[
   {id:'com',nom:'Comercial',fc:'255,70,70',apps:['correu','quote','clients','proveidors','tariff','ressenya']},
-  {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','stock','dpi','guide']},
+  {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','stock','incid','dpi','guide']},
   {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','copies','hist']},
   {id:'eines',nom:'Eines',fc:'40,200,120',apps:['notes','info']}
 ];
@@ -4820,6 +5018,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.78',d:'2026-12-28',c:['Nova app Incidències (a Producció): per apuntar els encàrrecs de proveïdors que no arriben, arriben tard, equivocats o danyats, i els errors propis (disseny, impressió, tall, muntatge, instal·lació…).','Cada incidència té número (INC-any-núm.), importància, estat (oberta, comunicada, en curs, resolta, tancada, rebutjada), responsable i data límit, fotos i documents, i un historial de seguiment amb notes.','Reclamació al proveïdor redactada automàticament amb totes les dades; s\'obre al Correu, al programa de correu o es copia, i la incidència passa a «Comunicada».','Lligada a l\'estoc (baixa del material malmès i entrada de la reposició), a la comanda afectada (pestanya «Incidències»), a la fitxa del proveïdor i al Correu: qualsevol correu es pot associar a una incidència des de «Associa», i els correus de proveïdors tenen el botó «Obre una incidència».','Cost (material i hores perdudes), import reclamat i recuperat; anàlisi per proveïdor i per motiu, i exportació a Excel.']},
   {v:'2.77',d:'2026-12-28',c:['Escriptori: les aplicacions de dins de les carpetes ja no queden a ras de les vores; tenen marge a banda i banda i estan repartides a parts iguals.']},
   {v:'2.76',d:'2026-12-28',c:['Clients i proveïdors: en desar la fitxa es torna a la llista; si la fitxa s\'havia obert des del Correu, la finestra es tanca i tornes al correu. «Afegeix com a client» obre directament la fitxa nova.','Correu: en fer clic al cercle del remitent s\'obre la seva fitxa de client o proveïdor; si encara no en té, s\'obre «Vincula a una fitxa».','Correu: un correu ja assignat a un client o proveïdor diu per què hi és (adreça, domini o a mà) i es pot canviar a una altra fitxa o desvincular, amb opció de desfer.','Correu: la icona de comprovar correus nous ja no queda desplaçada cap amunt.']},
   {v:'2.75',d:'2026-12-28',c:['Correu: la finestra s\'obre ocupant el 60 % de la pantalla (com a mínim, la mida d\'abans). El requadre del missatge s\'allarga quan acaben de carregar les imatges perquè no quedin tallades.']},
@@ -4956,10 +5155,10 @@ function tick(){
   {const t=$('#tStatus'),iv=fmtDHM(s.left);$('#tLeft').textContent=iv;t.title=(s.open?'Obert · tanca en ':'Tancat · obre en ')+iv+' ('+s.next.toLowerCase()+')';t.setAttribute('aria-label',t.title)}
   if(typeof wTick==='function')wTick();
 }
-function badge(){const n=can('auto')?outbox().filter(x=>!x.sent).length:0;if(typeof wTick==='function')wTick();const B={auto:n,stock:VIS().includes('stock')?stkLowList().length:0,correu:VIS().includes('correu')&&typeof mailUnread==='function'?mailUnread():0};
+function badge(){const n=can('auto')?outbox().filter(x=>!x.sent).length:0;if(typeof wTick==='function')wTick();const B={auto:n,stock:VIS().includes('stock')?stkLowList().length:0,correu:VIS().includes('correu')&&typeof mailUnread==='function'?mailUnread():0,incid:VIS().includes('incid')&&typeof incid==='function'?incid().filter(incOpen).length:0};
   Object.entries(B).forEach(([app,v])=>{const ic=$('.dicon[data-app='+app+']');if(!ic)return;let bd=ic.querySelector('.badge');if(v){if(!bd){bd=document.createElement('span');bd.className='badge';ic.appendChild(bd)}bd.textContent=v}else if(bd)bd.remove()});
   if(typeof NOVA!=='undefined'&&NOVA.stk!==B.stock&&typeof novaRender==='function'&&isMobile()){NOVA.stk=B.stock;novaRender()}}
-bus.on('outbox',badge);['stock','stockMov','stock:view','stockMov:view'].forEach(e=>bus.on(e,stockWatch));bus.on('horari',tick);bus.on('horari:view',tick);
+bus.on('outbox',badge);bus.on('incidencies',badge);bus.on('incidencies:view',badge);['stock','stockMov','stock:view','stockMov:view'].forEach(e=>bus.on(e,stockWatch));bus.on('horari',tick);bus.on('horari:view',tick);
 function stats(){if(typeof wTick==='function')wTick()}
 bus.on('orders',stats);bus.on('orders:view',stats);bus.on('orders',watchOrders);bus.on('orders',watchLate);
 
