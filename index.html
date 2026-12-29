@@ -93,7 +93,7 @@ button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highl
 .msg textarea.inp{min-height:76px;font-size:14px}
 .msg .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 a.btn{text-decoration:none;color:inherit}
-a.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+a.btn.wa,button.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}a.btn.wa:hover,button.btn.wa:hover{background:#23a35a}
 .sw{display:flex;align-items:center;gap:8px;font-weight:700}
 .sw input{width:20px;height:20px;accent-color:var(--red)}
 
@@ -976,6 +976,11 @@ b.neg{color:#ff8a8a}b.pos{color:#5fd892}
 .wasetup{max-width:640px;margin:auto;padding:26px 22px;overflow:auto;max-height:100%}.wasi svg{width:40px;height:40px;color:#25d366}.wasetup h3{margin:10px 0 6px;font-size:18px}.wasteps{padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.5}.wasteps code,.wahook code{background:#18181d;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
 .wahook{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}.wahook code{word-break:break-all}
 @media (max-width:719px){.wagrid{grid-template-columns:1fr}.wawrap.hasc .wal{display:none}.wawrap:not(.hasc) .wac{display:none}.wab{max-width:86%}.wamsgs{padding:12px}.wary{right:-26px}}
+.waqm{position:fixed;z-index:9000;background:#16161b;border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:6px;display:flex;flex-direction:column;gap:2px;max-height:70vh;overflow:auto}
+.waqh{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--tx2);padding:6px 8px 4px;font-weight:600}.waqh svg{width:14px;height:14px;color:#25d366}
+.waqm a,.walm{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;color:var(--tx);text-decoration:none;font-size:13px}.waqm a:hover,.waqm a:focus-visible,.walm:hover{background:rgba(255,255,255,.06);outline:none}.waqm small,.walm small{color:var(--tx2);font-size:12px;line-height:1.35}.waqf{color:var(--tx2);font-size:11.5px;padding:6px 10px 4px;border-top:1px solid var(--line);margin-top:4px}
+.walite{padding:18px;display:flex;flex-direction:column;gap:14px;max-width:720px;margin:0 auto;overflow:auto;height:100%;box-sizing:border-box}.walhero{display:flex;gap:14px;align-items:center}.walhero>svg{width:40px;height:40px;color:#25d366;flex-shrink:0}.walhero h3{margin:0 0 2px;font-size:18px}.walhero p{margin:0}
+.walcard{padding:14px}.walcard h4{margin:0 0 10px;font-size:14px}.walmsgs{display:flex;flex-direction:column;gap:2px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.waladv summary{cursor:pointer;color:var(--tx2);font-size:12.5px}.waladv p{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -2172,11 +2177,12 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
     const nv=nextVisit(o);
     b.innerHTML=`<div class="pad" style="padding-bottom:6px"><div class="otop"><div style="min-width:0"><h2 class="h" style="margin:0">${esc(o.client)}</h2><div class="muted">${esc(o.desc)}</div></div>
         <div class="ometa"><span class="pill">${COLS[o.col]}</span>${o.ref?(()=>{const q=quotes().find(x=>x.ref===o.ref);return q&&allowed('quote')?`<button class="pill pillbtn" data-oq="${q.id}" title="Obre el pressupost">${ICONS.quote} ${esc(o.ref)}</button>`:`<span class="pill">${esc(o.ref)}</span>`})():''}${dissenyPill(o)}${nv?`<span class="pill">${ICONS.cal.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${dShort(nv.date)}</span>`:''}</div></div>
-        <div class="row" style="margin-top:10px"><button class="btn sm" data-ph="-1" ${o.col===0?'disabled':''}>${ICONS.left} ${o.col>0?COLS[o.col-1]:''}</button><button class="btn sm" data-ph="1" ${o.col===4?'disabled':''}>${o.col<4?COLS[o.col+1]:''} ${ICONS.right}</button></div></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" data-ph="-1" ${o.col===0?'disabled':''}>${ICONS.left} ${o.col>0?COLS[o.col-1]:''}</button><button class="btn sm" data-ph="1" ${o.col===4?'disabled':''}>${o.col<4?COLS[o.col+1]:''} ${ICONS.right}</button>${(()=>{const t=o.tel||(findClient(o.client)||{}).tel||'';return t.replace(/\D/g,'').length>=9?`<button class="btn sm wa" data-owa style="margin-left:auto">${ICONS.wa} WhatsApp</button>`:''})()}</div></div>
       <div class="tabs" role="tablist">${T('feina','Feina i cost')}${T('fitxers','Fitxers'+(F.length?' ('+F.length+')':''))}${T('inst','Instal·lació'+(A.length?' ('+A.length+')':''))}${allowed('correu')?T('correu','Correus'+(MS.loaded&&mailFor('o',o.id).length?' ('+mailFor('o',o.id).length+')':'')):''}${T('inc','Incidències'+(incid().some(i=>i.order===o.id)?' ('+incid().filter(i=>i.order===o.id).length+')':''))}${T('dades','Dades')}</div>
       <div class="pad">${body}</div>`;
     $$('[data-ot]',b).forEach(x=>x.onclick=()=>{tab=x.dataset.ot;pick=null;shareOut=null;draw()});
     {const oi=$('#oinc',b);if(oi)oi.onclick=()=>openIncidencia(null,{order:o.id},'comanda');$$('[data-oinc]',b).forEach(x=>x.onclick=()=>openIncidencia(x.dataset.oinc,null,'comanda'))}
+    {const w=$('[data-owa]',b);if(w)w.onclick=()=>{const c=findClient(o.client)||{};waQuick(w,{tel:o.tel||c.tel,nom:c.nom||o.contacte||o.client,order:o})}}
     $$('[data-ph]',b).forEach(x=>x.onclick=()=>{const O=orders(),y=O.find(z=>z.id===o.id);y.col=Math.max(0,Math.min(4,y.col+ +x.dataset.ph));store.set('orders',O);bus.emit('orders');draw()});
     if(tab==='feina'){
       $$('[data-wm]',b).forEach(x=>x.onclick=()=>{wmode=x.dataset.wm;draw()});
@@ -2892,12 +2898,13 @@ APPS.clients={title:'Clients',icon:'clients',desc:'Fitxa de primer contacte i ll
         <div class="fld"><label for="f7">Notes (mides, terminis, ubicació, pressupost orientatiu)</label><textarea id="f7" name="notes" class="inp">${esc(c.notes)}</textarea></div>
         ${(()=>{if(!editId||!allowed('correu')||!MS.loaded)return '';const X=mailIdx(),L=MS.list.filter(m=>{const w=mailWho(m,X);return w.c&&w.c.id===editId}).sort((x,y)=>String(y.data).localeCompare(String(x.data)));if(!L.length)return '';
           return `<h3 class="h3" style="margin:18px 0 8px">Últims correus <span class="muted" style="font-weight:400;font-size:12.5px">${L.length}</span></h3>${L.slice(0,8).map(m=>`<button type="button" class="mlth" data-cm="${m.id}"><b>${esc(m.enviat?'Deneon → '+((m.a||[])[0]||''):(m.de_nom||m.de))}</b><span>${esc(m.assumpte||'')}</span><time>${mailDate(m.data)}</time></button>`).join('')}`})()}
-        ${(()=>{if(!editId||!allowed('whatsapp')||typeof waTels!=='function'||!waTels(c).length)return '';const T=waTels(c).map(d=>d.slice(-9)),L=WS.list.filter(m=>T.includes(String(m.tel).slice(-9)));
+        ${editId&&allowed('clients')&&typeof waMode==='function'&&waMode()!=='api'&&(c.tel||c.tel2)?`<div style="margin-top:14px"><button type="button" class="btn sm wa" id="cwaq">${ICONS.wa} WhatsApp</button></div>`:''}
+        ${(()=>{if(!editId||!allowed('whatsapp')||typeof waTels!=='function'||waMode()!=='api'||!waTels(c).length)return '';const T=waTels(c).map(d=>d.slice(-9)),L=WS.list.filter(m=>T.includes(String(m.tel).slice(-9)));
           return `<h3 class="h3" style="margin:18px 0 8px">WhatsApp${L.length?` <span class="muted" style="font-weight:400;font-size:12.5px">${L.length} missatges</span>`:''}</h3>${L.length?`<button type="button" class="mlth" data-cwa="${L[L.length-1].tel}"><b>${esc(L[L.length-1].dir==='out'?'Deneon':(c.nom||c.empresa||'Client'))}</b> <span class="muted">${esc(waSnip(L[L.length-1]).slice(0,140))}</span></button>`:''}<button type="button" class="btn sm" data-cwa="${waTels(c)[0]}" style="margin-top:6px">${ICONS.wa} Obre el xat</button>`})()}
         <div class="row" style="justify-content:space-between;margin-top:14px">
           ${editId?`<span class="row" style="gap:8px;flex-wrap:wrap" id="cleft"><button type="button" class="btn ghost" id="cdel">${ICONS.trash} Elimina la fitxa</button>${allowed('proveidors')?`<button type="button" class="btn ghost" id="cconv">${ICONS.truck} Converteix en proveïdor</button>`:''}</span>`:'<span></span>'}
           <div class="row"><button type="button" class="btn" id="cquote">${ICONS.quote} Fes-li un pressupost</button><button class="btn pri">Desa la fitxa</button></div></div></form>`;
-      $('#cback',b).onclick=()=>{mode='list';draw()};$$('[data-cwa]',b).forEach(x=>x.onclick=()=>openWhatsApp(x.dataset.cwa));
+      $('#cback',b).onclick=()=>{mode='list';draw()};$$('[data-cwa]',b).forEach(x=>x.onclick=()=>openWhatsApp(x.dataset.cwa));{const q=$('#cwaq',b);if(q)q.onclick=()=>waQuick(q,{tel:c.tel||c.tel2,nom:c.nom||c.empresa})}
       $$('[data-cm]',b).forEach(x=>x.onclick=()=>openCorreu({id:x.dataset.cm}));
       const read=()=>{const f=$('#cf',b);return {...c,id:editId||uid(),data:c.codi?(c.data||0):(c.data||Date.now()),nom:f.nom.value.trim(),empresa:f.empresa.value.trim(),tel:f.tel.value.trim(),email:f.email.value.trim(),email2:'',correus:parseMails(f.correus.value).filter(e=>e!==mailLc(f.email.value.trim())),dominis:parseDoms(f.dominis.value),poblacio:f.poblacio.value.trim(),origen:f.origen.value,tipus:$$('[name=tipus]:checked',f).map(x=>x.value),notes:f.notes.value,
         rao:f.rao.value.trim(),nif:f.nif.value.trim().toUpperCase(),tel2:f.tel2.value.trim(),adreca:f.adreca.value.trim(),cp:f.cp.value.trim(),provincia:f.provincia.value.trim(),web:f.web.value.trim()}};
@@ -4938,9 +4945,9 @@ function waChats(){const X=waIdx(),C=new Map();
   return [...C.values()].map(c=>{c.cli=waCli(c.tel,X);c.name=c.cli?(c.cli.empresa||c.cli.nom):c.nom||waFmt(c.tel);c.last=c.msgs[c.msgs.length-1];c.open=!!c.lastIn&&Date.now()-Date.parse(c.lastIn)<864e5;return c})
     .sort((a,b)=>String(b.last?b.last.ts:'9').localeCompare(String(a.last?a.last.ts:'9')))}
 let WA_T=null;
-function waBoot(){if(WA_T||!allowed('whatsapp')||WA.kind==='local')return;setTimeout(()=>waLoad(false),8000);
+function waBoot(){if(waMode()!=='api'||WA_T||!allowed('whatsapp')||WA.kind==='local')return;setTimeout(()=>waLoad(false),8000);
   WA_T=setInterval(()=>{if(document.visibilityState==='visible'&&ME&&allowed('whatsapp')&&(!WS.cfg||WS.cfg.ok))waLoad(false)},60000)}
-function openWhatsApp(tel){tel=tel?waDig(tel):null;if(tel){WS.sel=tel;if(!WS.list.some(m=>m.tel===tel))WS.nou=tel}
+function openWhatsApp(tel){if(waMode()!=='api'){if(tel)window.open(waLink(tel,''),'_blank','noopener');else openApp('whatsapp');return}tel=tel?waDig(tel):null;if(tel){WS.sel=tel;if(!WS.list.some(m=>m.tel===tel))WS.nou=tel}
   const w=[...WINS.values()].find(x=>x.app==='whatsapp');if(w&&w.rerender){w.rerender();focusWin(w);return w}return openApp('whatsapp')}
 const waTime=t=>{const d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'Ahir';
   return n-d<6*864e5?d.toLocaleDateString('ca-ES',{weekday:'short'}):d.toLocaleDateString('ca-ES',{day:'numeric',month:'short'})};
@@ -4954,6 +4961,7 @@ function waLinkTo(c,tel){const L=store.get('clients',[]),x=L.find(y=>y.id===c.id
   if(!x.tel)x.tel=waFmt(d);else if(!x.tel2)x.tel2=waFmt(d);else x.wa=[...(Array.isArray(x.wa)?x.wa:[]),d];store.set('clients',L);bus.emit('clients')}
 
 APPS.whatsapp={noFit:true,pct:.6,title:'WhatsApp',icon:'wa',desc:'Xats de WhatsApp Business amb els clients, units a les fitxes',w:1080,h:680,minH:480,render(b,win){
+  if(waMode()!=='api')return waLite(b,win);
   let draft={},filesel=null,linkOpen=false,tplOpen=false,tplPick=null,tplVals=[];
   const mob=()=>b.clientWidth<720;
   const setup=()=>{const c=WS.cfg||{},adm=c.admin||(ME&&ME.role==='admin'),hook=(typeof CFG!=='undefined'&&CFG.supabaseUrl?CFG.supabaseUrl.replace(/\/$/,''):'https://EL-TEU-PROJECTE.supabase.co')+'/functions/v1/whatsapp';
@@ -4963,8 +4971,8 @@ APPS.whatsapp={noFit:true,pct:.6,title:'WhatsApp',icon:'wa',desc:'Xats de WhatsA
       <li>Crea un <b>usuari del sistema</b> amb permisos <i>whatsapp_business_messaging</i> i <i>whatsapp_business_management</i>, i genera'n una clau permanent.</li>
       <li>A Supabase, a <b>Edge Functions → Secrets</b>, afegeix: <code>WA_TOKEN</code> (la clau), <code>WA_PHONE_ID</code> (identificador del número), <code>WA_WABA_ID</code> (identificador del compte de WhatsApp Business), <code>WA_APP_SECRET</code> (secret de l'app) i <code>WA_VERIFY_TOKEN</code> (una paraula secreta que triïs tu).</li>
       <li>A Meta, a <b>WhatsApp → Configuració → Webhook</b>, posa aquesta adreça i la paraula secreta, i subscriu-te a <i>messages</i>:<div class="wahook"><code>${esc(hook)}</code><button class="btn sm" data-cp="${esc(hook)}">Copia</button></div></li></ol>
-      <p class="muted" style="font-size:12.5px">Les claus només les veu el servidor: no es guarden a l'app ni al codi.</p>`
-      :`<p class="muted">L'administració encara ha de connectar el número de WhatsApp de l'empresa.</p>`}</div>`};
+      <p class="muted" style="font-size:12.5px">Les claus només les veu el servidor: no es guarden a l'app ni al codi.</p><button class="btn sm" data-wamode>Torna al WhatsApp sense API</button>`
+      :`<p class="muted">L'administració encara ha de connectar el número de WhatsApp de l'empresa.</p><button class="btn sm" data-wamode>Torna al WhatsApp sense API</button>`}</div>`};
   function listHTML(C){const t=normTxt(WS.q),L=C.filter(c=>!t||normTxt(c.name+' '+c.tel+' '+(c.nom||'')).includes(t));
     return `<div class="walh"><div class="mlsearch" style="flex:1">${ICONS.search}<input class="inp" id="waq" placeholder="Busca un xat" value="${esc(WS.q)}" aria-label="Busca un xat"></div><button class="btn sm" id="wanew" title="Xat nou" aria-label="Xat nou">${ICONS.plus}</button></div>
       <div class="wall" role="list">${L.map(c=>`<button type="button" class="wali${WS.sel===c.tel?' on':''}${c.unr?' unr':''}" data-tel="${c.tel}" role="listitem">${waAv(c.name,c.tel)}<span class="wamid"><span class="wanm"><b>${esc(c.name)}</b>${c.cli?`<span class="wachip" title="Té fitxa de client">${ICONS.user||''}</span>`:''}</span><span class="wasn">${c.last?(c.last.dir==='out'?waTick(c.last)+' ':'')+esc(waSnip(c.last)):'<i>Xat nou</i>'}</span></span><span class="wart"><small>${c.last?waTime(c.last.ts):''}</small>${c.unr?`<span class="waun">${c.unr}</span>`:''}</span></button>`).join('')
@@ -5004,11 +5012,11 @@ APPS.whatsapp={noFit:true,pct:.6,title:'WhatsApp',icon:'wa',desc:'Xats de WhatsA
     const st=b.querySelector('#wams'),atBottom=!st||st.scrollHeight-st.scrollTop-st.clientHeight<60,keep=st?st.scrollTop:0,ta=b.querySelector('#wat'),foc=ta&&document.activeElement===ta,pos=ta?ta.selectionStart:0;
     const lq=b.querySelector('#walq'),lqv=lq?lq.value:'';
     if(!WS.loaded){b.innerHTML=`<div class="empty" style="margin:auto">${WS.err?`<b>No s'ha pogut obrir el WhatsApp</b>${esc(WS.err)}<button class="btn sm" id="warl" style="margin-top:10px">Torna-ho a provar</button>`:'Carregant els xats…'}</div>`;const rl=$('#warl',b);if(rl)rl.onclick=()=>{WS.err=null;draw();waLoad(true)};return}
-    if(WS.cfg&&!WS.cfg.ok&&!WS.list.length){b.innerHTML=setup();$$('[data-cp]',b).forEach(x=>x.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(x.dataset.cp);toast('Adreça copiada')});return}
+    if(WS.cfg&&!WS.cfg.ok&&!WS.list.length){b.innerHTML=setup();$$('[data-wamode]',b).forEach(x=>x.onclick=()=>{store.set('waMode','botons');badge();win.rerender()});$$('[data-cp]',b).forEach(x=>x.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(x.dataset.cp);toast('Adreça copiada')});return}
     const C=waChats(),c=C.find(x=>x.tel===WS.sel)||null;
-    b.innerHTML=`<div class="wawrap${c?' hasc':''}">${WA.kind==='local'?`<div class="walocal">Versió sense servidor: aquí no arriben ni surten missatges de veritat. A la versió de l'equip el WhatsApp de Deneon queda connectat.</div>`:WS.cfg&&WS.cfg.num?`<div class="wanum">${ICONS.wa} ${esc(WS.cfg.nom||'WhatsApp')} · ${esc(WS.cfg.num)}${WS.err?` · <span style="color:var(--red)">${esc(WS.err)}</span>`:''}</div>`:''}
+    b.innerHTML=`<div class="wawrap${c?' hasc':''}">${WA.kind==='local'?`<div class="walocal"><span style="flex:1">Versió sense servidor: aquí no arriben ni surten missatges de veritat.</span><button class="btn sm" data-wamode>Torna al WhatsApp sense API</button></div>`:WS.cfg&&WS.cfg.num?`<div class="wanum">${ICONS.wa} ${esc(WS.cfg.nom||'WhatsApp')} · ${esc(WS.cfg.num)}${WS.err?` · <span style="color:var(--red)">${esc(WS.err)}</span>`:''}</div>`:''}
       <div class="wagrid"><aside class="wal">${listHTML(C)}</aside><section class="wac">${c?chatHTML(c):`<div class="empty" style="margin:auto">${ICONS.wa}<b>Tria un xat</b>Els xats amb clients que tenen fitxa surten amb el seu nom.</div>`}</section></div></div>`;
-    const ms=$('#wams',b);if(ms)ms.scrollTop=atBottom?ms.scrollHeight:keep;
+    const ms=$('#wams',b);if(ms)ms.scrollTop=atBottom?ms.scrollHeight:keep;$$('[data-wamode]',b).forEach(x=>x.onclick=()=>{store.set('waMode','botons');badge();win.rerender()});
     // llista
     const q=$('#waq',b);q.oninput=()=>{WS.q=q.value;const p=q.selectionStart;draw();const n=$('#waq',b);n.focus();n.setSelectionRange(p,p)};
     $$('.wali',b).forEach(x=>x.onclick=()=>{WS.sel=x.dataset.tel;WS.reply=null;filesel=null;linkOpen=false;tplOpen=false;tplPick=null;tplVals=[];draw();markRead()});
@@ -5060,6 +5068,53 @@ APPS.whatsapp={noFit:true,pct:.6,title:'WhatsApp',icon:'wa',desc:'Xats de WhatsA
   const iv=setInterval(()=>{if(!b.isConnected){clearInterval(iv);return}if(WA.kind!=='local'&&document.visibilityState==='visible'&&(!WS.cfg||WS.cfg.ok))waLoad(false)},12000);
   const prevC=win.cleanup;win.cleanup=()=>{clearInterval(iv);if(prevC)prevC()};
 }};
+
+/* ---------- WhatsApp sense API (gratuït): el vostre WhatsApp de sempre + botons amb el missatge preparat ---------- */
+const waMode=()=>store.get('waMode','botons')==='api'?'api':'botons';
+const waTouch=()=>matchMedia('(pointer:coarse)').matches;
+const waOpenApp=()=>window.open(waTouch()?'whatsapp://send':'https://web.whatsapp.com/','_blank','noopener');
+const waFirst=s=>String(s||'').trim().split(/\s+/)[0]||'';
+// Missatges preparats per a una comanda o un client
+function waQuickMsgs(x){const o=x.order,nom=waFirst(x.nom),h=nom?'Hola '+nom+'!':'Hola!',L=[{t:'Missatge en blanc',m:h+' '}];
+  if(o){const nv=typeof nextVisit==='function'?nextVisit(o):null,feina=o.desc?` (${o.desc})`:'';
+    L.push({t:'Comanda llesta',m:`${h} La vostra comanda${feina} ja està llesta. Quan us vagi bé, ens dieu com ho fem. Gràcies!`});
+    if(nv)L.push({t:'Confirmar la instal·lació',m:`${h} Us confirmem la instal·lació${feina} el ${new Date(nv.date+'T12:00').toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'})}${nv.hora?' a les '+nv.hora:''}. Si hi ha cap canvi, digueu-nos-ho.`});
+    else L.push({t:'Quedar per instal·lar',m:`${h} Ja ho tenim tot a punt per a la instal·lació${feina}. Quin dia us aniria bé?`});
+    L.push({t:'Necessitem una dada',m:`${h} Per continuar amb la vostra comanda${feina} necessitaríem `});
+    if(o.col===4&&typeof revMsg==='function'&&typeof revUrl==='function'&&revUrl())L.push({t:'Demanar una ressenya',m:revMsg(x.nom)})}
+  else L.push({t:'Seguiment',m:`${h} Us escrivim de Deneon per saber si heu pogut mirar el pressupost. Qualsevol dubte, ens dieu.`});
+  return L}
+// Petit menú amb els missatges preparats, al costat del botó
+function waQuick(btn,x){document.querySelectorAll('.waqm').forEach(e=>e.remove());
+  const tel=String(x.tel||'').replace(/\D/g,'');if(tel.length<9){toast('Aquesta fitxa no té cap telèfon');return}
+  const m=document.createElement('div');m.className='waqm';m.setAttribute('role','menu');
+  m.innerHTML=`<div class="waqh">${ICONS.wa} WhatsApp a ${esc(x.nom||waFmt(waDig(tel)))}</div>${waQuickMsgs(x).map(q=>`<a role="menuitem" href="${esc(waLink(tel,q.m))}" target="_blank" rel="noopener"><b>${esc(q.t)}</b>${q.m.trim()&&q.t!=='Missatge en blanc'?`<small>${esc(q.m.slice(0,90))}${q.m.length>90?'…':''}</small>`:''}</a>`).join('')}<small class="waqf">S'obre el vostre WhatsApp amb el text escrit: el podeu canviar abans d'enviar.</small>`;
+  document.body.appendChild(m);const r=btn.getBoundingClientRect(),W=Math.min(320,innerWidth-16);m.style.width=W+'px';
+  m.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left))+'px';const below=r.bottom+6+m.offsetHeight<innerHeight;m.style.top=(below?r.bottom+6:Math.max(8,r.top-6-m.offsetHeight))+'px';
+  const close=e=>{if(e&&(m.contains(e.target)&&!e.target.closest('a')||e.target===btn))return;m.remove();document.removeEventListener('pointerdown',close,true);document.removeEventListener('keydown',esc_)};
+  const esc_=e=>{if(e.key==='Escape'){close();btn.focus()}};
+  setTimeout(()=>{document.addEventListener('pointerdown',close,true);document.addEventListener('keydown',esc_)},0);m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setTimeout(close,50)));
+  const f=m.querySelector('a');if(f)f.focus()}
+function waLite(b,win){let pick=null,num='';
+  function draw(){const ob=typeof outbox==='function'?outbox().filter(x=>!x.sent&&x.ch==='wa').length:0,adm=ME&&ME.role==='admin';
+    const C=pick?store.get('clients',[]).find(c=>c.id===pick):null,tel=C?(C.tel||C.tel2||''):num,nom=C?(C.nom||C.empresa):'',O=C?orders().filter(o=>o.col<4&&normName(o.client)===normName(C.empresa||C.nom)):[];
+    b.innerHTML=`<div class="walite"><div class="walhero">${ICONS.wa}<div><h3>WhatsApp de Deneon</h3><p class="muted">Feu servir el WhatsApp de sempre. Des de Deneon OS s'obre el xat del client amb el missatge ja escrit.</p></div></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn wa" id="wlopen">${ICONS.wa} Obre WhatsApp</button>${waTouch()?'':`<a class="btn" href="whatsapp://send" id="wldesk">Obre l'app d'escriptori</a>`}</div>
+      <section class="card walcard"><h4>Escriu a un client</h4><div class="fld"><label for="wlc">Client o número de telèfon</label><input class="inp" id="wlc" placeholder="Nom del client o 600 11 22 33" autocomplete="off" value="${esc(C?(C.empresa||C.nom):num)}"></div>
+        ${tel.replace(/\D/g,'').length>=9?`<div class="walmsgs">${waQuickMsgs({nom,tel}).concat(...O.slice(0,3).map(o=>waQuickMsgs({nom,tel,order:o}).slice(1).map(q=>({...q,t:q.t+' · '+(o.desc||'comanda')})))).map(q=>`<a class="walm" href="${esc(waLink(tel,q.m))}" target="_blank" rel="noopener"><b>${esc(q.t)}</b>${q.t!=='Missatge en blanc'?`<small>${esc(q.m)}</small>`:''}</a>`).join('')}</div>`
+          :C?`<p class="muted" style="margin:8px 0 0">Aquesta fitxa no té telèfon. <button class="btn sm" id="wlfx">Obre la fitxa</button></p>`:''}</section>
+      ${ob?`<section class="card walcard row" style="justify-content:space-between;align-items:center;gap:10px"><span><b>${ob} ${ob===1?'missatge preparat':'missatges preparats'}</b> per les automatitzacions, pendents d'enviar per WhatsApp.</span><button class="btn sm" id="wlauto">Obre-ho</button></section>`:''}
+      <p class="muted" style="font-size:12.5px;margin:0">També trobareu el botó de WhatsApp a les fitxes de client, a les comandes, als pressupostos i a les ressenyes.</p>
+      ${adm?`<details class="waladv"><summary>Connexió amb l'API oficial de WhatsApp (opcional)</summary><p class="muted">Guarda els xats dins de Deneon OS, però cal connectar un número a Meta (no es pot fer servir a la vegada a l'app del mòbil sense un proveïdor de pagament).</p><button class="btn sm" id="wlapi">Fes servir l'API en aquest dispositiu</button></details>`:''}</div>`;
+    $('#wlopen',b).onclick=waOpenApp;
+    const inp=$('#wlc',b);if(typeof clientSuggest==='function')clientSuggest(inp,c=>{pick=c.id;num='';draw()});
+    inp.oninput=()=>{if(/^[\d\s+()-]{3,}$/.test(inp.value)){pick=null;num=inp.value;const p=inp.selectionStart;draw();const n=$('#wlc',b);n.focus();n.setSelectionRange(p,p)}else if(pick&&!inp.value.trim()){pick=null;draw();$('#wlc',b).focus()}};
+    const fx=$('#wlfx',b);if(fx)fx.onclick=()=>openClient(pick,'whatsapp');
+    const au=$('#wlauto',b);if(au)au.onclick=()=>openApp('auto');
+    const ap=$('#wlapi',b);if(ap)ap.onclick=()=>{store.set('waMode','api');if(typeof waBoot==='function')waBoot();win.rerender()};
+  }
+  win.rerender=draw;draw();bus.on('clients',()=>{if(b.isConnected&&waMode()==='botons'&&!b.querySelector('#wlc:focus'))draw()});
+}
 
 /* ---- Usuaris i sessió (Supabase Auth) ---- */
 const ROLES={admin:{nom:'Administració',d:'Tot, inclosos usuaris i resultats de la diagnosi',perms:['prices','admin','diag','auto','clients','quote']},
@@ -5328,13 +5383,13 @@ APPS.info={title:'Horari i contacte',icon:'info',desc:'Horari d\'obertura i dade
 }};
 
 /* =================== Escriptori i menú =================== */
-const ORDER=['correu','whatsapp','quote','board','proveidors','agenda','arxiu','stock','incid','visor','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','copies','hist'];
+const ORDER=['correu','quote','board','proveidors','agenda','arxiu','stock','incid','visor','auto','diag','rend','zic','clients','ressenya','dpi','guide','tariff','notes','info','users','copies','hist'];
 /* ---- Escriptori: carpetes ----
    Model: cada app és exactament a una carpeta (o a «Sense carpeta») i en un ordre.
    La posició a la pantalla es calcula sempre a partir del model: no hi ha posicions lliures. */
 const LABELS={arxiu:'Arxiu de feines',hist:'Historial',auto:'Automatit­zacions',dpi:'Comprovador d’arxius',info:'Horari i contacte'};
 const FOLD_DEF=[
-  {id:'com',nom:'Comercial',fc:'255,70,70',apps:['correu','whatsapp','quote','clients','proveidors','tariff','ressenya']},
+  {id:'com',nom:'Comercial',fc:'255,70,70',apps:['correu','quote','clients','proveidors','tariff','ressenya']},
   {id:'prod',nom:'Producció',fc:'40,160,255',apps:['board','agenda','arxiu','stock','incid']},
   {id:'gest',nom:'Gestió',fc:'170,100,255',apps:['rend','zic','auto','diag','users','copies','hist']},
   {id:'eines',nom:'Eines',fc:'40,200,120',apps:['visor','dpi','guide','notes','info']}
@@ -5383,7 +5438,7 @@ function deskModel(){
   // 2.79: el comprovador i la guia d'arxius passen de Producció a Eines (si encara eren a Producció)
   if(!m.mig279){const pr=m.folders.find(f=>f.id==='prod'),ei=m.folders.find(f=>f.id==='eines');if(pr&&ei)['dpi','guide'].forEach(a=>{const k=pr.apps.indexOf(a);if(k>=0){pr.apps.splice(k,1);ei.apps.push(a)}});m.mig279=true}
   // 2.85: el WhatsApp va just després del Correu
-  if(!m.mig285){const co=m.folders.find(f=>f.id==='com');if(co&&!seen.has('whatsapp')&&APPS.whatsapp){const k=co.apps.indexOf('correu');co.apps.splice(k>=0?k+1:0,0,'whatsapp');seen.add('whatsapp')}m.mig285=true}
+  if(!m.mig285){const co=m.folders.find(f=>f.id==='com');if(co&&!seen.has('whatsapp')&&APPS.whatsapp&&ORDER.includes('whatsapp')){const k=co.apps.indexOf('correu');co.apps.splice(k>=0?k+1:0,0,'whatsapp');seen.add('whatsapp')}m.mig285=true}
   ORDER.forEach(a=>{if(seen.has(a))return;const d=FOLD_DEF.find(f=>f.apps.includes(a));const t=d&&m.folders.find(f=>f.id===d.id);(t?t.apps:m.loose).push(a);seen.add(a)});
   m.closed=m.closed||{};m.fpos=m.fpos&&typeof m.fpos==='object'?m.fpos:{};
   return m;
@@ -5593,7 +5648,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
-  {v:'2.85',d:'2026-12-29',c:['Nova app WhatsApp (Comercial): els xats amb els clients a Deneon OS, amb l\'API oficial de WhatsApp Business. Es poden llegir i respondre, enviar fitxers, citar missatges i, passades 24 hores, escriure amb plantilles aprovades.','Els xats es vinculen a les fitxes de client pel telèfon. La fitxa del client mostra l\'últim missatge i un botó per obrir el xat.']},
+  {v:'2.85',d:'2026-12-29',c:['Botó de WhatsApp a les fitxes de client i a les comandes, amb missatges preparats (comanda llesta, confirmar la instal·lació, demanar una dada, demanar una ressenya…).']},
   {v:'2.84',d:'2026-12-28',c:['Comandes: nova vista «Llista» amb totes les comandes, amb cerca, filtres (totes, en curs, entregades, endarrerides) i ordre per client, fase, entrega o entrada. Les entregades surten en gris.','Comandes: les comandes entregades ja no ocupen el tauler; la columna Entregat queda com una zona on deixar-les anar (amb «Desfés») i un accés a la llista d\'entregades.','Visor de cotes (mòbil): en mesurar amb el regle surt una lupa de vidre a sobre del dit amb la zona ampliada, perquè es vegi on toques; té una animació d\'entrada i una lleu refracció a la vora com un vidre líquid, amb el centre recte.','Comandes: els fitxers es poden canviar de categoria, arrossegant-los a una altra secció de la pestanya Fitxers o triant la categoria a dalt del visor. Ho pot fer l\'oficina o qui els ha pujat.','Comandes: a la pestanya Fitxers, «Què puges» passa a ser un botó «Pujar» que obre un menú per triar què puges (disseny, façana, instal·lació acabada o altres), cadascun amb la icona de la càmera per fer-hi una foto.','Pressupostos: quan el client tria o canvia l\'opció (des de l\'enllaç o marcant-la al pressupost), la comanda s\'actualitza sola amb la feina, el tipus, l\'import i la previsió d\'hores i material d\'aquella opció. Si la descripció de la comanda s\'havia escrit a mà, es manté; les comandes ja entregades no es toquen.','Visor de cotes: s\'obre maximitzat; en apropar-se, el PDF, AI o SVG es torna a dibuixar en vectorial i ja no es veu pixelat; les cotes només mostren l\'ample i l\'alt (el gruix es mesura amb el regle).','Visor de cotes: amb el regle es veu el contorn fi del dibuix: en PDF, AI i SVG són els traçats reals del fitxer amb una línia d\'1 píxel (una sola línia per traç, encara que el traç tingui gruix; mentre el regle està triat, el dibuix es veu esvaït perquè només destaqui el traçat) i els extrems s\'hi enganxen com un imant, per mesurar exactament de vora a vora (amb Alt es mesura lliure). La línia es manté recta (horitzontal o vertical) mentre la desviació no passi de 2 mm ni de 25°. Al mòbil, mantenir el dit premut ja no selecciona el text de la pàgina.']},
   {v:'2.83',d:'2026-12-28',c:['Nova app Visor de cotes (a Eines): obre els PDF, AI (amb compatibilitat PDF), SVG i imatges, maximitzat. En passar el cursor per sobre d\'una lletra o forma en surten les cotes d\'ample i alt. En apropar-se, els vectors es tornen a dibuixar i no es veuen pixelats.','Visor: escala del dibuix (1:1, 1:10…) i calibratge amb una mida real, regle per mesurar distàncies, envolupant de diversos elements (Maj.+clic o arrossegant un rectangle), zoom i desplaçament, fons fosc, clar o de quadrícula.','Visor: dades de disseny: mida de pàgina, envolupant del dibuix, nombre d\'elements, alçada de lletra, contorn total de tall, colors amb la superfície i l\'envolupant de cada un, i avisos de text sense convertir a corbes, imatges incrustades i parts massa primes per tallar.','Comandes: els PDF, AI i SVG es veuen en miniatura i al visor de fitxers, amb el botó «Visor de cotes». El Comprovador d\'arxius també hi obre l\'arxiu.']},
   {v:'2.82',d:'2026-12-28',c:['Estoc: la bobina es dibuixa més real: en el vinil, la cara de color per fora i el paper protector (crema, amb la quadrícula) a les capes del cantó i a la punta de la tira, que es gira; la lona, en canvi, és igual per les dues cares.','Estoc: a dalt a l\'esquerra surt la mida de la bobina i a la dreta quantes n\'hi ha. Quan una bobina és plena ja no se\'n dibuixa una altra al darrere: es queda plena i només canvia el número.']},
@@ -5737,7 +5792,7 @@ function tick(){
   {const t=$('#tStatus'),iv=fmtDHM(s.left);$('#tLeft').textContent=iv;t.title=(s.open?'Obert · tanca en ':'Tancat · obre en ')+iv+' ('+s.next.toLowerCase()+')';t.setAttribute('aria-label',t.title)}
   if(typeof wTick==='function')wTick();
 }
-function badge(){const n=can('auto')?outbox().filter(x=>!x.sent).length:0;if(typeof wTick==='function')wTick();const B={auto:n,stock:VIS().includes('stock')?stkLowList().length:0,correu:VIS().includes('correu')&&typeof mailUnread==='function'?mailUnread():0,incid:VIS().includes('incid')&&typeof incid==='function'?incid().filter(incOpen).length:0,whatsapp:VIS().includes('whatsapp')&&typeof waUnread==='function'?waUnread():0};
+function badge(){const n=can('auto')?outbox().filter(x=>!x.sent).length:0;if(typeof wTick==='function')wTick();const B={auto:n,stock:VIS().includes('stock')?stkLowList().length:0,correu:VIS().includes('correu')&&typeof mailUnread==='function'?mailUnread():0,incid:VIS().includes('incid')&&typeof incid==='function'?incid().filter(incOpen).length:0,whatsapp:VIS().includes('whatsapp')&&typeof waUnread==='function'&&waMode()==='api'?waUnread():0};
   Object.entries(B).forEach(([app,v])=>{const ic=$('.dicon[data-app='+app+']');if(!ic)return;let bd=ic.querySelector('.badge');if(v){if(!bd){bd=document.createElement('span');bd.className='badge';ic.appendChild(bd)}bd.textContent=v}else if(bd)bd.remove()});
   if(typeof NOVA!=='undefined'&&NOVA.stk!==B.stock&&typeof novaRender==='function'&&isMobile()){NOVA.stk=B.stock;novaRender()}}
 bus.on('outbox',badge);bus.on('incidencies',badge);bus.on('incidencies:view',badge);['stock','stockMov','stock:view','stockMov:view'].forEach(e=>bus.on(e,stockWatch));bus.on('horari',tick);bus.on('horari:view',tick);
