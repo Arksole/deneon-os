@@ -46,6 +46,7 @@ h2{font-size:16px;margin:0}
 .dopt .im img{max-width:100%;max-height:100%;object-fit:contain;padding:8px;box-sizing:border-box}
 .dopt b{font-size:15.5px}.dopt small{color:var(--tx2);font-size:13px;line-height:1.4;margin-top:2px}.dopt .chip{align-self:flex-start;margin-top:8px}
 @media (max-width:520px){.dopts{grid-template-columns:1fr 1fr;gap:8px}.dopt .im{height:104px}}
+.vinf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}.vinf p{margin:0}
 .files{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line)}
 .files button{flex-shrink:0;border:2px solid transparent;background:#f3f3f1;border-radius:10px;padding:4px;cursor:pointer}
 .files button[aria-pressed=true]{border-color:var(--tx)}
@@ -218,12 +219,14 @@ var DC=(function(){
       $$('input[name=o]').forEach(x=>x.onchange=()=>{const nv=$('#nom')&&$('#nom').value,cv=$('#com')&&$('#com').value;self.opt=x.value;self.draw();if($('#nom')){$('#nom').value=nv;$('#com').value=cv}});
       const y=$('#yes');if(y){y.onclick=()=>send(true,{opt:self.opt});$('#no').onclick=()=>send(false,{})}wireEdit()}};
   /* ================= Disseny ================= */
-  const Design={f:0,bg:'chk',draw:false,edits:{},notes:[],hi:-1,pick:null,img:{},err:{},nom:'',com:'',o:null,
+  const Design={f:0,bg:'chk',draw:false,edits:{},notes:[],hi:-1,pick:null,img:{},err:{},nom:'',com:'',o:null,cmp:false,
     // opcions: cada fitxer pot ser d'una opció (x.o) o comú a totes; el client en mira una i l'aprova
     get O(){return (S.payload||{}).opts||[]},
-    idx(){return this.F.map((x,i)=>i).filter(i=>!this.O.length||!this.F[i].o||this.F[i].o===this.o)},
+    idx(){return this.F.map((x,i)=>i).filter(i=>!this.F[i].prv&&(!this.O.length||!this.F[i].o||this.F[i].o===this.o))},
+    opt(){return this.O.find(x=>x.id===this.o)||{}},
+    prev(){const p=this.F.filter(x=>x.prv&&x.o===this.o);if(!p.length||!this.file().o)return null;return p[this.idx().filter(i=>this.F[i].o).indexOf(this.f)]||p[0]},
     onom(id){return (this.O.find(x=>x.id===id)||{}).nom||''},
-    setO(id){this.o=id;const L=this.idx();if(!L.includes(this.f))this.f=L[0]||0;this.pick=null},
+    setO(id){if(id!==this.o)this.cmp=false;this.o=id;const L=this.idx();if(!L.includes(this.f))this.f=L[0]||0;this.pick=null},
     start(){this.F.forEach((x,i)=>{this.edits[i]={style:'orig',map:{}}});if(this.O.length)this.setO((S.answer||{}).opt&&this.onom(S.answer.opt)?S.answer.opt:this.O[0].id);if(S.answer){this.notes=S.answer.notes||[];Object.entries(S.answer.edits||{}).forEach(([k,v])=>this.edits[k]=DC.clean(v))}this.render()},
     get F(){return (S.payload||{}).files||[]},
     file(){return this.F[this.f]||{}},
@@ -232,19 +235,21 @@ var DC=(function(){
       if(!r.ok||!/image/.test(r.headers.get('content-type')||''))throw new Error('render '+r.status);
       const u=URL.createObjectURL(await r.blob());this.img[k]=u;return u},
     async show(){const im=$('#art img'),bz=$('#busy');if(!im)return;const i=this.f;this.err[i]='';bz.classList.add('on');
+      const pv=this.cmp&&this.prev();if(pv){im.src=pv.url;bz.classList.remove('on');return}
       try{const u=await this.src(i);if(i===this.f)im.src=u}
       catch(e){console.error(e);this.err[i]='Ara mateix no podem previsualitzar aquest canvi de color. Es guardarà igualment i el revisarem; si voleu, expliqueu-lo també en una nota.';im.src=this.file().url}
       finally{bz.classList.remove('on');const h=$('#ehint');if(h){h.textContent=this.err[i]||'';h.style.display=this.err[i]?'':'none'}}},
     render(){
       const P=S.payload||{},F=this.F,A=S.editing?null:S.answer,ro=!!A||S.expired,x=this.file(),e=this.edits[this.f]||{style:'orig',map:{}},fn=DC.fnFor(e),pal=x.palette||[];
-      const N=this.notes.map((n,i)=>({...n,i})),here=N.filter(n=>n.f===this.f),O=this.O,multi=O.length>1,vis=this.idx(),on=this.onom(this.o);
-      const head=`<div class="hero"><div><p class="eyebrow">Prova de disseny${P.ref?' · '+esc(P.ref):''}</p><h1>${esc(P.client)}</h1>${P.desc?`<p class="muted" style="margin:0">${esc(P.desc)}</p>`:''}</div>${A?`<span class="chip ${A.ok?'ok':'warn'}">${A.ok?'Disseny aprovat':'Canvis demanats'}</span>`:S.expired?'<span class="chip warn">Enllaç caducat</span>':''}</div>${multi?`${ro?'':`<p style="margin:0 0 12px">Us proposem ${O.length} opcions. Toqueu-les per veure-les en gran i aproveu la que preferiu.</p>`}<div class="dopts" role="group" aria-label="Opcions de disseny">${O.map(p=>{const y=F.find(z=>z.o===p.id)||{};return `<button type="button" class="dopt" data-o="${esc(p.id)}" aria-pressed="${p.id===this.o}"><span class="im"><img src="${esc(y.url||'')}" alt=""></span><b>${esc(p.nom)}</b>${p.nota?`<small>${esc(p.nota)}</small>`:''}${A&&A.ok&&A.opt===p.id?'<span class="chip ok">Aprovada</span>':''}</button>`}).join('')}</div>`:''}`;
+      const N=this.notes.map((n,i)=>({...n,i})),here=N.filter(n=>n.f===this.f),O=this.O,multi=O.length>1,vis=this.idx(),on=this.onom(this.o),op=this.opt(),pv=this.prev();if(!pv)this.cmp=false;const cmp=this.cmp;
+      const head=`<div class="hero"><div><p class="eyebrow">Prova de disseny${P.ref?' · '+esc(P.ref):''}</p><h1>${esc(P.client)}</h1>${P.desc?`<p class="muted" style="margin:0">${esc(P.desc)}</p>`:''}</div>${A?`<span class="chip ${A.ok?'ok':'warn'}">${A.ok?'Disseny aprovat':'Canvis demanats'}</span>`:S.expired?'<span class="chip warn">Enllaç caducat</span>':''}</div>${multi?`${ro?'':`<p style="margin:0 0 12px">Us proposem ${O.length} opcions. Toqueu-les per veure-les en gran i aproveu la que preferiu.</p>`}<div class="dopts" role="group" aria-label="Opcions de disseny">${O.map(p=>{const y=F.find(z=>z.o===p.id&&!z.prv)||{};return `<button type="button" class="dopt" data-o="${esc(p.id)}" aria-pressed="${p.id===this.o}"><span class="im"><img src="${esc(y.url||'')}" alt=""></span><b>${esc(p.nom)}</b>${p.v>1?`<small><strong>Versió ${p.v}</strong>${p.nota?' · '+esc(p.nota):''}</small>`:p.nota?`<small>${esc(p.nota)}</small>`:''}${A&&A.ok&&A.opt===p.id?'<span class="chip ok">Aprovada</span>':''}</button>`}).join('')}</div>`:''}`;
       const viewer=`<div class="card viewer">
         <div class="vbar"><div class="seg" role="group" aria-label="Fons">${[['chk','Transparent'],['light','Clar'],['dark','Fosc']].map(([k,n])=>`<button type="button" data-bg="${k}" aria-pressed="${this.bg===k}">${n}</button>`).join('')}</div>
-          ${ro?'':`<button class="mark" id="mk" aria-pressed="${this.draw}">${MARK}${this.draw?'Arrossega sobre el disseny':'Marca una zona'}</button>`}</div>
+          ${ro||cmp?'':`<button class="mark" id="mk" aria-pressed="${this.draw}">${MARK}${this.draw?'Arrossega sobre el disseny':'Marca una zona'}</button>`}</div>
         ${vis.length>1?`<div class="files" role="group" aria-label="Fitxers">${vis.map(i=>[F[i],i]).map(([y,i])=>`<button data-f="${i}" aria-pressed="${i===this.f}" aria-label="${esc(y.name)}"><img src="${esc(y.url)}" alt=""></button>`).join('')}</div>`:''}
+        ${pv||(!multi&&(op.nota||op.v>1))?`<div class="vinf"><p>${op.v>1?`<b>Versió ${op.v}</b>${op.nota?' · ':''}`:''}${esc(op.nota||'')}</p>${pv?`<div class="seg" role="group" aria-label="Compara versions"><button type="button" data-cmp="1" aria-pressed="${cmp}">Abans (v${op.pv||op.v-1})</button><button type="button" data-cmp="" aria-pressed="${!cmp}">Ara (v${op.v})</button></div>`:''}</div>`:''}
         <div class="stage ${this.bg}" id="stage"><div class="art ${this.draw?'draw':''}" id="art"><img alt="${esc(x.name||'Disseny')}" draggable="false">
-          ${here.map(n=>`<div class="rect ${n.i===this.hi?'hi':''}" data-n="${n.i}" style="left:${n.x*100}%;top:${n.y*100}%;width:${n.w*100}%;height:${n.h*100}%"><b>${n.i+1}</b></div>`).join('')}</div>
+          ${(cmp?[]:here).map(n=>`<div class="rect ${n.i===this.hi?'hi':''}" data-n="${n.i}" style="left:${n.x*100}%;top:${n.y*100}%;width:${n.w*100}%;height:${n.h*100}%"><b>${n.i+1}</b></div>`).join('')}</div>
           <div class="busy" id="busy"><div class="spin" role="status" aria-label="Carregant"></div></div></div>
         ${this.draw?'<div class="hint blue">Arrossega per dibuixar un requadre sobre la part que vols canviar. Després hi escriuràs la nota.</div>':`<div class="hint">${ro?'':'<span>Toca «Marca una zona» per assenyalar què cal canviar.</span>'}${x.name?'<span style="margin-left:auto">'+esc(x.name)+'</span>':''}</div>`}</div>`;
       const colors=x.type==='svg'&&pal.length&&!ro?`<div class="card"><div class="sh"><span class="n">1</span><h2>Colors</h2></div>
@@ -275,6 +280,7 @@ var DC=(function(){
     wire(ro){const self=this;
       $$('[data-bg]').forEach(b=>b.onclick=()=>{self.bg=b.dataset.bg;$('#stage').className='stage '+self.bg;$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
       $$('[data-o]').forEach(b=>b.onclick=()=>{self.keep();self.setO(b.dataset.o);self.render();const n=$(`[data-o="${b.dataset.o}"]`);if(n)n.focus({preventScroll:true})});
+      $$('[data-cmp]').forEach(b=>b.onclick=()=>{self.keep();self.cmp=!!b.dataset.cmp;self.draw=false;self.render();const n=$(`[data-cmp="${b.dataset.cmp}"]`);if(n)n.focus({preventScroll:true})});
       $$('[data-f]').forEach(b=>b.onclick=()=>{self.keep();self.f=+b.dataset.f;self.pick=null;self.render()});
       $$('[data-st]').forEach(b=>b.onclick=()=>{self.keep();self.edits[self.f].style=b.dataset.st;self.render()});
       $$('[data-pc]').forEach(b=>b.onclick=()=>{self.keep();self.pick=self.pick===b.dataset.pc?null:b.dataset.pc;self.render()});
@@ -284,7 +290,7 @@ var DC=(function(){
       $$('.rect[data-n]').forEach(r=>r.onclick=()=>{self.keep();self.hi=+r.dataset.n;self.render();const li=$(`[data-li="${self.hi}"]`);if(li)li.scrollIntoView({block:'nearest',behavior:'smooth'})});
       $$('[data-del]').forEach(b=>b.onclick=()=>{self.keep();self.notes.splice(+b.dataset.del,1);self.hi=-1;self.render()});
       if(ro)return;
-      $('#mk').onclick=()=>{self.keep();self.draw=!self.draw;self.render()};
+      if($('#mk'))$('#mk').onclick=()=>{self.keep();self.draw=!self.draw;self.render()};
       const y=$('#yes'),no=$('#no');
       if(y)y.onclick=()=>{self.keep();send(true,self.payload(true))};
       if(no)no.onclick=()=>{self.keep();send(false,self.payload())};
