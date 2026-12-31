@@ -282,6 +282,11 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
 .lbt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;color:#fff;flex-wrap:wrap}
 .lbt small{display:block;color:#aaa;font-size:12px}.lba{display:flex;gap:6px;flex-wrap:wrap}
 .fsec{border-radius:12px;transition:background .12s}.fsec.fempty{display:none}.fdrag .fsec.fempty{display:block}.fdrag .fsec{outline:1px dashed var(--line2);outline-offset:4px;margin-bottom:10px}.fsec.over{background:rgba(255,0,0,.07);outline-color:var(--red)}.fdropz{grid-column:1/-1;padding:18px;text-align:center;color:var(--tx2);font-size:12.5px}.fhint{display:block;margin-top:10px;font-size:12px}.lbk{background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:6px;font:inherit;font-size:12px;padding:1px 4px}
+.fth[data-sel][aria-pressed]{opacity:1}.fth[data-sel]::after{content:'';position:absolute;top:7px;left:7px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.45);box-shadow:0 1px 4px rgba(0,0,0,.5);box-sizing:border-box}.fth[data-sel][aria-pressed=true]::after{background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}.fth:disabled{opacity:.35}.fmoving{opacity:.5!important}.fghost{position:fixed;left:-999px;top:0;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px}
+.fbar{position:sticky;bottom:10px;z-index:15;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:16px;padding:10px 12px;background:#1b1b20;border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}.fbar select{width:auto;min-width:130px;max-width:210px;height:38px}
+.fopt{border:1px solid var(--line2);padding:10px;margin-bottom:10px}.fopth{display:flex;align-items:center;gap:8px;margin-bottom:10px;min-width:0}.fopth .inp{width:150px;min-width:80px;flex:0 1 190px;height:34px;font-weight:700}.fopt .fdropz{border:1px dashed var(--line2);border-radius:9px}
+@media (max-width:640px){.fopth{flex-wrap:wrap}.fopth .inp{flex:1 1 100%;width:auto}.fch:empty{display:none}.fbar{gap:8px}.fbar>span{display:none}.fbar select{flex:1;min-width:110px}}.fch .pill{white-space:nowrap}
+.fsend{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}.fsend label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}.upr small{display:block;color:var(--tx2);font-size:11.5px;margin-top:2px}
 .upw{position:relative}.upm{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:250px;background:#18181d;border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:6px}.upmt{display:block;padding:6px 10px 4px;color:var(--tx2);font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.upr{display:flex;align-items:center;gap:4px}.upr>button:first-child{flex:1;display:flex;align-items:center;gap:8px;padding:10px;border:0;border-radius:8px;background:none;color:var(--tx);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}.upr>button:first-child svg{width:16px;height:16px;color:var(--tx2)}.upr>button:hover,.upr>button:focus-visible{background:rgba(255,255,255,.07)}
 .lbdoc{position:relative;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.lbcv{max-width:100%;max-height:calc(100% - 26px);object-fit:contain;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5)}.lbdim{color:#ccc;font-size:12.5px}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:6px}@keyframes spin{to{transform:rotate(360deg)}}
@@ -1934,7 +1939,7 @@ function orderReal(o){
 }
 function orderEst(o){const c=oCalc(o),k=o.mode==='unit'?c.U:1;return {h:o.lines.filter(l=>l.t==='hores').reduce((a,l)=>a+(+l.hr||0),0)*k,cost:c.cost,n:c.n,unk:c.unk}}
 function nextVisit(o){const t=todayISO();return agenda().filter(e=>e.order===o.id&&!e.fet&&e.date>=t).sort((a,b)=>(a.date+a.hora).localeCompare(b.date+b.hora))[0]||null}
-function dissenyPill(o){const d=o.disseny;if(!d)return '';return d.estat==='aprovat'?'<span class="pill g">Disseny aprovat</span>':d.estat==='canvis'?'<span class="pill y">Canvis al disseny</span>':'<span class="pill">Disseny enviat</span>'}
+function dissenyPill(o){const d=o.disseny;if(!d)return '';return d.estat==='aprovat'?`<span class="pill g">Disseny aprovat${d.optNom?' · '+esc(d.optNom):''}</span>`:d.estat==='canvis'?'<span class="pill y">Canvis al disseny</span>':'<span class="pill">Disseny enviat</span>'}
 
 /* ---- Fitxers: Supabase Storage (privat; només l'equip actiu) ---- */
 const FILES={remote:true,_u:new Map(),
@@ -1980,8 +1985,9 @@ let SHARE={
       for(const m of files){let pv=null;try{pv=await clientPreview(m,await FILES.blob(m))}catch(e){console.warn(e)}
         if(!pv||!pv.blob){skipped.push(m.name);continue}
         const p=t+'/'+i+'.'+pv.ext,r=await SB.storage.from('aprovacions').upload(p,pv.blob,{contentType:pv.blob.type,upsert:false});if(r.error)throw r.error;paths.push(p);
-        payload.files.push({name:m.name,type:pv.type,url:SB.storage.from('aprovacions').getPublicUrl(p).data.publicUrl,w:pv.w,h:pv.h,...(pv.palette?{palette:pv.palette}:{})});
+        payload.files.push({name:m.name,type:pv.type,url:SB.storage.from('aprovacions').getPublicUrl(p).data.publicUrl,w:pv.w,h:pv.h,...(pv.palette?{palette:pv.palette}:{}),...(m._o?{o:m._o}:{})});
         if(pv.type==='svg')priv.svgs[i]=FILES.p(m);priv.src[i]=m.id;i++}
+      if(payload.opts){payload.opts=payload.opts.filter(x=>payload.files.some(f=>f.o===x.id));if(payload.opts.length<2){delete payload.opts;payload.files.forEach(f=>delete f.o)}}
       if(!payload.files.length){const e=new Error('none');e.userMsg='Cap d\'aquests fitxers es pot mostrar al client (cal SVG, PDF, AI o imatge).';throw e}}
     const r=await SB.from('shares').insert({token:t,kind,ref,payload,priv,files:paths,created_by:ME.id});if(r.error)throw r.error;return {token:t,url:SHARE.url(t),skipped}},
   async drop(token){const g=await SB.from('shares').select('files').eq('token',token);const F=((g.data||[])[0]||{}).files||[];if(F.length)await SB.storage.from('aprovacions').remove(F);const r=await SB.from('shares').delete().eq('token',token);if(r.error)throw r.error},
@@ -1996,13 +2002,13 @@ async function shrinkImage(file,max,q=.86){
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
   return await new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',q));
 }
-async function addFiles(orderId,kind,list){
+async function addFiles(orderId,kind,list,ext){
   const out=[];
   for(const f of list){
     if(f.size>50e6){toast(f.name+': massa gran (màxim 50 MB)');continue}
     const big=await shrinkImage(f,2400);const blob=big&&big.size<f.size?big:f;const thumb=await shrinkImage(f,480,.8);
     const name=big&&blob===big?f.name.replace(/\.(png|webp|jpe?g)$/i,'')+'.jpg':f.name;
-    const m={id:uid()+uid(),order:orderId,kind,name,type:blob.type||f.type||'application/octet-stream',size:blob.size,d:Date.now(),who:ME?ME.nom:'',whoId:ME?ME.id:'',thumb:!!thumb};
+    const m={id:uid()+uid(),order:orderId,kind,name,type:blob.type||f.type||'application/octet-stream',size:blob.size,d:Date.now(),who:ME?ME.nom:'',whoId:ME?ME.id:'',thumb:!!thumb,...(ext?ext(out.length):{})};
     try{const p=await FILES.save(m,blob,thumb);if(p)m.path=p}catch(e){console.error(e);toast('No s\'ha pogut desar '+f.name);continue}
     out.push(m);
   }
@@ -2012,7 +2018,20 @@ async function addFiles(orderId,kind,list){
 const canDelFile=m=>OFFICE()||(ME&&m.whoId===ME.id);
 // canviar un fitxer de categoria (disseny, façana, instal·lació, altres): l'oficina o qui l'ha pujat
 const canMoveFile=m=>!String(m.order||'').startsWith('inc-')&&canDelFile(m);
-function setFileKind(id,k){const L=fmeta(),i=L.findIndex(x=>x.id===id);if(i<0||!KINDS[k]||L[i].kind===k)return false;L[i]={...L[i],kind:k};store.set('files',L);bus.emit('files');toast('Mogut a «'+KINDS[k]+'»');return true}
+const setFileKind=(id,k)=>moveFiles([id],k)>0;
+// opcions de disseny d'una comanda: o.dopts=[{id,nom,nota}] i cada fitxer de disseny en pot tenir una (m.dop)
+const dopts=o=>(o&&o.dopts)||[];
+const doptName=(o,id)=>(dopts(o).find(x=>x.id===id)||{}).nom||'';
+function doptNew(L){const used=new Set(L.map(x=>x.nom));for(let i=0;i<99;i++){const n='Opció '+(i<26?String.fromCharCode(65+i):i+1);if(!used.has(n))return {id:'d'+uid()+uid(),nom:n,nota:''}}}
+function doptSave(oid,fn,quiet){const O=orders(),y=O.find(z=>z.id===oid);if(!y)return;y.dopts=fn((y.dopts||[]).map(x=>({...x})));if(!y.dopts.length)delete y.dopts;store.set('orders',O);if(quiet)setTimeout(()=>bus.emit('orders'),350);else bus.emit('orders')}
+const doptAdd=(oid,n)=>{const N=[];doptSave(oid,L=>{for(let i=0;i<n;i++){const x=doptNew(L);L.push(x);N.push(x)}return L});return N};
+// mou un o més fitxers a una categoria (i, si és disseny, a una opció: un id o una funció per fitxer); es pot desfer
+function moveFiles(ids,k,op,undo){if(!KINDS[k])return 0;const S=new Set(ids),old=new Map();let i=0;
+  const L=fmeta().map(m=>{if(!S.has(m.id)||!canMoveFile(m))return m;const n={...m,kind:k},d=k==='disseny'?(typeof op==='function'?op(i++):op):'';if(d)n.dop=d;else delete n.dop;
+    if(n.kind===m.kind&&(n.dop||'')===(m.dop||''))return m;old.set(m.id,m);return n});
+  if(!old.size)return 0;store.set('files',L);bus.emit('files');bus.emit('files:local');
+  const f=L.find(m=>old.has(m.id)),nom=typeof op==='function'?'Opcions de disseny':(k==='disseny'&&op&&doptName(orders().find(x=>x.id===f.order),op))||KINDS[k];
+  toastUndo(`${old.size===1?'1 fitxer mogut':old.size+' fitxers moguts'} a «${nom}»`,()=>{store.set('files',fmeta().map(m=>{const p=old.get(m.id);if(!p)return m;const n={...m,kind:p.kind};if(p.dop)n.dop=p.dop;else delete n.dop;return n}));if(undo)undo();bus.emit('files');bus.emit('files:local')});return old.size}
 async function delFile(m){try{await FILES.del(m)}catch(e){}store.set('files',fmeta().filter(x=>x.id!==m.id));bus.emit('files')}
 function thumbHTML(m,extra=''){return `<button class="fth" data-fid="${m.id}" ${extra} aria-label="${esc(m.name)}">${isImg(m)?'<img alt="" loading="lazy">':`<span class="fdoc">${ICONS.file}<small>${esc((m.name.split('.').pop()||'').toUpperCase().slice(0,4))}</small></span>`}<span class="fcap">${esc(m.name)}</span></button>`}
 const VIS_TH={};
@@ -2050,9 +2069,10 @@ function linkPanel(url,tel,text){
   return `<div class="lnkp"><input class="inp" readonly value="${esc(url)}" aria-label="Enllaç per al client" onclick="this.select()"><div class="row" style="margin-top:8px">
     <button class="btn sm" data-lcopy>${ICONS.copy} Copia l'enllaç</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(text+' '+url)}">${ICONS.wa} WhatsApp</a><a class="btn sm" href="mailto:?subject=${encodeURIComponent('Deneon Rètols')}&body=${encodeURIComponent(text+'\n\n'+url)}">${ICONS.mail} Correu</a></div></div>`;
 }
+const shOpt=s=>{const P=(s.payload||{}).opts||[],a=s.answer;return a&&a.opt?(P.find(x=>x.id===a.opt)||{}).nom||'':''};
 function shareRows(L){return L.map(s=>{const a=s.answer,exp=new Date(s.expires_at)<new Date();
   const canEd=s.answered_at&&Date.now()-Date.parse(s.answered_at)<18e5;
-  return `<div class="shr" data-sht="${esc(s.token)}"><span>Enviat el ${new Date(s.created_at).toLocaleDateString('ca-ES')}</span>${a?(a.ok?`<span class="pill g">${s.kind==='quote'?'Acceptat':'Aprovat'}${a.nom?' per '+esc(a.nom):''}</span>`:`<span class="pill y">${s.kind==='quote'?'Vol parlar-ne':'Demana canvis'}${a.nom?' · '+esc(a.nom):''}</span>`):exp?'<span class="pill">Caducat</span>':'<span class="pill">Pendent de resposta</span>'}
+  return `<div class="shr" data-sht="${esc(s.token)}"><span>Enviat el ${new Date(s.created_at).toLocaleDateString('ca-ES')}${s.kind==='design'&&((s.payload||{}).opts||[]).length?' · '+s.payload.opts.length+' opcions':''}</span>${a?(a.ok?`<span class="pill g">${s.kind==='quote'?'Acceptat':'Aprovat'}${s.kind==='design'&&shOpt(s)?' · '+esc(shOpt(s)):''}${a.nom?' per '+esc(a.nom):''}</span>`:`<span class="pill y">${s.kind==='quote'?'Vol parlar-ne':'Demana canvis'}${a.nom?' · '+esc(a.nom):''}</span>`):exp?'<span class="pill">Caducat</span>':'<span class="pill">Pendent de resposta</span>'}
     ${a&&a.com?`<div class="muted" style="flex-basis:100%;font-size:12.5px">«${esc(a.com)}»</div>`:''}
     ${a&&s.kind==='design'&&((a.notes||[]).length||Object.keys(a.edits||{}).length)?`<span class="muted" style="font-size:12.5px">${(a.notes||[]).length?(a.notes.length===1?'1 nota':a.notes.length+' notes'):''}${(a.notes||[]).length&&Object.keys(a.edits||{}).length?' · ':''}${Object.keys(a.edits||{}).length?'canvis de color':''}</span>`:''}
     ${a&&(a.edited||canEd)?`<span class="muted" style="font-size:12px">${a.edited?'Resposta modificada':''}${a.edited&&canEd?' · ':''}${canEd?'el client la pot canviar fins a les '+new Date(Date.parse(s.answered_at)+18e5).toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'}):''}</span>`:''}
@@ -2063,7 +2083,7 @@ document.addEventListener('click',async e=>{const d=e.target.closest('[data-shde
     $('[data-shdy]',row).onclick=async ev=>{ev.stopPropagation();ev.currentTarget.disabled=true;try{await SHARE.drop(d.dataset.shdel);const box=row.parentElement;row.remove();if(box&&!box.querySelector('.shr')){const l=box.querySelector('.qlbl');if(l)l.remove()}toast('Enllaç esborrat')}catch(x){console.warn(x);toast('No s\'ha pogut esborrar l\'enllaç');row.classList.remove('shconf');row.innerHTML=keep}}}});
 /* ---- Resposta del client a una prova de disseny: zones marcades, notes i colors ---- */
 async function showDesignAnswer(sh){
-  const P=sh.payload||{},F=P.files||[],A=sh.answer||{},N=(A.notes||[]).map((n,i)=>({...n,i})),E=A.edits||{},src=(sh.priv||{}).src||{};let f=0;
+  const P=sh.payload||{},F=P.files||[],A=sh.answer||{},N=(A.notes||[]).map((n,i)=>({...n,i})),E=A.edits||{},src=(sh.priv||{}).src||{},on=x=>{const p=(P.opts||[]).find(y=>y.id===(x||{}).o);return p?p.nom+' · ':''};let f=Math.max(0,F.findIndex(x=>A.opt&&x.o===A.opt));
   let el=$('#dresp');if(el)el.remove();el=document.createElement('div');el.id='dresp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Resposta del client');document.body.appendChild(el);
   const cache={};
   async function svgFor(i){const m=fmeta().find(x=>x.id===src[i]);if(!m)return null;const bl=await FILES.blob(m);if(!bl)return null;return {m,txt:DC.apply(await bl.text(),DC.fnFor(DC.clean(E[i])))}}
@@ -2071,8 +2091,8 @@ async function showDesignAnswer(sh){
   const close=()=>{el.remove();document.removeEventListener('keydown',key);Object.values(cache).forEach(u=>u.startsWith('blob:')&&URL.revokeObjectURL(u))};
   const key=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',key);
   async function draw(){const x=F[f]||{},e=DC.clean(E[f]),here=N.filter(n=>n.f===f),st=DC.STYLES.find(y=>y.id===e.style);
-    el.innerHTML=`<div class="drh"><div style="min-width:0"><b>Resposta de ${esc(A.nom||'el client')}</b><small>${A.ok?'Ha aprovat el disseny':'Demana canvis'} · ${A.at?new Date(A.at).toLocaleString('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</small></div><button class="btn sm" data-dx>${ICONS.close} Tanca</button></div>
-      <div class="drb"><div class="drv">${F.length>1?`<div class="row" style="margin-bottom:10px">${F.map((y,i)=>`<button class="chip ${i===f?'on':''}" data-df="${i}">${esc(y.name)}${N.some(n=>n.f===i)?' · '+N.filter(n=>n.f===i).length:''}</button>`).join('')}</div>`:''}
+    el.innerHTML=`<div class="drh"><div style="min-width:0"><b>Resposta de ${esc(A.nom||'el client')}</b><small>${A.ok?'Ha aprovat '+(shOpt(sh)?'«'+esc(shOpt(sh))+'»':'el disseny'):'Demana canvis'+(shOpt(sh)?' sobre «'+esc(shOpt(sh))+'»':'')} · ${A.at?new Date(A.at).toLocaleString('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</small></div><button class="btn sm" data-dx>${ICONS.close} Tanca</button></div>
+      <div class="drb"><div class="drv">${F.length>1?`<div class="row" style="margin-bottom:10px">${F.map((y,i)=>`<button class="chip ${i===f?'on':''}" data-df="${i}">${esc(on(y)+y.name)}${N.some(n=>n.f===i)?' · '+N.filter(n=>n.f===i).length:''}</button>`).join('')}</div>`:''}
         <div class="drs"><div class="dra"><img alt="${esc(x.name||'')}">${here.map(n=>`<div class="drr" data-ri="${n.i}" style="left:${n.x*100}%;top:${n.y*100}%;width:${n.w*100}%;height:${n.h*100}%"><b>${n.i+1}</b></div>`).join('')}</div></div></div>
       <div class="drp">${!DC.isEmpty(e)?`<div class="card" style="margin-bottom:12px"><b>Colors proposats</b><p class="muted" style="margin:4px 0 8px;font-size:13px">Estil: ${esc(st?st.n:'Original')}</p>
           ${Object.entries(e.map).map(([a2,b2])=>`<div class="row" style="align-items:center;gap:8px;margin:4px 0"><i class="drsw" style="background:${a2}"></i>→<i class="drsw" style="background:${b2}"></i><span style="font-size:13px">${esc(DC.swName(b2))}</span></div>`).join('')}
@@ -2094,8 +2114,8 @@ async function showDesignAnswer(sh){
 let ORD_CUR=null,ORD_TAB=null,ORD_FK=null;
 function openOrder(id,tab,fk){ORD_CUR=id;ORD_TAB=tab||null;ORD_FK=fk||null;const w=[...WINS.values()].find(x=>x.app==='order');if(w){w.rerender();focusWin(w);return w}return openApp('order')}
 APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,win){
-  let tab=ORD_TAB||'feina',wmode='h',fkind=ORD_FK||'disseny',pick=null,shareOut=null;ORD_TAB=null;ORD_FK=null;
-  win.rerender=()=>{if(ORD_TAB)tab=ORD_TAB;ORD_TAB=null;if(ORD_FK)fkind=ORD_FK;ORD_FK=null;pick=null;shareOut=null;draw()};
+  let tab=ORD_TAB||'feina',wmode='h',fkind=ORD_FK||'disseny',pick=null,shareOut=null,sel=null,selLast=null,fdop=null;ORD_TAB=null;ORD_FK=null;
+  win.rerender=()=>{if(ORD_TAB)tab=ORD_TAB;ORD_TAB=null;if(ORD_FK)fkind=ORD_FK;ORD_FK=null;pick=null;sel=null;shareOut=null;draw()};
   function draw(){
     const o=orders().find(x=>x.id===ORD_CUR);
     if(!o){b.innerHTML='<div class="pad"><div class="empty"><b>Aquesta comanda ja no existeix</b>Potser l\'han eliminada.</div></div>';return}
@@ -2130,18 +2150,30 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
           ${OFFICE()||(ME&&w.whoId===ME.id)?`<button class="wbtn" data-wdel="${w.id}" aria-label="Treu">${ICONS.trash}</button>`:''}</div>`).join(''):'<p class="muted" style="margin:8px 0 0;font-size:13px">Encara no hi ha res apuntat.</p>'}</div>`;
     }
     if(tab==='fitxers'){
-      const D=F.filter(f=>f.kind==='disseny');
+      const D=F.filter(f=>f.kind==='disseny'),DO=dopts(o),mv=F.filter(canMoveFile),inOpt=m=>DO.some(x=>x.id===m.dop);
+      if(sel){const ok=new Set(mv.map(m=>m.id));[...sel].forEach(x=>ok.has(x)||sel.delete(x));if(!mv.length)sel=null}
+      const tile=(m,k)=>thumbHTML(m,sel?(canMoveFile(m)?`data-sel aria-pressed="${sel.has(m.id)}" draggable="true"`:'disabled'):(pick&&k==='disseny'?`data-pick aria-pressed="${pick.has(m.id)}" `:'')+(canMoveFile(m)?'draggable="true"':''));
+      const all=(L,key)=>{if(!sel)return '';const M=L.filter(canMoveFile);return M.length?`<button type="button" class="lnk fall" data-all="${key}">${M.every(m=>sel.has(m.id))?'Cap':'Tots'}</button>`:''};
+      const grid=(L,k)=>`<div class="fgrid">${L.map(m=>tile(m,k)).join('')}${L.length?'':'<div class="fdropz">Arrossega-hi fitxers</div>'}</div>`;
+      const sec=([k,n])=>{const L=F.filter(f=>f.kind===k),op=k==='disseny'&&(DO.length>0),free=op?L.filter(m=>!inOpt(m)):L;
+        return `<div class="fsec${L.length||op?'':' fempty'}" ${op?'':`data-dk="${k}"`}><div class="qsec"><span>${n}</span><span class="muted" style="font-weight:600;display:flex;gap:10px;align-items:center">${op?'':all(L,k)}${L.length||''}</span></div>
+          ${op?DO.map(x=>{const M=L.filter(m=>m.dop===x.id);return `<div class="fopt fsec" data-dk="disseny" data-do="${x.id}"><div class="fopth"><input class="inp" data-don="${x.id}" value="${esc(x.nom)}" maxlength="60" aria-label="Nom de l'opció"><span class="fch" data-dch="${x.id}">${o.disseny&&o.disseny.estat==='aprovat'&&o.disseny.opt===x.id?'<span class="pill g">Triada pel client</span>':''}</span><span style="flex:1"></span>${all(M,'o:'+x.id)}<button type="button" class="btn sm" data-dou="${x.id}">${ICONS.upload} Pujar</button><button type="button" class="wbtn" data-dox="${x.id}" aria-label="Treu l'opció ${esc(x.nom)}" title="Treu l'opció (els fitxers es queden a la comanda)">${ICONS.trash}</button></div>${grid(M,k)}</div>`}).join('')
+            +`<div class="fsec${free.length?'':' fempty'}" data-dk="disseny"><div class="fopth"><b>Sense opció</b><span style="flex:1"></span>${all(free,'free')}</div>${grid(free,k)}</div><button type="button" class="btn sm" data-doadd style="margin:4px 0 16px">${ICONS.plus} Nova opció</button>`:grid(L,k)}</div>`};
       body=`<div class="row" style="justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap"><small class="muted">Les fotos es redueixen per ocupar poc. Màxim 50 MB per arxiu.</small>
-        <div class="upw"><button type="button" class="btn pri" id="upb" aria-haspopup="menu" aria-expanded="false">${ICONS.upload} Pujar</button>
-          <div class="upm" role="menu" aria-label="Què vols pujar" hidden><small class="upmt">Què puges?</small>${Object.entries(KINDS).filter(([k])=>k!=='inc').map(([k,n])=>`<div class="upr"><button type="button" role="menuitem" data-upk="${k}">${ICONS.upload}<span>${n}</span></button><button type="button" class="wbtn" role="menuitem" data-upc="${k}" title="Fes una foto (${n})" aria-label="Fes una foto: ${n}">${ICONS.cam}</button></div>`).join('')}</div>
-          <input type="file" multiple hidden data-up id="upf"><input type="file" accept="image/*" capture="environment" multiple hidden data-up id="upcam"></div></div>
-        ${F.length?Object.entries(KINDS).filter(([k])=>k!=='inc').map(([k,n])=>{const L=F.filter(f=>f.kind===k);return `<div class="fsec${L.length?'':' fempty'}" data-dk="${k}"><div class="qsec"><span>${n}</span><span class="muted" style="font-weight:600">${L.length||''}</span></div><div class="fgrid">${L.map(m=>thumbHTML(m,(pick&&k==='disseny'?`data-pick aria-pressed="${pick.has(m.id)}" `:'')+(canMoveFile(m)?'draggable="true"':''))).join('')}${L.length?'':'<div class="fdropz">Deixa-ho anar aquí</div>'}</div></div>`}).join(''):'<div class="empty"><b>Encara no hi ha fitxers</b>Puja-hi el disseny, fotos de la façana o de la feina acabada.</div>'}
-        ${F.some(canMoveFile)?'<small class="muted fhint">Per canviar un fitxer de categoria, arrossega\'l a una altra secció o obre\'l i tria-la a dalt.</small>':''}
+        <div class="row" style="gap:8px">${mv.length&&!pick?`<button type="button" class="btn" id="fselb" aria-pressed="${!!sel}">${sel?'Fet':ICONS.check+' Selecciona'}</button>`:''}<div class="upw"><button type="button" class="btn pri" id="upb" aria-haspopup="menu" aria-expanded="false">${ICONS.upload} Pujar</button>
+          <div class="upm" role="menu" aria-label="Què vols pujar" hidden><small class="upmt">Què puges?</small>${Object.entries(KINDS).filter(([k])=>k!=='inc').map(([k,n])=>`<div class="upr"><button type="button" role="menuitem" data-upk="${k}">${ICONS.upload}<span>${n}</span></button><button type="button" class="wbtn" role="menuitem" data-upc="${k}" title="Fes una foto (${n})" aria-label="Fes una foto: ${n}">${ICONS.cam}</button></div>${k==='disseny'?`<div class="upr"><button type="button" role="menuitem" data-upeach>${ICONS.upload}<span>Opcions de disseny<small>Cada fitxer serà una opció per al client</small></span></button></div>`:''}`).join('')}</div>
+          <input type="file" multiple hidden data-up id="upf"><input type="file" accept="image/*" capture="environment" multiple hidden data-up id="upcam"></div></div></div>
+        ${F.length||DO.length?Object.entries(KINDS).filter(([k])=>k!=='inc').map(sec).join(''):'<div class="empty"><b>Encara no hi ha fitxers</b>Puja-hi el disseny, fotos de la façana o de la feina acabada.</div>'}
+        ${mv.length&&!sel?'<small class="muted fhint">Per canviar fitxers de lloc, arrossega\'ls a una altra secció o prem «Selecciona» per moure\'n diversos de cop.</small>':''}
+        ${sel?`<div class="fbar" role="toolbar" aria-label="Fitxers seleccionats"><b>${sel.size===1?'1 triat':sel.size+' triats'}</b><button type="button" class="lnk" data-all="*">${mv.every(m=>sel.has(m.id))?'Cap':'Tots'}</button><span style="flex:1"></span>
+          <select class="inp" id="fmv" aria-label="Mou els fitxers triats" ${sel.size?'':'disabled'}><option value="">Mou a…</option><optgroup label="Categoria">${Object.entries(KINDS).filter(([k])=>k!=='inc').map(([k,n])=>`<option value="k:${k}">${n}${k==='disseny'&&DO.length?' (sense opció)':''}</option>`).join('')}</optgroup><optgroup label="Opcions de disseny">${DO.map(x=>`<option value="o:${x.id}">${esc(x.nom)}</option>`).join('')}<option value="new">+ Una opció nova</option>${sel.size>1?'<option value="each">+ Una opció per a cada fitxer</option>':''}</optgroup></select>
+          <button type="button" class="btn sm" id="fdelb" ${sel.size?'':'disabled'} aria-label="Elimina els fitxers triats">${ICONS.trash}</button><button type="button" class="btn sm" id="fselx" aria-label="Surt de la selecció">${ICONS.close}</button></div>`:''}
         ${D.length&&OFFICE()?`<div class="card" style="margin-top:16px"><b>Aprovació del disseny</b>${dissenyPill(o)?' '+dissenyPill(o):''}
           ${o.disseny&&o.disseny.com?`<p style="margin:8px 0 0">«${esc(o.disseny.com)}»${o.disseny.nom?' — '+esc(o.disseny.nom):''}</p>`:''}
           ${!SHARE?`<p class="muted" style="font-size:13px;margin:8px 0 0">Enviar un enllaç perquè el client aprovi el disseny funciona a l'app de l'equip (necessita el servidor). Aquí només es guarda en aquest dispositiu.</p>`
-          :pick?`<p class="muted" style="font-size:13px;margin:8px 0">Toca els dissenys que vols enviar (${pick.size} triats).</p><div class="row"><button class="btn pri" id="shgo" ${pick.size?'':'disabled'}>${ICONS.send} Crea l'enllaç</button><button class="btn" id="shno">Cancel·la</button></div>`
-          :`<p class="muted" style="font-size:13px;margin:8px 0">El client veurà el disseny com a imatge (mai el vector original). Si és un SVG, podrà provar estils de color; en tots podrà marcar zones amb notes de canvis.</p><button class="btn" id="shpick">${ICONS.send} Envia el disseny per aprovar</button>`}
+          :pick?`<p class="muted" style="font-size:13px;margin:8px 0">Toca els dissenys que vols enviar (${pick.size} triats).${DO.length?'':' Vols que el client triï entre diverses propostes? Cancel·la i crea opcions de disseny.'}</p>
+            ${(()=>{const X=DO.filter(x=>D.some(m=>m.dop===x.id&&pick.has(m.id))),com=D.filter(m=>pick.has(m.id)&&!inOpt(m)).length;return X.length>1?`<div class="fsend"><b>El client triarà entre ${X.length} opcions</b>${X.map(x=>`<label><span>${esc(x.nom)} <small class="muted">${(n=>n===1?'1 fitxer':n+' fitxers')(D.filter(m=>m.dop===x.id&&pick.has(m.id)).length)}</small></span><input class="inp" data-dnt="${x.id}" value="${esc(x.nota||'')}" maxlength="200" placeholder="Explicació per al client (opcional)"></label>`).join('')}${com?`<small class="muted">${com===1?'1 fitxer sense opció sortirà':com+' fitxers sense opció sortiran'} a totes.</small>`:''}</div>`:''})()}<div class="row"><button class="btn pri" id="shgo" ${pick.size?'':'disabled'}>${ICONS.send} Crea l'enllaç</button><button class="btn" id="shno">Cancel·la</button></div>`
+          :`<p class="muted" style="font-size:13px;margin:8px 0">El client veurà el disseny com a imatge (mai el vector original). Si és un SVG, podrà provar estils de color; en tots podrà marcar zones amb notes de canvis.${DO.length>1?' Triarà entre les opcions de disseny i n\'aprovarà una.':''}</p><button class="btn" id="shpick">${ICONS.send} ${DO.length>1?'Envia les opcions perquè triï':'Envia el disseny per aprovar'}</button>${DO.length?'':`<button class="btn" data-doadd style="margin-left:8px">${ICONS.plus} Crea opcions de disseny</button>`}`}
           ${shareOut?linkPanel(shareOut,o.tel,`Hola! Aquí teniu la prova de disseny de Deneon per revisar-la i aprovar-la:`):''}<div id="shlist"></div></div>`:''}`;
     }
     if(tab==='inst'){
@@ -2180,7 +2212,7 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
         <div class="row" style="margin-top:10px"><button class="btn sm" data-ph="-1" ${o.col===0?'disabled':''}>${ICONS.left} ${o.col>0?COLS[o.col-1]:''}</button><button class="btn sm" data-ph="1" ${o.col===4?'disabled':''}>${o.col<4?COLS[o.col+1]:''} ${ICONS.right}</button>${(()=>{const t=o.tel||(findClient(o.client)||{}).tel||'';return t.replace(/\D/g,'').length>=9?`<button class="btn sm wa" data-owa style="margin-left:auto">${ICONS.wa} WhatsApp</button>`:''})()}</div></div>
       <div class="tabs" role="tablist">${T('feina','Feina i cost')}${T('fitxers','Fitxers'+(F.length?' ('+F.length+')':''))}${T('inst','Instal·lació'+(A.length?' ('+A.length+')':''))}${allowed('correu')?T('correu','Correus'+(MS.loaded&&mailFor('o',o.id).length?' ('+mailFor('o',o.id).length+')':'')):''}${T('inc','Incidències'+(incid().some(i=>i.order===o.id)?' ('+incid().filter(i=>i.order===o.id).length+')':''))}${T('dades','Dades')}</div>
       <div class="pad">${body}</div>`;
-    $$('[data-ot]',b).forEach(x=>x.onclick=()=>{tab=x.dataset.ot;pick=null;shareOut=null;draw()});
+    $$('[data-ot]',b).forEach(x=>x.onclick=()=>{tab=x.dataset.ot;pick=null;sel=null;shareOut=null;draw()});
     {const oi=$('#oinc',b);if(oi)oi.onclick=()=>openIncidencia(null,{order:o.id},'comanda');$$('[data-oinc]',b).forEach(x=>x.onclick=()=>openIncidencia(x.dataset.oinc,null,'comanda'))}
     {const w=$('[data-owa]',b);if(w)w.onclick=()=>{const c=findClient(o.client)||{};waQuick(w,{tel:o.tel||c.tel,nom:c.nom||o.contacte||o.client,order:o})}}
     $$('[data-ph]',b).forEach(x=>x.onclick=()=>{const O=orders(),y=O.find(z=>z.id===o.id);y.col=Math.max(0,Math.min(4,y.col+ +x.dataset.ph));store.set('orders',O);bus.emit('orders');draw()});
@@ -2203,24 +2235,47 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
       {const ub=$('#upb',b),um=b.querySelector('.upm');if(ub){const show=v=>{um.hidden=!v;ub.setAttribute('aria-expanded',v);if(v){const f=um.querySelector('[role=menuitem]');f&&f.focus()}};
         ub.onclick=e=>{e.stopPropagation();show(um.hidden)};um.onkeydown=e=>{if(e.key==='Escape'){show(false);ub.focus()}};
         const off=e=>{if(!b.isConnected)return document.removeEventListener('click',off);if(!e.target.closest('.upw'))show(false)};document.addEventListener('click',off);
-        $$('[data-upk]',b).forEach(x=>x.onclick=()=>{fkind=x.dataset.upk;show(false);$('#upf',b).click()});
-        $$('[data-upc]',b).forEach(x=>x.onclick=()=>{fkind=x.dataset.upc;show(false);$('#upcam',b).click()})}}
-      $$('[data-up]',b).forEach(inp=>inp.onchange=async()=>{const L=[...inp.files];inp.value='';if(!L.length)return;toast('Pujant '+(L.length===1?L[0].name:L.length+' fitxers')+'…');await addFiles(o.id,fkind,L)});
-      $$('.fth',b).forEach(t=>t.onclick=()=>{const m=F.find(f=>f.id===t.dataset.fid);if(pick&&t.hasAttribute('data-pick')){pick.has(m.id)?pick.delete(m.id):pick.add(m.id);draw();return}
-        const L=F.filter(f=>f.kind===m.kind);lightbox(L,L.indexOf(m))});
+        $$('[data-upk]',b).forEach(x=>x.onclick=()=>{fkind=x.dataset.upk;fdop=null;show(false);$('#upf',b).click()});
+        {const ue=$('[data-upeach]',b);if(ue)ue.onclick=()=>{fkind='disseny';fdop='each';show(false);$('#upf',b).click()}}
+        $$('[data-upc]',b).forEach(x=>x.onclick=()=>{fkind=x.dataset.upc;fdop=null;show(false);$('#upcam',b).click()})}}
+      $$('[data-up]',b).forEach(inp=>inp.onchange=async()=>{const L=[...inp.files];inp.value='';if(!L.length)return;toast('Pujant '+(L.length===1?L[0].name:L.length+' fitxers')+'…');const d=fdop;fdop=null;
+        if(d==='each'){const N=[];{const T=dopts(o).slice();L.forEach(()=>{const x=doptNew(T);T.push(x);N.push(x)})}const out=await addFiles(o.id,'disseny',L,i=>({dop:N[i].id}));if(out.length)doptSave(o.id,X=>X.concat(N.slice(0,out.length)))}
+        else await addFiles(o.id,fkind,L,d?()=>({dop:d}):null)});
+      $$('.fth',b).forEach(t=>t.onclick=ev=>{const m=F.find(f=>f.id===t.dataset.fid);if(pick&&t.hasAttribute('data-pick')){pick.has(m.id)?pick.delete(m.id):pick.add(m.id);draw();return}
+        if(sel){if(!t.hasAttribute('data-sel'))return;const V=$$('.fth[data-sel]',b).map(x=>x.dataset.fid),a=V.indexOf(selLast),z=V.indexOf(m.id);if(ev.shiftKey&&a>=0)V.slice(Math.min(a,z),Math.max(a,z)+1).forEach(x=>sel.add(x));else sel.has(m.id)?sel.delete(m.id):sel.add(m.id);selLast=m.id;draw();return}
+        const L=F.filter(f=>f.kind===m.kind&&(f.dop||'')===(m.dop||''));lightbox(L,L.indexOf(m))});
       {let dragId=null;$$('.fth[draggable]',b).forEach(t=>{t.ondragstart=e=>{dragId=t.dataset.fid;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId);b.classList.add('fdrag')};t.ondragend=()=>{dragId=null;b.classList.remove('fdrag');$$('.fsec.over',b).forEach(x=>x.classList.remove('over'))}});
+        if(sel)$$('.fth[data-sel]',b).forEach(t=>t.addEventListener('dragstart',e=>{if(sel.has(t.dataset.fid)&&sel.size>1){$$('.fth[data-sel][aria-pressed=true]',b).forEach(x=>x.classList.add('fmoving'));const g=document.createElement('div');g.className='fghost';g.textContent=sel.size+' fitxers';document.body.appendChild(g);try{e.dataTransfer.setDragImage(g,-8,-8)}catch(x){}setTimeout(()=>g.remove(),0)}}));
         $$('.fsec[data-dk]',b).forEach(sec=>{sec.ondragover=e=>{if(!dragId)return;e.preventDefault();sec.classList.add('over')};sec.ondragleave=e=>{if(!sec.contains(e.relatedTarget))sec.classList.remove('over')};
-          sec.ondrop=e=>{e.preventDefault();sec.classList.remove('over');b.classList.remove('fdrag');const id=dragId||e.dataTransfer.getData('text/plain');dragId=null;if(id)setFileKind(id,sec.dataset.dk);draw()}})}
+          sec.ondrop=e=>{e.preventDefault();sec.classList.remove('over');b.classList.remove('fdrag');const id=dragId||e.dataTransfer.getData('text/plain');dragId=null;if(id){const many=sel&&sel.has(id);moveFiles(many?[...sel]:[id],sec.dataset.dk,sec.dataset.do);if(many)sel=new Set()}draw()}})}
       fillThumbs(b);
-      const sp=$('#shpick',b);if(sp)sp.onclick=()=>{pick=new Set(F.filter(f=>f.kind==='disseny'&&(isSvgFile(f)||isPdfFile(f)||/^image\//.test(f.type))).map(f=>f.id));draw()};
+      {const fb=$('#fselb',b);if(fb)fb.onclick=()=>{sel=sel?null:new Set();selLast=null;draw()};const fx=$('#fselx',b);if(fx)fx.onclick=()=>{sel=null;draw()};
+        $$('[data-all]',b).forEach(x=>x.onclick=()=>{const k=x.dataset.all,L=F.filter(m=>canMoveFile(m)&&(k==='*'||(k==='free'?m.kind==='disseny'&&!dopts(o).some(y=>y.id===m.dop):k.startsWith('o:')?m.kind==='disseny'&&m.dop===k.slice(2):m.kind===k))),on=L.every(m=>sel.has(m.id));L.forEach(m=>on?sel.delete(m.id):sel.add(m.id));draw()});
+        const ord=()=>F.filter(m=>sel.has(m.id)).map(m=>m.id),done=()=>{sel=null;draw()};
+        const mvs=$('#fmv',b);if(mvs)mvs.onchange=()=>{const v=mvs.value,ids=ord();if(!v||!ids.length)return;
+          if(v.startsWith('k:'))moveFiles(ids,v.slice(2));else if(v.startsWith('o:'))moveFiles(ids,'disseny',v.slice(2));
+          else{const N=doptAdd(o.id,v==='each'?ids.length:1),nx=new Set(N.map(x=>x.id));moveFiles(ids,'disseny',v==='each'?i=>N[i].id:N[0].id,()=>doptSave(o.id,L=>L.filter(x=>!nx.has(x.id))))}done()};
+        const db=$('#fdelb',b);if(db)db.onclick=()=>{const L=F.filter(m=>sel.has(m.id)&&canDelFile(m)),bar=b.querySelector('.fbar');if(!L.length)return;
+          bar.innerHTML=`<b>Eliminar ${L.length===1?'1 fitxer':L.length+' fitxers'}? No es pot desfer.</b><span style="flex:1"></span><button type="button" class="btn sm pri" data-y>Elimina</button><button type="button" class="btn sm" data-n>Cancel·la</button>`;$('[data-n]',bar).focus();
+          $('[data-n]',bar).onclick=draw;$('[data-y]',bar).onclick=async e=>{e.target.disabled=true;sel=null;for(const m of L){try{await FILES.del(m)}catch(x){}}const X=new Set(L.map(m=>m.id));store.set('files',fmeta().filter(m=>!X.has(m.id)));bus.emit('files');draw();toast(L.length===1?'Fitxer eliminat':L.length+' fitxers eliminats')}};
+        $$('[data-doadd]',b).forEach(x=>x.onclick=()=>{const n=dopts(o).length?1:2;doptAdd(o.id,n);draw()});
+        $$('[data-dou]',b).forEach(x=>x.onclick=()=>{fkind='disseny';fdop=x.dataset.dou;$('#upf',b).click()});
+        $$('[data-don]',b).forEach(x=>{x.onchange=()=>{const v=x.value.trim();if(!v){x.value=doptName(o,x.dataset.don);return}doptSave(o.id,L=>L.map(y=>y.id===x.dataset.don?{...y,nom:v}:y),true)};x.onkeydown=e=>{if(e.key==='Enter')x.blur()}});
+        $$('[data-dnt]',b).forEach(x=>x.onchange=()=>doptSave(o.id,L=>L.map(y=>y.id===x.dataset.dnt?{...y,nota:x.value.trim()}:y),true));
+        $$('[data-dox]',b).forEach(x=>x.onclick=()=>{const id=x.dataset.dox,L0=dopts(o),it=L0.find(y=>y.id===id),at=L0.indexOf(it),ids=new Set(F.filter(m=>m.dop===id).map(m=>m.id));
+          const put=v=>store.set('files',fmeta().map(m=>{if(!ids.has(m.id))return m;const n={...m};if(v)n.dop=v;else delete n.dop;return n}));
+          put('');doptSave(o.id,L=>L.filter(y=>y.id!==id));bus.emit('files');draw();toastUndo(`«${it.nom}» treta. Els fitxers es queden a la comanda.`,()=>{put(id);doptSave(o.id,L=>{L.splice(at,0,it);return L});bus.emit('files')})})}
+      const sp=$('#shpick',b);if(sp)sp.onclick=()=>{sel=null;const DI=new Set(dopts(o).map(x=>x.id)),any=F.some(f=>f.kind==='disseny'&&DI.has(f.dop));pick=new Set(F.filter(f=>f.kind==='disseny'&&(!any||DI.has(f.dop))&&(isSvgFile(f)||isPdfFile(f)||/^image\//.test(f.type))).map(f=>f.id));draw()};
       const sn=$('#shno',b);if(sn)sn.onclick=()=>{pick=null;draw()};
       const sg=$('#shgo',b);if(sg)sg.onclick=async()=>{sg.disabled=true;sg.textContent='Preparant l\'enllaç…';
-        try{const files=F.filter(f=>pick.has(f.id));const r=await SHARE.create('design',o.id,{ref:o.ref||'',client:o.client,desc:o.desc},{},files);
+        try{const cur=orders().find(z=>z.id===o.id)||o,PF=F.filter(f=>pick.has(f.id)),X=dopts(cur).filter(x=>PF.some(f=>f.dop===x.id)),multi=X.length>1,XI=new Set(X.map(x=>x.id));
+          const files=multi?X.flatMap(x=>PF.filter(f=>f.dop===x.id).map(f=>({...f,_o:x.id}))).concat(PF.filter(f=>!XI.has(f.dop))):PF;
+          const r=await SHARE.create('design',o.id,{ref:o.ref||'',client:o.client,desc:o.desc,...(multi?{opts:X.map(x=>({id:x.id,nom:x.nom,nota:x.nota||''}))}:{})},{},files);
           const O=orders(),y=O.find(z=>z.id===o.id);y.disseny={estat:'enviat',at:new Date().toISOString()};store.set('orders',O);pick=null;shareOut=r.url;draw();bus.emit('orders');
           if(r.skipped&&r.skipped.length)setTimeout(()=>toast('No s\'han pogut mostrar al client: '+r.skipped.join(', ')),600)}
         catch(e){console.error(e);toast(e&&e.userMsg||'No s\'ha pogut crear l\'enllaç');sg.disabled=false;sg.textContent='Crea l\'enllaç'}};
       const lc=$('[data-lcopy]',b);if(lc)lc.onclick=()=>copyText(shareOut,'Enllaç copiat');
-      const sl=$('#shlist',b);if(sl&&SHARE)SHARE.list(o.id).then(L=>{if(!sl.isConnected||!L.length)return;sl.innerHTML=`<div class="qlbl">Enllaços enviats</div>`+shareRows(L);$$('[data-shcopy]',sl).forEach(x=>x.onclick=()=>copyText(SHARE.url(x.dataset.shcopy),'Enllaç copiat'));$$('[data-shview]',sl).forEach(x=>x.onclick=()=>showDesignAnswer(L.find(s=>s.token===x.dataset.shview)))});
+      const sl=$('#shlist',b);if(sl&&SHARE)SHARE.list(o.id).then(L=>{if(!sl.isConnected||!L.length)return;{const w=L.find(s=>s.kind==='design'&&s.answer&&s.answer.ok&&s.answer.opt),h=w&&L.filter(s=>s.answer&&s.kind==='design').sort((p,q)=>Date.parse(q.answer.at)-Date.parse(p.answer.at))[0]===w&&b.querySelector(`[data-dch="${w.answer.opt}"]`);if(h)h.innerHTML='<span class="pill g">Triada pel client</span>'}sl.innerHTML=`<div class="qlbl">Enllaços enviats</div>`+shareRows(L);$$('[data-shcopy]',sl).forEach(x=>x.onclick=()=>copyText(SHARE.url(x.dataset.shcopy),'Enllaç copiat'));$$('[data-shview]',sl).forEach(x=>x.onclick=()=>showDesignAnswer(L.find(s=>s.token===x.dataset.shview)))});
     }
     if(tab==='correu'){$$('[data-om]',b).forEach(x=>x.onclick=()=>openCorreu({id:x.dataset.om}));
       $$('[data-oml]',b).forEach(x=>x.onclick=async()=>{const m=MS.list.find(y=>y.id===x.dataset.oml);try{mailMerge(await MAIL.marca([m.id],{orders:[...new Set((m.orders||[]).concat([o.id]))]}));bus.emit('correu');draw();toast('Correu associat a la comanda')}catch(e){toast(e.message)}});
@@ -2695,7 +2750,7 @@ function watchAnswers(){
   if(!ME)return;const seen=store.get('seenAns',null),first=seen==null,S=new Set(seen||[]),msgs=[],week=Date.now()-7*864e5;
   quotes().forEach(q=>{const a=q.accepted;if(a&&a.via==='enllaç'){const k='q'+q.id+a.at;if(!S.has(k)){S.add(k);if(!first||new Date(a.at)>week)msgs.push(`${q.client} ha acceptat el pressupost ${q.ref}`)}}
     const m=q.clientMsg;if(m&&m.at){const k='m'+q.id+m.at;if(!S.has(k)){S.add(k);if(!first||new Date(m.at)>week)msgs.push(`${q.client} vol parlar del pressupost ${q.ref}`)}}});
-  orders().forEach(o=>{const d=o.disseny;if(d&&d.at&&d.estat!=='enviat'){const k='d'+o.id+d.at;if(!S.has(k)){S.add(k);if(!first||new Date(d.at)>week)msgs.push(d.estat==='aprovat'?`${o.client} ha aprovat el disseny`:`${o.client} demana canvis al disseny`)}}});
+  orders().forEach(o=>{const d=o.disseny;if(d&&d.at&&d.estat!=='enviat'){const k='d'+o.id+d.at;if(!S.has(k)){S.add(k);if(!first||new Date(d.at)>week)msgs.push(d.estat==='aprovat'?`${o.client} ha aprovat el disseny${d.optNom?' ('+d.optNom+')':''}`:`${o.client} demana canvis al disseny`)}}});
   store.set('seenAns',[...S].slice(-400));
   if(msgs.length)toast(msgs.length===1?msgs[0]:msgs.length+' respostes noves de clients');
 }
@@ -5648,6 +5703,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.86',d:'2026-12-31',c:['Fitxers de la comanda: botó «Selecciona» per triar-ne diversos i moure\'ls o eliminar-los de cop (també arrossegant-los tots junts). Moure es pot desfer.','Opcions de disseny: pots pujar diverses propostes, posar-los nom i enviar-les en un sol enllaç perquè el client en triï i n\'aprovi una.']},
   {v:'2.85',d:'2026-12-29',c:['Botó de WhatsApp a les fitxes de client i a les comandes, amb missatges preparats (comanda llesta, confirmar la instal·lació, demanar una dada, demanar una ressenya…).']},
   {v:'2.84',d:'2026-12-28',c:['Comandes: nova vista «Llista» amb totes les comandes, amb cerca, filtres (totes, en curs, entregades, endarrerides) i ordre per client, fase, entrega o entrada. Les entregades surten en gris.','Comandes: les comandes entregades ja no ocupen el tauler; la columna Entregat queda com una zona on deixar-les anar (amb «Desfés») i un accés a la llista d\'entregades.','Visor de cotes (mòbil): en mesurar amb el regle surt una lupa de vidre a sobre del dit amb la zona ampliada, perquè es vegi on toques; té una animació d\'entrada i una lleu refracció a la vora com un vidre líquid, amb el centre recte.','Comandes: els fitxers es poden canviar de categoria, arrossegant-los a una altra secció de la pestanya Fitxers o triant la categoria a dalt del visor. Ho pot fer l\'oficina o qui els ha pujat.','Comandes: a la pestanya Fitxers, «Què puges» passa a ser un botó «Pujar» que obre un menú per triar què puges (disseny, façana, instal·lació acabada o altres), cadascun amb la icona de la càmera per fer-hi una foto.','Pressupostos: quan el client tria o canvia l\'opció (des de l\'enllaç o marcant-la al pressupost), la comanda s\'actualitza sola amb la feina, el tipus, l\'import i la previsió d\'hores i material d\'aquella opció. Si la descripció de la comanda s\'havia escrit a mà, es manté; les comandes ja entregades no es toquen.','Visor de cotes: s\'obre maximitzat; en apropar-se, el PDF, AI o SVG es torna a dibuixar en vectorial i ja no es veu pixelat; les cotes només mostren l\'ample i l\'alt (el gruix es mesura amb el regle).','Visor de cotes: amb el regle es veu el contorn fi del dibuix: en PDF, AI i SVG són els traçats reals del fitxer amb una línia d\'1 píxel (una sola línia per traç, encara que el traç tingui gruix; mentre el regle està triat, el dibuix es veu esvaït perquè només destaqui el traçat) i els extrems s\'hi enganxen com un imant, per mesurar exactament de vora a vora (amb Alt es mesura lliure). La línia es manté recta (horitzontal o vertical) mentre la desviació no passi de 2 mm ni de 25°. Al mòbil, mantenir el dit premut ja no selecciona el text de la pàgina.']},
   {v:'2.83',d:'2026-12-28',c:['Nova app Visor de cotes (a Eines): obre els PDF, AI (amb compatibilitat PDF), SVG i imatges, maximitzat. En passar el cursor per sobre d\'una lletra o forma en surten les cotes d\'ample i alt. En apropar-se, els vectors es tornen a dibuixar i no es veuen pixelats.','Visor: escala del dibuix (1:1, 1:10…) i calibratge amb una mida real, regle per mesurar distàncies, envolupant de diversos elements (Maj.+clic o arrossegant un rectangle), zoom i desplaçament, fons fosc, clar o de quadrícula.','Visor: dades de disseny: mida de pàgina, envolupant del dibuix, nombre d\'elements, alçada de lletra, contorn total de tall, colors amb la superfície i l\'envolupant de cada un, i avisos de text sense convertir a corbes, imatges incrustades i parts massa primes per tallar.','Comandes: els PDF, AI i SVG es veuen en miniatura i al visor de fitxers, amb el botó «Visor de cotes». El Comprovador d\'arxius també hi obre l\'arxiu.']},

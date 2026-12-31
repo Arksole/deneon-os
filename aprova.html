@@ -39,6 +39,13 @@ h2{font-size:16px;margin:0}
 .mark{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
 .mark[aria-pressed=true]{background:var(--blue);color:#fff}
 .mark svg{width:18px;height:18px}
+.dopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.dopt{display:flex;flex-direction:column;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.dopt[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
+.dopt .im{display:flex;align-items:center;justify-content:center;height:150px;background:#f3f3f1;border-radius:9px;margin-bottom:10px;overflow:hidden}
+.dopt .im img{max-width:100%;max-height:100%;object-fit:contain;padding:8px;box-sizing:border-box}
+.dopt b{font-size:15.5px}.dopt small{color:var(--tx2);font-size:13px;line-height:1.4;margin-top:2px}.dopt .chip{align-self:flex-start;margin-top:8px}
+@media (max-width:520px){.dopts{grid-template-columns:1fr 1fr;gap:8px}.dopt .im{height:104px}}
 .files{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line)}
 .files button{flex-shrink:0;border:2px solid transparent;background:#f3f3f1;border-radius:10px;padding:4px;cursor:pointer}
 .files button[aria-pressed=true]{border-color:var(--tx)}
@@ -211,8 +218,13 @@ var DC=(function(){
       $$('input[name=o]').forEach(x=>x.onchange=()=>{const nv=$('#nom')&&$('#nom').value,cv=$('#com')&&$('#com').value;self.opt=x.value;self.draw();if($('#nom')){$('#nom').value=nv;$('#com').value=cv}});
       const y=$('#yes');if(y){y.onclick=()=>send(true,{opt:self.opt});$('#no').onclick=()=>send(false,{})}wireEdit()}};
   /* ================= Disseny ================= */
-  const Design={f:0,bg:'chk',draw:false,edits:{},notes:[],hi:-1,pick:null,img:{},err:{},nom:'',com:'',
-    start(){this.F.forEach((x,i)=>{this.edits[i]={style:'orig',map:{}}});if(S.answer){this.notes=S.answer.notes||[];Object.entries(S.answer.edits||{}).forEach(([k,v])=>this.edits[k]=DC.clean(v))}this.render()},
+  const Design={f:0,bg:'chk',draw:false,edits:{},notes:[],hi:-1,pick:null,img:{},err:{},nom:'',com:'',o:null,
+    // opcions: cada fitxer pot ser d'una opció (x.o) o comú a totes; el client en mira una i l'aprova
+    get O(){return (S.payload||{}).opts||[]},
+    idx(){return this.F.map((x,i)=>i).filter(i=>!this.O.length||!this.F[i].o||this.F[i].o===this.o)},
+    onom(id){return (this.O.find(x=>x.id===id)||{}).nom||''},
+    setO(id){this.o=id;const L=this.idx();if(!L.includes(this.f))this.f=L[0]||0;this.pick=null},
+    start(){this.F.forEach((x,i)=>{this.edits[i]={style:'orig',map:{}}});if(this.O.length)this.setO((S.answer||{}).opt&&this.onom(S.answer.opt)?S.answer.opt:this.O[0].id);if(S.answer){this.notes=S.answer.notes||[];Object.entries(S.answer.edits||{}).forEach(([k,v])=>this.edits[k]=DC.clean(v))}this.render()},
     get F(){return (S.payload||{}).files||[]},
     file(){return this.F[this.f]||{}},
     async src(i){const x=this.F[i],e=this.edits[i];if(!x)return '';if(x.type!=='svg'||DC.isEmpty(e))return x.url;const k=i+JSON.stringify(DC.clean(e));if(this.img[k])return this.img[k];
@@ -225,12 +237,12 @@ var DC=(function(){
       finally{bz.classList.remove('on');const h=$('#ehint');if(h){h.textContent=this.err[i]||'';h.style.display=this.err[i]?'':'none'}}},
     render(){
       const P=S.payload||{},F=this.F,A=S.editing?null:S.answer,ro=!!A||S.expired,x=this.file(),e=this.edits[this.f]||{style:'orig',map:{}},fn=DC.fnFor(e),pal=x.palette||[];
-      const N=this.notes.map((n,i)=>({...n,i})),here=N.filter(n=>n.f===this.f);
-      const head=`<div class="hero"><div><p class="eyebrow">Prova de disseny${P.ref?' · '+esc(P.ref):''}</p><h1>${esc(P.client)}</h1>${P.desc?`<p class="muted" style="margin:0">${esc(P.desc)}</p>`:''}</div>${A?`<span class="chip ${A.ok?'ok':'warn'}">${A.ok?'Disseny aprovat':'Canvis demanats'}</span>`:S.expired?'<span class="chip warn">Enllaç caducat</span>':''}</div>`;
+      const N=this.notes.map((n,i)=>({...n,i})),here=N.filter(n=>n.f===this.f),O=this.O,multi=O.length>1,vis=this.idx(),on=this.onom(this.o);
+      const head=`<div class="hero"><div><p class="eyebrow">Prova de disseny${P.ref?' · '+esc(P.ref):''}</p><h1>${esc(P.client)}</h1>${P.desc?`<p class="muted" style="margin:0">${esc(P.desc)}</p>`:''}</div>${A?`<span class="chip ${A.ok?'ok':'warn'}">${A.ok?'Disseny aprovat':'Canvis demanats'}</span>`:S.expired?'<span class="chip warn">Enllaç caducat</span>':''}</div>${multi?`${ro?'':`<p style="margin:0 0 12px">Us proposem ${O.length} opcions. Toqueu-les per veure-les en gran i aproveu la que preferiu.</p>`}<div class="dopts" role="group" aria-label="Opcions de disseny">${O.map(p=>{const y=F.find(z=>z.o===p.id)||{};return `<button type="button" class="dopt" data-o="${esc(p.id)}" aria-pressed="${p.id===this.o}"><span class="im"><img src="${esc(y.url||'')}" alt=""></span><b>${esc(p.nom)}</b>${p.nota?`<small>${esc(p.nota)}</small>`:''}${A&&A.ok&&A.opt===p.id?'<span class="chip ok">Aprovada</span>':''}</button>`}).join('')}</div>`:''}`;
       const viewer=`<div class="card viewer">
         <div class="vbar"><div class="seg" role="group" aria-label="Fons">${[['chk','Transparent'],['light','Clar'],['dark','Fosc']].map(([k,n])=>`<button type="button" data-bg="${k}" aria-pressed="${this.bg===k}">${n}</button>`).join('')}</div>
           ${ro?'':`<button class="mark" id="mk" aria-pressed="${this.draw}">${MARK}${this.draw?'Arrossega sobre el disseny':'Marca una zona'}</button>`}</div>
-        ${F.length>1?`<div class="files" role="group" aria-label="Fitxers">${F.map((y,i)=>`<button data-f="${i}" aria-pressed="${i===this.f}" aria-label="${esc(y.name)}"><img src="${esc(y.url)}" alt=""></button>`).join('')}</div>`:''}
+        ${vis.length>1?`<div class="files" role="group" aria-label="Fitxers">${vis.map(i=>[F[i],i]).map(([y,i])=>`<button data-f="${i}" aria-pressed="${i===this.f}" aria-label="${esc(y.name)}"><img src="${esc(y.url)}" alt=""></button>`).join('')}</div>`:''}
         <div class="stage ${this.bg}" id="stage"><div class="art ${this.draw?'draw':''}" id="art"><img alt="${esc(x.name||'Disseny')}" draggable="false">
           ${here.map(n=>`<div class="rect ${n.i===this.hi?'hi':''}" data-n="${n.i}" style="left:${n.x*100}%;top:${n.y*100}%;width:${n.w*100}%;height:${n.h*100}%"><b>${n.i+1}</b></div>`).join('')}</div>
           <div class="busy" id="busy"><div class="spin" role="status" aria-label="Carregant"></div></div></div>
@@ -245,16 +257,16 @@ var DC=(function(){
           <p class="err" id="ehint" style="display:${this.err[this.f]?'':'none'};color:#8a5a00">${esc(this.err[this.f]||'')}</p></div>`:'';
       const nn=colors?2:1;
       const notes=`<div class="card"><div class="sh"><span class="n">${ro?'·':nn}</span><h2>Notes de canvis${this.notes.length?` (${this.notes.length})`:''}</h2></div>
-        ${this.notes.length?`<ul class="notes">${N.map(n=>`<li data-li="${n.i}" class="${n.i===this.hi?'hi':''}"><span class="k">${n.i+1}</span><p>${esc(n.t)}${F.length>1?`<small>${esc((F[n.f]||{}).name||'')}</small>`:''}</p>${ro?'':`<button class="x" data-del="${n.i}" aria-label="Treu la nota ${n.i+1}">×</button>`}</li>`).join('')}</ul>`
+        ${this.notes.length?`<ul class="notes">${N.map(n=>`<li data-li="${n.i}" class="${n.i===this.hi?'hi':''}"><span class="k">${n.i+1}</span><p>${esc(n.t)}${F.length>1?`<small>${multi&&(F[n.f]||{}).o?esc(this.onom(F[n.f].o))+' · ':''}${esc((F[n.f]||{}).name||'')}</small>`:''}</p>${ro?'':`<button class="x" data-del="${n.i}" aria-label="Treu la nota ${n.i+1}">×</button>`}</li>`).join('')}</ul>`
           :`<p class="muted" style="margin:0;font-size:14px">${ro?'Sense notes.':'Encara no hi ha cap nota. Toca «Marca una zona» i dibuixa un requadre on calgui un canvi.'}</p>`}</div>`;
       let answer='';
-      if(A)answer=`<div class="card done ${A.ok?'':'warn'}"><h2>${A.ok?'Disseny aprovat':'Canvis enviats'}</h2><p style="margin:6px 0 0">${A.ok?'Gràcies! Posem la feina en marxa.':'Gràcies! Revisarem els canvis i us enviarem una nova prova.'}</p>${A.com?`<p class="muted" style="margin:8px 0 0">«${esc(A.com)}»</p>`:''}${editBox()}</div>`;
+      if(A)answer=`<div class="card done ${A.ok?'':'warn'}"><h2>${A.ok?'Disseny aprovat'+(multi&&this.onom(A.opt)?': '+esc(this.onom(A.opt)):''):'Canvis enviats'}</h2><p style="margin:6px 0 0">${A.ok?'Gràcies! Posem la feina en marxa.':'Gràcies! Revisarem els canvis i us enviarem una nova prova.'}</p>${A.com?`<p class="muted" style="margin:8px 0 0">«${esc(A.com)}»</p>`:''}${editBox()}</div>`;
       else if(S.expired)answer=`<div class="card done warn"><h2>Aquest enllaç ha caducat</h2>${contact}</div>`;
-      else{const anyEd=Object.values(this.edits).some(v=>!DC.isEmpty(v)),anyN=this.notes.length>0;
+      else{const anyEd=vis.some(i=>!DC.isEmpty(this.edits[i])),anyN=this.notes.some(n=>vis.includes(n.f)),ap=multi?`Aprovo «${esc(on)}»`:'Aprovo el disseny';
         answer=`<div class="card"><div class="sh"><span class="n">${nn+1}</span><h2>La vostra resposta</h2></div>${editHead()}
           <label class="f" for="nom" style="margin-top:0">El vostre nom</label><input id="nom" class="t" autocomplete="name" value="${esc(this.nom)}">
           <label class="f" for="com">Comentari general (opcional)</label><textarea id="com" placeholder="Qualsevol altra cosa que vulgueu dir-nos">${esc(this.com)}</textarea>
-          <div class="btns">${anyN?`<button class="b pri" id="no">Envia els canvis</button><button class="b" id="yes">Aprova-ho igualment</button>`:`<button class="b pri" id="yes">${anyEd?'Aprovo el disseny amb aquests colors':'Aprovo el disseny'}</button><button class="b" id="no">Demano canvis</button>`}${S.editing?'<button class="b" id="cancel">Cancel·la</button>':''}</div>
+          <div class="btns">${anyN?`<button class="b pri" id="no">Envia els canvis</button><button class="b" id="yes">${multi?ap+' igualment':'Aprova-ho igualment'}</button>`:`<button class="b pri" id="yes">${ap}${anyEd?' amb aquests colors':''}</button><button class="b" id="no">Demano canvis</button>`}${S.editing?'<button class="b" id="cancel">Cancel·la</button>':''}</div>
           <p class="err" id="er" role="alert"></p></div>`}
       M.innerHTML=head+`<div class="ws"><div>${viewer}</div><div class="panel">${colors}${notes}${answer}</div></div>`;
       this.show();this.wire(ro);wireEdit();
@@ -262,23 +274,24 @@ var DC=(function(){
     keep(){const n=$('#nom'),c=$('#com');if(n)this.nom=n.value;if(c)this.com=c.value},
     wire(ro){const self=this;
       $$('[data-bg]').forEach(b=>b.onclick=()=>{self.bg=b.dataset.bg;$('#stage').className='stage '+self.bg;$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+      $$('[data-o]').forEach(b=>b.onclick=()=>{self.keep();self.setO(b.dataset.o);self.render();const n=$(`[data-o="${b.dataset.o}"]`);if(n)n.focus({preventScroll:true})});
       $$('[data-f]').forEach(b=>b.onclick=()=>{self.keep();self.f=+b.dataset.f;self.pick=null;self.render()});
       $$('[data-st]').forEach(b=>b.onclick=()=>{self.keep();self.edits[self.f].style=b.dataset.st;self.render()});
       $$('[data-pc]').forEach(b=>b.onclick=()=>{self.keep();self.pick=self.pick===b.dataset.pc?null:b.dataset.pc;self.render()});
       $$('[data-sw]').forEach(b=>b.onclick=()=>{self.keep();self.edits[self.f].map[self.pick]=b.dataset.sw;self.pick=null;self.render()});
       const rs=$('#rst');if(rs)rs.onclick=()=>{self.keep();self.edits[self.f]={style:'orig',map:{}};self.pick=null;self.render()};
-      $$('[data-li]').forEach(li=>li.onclick=e=>{if(e.target.closest('[data-del]'))return;self.keep();const n=self.notes[+li.dataset.li];self.hi=+li.dataset.li;self.f=n.f;self.render();$('#art').scrollIntoView({block:'center',behavior:'smooth'})});
+      $$('[data-li]').forEach(li=>li.onclick=e=>{if(e.target.closest('[data-del]'))return;self.keep();const n=self.notes[+li.dataset.li];self.hi=+li.dataset.li;if((self.F[n.f]||{}).o)self.setO(self.F[n.f].o);self.f=n.f;self.render();$('#art').scrollIntoView({block:'center',behavior:'smooth'})});
       $$('.rect[data-n]').forEach(r=>r.onclick=()=>{self.keep();self.hi=+r.dataset.n;self.render();const li=$(`[data-li="${self.hi}"]`);if(li)li.scrollIntoView({block:'nearest',behavior:'smooth'})});
       $$('[data-del]').forEach(b=>b.onclick=()=>{self.keep();self.notes.splice(+b.dataset.del,1);self.hi=-1;self.render()});
       if(ro)return;
       $('#mk').onclick=()=>{self.keep();self.draw=!self.draw;self.render()};
       const y=$('#yes'),no=$('#no');
-      if(y)y.onclick=()=>{self.keep();send(true,self.payload())};
+      if(y)y.onclick=()=>{self.keep();send(true,self.payload(true))};
       if(no)no.onclick=()=>{self.keep();send(false,self.payload())};
       if(self.draw)self.drawing();
     },
-    payload(){const ed={};Object.entries(this.edits).forEach(([k,v])=>{if(!DC.isEmpty(v))ed[k]=DC.clean(v)});
-      return {notes:this.notes.map(n=>({f:n.f,x:+n.x.toFixed(4),y:+n.y.toFixed(4),w:+n.w.toFixed(4),h:+n.h.toFixed(4),t:n.t})),edits:ed}},
+    payload(ok){const ed={},vis=this.idx();Object.entries(this.edits).forEach(([k,v])=>{if(!DC.isEmpty(v)&&(!ok||vis.includes(+k)))ed[k]=DC.clean(v)});
+      return {...(this.O.length?{opt:this.o}:{}),notes:this.notes.filter(n=>!ok||vis.includes(n.f)).map(n=>({f:n.f,x:+n.x.toFixed(4),y:+n.y.toFixed(4),w:+n.w.toFixed(4),h:+n.h.toFixed(4),t:n.t})),edits:ed}},
     drawing(){const self=this,art=$('#art');let st=null,tmp=null;
       const pt=e=>{const r=art.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}};
       const upd=p=>{const x=Math.min(st.x,p.x),y=Math.min(st.y,p.y),w=Math.abs(p.x-st.x),h=Math.abs(p.y-st.y);Object.assign(tmp.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'});return {x,y,w,h}};
