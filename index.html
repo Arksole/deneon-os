@@ -1896,32 +1896,42 @@ var DC=(function(){
 /*DC-END*/
 
 /* ---- Imatges per al client: sempre rasteritzades (WebP transparent); el vector no surt mai ---- */
-function loadScript(src){return new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('script '+src));document.head.appendChild(s)})}
+const SCR=new Map();
+function loadScript(src){if(!SCR.has(src))SCR.set(src,new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{SCR.delete(src);s.remove();ko(new Error('script '+src))};document.head.appendChild(s)}));return SCR.get(src)}
 function svgDims(txt){const vb=(txt.match(/viewBox\s*=\s*["']\s*([-\d.eE]+)[\s,]+([-\d.eE]+)[\s,]+([\d.eE]+)[\s,]+([\d.eE]+)/)||[]);const W=+vb[3],H=+vb[4];if(W>0&&H>0)return [W,H];
   const w=parseFloat((txt.match(/<svg[^>]*\swidth\s*=\s*["']([\d.]+)/)||[])[1]),h=parseFloat((txt.match(/<svg[^>]*\sheight\s*=\s*["']([\d.]+)/)||[])[1]);return w>0&&h>0?[w,h]:[1200,800]}
-async function canvasOut(c){const b=await new Promise(r=>c.toBlob(r,'image/webp',.9));if(b&&b.type==='image/webp')return {blob:b,ext:'webp',w:c.width,h:c.height};
-  const p=await new Promise(r=>c.toBlob(r,'image/png'));return {blob:p,ext:'png',w:c.width,h:c.height}}
+const toBlobP=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+// WebP si el navegador en sap fer. Safari no: les imatges sense transparència van en JPEG (un PNG de foto pesa 10 vegades més) i només les transparents en PNG
+async function canvasOut(c,opaque){
+  const w=c.width,h=c.height;let b=opaque?await toBlobP(c,'image/jpeg',.88):await toBlobP(c,'image/webp',.9);
+  if(!b||(!opaque&&b.type!=='image/webp')){if(!opaque&&b){const k=document.createElement('canvas');k.width=Math.min(200,w);k.height=Math.min(200,h);const x=k.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,k.width,k.height);const D=x.getImageData(0,0,k.width,k.height).data;opaque=true;for(let i=3;i<D.length;i+=4)if(D[i]<250){opaque=false;break}}
+    b=await toBlobP(c,opaque?'image/jpeg':'image/png',.88)}
+  c.width=c.height=0; // allibera la memòria de seguida: l'iPhone en té molt poca per a canvas
+  if(!b||!b.size)throw new Error('canvas');return {blob:b,ext:{'image/webp':'webp','image/jpeg':'jpg'}[b.type]||'png',w,h}}
 async function rasterToWebp(blob,max=2000,dims){
   const u=URL.createObjectURL(blob);
   try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('imatge'));i.src=u});
     let w=dims?dims[0]:im.naturalWidth,h=dims?dims[1]:im.naturalHeight;if(!(w>0&&h>0)){w=1200;h=800}
     const s=dims?max/Math.max(w,h):Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));
-    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);return await canvasOut(c)}
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);im.src='';return await canvasOut(c,blob.type==='image/jpeg')}
   finally{URL.revokeObjectURL(u)}
 }
 const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
 async function pdfToWebp(blob,max=2000){
-  if(!window.pdfjsLib){await loadScript(PDFJS+'pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}
-  const doc=await window.pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise,pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:max/Math.max(v0.width,v0.height)});
-  const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
-  await pg.render({canvasContext:c.getContext('2d',{alpha:true}),viewport:v,background:'rgba(0,0,0,0)'}).promise;return await canvasOut(c)
+  const L=await pdfLib(),doc=await L.getDocument({data:await blob.arrayBuffer()}).promise;
+  try{const pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:max/Math.max(v0.width,v0.height)});
+    const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
+    await pg.render({canvasContext:c.getContext('2d',{alpha:true}),viewport:v,background:'rgba(0,0,0,0)'}).promise;return await canvasOut(c)}
+  finally{try{doc.destroy()}catch(e){}}
 }
 const isSvgFile=m=>/svg/.test(m.type||'')||/\.svg$/i.test(m.name||'');
 const isPdfFile=m=>/pdf|illustrator|postscript/.test(m.type||'')||/\.(pdf|ai)$/i.test(m.name||'');
 async function clientPreview(m,blob){// → {blob,ext,w,h,type,palette?}
-  if(isSvgFile(m)){const txt=await blob.text();const o=await rasterToWebp(new Blob([txt],{type:'image/svg+xml'}),2000,svgDims(txt));return {...o,type:'svg',palette:DC.palette(txt)}}
-  if(/^image\//.test(m.type||'')){const o=await rasterToWebp(blob,2000);return {...o,type:'img'}}
-  if(isPdfFile(m)){const o=await pdfToWebp(blob,2000);return {...o,type:'img'}}
+  // si el dispositiu no pot amb la mida gran (memòria), ho torna a provar més petit
+  const two=async f=>{try{return await f(2000)}catch(e){console.warn(e);return f(1300)}};
+  if(isSvgFile(m)){const txt=await blob.text(),sv=new Blob([txt],{type:'image/svg+xml'}),o=await two(x=>rasterToWebp(sv,x,svgDims(txt)));return {...o,type:'svg',palette:DC.palette(txt)}}
+  if(/^image\//.test(m.type||'')){const im=blob.type===m.type?blob:new Blob([blob],{type:m.type}),o=await two(x=>rasterToWebp(im,x));return {...o,type:'img'}}
+  if(isPdfFile(m)){const o=await two(x=>pdfToWebp(blob,x));return {...o,type:'img'}}
   return null;
 }
 
@@ -1961,7 +1971,7 @@ const FILES={remote:true,_u:new Map(),
   async url(m,small){const t=small&&m.thumb,k=m.id+(t?'_t':''),c=this._u.get(k);if(c&&c.t>Date.now())return c.u;
     const r=await SB.storage.from('fitxers').createSignedUrl(this.p(m)+(t?'_t':''),3600);if(r.error||!r.data)return null;this._u.set(k,{u:r.data.signedUrl,t:Date.now()+33e5});return r.data.signedUrl},
   async blob(m){const r=await SB.storage.from('fitxers').download(this.p(m));if(r.error)throw r.error;return r.data},
-  async del(m){const r=await SB.storage.from('fitxers').remove([this.p(m),this.p(m)+'_t']);if(r.error)throw r.error;this._u.delete(m.id);this._u.delete(m.id+'_t')}};
+  async del(m){const r=await SB.storage.from('fitxers').remove([this.p(m),this.p(m)+'_t',this.p(m)+'_c']);if(r.error)throw r.error;this._u.delete(m.id);this._u.delete(m.id+'_t')}};
 /* ---- Avisos al mòbil (Web Push): subscripció d'aquest dispositiu ---- */
 const AVIS={
   ok:()=>location.protocol==='https:'&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,
@@ -1988,17 +1998,44 @@ const AVIS={
   _t:null,flush(){clearTimeout(AVIS._t);AVIS._t=setTimeout(()=>{AVIS.fn({op:'flush'}).catch(()=>{})},400)}
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.obre&&typeof handleObre==='function')handleObre(e.data.obre)});
+/* ---- Imatges per al client preparades per endavant ----
+   Cada disseny té una còpia rasteritzada («_c») al costat de l'original. Es fa en pujar-lo o, si és antic, en obrir el panell d'enviament;
+   crear l'enllaç només l'ha de copiar, sense baixar ni convertir l'original. */
+const PREP={_m:new Map(),_q:[],_n:0,max:/Mobi|Android|iPhone|iPad/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&innerWidth<1100?1:3,nocopy:false,
+  slot(fn){return new Promise((ok,ko)=>{PREP._q.push(()=>fn().then(ok,ko));PREP.next()})},
+  next(){while(PREP._n<PREP.max&&PREP._q.length){PREP._n++;PREP._q.shift()().finally(()=>{PREP._n--;PREP.next()})}},
+  // repeteix si falla la xarxa i no es queda mai penjat (al mòbil, una petició es pot quedar morta en canviar d'app)
+  async net(fn,sec=60,cops=3){let er;for(let k=0;k<cops;k++){if(k)await new Promise(r=>setTimeout(r,700*k));try{let tm;const r=await Promise.race([fn(),new Promise((_,ko)=>{tm=setTimeout(()=>ko(new Error('temps esgotat')),sec*1000)})]).finally(()=>clearTimeout(tm));if(!r||!r.error)return r;er=r.error;if(PREP.exists(er))return r;if(/row-level|security|403|Unauthorized/i.test(er.message||'')||er.statusCode==='403')break}catch(e){er=e}}throw er},
+  exists:e=>!!e&&(/exist|Duplicate/i.test((e.message||'')+(e.error||''))||String(e.statusCode||e.status||'')==='409'),
+  get(m,src){if(!PREP._m.has(m.id))PREP._m.set(m.id,PREP.make(m,src).catch(e=>{PREP._m.delete(m.id);throw e}));return PREP._m.get(m.id)},
+  async make(m,src){const now=fmeta().find(x=>x.id===m.id)||m;if(now.pv)return {...now.pv,stored:true};
+    return PREP.slot(async()=>{const o=src||(await PREP.net(async()=>({data:await FILES.blob(m)}),150)).data;let pv=null;try{pv=await clientPreview(m,o)}catch(e){console.warn(m.name,e)}if(!pv||!pv.blob)return null;
+      const meta={ext:pv.ext,type:pv.type,w:pv.w,h:pv.h,ct:pv.blob.type,...(pv.palette?{palette:pv.palette}:{})};let stored=false;
+      try{const r=await PREP.net(()=>SB.storage.from('fitxers').upload(FILES.p(m)+'_c',pv.blob,{contentType:pv.blob.type,upsert:false}),90);stored=!r.error}catch(e){console.warn(e)}
+      // només es recorda si aquesta còpia és la que hi ha desada
+      if(stored&&canMoveFile(m)){const L=fmeta();if(L.some(x=>x.id===m.id))store.set('files',L.map(x=>x.id===m.id?{...x,pv:meta}:x))}
+      return {...meta,blob:pv.blob,stored}})},
+  warm(L,src){L.forEach(m=>{if(canSend(m))PREP.get(m,src&&src.get(m.id)).catch(e=>console.warn(e))})},
+  // posa la imatge a la carpeta pública de l'enllaç: còpia directa al servidor o, si no es pot, pujant-la
+  async put(m,pv,p){
+    if(pv.stored&&!PREP.nocopy){try{const r=await PREP.net(()=>SB.storage.from('fitxers').copy(FILES.p(m)+'_c',p,{destinationBucket:'aprovacions'}),15,1);if(!r.error||PREP.exists(r.error))return}catch(e){console.warn('còpia',e);PREP.nocopy=true}}
+    const b=pv.blob||(await PREP.net(()=>SB.storage.from('fitxers').download(FILES.p(m)+'_c'),90)).data;
+    await PREP.net(()=>SB.storage.from('aprovacions').upload(p,b,{contentType:pv.ct||b.type,upsert:false}),90)}
+};
 /* ---- Enllaços per al client (taula shares; el client només hi accedeix amb el codi) ---- */
 let SHARE={
   url:t=>new URL('aprova.html?t='+t,location.href).href,
-  async create(kind,ref,payload,priv,files=[]){
+  async create(kind,ref,payload,priv,files=[],prog){
     const t=[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,'0')).join('');payload=clone(payload);priv=clone(priv||{});const paths=[],skipped=[];
-    if(files.length){payload.files=[];priv.svgs={};priv.src={};let i=0;
-      for(const m of files){let pv=null;try{pv=await clientPreview(m,await FILES.blob(m))}catch(e){console.warn(e)}
-        if(!pv||!pv.blob){skipped.push(m.name);continue}
-        const p=t+'/'+i+'.'+pv.ext,r=await SB.storage.from('aprovacions').upload(p,pv.blob,{contentType:pv.blob.type,upsert:false});if(r.error)throw r.error;paths.push(p);
+    if(files.length){payload.files=[];priv.svgs={};priv.src={};let d=0;const say=()=>prog&&prog(d,files.length);say();
+      // totes alhora; l'ordre es respecta en muntar la llista
+      const R=await Promise.allSettled(files.map(async(m,n)=>{let pv=await PREP.get(m);if(!pv){d++;say();return null}const p=t+'/'+n+'.'+pv.ext;
+        try{await PREP.put(m,pv,p)}catch(e){if(!pv.stored||pv.blob)throw e;/* la còpia preparada ja no hi és: es torna a fer */PREP._m.delete(m.id);store.set('files',fmeta().map(x=>{if(x.id!==m.id)return x;const y={...x};delete y.pv;return y}));pv=await PREP.get(m);if(!pv)return null;await PREP.put(m,pv,p)}
+        d++;say();return {pv,p}}));
+      const ko=R.find(r=>r.status==='rejected');if(ko){const F=R.filter(r=>r.value).map(r=>r.value.p);if(F.length)SB.storage.from('aprovacions').remove(F).catch(()=>{});throw ko.reason}
+      R.forEach((r,n)=>{const m=files[n];if(!r.value){skipped.push(m.name);return}const {pv,p}=r.value,i=payload.files.length;paths.push(p);
         payload.files.push({name:m.name,type:pv.type,url:SB.storage.from('aprovacions').getPublicUrl(p).data.publicUrl,w:pv.w,h:pv.h,...(pv.palette?{palette:pv.palette}:{}),...(m._o?{o:m._o}:{}),...(m._p?{prv:1}:{})});
-        if(pv.type==='svg')priv.svgs[i]=FILES.p(m);priv.src[i]=m.id;i++}
+        if(pv.type==='svg')priv.svgs[i]=FILES.p(m);priv.src[i]=m.id});
       if(payload.opts){payload.opts=payload.opts.filter(x=>payload.files.some(f=>f.o===x.id&&!f.prv));if(!payload.opts.length)delete payload.opts}
       if(!payload.files.length){const e=new Error('none');e.userMsg='Cap d\'aquests fitxers es pot mostrar al client (cal SVG, PDF, AI o imatge).';throw e}}
     const r=await SB.from('shares').insert({token:t,kind,ref,payload,priv,files:paths,created_by:ME.id});if(r.error)throw r.error;return {token:t,url:SHARE.url(t),skipped}},
@@ -2015,16 +2052,16 @@ async function shrinkImage(file,max,q=.86){
   return await new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',q));
 }
 async function addFiles(orderId,kind,list,ext){
-  const out=[];
+  const out=[],src=new Map();
   for(const f of list){
     if(f.size>50e6){toast(f.name+': massa gran (màxim 50 MB)');continue}
     const big=await shrinkImage(f,2400);const blob=big&&big.size<f.size?big:f;const thumb=await shrinkImage(f,480,.8);
     const name=big&&blob===big?f.name.replace(/\.(png|webp|jpe?g)$/i,'')+'.jpg':f.name;
     const m={id:uid()+uid(),order:orderId,kind,name,type:blob.type||f.type||'application/octet-stream',size:blob.size,d:Date.now(),who:ME?ME.nom:'',whoId:ME?ME.id:'',thumb:!!thumb,...(ext?ext(out.length):{})};
     try{const p=await FILES.save(m,blob,thumb);if(p)m.path=p}catch(e){console.error(e);toast('No s\'ha pogut desar '+f.name);continue}
-    out.push(m);
+    out.push(m);src.set(m.id,blob);
   }
-  if(out.length){store.set('files',fmeta().concat(out));bus.emit('files');bus.emit('files:local');toast(out.length===1?'Fitxer afegit':out.length+' fitxers afegits')}
+  if(out.length){store.set('files',fmeta().concat(out));if(PREP&&kind==='disseny')PREP.warm(out,src);bus.emit('files');bus.emit('files:local');toast(out.length===1?'Fitxer afegit':out.length+' fitxers afegits')}
   return out;
 }
 const canDelFile=m=>OFFICE()||(ME&&m.whoId===ME.id);
@@ -2145,8 +2182,9 @@ async function showDesignAnswer(sh){
 let ORD_CUR=null,ORD_TAB=null,ORD_FK=null;
 function openOrder(id,tab,fk){if(tab==='fitxers'&&fk==='disseny')tab='disseny';ORD_CUR=id;ORD_TAB=tab||null;ORD_FK=fk||null;const w=[...WINS.values()].find(x=>x.app==='order');if(w){w.rerender();focusWin(w);return w}return openApp('order')}
 APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,win){
-  let tab=ORD_TAB||'feina',wmode='h',fkind=ORD_FK||'disseny',pick=null,shareOut=null,sel=null,selLast=null,fdop=null,shl=null;const hOpen=new Set();let reo=false;ORD_TAB=null;ORD_FK=null;
+  let tab=ORD_TAB||'feina',wmode='h',fkind=ORD_FK||'disseny',pick=null,shareOut=null,sel=null,selLast=null,fdop=null,shl=null;const hOpen=new Set();let reo=false,prep=null;ORD_TAB=null;ORD_FK=null;
   win.rerender=()=>{if(ORD_TAB)tab=ORD_TAB;ORD_TAB=null;if(ORD_FK)fkind=ORD_FK;ORD_FK=null;pick=null;sel=null;shareOut=null;draw()};
+  const prepT=()=>prep.n?`Preparant ${Math.min(prep.d+1,prep.n)} de ${prep.n}…`:'Preparant…';
   function draw(){if(reo)return;
     const o=orders().find(x=>x.id===ORD_CUR);
     if(!o){b.innerHTML='<div class="pad"><div class="empty"><b>Aquesta comanda ja no existeix</b>Potser l\'han eliminada.</div></div>';return}
@@ -2224,7 +2262,7 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
           ${o.disseny&&o.disseny.com&&!DO.length?`<p style="margin:8px 0 0">«${esc(o.disseny.com)}»${o.disseny.nom?' — '+esc(o.disseny.nom):''}</p>`:''}
           ${!SHARE?`<p class="muted" style="font-size:13px;margin:8px 0 0">Enviar un enllaç perquè el client aprovi el disseny funciona a l'app de l'equip (necessita el servidor). Aquí només es guarda en aquest dispositiu.</p>`
           :pick?`<div class="fsend" style="margin-top:12px">${ON.length?`<b>${PX.length>1?'El client triarà entre '+PX.length+' opcions':'Què li envies?'}</b>${ON.map(x=>{const M=cur(x).filter(canSend),k=M.filter(m=>pick.has(m.id)).length;return `<label class="fpk"><input type="checkbox" data-pko="${x.id}" ${k?'checked':''} ${M.length?'':'disabled'}><span>${esc(x.nom)} <small class="muted">versió ${optV(x)} · ${M.length?(n=>n===1?'1 fitxer':n+' fitxers')(k||M.length):'cap fitxer que es pugui mostrar'}</small></span></label>`}).join('')}${com?`<small class="muted">${com===1?'1 fitxer sense opció sortirà':com+' fitxers sense opció sortiran'} amb totes les opcions.</small>`:''}`:`<span class="muted" style="font-size:13px">Toca els dissenys que vols enviar (${pick.size} triats).</span>`}</div>
-            <div class="row"><button class="btn pri" id="shgo" ${pick.size?'':'disabled'}>${ICONS.send} Crea l'enllaç</button><button class="btn" id="shno">Cancel·la</button></div>`
+            <div class="row"><button class="btn pri" id="shgo" ${pick.size&&!prep?'':'disabled'}>${prep?prepT():ICONS.send+' Crea l\'enllaç'}</button>${prep?'':'<button class="btn" id="shno">Cancel·la</button>'}</div>`
           :`<p class="muted" style="font-size:13px;margin:8px 0 0">El client veurà imatges (mai el vector original). Podrà marcar zones amb notes i, si és un SVG, provar colors. De cada opció s'envia la versió actual.</p>`}
           ${shareOut?linkPanel(shareOut,o.tel,`Hola! Aquí teniu la prova de disseny de Deneon per revisar-la i aprovar-la:`):''}<div id="shlist"></div></div>`:'';
         body=bar+(D.length||DO.length?send+ON.map(card).join('')+'<div class="fdznew">Deixa\'ls aquí per crear opcions noves, una per fitxer</div>'
@@ -2370,18 +2408,19 @@ APPS.order={title:'Comanda',icon:'board',desc:'',w:900,h:660,minH:540,render(b,w
         $$('[data-dnt]',b).forEach(x=>x.onchange=()=>doptSave(o.id,L=>L.map(y=>y.id===x.dataset.dnt?optSetVM(y,+x.dataset.n,{nota:x.value.trim()}):y),true));
         $$('[data-dox]',b).forEach(x=>x.onclick=()=>{const id=x.dataset.dox,L0=dopts(o),it=L0.find(y=>y.id===id),at=L0.indexOf(it),old=new Map(F.filter(m=>m.dop===id).map(m=>[m.id,m]));
           store.set('files',fmeta().map(m=>{if(!old.has(m.id))return m;const n={...m};delete n.dop;delete n.dv;return n}));doptSave(o.id,L=>L.filter(y=>y.id!==id));bus.emit('files');draw();toastUndo(`«${it.nom}» eliminada. Els fitxers es queden a la comanda.`,()=>{filesBack(old);doptSave(o.id,L=>{L.splice(at,0,it);return L});bus.emit('files')})})}
-      const sp=$('#shpick',b);if(sp)sp.onclick=()=>{sel=null;shareOut=null;const X=dopts(o).filter(x=>!x.off),P=F.filter(f=>f.kind==='disseny'&&canSend(f)),C=P.filter(f=>X.some(x=>x.id===f.dop&&optV(x)===fileV(f)));pick=new Set((C.length?C:P.filter(f=>!dopts(o).some(x=>x.id===f.dop))).map(f=>f.id));draw()};
+      const sp=$('#shpick',b);if(sp)sp.onclick=()=>{sel=null;shareOut=null;const X=dopts(o).filter(x=>!x.off),P=F.filter(f=>f.kind==='disseny'&&canSend(f)),C=P.filter(f=>X.some(x=>x.id===f.dop&&optV(x)===fileV(f)));pick=new Set((C.length?C:P.filter(f=>!dopts(o).some(x=>x.id===f.dop))).map(f=>f.id));if(PREP)PREP.warm(F.filter(f=>pick.has(f.id)));draw()};
       const sn=$('#shno',b);if(sn)sn.onclick=()=>{pick=null;draw()};
-      const sg=$('#shgo',b);if(sg)sg.onclick=async()=>{sg.disabled=true;sg.textContent='Preparant l\'enllaç…';
+      const sg=$('#shgo',b);if(sg)sg.onclick=async()=>{if(prep)return;prep={d:0,n:0};draw();let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
         try{const cur=orders().find(z=>z.id===o.id)||o,PF=F.filter(f=>pick.has(f.id)),X=dopts(cur).filter(x=>PF.some(f=>f.dop===x.id)),XI=new Set(X.map(x=>x.id));
           // de cada opció: la versió actual i, per comparar, l'última que el client ja havia vist
           const prev=x=>{for(let n=optV(x)-1;n>=1;n--)if(optVM(x,n).sent){const L=F.filter(f=>f.kind==='disseny'&&f.dop===x.id&&fileV(f)===n&&canSend(f));if(L.length)return {n,L:L.slice(0,4)}}return null},PV=new Map(X.map(x=>[x.id,prev(x)]));
           const files=X.flatMap(x=>PF.filter(f=>f.dop===x.id).map(f=>({...f,_o:x.id}))).concat(PF.filter(f=>!XI.has(f.dop)),X.flatMap(x=>((PV.get(x.id)||{}).L||[]).map(f=>({...f,_o:x.id,_p:1}))));
-          const r=await SHARE.create('design',o.id,{ref:o.ref||'',client:o.client,desc:o.desc,...(X.length?{opts:X.map(x=>{const v=optV(x),p=PV.get(x.id);return {id:x.id,nom:x.nom,nota:optVM(x,v).nota||'',v,...(p?{pv:p.n}:{})}})}:{})},{},files);
+          const r=await SHARE.create('design',o.id,{ref:o.ref||'',client:o.client,desc:o.desc,...(X.length?{opts:X.map(x=>{const v=optV(x),p=PV.get(x.id);return {id:x.id,nom:x.nom,nota:optVM(x,v).nota||'',v,...(p?{pv:p.n}:{})}})}:{})},{},files,(d,n)=>{prep={d,n};const x=$('#shgo',b);if(x)x.textContent=prepT()});prep=null;
           const O=orders(),y=O.find(z=>z.id===o.id),now=new Date().toISOString();y.disseny={estat:'enviat',at:now};if(y.dopts)y.dopts=y.dopts.map(x=>{if(!XI.has(x.id))return x;const v=optV(x);return optSetVM(x,v,{sent:now,toks:(optVM(x,v).toks||[]).concat([r.token]).slice(-12)})});
           store.set('orders',O);pick=null;shareOut=r.url;draw();bus.emit('orders');
           if(r.skipped&&r.skipped.length)setTimeout(()=>toast('No s\'han pogut mostrar al client: '+r.skipped.join(', ')),600)}
-        catch(e){console.error(e);toast(e&&e.userMsg||'No s\'ha pogut crear l\'enllaç');sg.disabled=false;sg.textContent='Crea l\'enllaç'}};
+        catch(e){console.error(e);toast(e&&e.userMsg||'No s\'ha pogut crear l\'enllaç. Comprova la connexió i torna-ho a provar.');prep=null;draw()}
+        finally{if(wl)try{wl.release()}catch(e){}}};
       const lc=$('[data-lcopy]',b);if(lc)lc.onclick=()=>copyText(shareOut,'Enllaç copiat');
       const LS=()=>shl&&shl.id===o.id?shl.L:[];
       $$('[data-shview]',b).forEach(x=>x.onclick=()=>showDesignAnswer(LS().find(s=>s.token===x.dataset.shview)));
@@ -5819,6 +5858,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.90',d:'2027-01-01',c:['Enllaços de disseny: molt més ràpids. Les imatges per al client es preparen en pujar el disseny i diverses alhora, i el botó mostra el progrés.','Arreglat: a l\'iPhone els enllaços amb fotos no s\'arribaven a crear.']},
   {v:'2.89',d:'2027-01-01',c:['Presentació de dissenys al client: sala a pantalla completa, amb entrada animada, pas entre opcions lliscant, ampliació amb els dits, cortina per comparar versions i el rètol que «s\'encén» en aprovar-lo.','Disseny: pots canviar l\'ordre de les imatges dins de cada opció arrossegant-les (o amb «Abans» i «Després» en obrir-ne una). El client les veu en aquest ordre.']},
   {v:'2.88',d:'2026-12-31',c:['Disseny: arrossega les opcions per l\'agafador per canviar-ne l\'ordre (també al mòbil i amb les fletxes). El client les veu en aquest ordre.','Disseny i Fitxers: pots arrossegar fitxers des de l\'ordinador fins a dins d\'un requadre. En una opció tries si s\'afegeixen a la versió actual o són una versió nova.']},
   {v:'2.87',d:'2026-12-31',c:['Comandes: pestanya nova «Disseny» amb les opcions, el que n\'ha dit el client i l\'enviament per aprovar.','Versions: cada opció pot tenir versions noves amb una nota de què ha canviat, historial i tornada enrere. El client veu la versió actual i la pot comparar amb l\'anterior.','Les opcions que no segueixen es poden descartar i recuperar.']},
