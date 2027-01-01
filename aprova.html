@@ -388,7 +388,9 @@ var DC=(function(){
       $('#stage').before($('.inf'));
       const mm=matchMedia('(max-width:760px) and (orientation:portrait)'),lay=()=>{R.classList.toggle('titop',mm.matches);R.classList.toggle('ticen',!mm.matches);this.fit();this.kick()};mm.addEventListener('change',lay);lay();
       new ResizeObserver(()=>{this.fit();if(this.foc)this.focus(this.foc);this.kick()}).observe($('#stage'));
-      if(window.visualViewport){const f=()=>{cancelAnimationFrame(this.kr);this.kr=requestAnimationFrame(()=>this.kbd())};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f)}
+      if(window.visualViewport){const f=()=>{cancelAnimationFrame(this.kr);this.kr=requestAnimationFrame(()=>this.kbd())};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f);
+        // l'iPhone a vegades no avisa de la posició final: es torna a mirar després d'entrar o sortir d'un camp
+        ['focusin','focusout'].forEach(t=>R.addEventListener(t,e=>{if(e.target.matches('input,textarea'))[120,400,800].forEach(m=>setTimeout(f,m))}))}
       document.addEventListener('keydown',e=>this.key(e));
       this.fit();
     },
@@ -456,9 +458,10 @@ var DC=(function(){
     zoomAt(k,cx,cy,direct){const r=$('#stage').getBoundingClientRect(),s=this.sl[this.cur()],px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;k=clamp(k,direct?.8:1,6);const a=direct?'x':'t',k0=this.zk[a],f=k/k0;let x=px-(px-this.zx[a])*f,y=py-(py-this.zy[a])*f;
       if(!direct)[x,y]=this.bound(x,y,k);if(direct){this.zk.set(k);this.zx.set(x);this.zy.set(y)}else{this.zk.t=k;this.zx.t=x;this.zy.t=y}$('#room').classList.toggle('zoomed',k>1.02);this.kick()},
     bound(x,y,k){const s=this.sl[this.cur()],mx=Math.max(0,(s.w*k-this.W*.9)/2),my=Math.max(0,(s.h*k-this.H*.9)/2);return [clamp(x,-mx,mx),clamp(y,-my,my)]},
-    small(){return this.W<760||innerHeight<520},
-    // part de la pantalla que es veu de debò: amb el teclat obert, només la de sobre
-    view(){const v=window.visualViewport;return v&&v.scale<1.05?{t:v.offsetTop,b:Math.min(innerHeight,v.offsetTop+v.height)}:{t:0,b:innerHeight}},
+    small(){return this.W<760||$('#room').clientHeight<520},
+    // part de la pantalla que es veu de debò: amb el teclat obert, només la de sobre. No es pot comparar amb innerHeight:
+    // a l'iPhone també s'encongeix amb el teclat, i la part visible a més es desplaça
+    view(){const v=window.visualViewport;return v&&v.scale<1.05?{t:v.offsetTop,b:v.offsetTop+v.height}:{t:0,b:innerHeight}},
     // apropa la zona R a l'espai lliure: entre la part de dalt i la finestra de canvis (o el quadre de la nota)
     focus(R){const s=this.sl[this.cur()],st=$('#stage');if(!s||!R||!st||!s.w)return;const r=st.getBoundingClientRect(),mob=this.W<760,sm=this.small(),v=this.view(),sh=this.sheet&&$('#sheet'),po=$('.pop.dock');
       let L=0,Rr=innerWidth,T=v.t,B=v.b;if(!sm)T=Math.max(T,$('.rtop').getBoundingClientRect().bottom);if(sh){if(mob)B=Math.min(B,v.b-sh.offsetHeight);else Rr-=sh.offsetWidth}if(po)B=Math.min(B,this.popT);
@@ -466,7 +469,7 @@ var DC=(function(){
       const w=Math.max(.02,R.w)*s.w*qk,h=Math.max(.02,R.h)*s.h*qk,z=clamp(Math.min((Rr-L)*.74/w,(B-T)*.62/h,3.4/qk),.6,8);
       this.foc=R;this.zk.t=z;this.zx.t=((L+Rr)/2-r.left-r.width/2-qx)/qk-z*(R.x+R.w/2-.5)*s.w;this.zy.t=((T+B)/2+6-r.top-r.height/2-qy)/qk-z*(R.y+R.h/2-.5)*s.h;$('#room').classList.add('foc');this.kick()},
     // el teclat puja la finestra i el quadre de la nota, i la imatge s'hi torna a ajustar
-    kbd(){const R=$('#room');if(!R)return;const v=this.view(),k=innerHeight-v.b;R.style.setProperty('--kb',(k>60?Math.round(k):0)+'px');R.style.setProperty('--vh',Math.round(v.b-v.t)+'px');R.classList.toggle('kbd',k>60);
+    kbd(){const R=$('#room');if(!R)return;const v=this.view(),k=R.getBoundingClientRect().bottom-v.b;R.style.setProperty('--kb',(k>60?Math.round(k):0)+'px');R.style.setProperty('--vh',Math.round(v.b-v.t)+'px');R.classList.toggle('kbd',k>60);
       const p=$('.pop');if(p&&p.put)p.put();const a=document.activeElement,sh=$('#sheet');
       if(k>60&&sh&&a&&sh.contains(a)&&a.matches('input,textarea'))requestAnimationFrame(()=>{const x=a.getBoundingClientRect(),y=sh.getBoundingClientRect();if(x.bottom>y.bottom-12)sh.scrollTop+=x.bottom-y.bottom+70;else if(x.top<y.top+8)sh.scrollTop-=y.top-x.top+34});
       if(this.foc)this.focus(this.foc)},
