@@ -94,7 +94,7 @@ body.pres{background:#08080a;overflow:hidden;overscroll-behavior:none}body.pres>
 .room button{font:inherit}.room :focus-visible{outline:2px solid #fff;outline-offset:3px}.room h2[tabindex]:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .amb{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.amb canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s ease}.open .amb canvas{opacity:1}.amb::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,8,10,.5),rgba(8,8,10,0) 16%,rgba(8,8,10,0) 62%,rgba(8,8,10,.62))}
+.amb canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s ease}.open .amb canvas{opacity:1}
 .rtop{position:relative;z-index:6;display:flex;align-items:center;gap:22px;padding:18px max(24px,env(safe-area-inset-right)) 10px max(24px,env(safe-area-inset-left))}
 .rlogo{width:132px;height:auto;flex:none}.rttl{flex:1;min-width:0}.rttl .eyebrow{margin:0;font-size:11.5px;letter-spacing:.06em;color:var(--tx2)}.rttl h1{font-size:17px;margin:0;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(20,20,24,.72);color:var(--tx);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s var(--ez)}.tl:hover{background:rgba(255,255,255,.14)}.tl:active{transform:scale(.96)}.tl svg{width:19px;height:19px;flex:none}.tl.on{background:#fff;color:#111}.tl.ico{padding:0;width:42px;justify-content:center}
@@ -443,19 +443,34 @@ this.tint();
       $$('.dopt').forEach((b,i)=>b.style.setProperty('--oc',`rgb(${this.cols[i]})`));$$('.glab').forEach((b,i)=>{if(this.multi)b.style.setProperty('--oc',`rgb(${this.cols[i]})`)});this.tint()},
     oi(){return this.multi?Math.max(0,this.O.findIndex(x=>x.id===this.o)):0},
     tint(){const r=$('#room');if(r&&this.cols)r.style.setProperty('--oc',`rgb(${this.cols[this.oi()]})`);if(RM.matches&&this.bk)this.bokeh(0)},
-    // sis taques de llum molt grans i desenfocades que es mouen a poc a poc. Es pinten en un llenç minúscul i s'amplien: no costa gens
-    bokIni(){const c=$("#bokeh");this.bk={c,x:c.getContext('2d',{alpha:false}),t:Math.random()*60,bg:[40,44,54],
+    // sis llums molt grans i difuses que es mouen a poc a poc. Es calculen píxel a píxel a la targeta gràfica i amb un gra
+    // de mig nivell de color (dithering): el degradat queda continu, sense quadrícula ni bandes
+    bokIni(){const c=$("#bokeh");this.bk={c,t:Math.random()*60,bg:[40,44,54],
         D:[[.16,.24,.62,.30,.041,0],[.86,.2,.56,.24,.033,1.7],[.5,.96,.72,.26,.027,3.1],[.06,.86,.5,.2,.037,4.4],[.95,.78,.54,.22,.029,5.3],[.5,.06,.5,.16,.023,2.4]].map(([x,y,r,a,f,p],i)=>({x,y,r,a,f,p,w:i%2===1,c:[60,64,76]}))};
-      let last=0;const loop=n=>{if(!document.hidden&&n-last>40){this.bokeh(Math.min(.1,(n-last)/1000));last=n}requestAnimationFrame(loop)};
+      this.glIni();c.addEventListener('webglcontextlost',e=>{e.preventDefault();this.bk.g=null;this.bk.lost=true});c.addEventListener('webglcontextrestored',()=>{this.bk.lost=false;this.glIni();if(RM.matches)this.bokeh(0)});
+      if(RM.matches)addEventListener('resize',()=>this.bokeh(0));
+      let last=0;const loop=n=>{if(!document.hidden&&n-last>31){this.bokeh(Math.min(.1,(n-last)/1000));last=n}requestAnimationFrame(loop)};
       if(RM.matches)this.bokeh(0);else requestAnimationFrame(loop)},
-    bokeh(dt){const B=this.bk,v=innerWidth/innerHeight,W=v>1?128:Math.round(128*v),H=v>1?Math.round(128/v):128,x=B.x;if(B.c.width!==W||B.c.height!==H){B.c.width=W;B.c.height=H}
+    glIni(){const B=this.bk,g=B.c.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!g){B.x=B.c.getContext('2d',{alpha:false});return}
+      const sh=(t,q)=>{const h=g.createShader(t);g.shaderSource(h,q);g.compileShader(h);return h},p=g.createProgram();
+      g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+      g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;uniform vec2 R;uniform vec3 B;uniform vec4 L[6];uniform vec3 C[6];
+        float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+        void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec3 c=vec3(.0314,.0314,.0392)+B;
+          for(int i=0;i<6;i++){vec2 d=(p-L[i].xy)/L[i].z;c+=C[i]*L[i].w*exp(-4.2*dot(d,d));}
+          float y=p.y/R.y,v=1.-.42*(1.-smoothstep(0.,.2,y))-.5*smoothstep(.55,1.,y);c=mix(vec3(.0314,.0314,.0392),c,v);
+          gl_FragColor=vec4(c+(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+71.7)-1.)/255.,1.);}`));
+      g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){console.warn(g.getProgramInfoLog(p));B.off=true;return}
+      g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
+      B.u={R:g.getUniformLocation(p,'R'),B:g.getUniformLocation(p,'B'),L:g.getUniformLocation(p,'L[0]'),C:g.getUniformLocation(p,'C[0]')};B.g=g},
+    bokeh(dt){const B=this.bk;if(B.lost||B.off)return;const g=B.g,W=Math.ceil(innerWidth/(g?2:3)),H=Math.ceil(innerHeight/(g?2:3));if(B.c.width!==W||B.c.height!==H){B.c.width=W;B.c.height=H}
       B.t+=dt;const k=RM.matches?1:1-Math.exp(-dt*2.4),C=this.cols||[[70,80,110]],C2=this.cols2||C,all=!!this.g.t&&C.length>1,o=Math.min(this.oi(),C.length-1),m=Math.max(W,H),lit=$('#room').classList.contains('lit')?1.45:1;
-      const mix=(a,b)=>{for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*k},rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a.toFixed(4)})`;
-      mix(B.bg,all?[74,78,92]:C[o]);x.globalCompositeOperation='source-over';x.fillStyle='#08080a';x.fillRect(0,0,W,H);x.fillStyle=rgba(B.bg,.075*lit);x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
-      B.D.forEach((d,i)=>{mix(d.c,all?C[i%C.length]:d.w?C2[o]:C[o]);const w=6.283*d.f,px=(d.x+.09*Math.sin(B.t*w+d.p)-(this.p.x-(this.SL.length-1)/2)*.025)*W,py=(d.y+.07*Math.cos(B.t*w*.8+d.p*1.3))*H,r=d.r*m,q=x.createRadialGradient(px,py,0,px,py,r);
-        // caiguda suau tipus campana: sense vores ni cercles visibles
-        for(let s=0;s<=8;s++){const u=s/8;q.addColorStop(u,rgba(d.c,d.a*.62*lit*(s===8?0:Math.exp(-4.2*u*u)-.015)))}
-        x.fillStyle=q;x.fillRect(0,0,W,H)})},
+      const mix=(a,b)=>{for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*k},L=[],K=[];mix(B.bg,all?[74,78,92]:C[o]);
+      B.D.forEach((d,i)=>{mix(d.c,all?C[i%C.length]:d.w?C2[o]:C[o]);const w=6.283*d.f;L.push((d.x+.09*Math.sin(B.t*w+d.p)-(this.p.x-(this.SL.length-1)/2)*.025)*W,(d.y+.07*Math.cos(B.t*w*.8+d.p*1.3))*H,d.r*m,d.a*.62*lit);K.push(...d.c.map(v=>v/255))});
+      if(g){g.viewport(0,0,W,H);g.uniform2f(B.u.R,W,H);g.uniform3fv(B.u.B,B.bg.map(v=>v/255*.075*lit));g.uniform4fv(B.u.L,L);g.uniform3fv(B.u.C,K);g.drawArrays(g.TRIANGLES,0,3);return}
+      // sense targeta gràfica: degradats normals
+      const x=B.x,rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a.toFixed(4)})`;x.globalCompositeOperation='source-over';x.fillStyle='#08080a';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';x.fillStyle=rgba(B.bg,.075*lit);x.fillRect(0,0,W,H);
+      B.D.forEach((d,i)=>{const [a,b,r,z]=L.slice(i*4,i*4+4),q=x.createRadialGradient(a,b,0,a,b,r);for(let s=0;s<=16;s++){const u=s/16;q.addColorStop(u,rgba(d.c,z*Math.max(0,Math.exp(-4.2*u*u)-.015)))}x.fillStyle=q;x.fillRect(0,0,W,H)})},
     zbar(){const el=$('.uz'),N=this.notes.length,h=(this.ro?'':`<button type="button" class="tl" id="mkz">${MARK}<span>Marca una zona</span></button>${this.hasN()?`<button type="button" class="tl red" id="gnz"><span>Demano canvis (${N})</span></button>`:''}`)+`<button type="button" class="tl" id="uz" aria-label="Mida normal">${IC.x}<span>Mida normal</span></button>`;if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;
       $('#uz').onclick=()=>this.unzoom();const m=$('#mkz'),g=$('#gnz');if(m)m.onclick=()=>this.setDraw(true);if(g)g.onclick=()=>this.openSheet('no')},
     hasN(){const V=this.idx();return this.notes.some(n=>V.includes(n.f))},
