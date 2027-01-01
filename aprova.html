@@ -9,7 +9,6 @@
 <title>Deneon Rètols</title>
 <link rel="icon" href="icons/icon-192.png">
 <script src="config.js"></script>
-<script src="vendor/supabase-2.119.0.js"></script>
 <style>
 :root{--bg:#f4f4f2;--card:#fff;--tx:#17171a;--tx2:#5f6168;--line:#e6e6e2;--red:#e00000;--blue:#1a6bff;--ok:#1f9d55;--warn:#d98a00;--r:16px}
 *{box-sizing:border-box}
@@ -140,7 +139,9 @@ body.pres{background:#08080a;overflow:hidden;overscroll-behavior:none}body.pres>
 @media (prefers-reduced-motion:reduce){.room *,.room *::before{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 .uz{position:absolute;z-index:8;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));display:none;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 12px;pointer-events:none}.uz .tl{pointer-events:auto}.zoomed .uz{display:flex}.zoomed.drawz .uz{display:none}.room.open.zoomed .rtop{opacity:0;pointer-events:none;transition:opacity .35s}.tl{white-space:nowrap}@media (max-width:760px){.titop .tools{gap:6px;padding-left:8px;padding-right:8px}.uz #uz{width:44px;padding:0;justify-content:center}.uz #uz span{display:none}.uz .tl{min-height:44px}.titop .tip{white-space:normal}}.room{grid-template-columns:minmax(0,1fr)}@media (max-width:430px){.titop .tools{flex-wrap:wrap}.titop .tools #mk,.uz #mkz,.uz #gnz{font-size:13px;padding:0 11px;gap:5px}.uz{gap:6px;padding:0 8px}}.zoomed.drawz .tools{opacity:1;pointer-events:auto}.tl.red{background:var(--red);border-color:transparent}.tl.red:hover{background:#f31212}
 .room .dopt[aria-pressed=true]{box-shadow:0 0 0 3px var(--oc,#fff),0 8px 30px -6px var(--oc,transparent)}.glab b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--oc,transparent);margin-right:8px;box-shadow:0 0 12px var(--oc,transparent)}.glab:not([style*="--oc"]) b::before{display:none}
-.titop{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}.titop>.inf{position:relative;z-index:5;text-align:center;padding:4px 18px 8px;transition:opacity .35s}.titop>.inf p{margin:3px auto 0}.titop.zoomed>.inf,.titop.shon>.inf,.titop:not(.open)>.inf{opacity:0;pointer-events:none}.titop .tools{flex-wrap:nowrap}.room .dopts{padding:9px 5px 5px}.titop .tip{font-size:14px;line-height:1.25}
+.ticen>.rtop,.ticen>.inf{grid-row:1;grid-column:1}.ticen>.inf{position:relative;z-index:7;justify-self:center;align-self:center;text-align:center;max-width:44vw;padding:14px 0 8px;transition:opacity .35s,transform .55s var(--ez)}.ticen>.inf h2{font-size:clamp(20px,1.9vw,30px)}.ticen>.inf p{margin:4px auto 0;font-size:14.5px;line-height:1.35}.ticen.shon>.inf{transform:translateX(calc(min(400px,max(36vw,340px))/-2))}.ticen .rttl{max-width:20vw}.rtop>.tl{margin-left:auto}
+@media (max-width:1040px){.ticen .rttl{visibility:hidden}.ticen>.inf{max-width:40vw}}@media (min-width:921px){.foot .dopts{grid-column:2}}@media (min-width:921px){.foot .act{grid-column:3}}@media (max-height:620px){.ticen>.inf p{display:none}}
+.titop{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}.titop>.inf{position:relative;z-index:5;text-align:center;padding:4px 18px 8px;transition:opacity .35s}.titop>.inf p{margin:3px auto 0}.room.zoomed>.inf,.titop.shon>.inf,.room:not(.open)>.inf{opacity:0;pointer-events:none}.titop .tools{flex-wrap:nowrap}.room .dopts{padding:9px 5px 5px}.titop .tip{font-size:14px;line-height:1.25}
 .room .busy.on{display:flex}
 .sheet .pal+.muted{margin:14px 0 0}.room:not(.zoomed) .art{will-change:auto}.idle .sl,.idle .art{will-change:auto}.foot .act{grid-column:-2/-1}
 @media (max-width:920px){.foot .act{grid-column:auto}}
@@ -210,8 +211,8 @@ var DC=(function(){
   const t=new URLSearchParams(location.search).get('t')||'';
   const contact='<p>Si teniu cap dubte, truqueu-nos al <a href="tel:+34977662867">977 66 28 67</a> o escriviu a <a href="mailto:retols@deneon.es">retols@deneon.es</a>.</p>';
   const fail=m=>{M.innerHTML=`<div class="card qwrap"><h1>${m}</h1>${contact}</div>`};
-  if(!window.supabase||!C.supabaseUrl)return fail('No s\'ha pogut carregar la pàgina');
-  const sb=window.supabase.createClient(C.supabaseUrl,C.supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  if(!C.supabaseUrl)return fail('No s\'ha pogut carregar la pàgina');
+  const sb=window.DENEON_API||{async rpc(fn,args){const r=await fetch(C.supabaseUrl.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey},body:JSON.stringify(args)});const x=await r.text();let d=null;try{d=x?JSON.parse(x):null}catch(e){}return r.ok?{data:d,error:null}:{data:null,error:d&&d.message?d:{message:'HTTP '+r.status}}}};
   const FN=C.supabaseUrl.replace(/\/$/,'')+'/functions/v1/disseny';
   const MARK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M12 9v6M9 12h6"/></svg>';
   let S=null,busy=false;
@@ -305,13 +306,15 @@ var DC=(function(){
       R.addEventListener('scroll',()=>{if(R.scrollLeft||R.scrollTop)R.scrollTo(0,0)});
       this.sl=$$('.sl',R).map(el=>({el,art:$('.art',el),im:$('.mi',el),r:1.6,w:0,h:0}));
       this.sl.forEach((s,n)=>{const i=this.SL[n];s.i=i;
+        const X=F[i];if(X.w>0&&X.h>0)s.r=X.w/X.h;s.im.decoding='async';
         s.im.onload=()=>{const r=s.im.naturalWidth/s.im.naturalHeight;if(r>0){s.r=r;s.ok=true;this.fit();this.kick()}if(this.wait&&n===this.cur())this.wait()};
         s.im.onerror=()=>{s.ok=true;if(this.wait&&n===this.cur())this.wait()};
-        this.paint(i);const pv=this.prevOf(i);if(pv)$('.pvl img',s.el).src=pv.url;s.tn=this.tone(s,i)});
+        s.full=!X.th||!DC.isEmpty(this.edits[i]);if(!s.full)s.im.src=X.th;s.tn=this.tone(s,i)});
+      this.queue();
       // els colors es reparteixen quan se saben tots, perquè no canviïn a mitja presentació
       Promise.race([Promise.all(this.sl.map(s=>s.tn)),new Promise(r=>setTimeout(r,6000))]).then(()=>this.hues());this.bokIni();
       // opcions
-      $('.dopts').innerHTML=this.multi?this.O.map(p=>{const y=F.find(z=>z.o===p.id&&!z.prv)||{};return `<button type="button" class="dopt" data-o="${esc(p.id)}"><span class="im"><img src="${esc(y.url||'')}" alt=""></span><b>${esc(p.nom)}</b></button>`}).join(''):'';
+      $('.dopts').innerHTML=this.multi?this.O.map(p=>{const y=F.find(z=>z.o===p.id&&!z.prv)||{};return `<button type="button" class="dopt" data-o="${esc(p.id)}"><span class="im"><img src="${esc(y.th||y.url||'')}" alt="" decoding="async"></span><b>${esc(p.nom)}</b></button>`}).join(''):'';
       $$('.dopt').forEach(b=>b.onclick=()=>this.goO(b.dataset.o));
       // etiquetes de la vista «totes»
       this.cells=this.multi?this.O.map(p=>this.SL.findIndex(i=>F[i].o===p.id)).filter(n=>n>=0):this.SL.map((i,n)=>n);
@@ -319,27 +322,37 @@ var DC=(function(){
       $$('.glab').forEach(b=>b.onclick=()=>this.fromGrid(+b.dataset.g));
       $('#nvl').onclick=()=>this.step(-1);$('#nvr').onclick=()=>this.step(1);
       this.pointers();this.handles();
-      // al mòbil, el títol va a dalt, entre la capçalera i el disseny
-      const mm=matchMedia('(max-width:760px) and (orientation:portrait)'),lay=()=>{const f=$('.inf'),top=mm.matches;R.classList.toggle('titop',top);if(top)$('#stage').before(f);else $('.foot').prepend(f);this.fit();this.kick()};mm.addEventListener('change',lay);lay();
+      // el títol va a dalt: al mòbil sota la capçalera; a l'ordinador, centrat a la capçalera mateix
+      $('#stage').before($('.inf'));
+      const mm=matchMedia('(max-width:760px) and (orientation:portrait)'),lay=()=>{R.classList.toggle('titop',mm.matches);R.classList.toggle('ticen',!mm.matches);this.fit();this.kick()};mm.addEventListener('change',lay);lay();
       new ResizeObserver(()=>{this.fit();this.kick()}).observe($('#stage'));
       document.addEventListener('keydown',e=>this.key(e));
       this.fit();
     },
     cur(){return Math.max(0,this.SL.indexOf(this.f))},
+    // carrega les imatges grans de dues en dues: la que es mira, les del costat i la resta; les versions anteriors, al final
+    queue(){const c=this.cur(),near=this.sl.map((s,n)=>({s,n})).sort((a,b)=>Math.abs(a.n-c)-Math.abs(b.n-c));this.ql=this.ql||0;
+      const big=s=>!s.req,job=()=>{if(this.ql>=2)return;const q=near.find(x=>big(x.s));
+        if(q){const s=q.s;s.req=true;this.ql++;const end=()=>{this.ql--;job()};
+          if(s.full){this.paint(s.i).then(()=>s.im.decode?s.im.decode().catch(()=>{}):0).finally(end)}
+          else{const im=new Image();im.decoding='async';if(Math.abs(q.n-c)<1)im.fetchPriority='high';im.src=this.F[s.i].url;im.decode().then(()=>{s.full=true;if(DC.isEmpty(this.edits[s.i]))s.im.src=im.src},()=>{s.full=true}).finally(end)}
+          return job()}
+        this.sl.forEach(s=>this.loadPrev(s))};job()},
+    loadPrev(s){const pv=this.prevOf(s.i),im=pv&&$('.pvl img',s.el);if(im&&!im.getAttribute('src'))im.src=pv.url},
     // pinta (o repinta, si han canviat els colors) la imatge d'un fitxer
     async paint(i){const s=this.sl.find(x=>x.i===i),bz=$('#busy');if(!s)return;this.err[i]='';const need=!DC.isEmpty(this.edits[i]);if(need&&i===this.f)bz.classList.add('on');
       try{const u=await this.src(i);if(s.im.getAttribute('src')!==u){if(s.ok&&!RM.matches){const gh=s.im.cloneNode();gh.className='mi gh';gh.removeAttribute('id');s.im.after(gh);gh.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease'}).finished.finally(()=>gh.remove())}s.im.src=u}}
       catch(e){console.error(e);this.err[i]='Ara mateix no podem previsualitzar aquest canvi de color. Es guardarà igualment i el revisarem; si voleu, expliqueu-lo també en una nota.';s.im.src=this.F[i].url}
       finally{bz.classList.remove('on');const h=$('#ehint');if(h){h.textContent=this.err[this.f]||'';h.style.display=this.err[this.f]?'':'none'}}},
     // tria el paper: si la imatge té fons propi no en cal; si és transparent i clara, paper fosc
-    async tone(s,i){let m='chk';this.hist=this.hist||{};try{const r=await fetch(this.F[i].url),ou=URL.createObjectURL(await r.blob()),b=new Image();b.src=ou;await b.decode();const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,48,48);URL.revokeObjectURL(ou);const d=x.getImageData(0,0,48,48).data;let tr=0,l=0,a=0;const HI=Array(12).fill(0);for(let k=0;k<d.length;k+=4){{const R=d[k]/255,G=d[k+1]/255,B=d[k+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),c=mx-mn,L=(mx+mn)/2;if(d[k+3]>128&&c>.16&&L>.1&&L<.92){const h=(mx===R?((G-B)/c+6)%6:mx===G?(B-R)/c+2:(R-G)/c+4)*60;HI[Math.floor(h/30)%12]+=c*c}}if(d[k+3]<245)tr++;const q=d[k+3]/255;a+=q;l+=q*(.2126*d[k]+.7152*d[k+1]+.0722*d[k+2])/255}m=tr/2304<.01?'none':a&&l/a>.74?'dark':'light';this.hist[i]=HI}catch(e){}
+    async tone(s,i){let m='chk';this.hist=this.hist||{};try{const r=await fetch(this.F[i].th||this.F[i].url),ou=URL.createObjectURL(await r.blob()),b=new Image();b.src=ou;await b.decode();const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,48,48);URL.revokeObjectURL(ou);const d=x.getImageData(0,0,48,48).data;let tr=0,l=0,a=0;const HI=Array(12).fill(0);for(let k=0;k<d.length;k+=4){{const R=d[k]/255,G=d[k+1]/255,B=d[k+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),c=mx-mn,L=(mx+mn)/2;if(d[k+3]>128&&c>.16&&L>.1&&L<.92){const h=(mx===R?((G-B)/c+6)%6:mx===G?(B-R)/c+2:(R-G)/c+4)*60;HI[Math.floor(h/30)%12]+=c*c}}if(d[k+3]<245)tr++;const q=d[k+3]/255;a+=q;l+=q*(.2126*d[k]+.7152*d[k+1]+.0722*d[k+2])/255}m=tr/2304<.01?'none':a&&l/a>.74?'dark':'light';this.hist[i]=HI}catch(e){}
       this.auto[i]=m;this.papers();this.fit();this.kick();if(i===this.f)this.tools()},
     bgOf(i){return this.auto[i]==='none'?'none':this.bgs[i]||this.auto[i]||'light'},
     papers(){this.sl.forEach(s=>$$('.paper',s.el).forEach(p=>{p.className='paper '+this.bgOf(s.i)}));$$('.dopt').forEach(b=>{const s=this.sl.find(y=>this.F[y.i].o===b.dataset.o);if(s)$('.im',b).className='im paperbg '+(this.auto[s.i]==='dark'?'dark':'')})},
     /* ---------- geometria i moviment ---------- */
     fit(){const st=$('#stage');if(!st)return;const W=this.W=st.clientWidth,H=this.H=st.clientHeight,mob=W<760;
       this.sl.forEach(s=>{const pad=this.bgOf(s.i)==='none'?1:.9,mw=W*(mob?.9:.72)*pad,mh=H*(mob?.9:.9)*pad;s.w=Math.min(mw,mh*s.r);s.h=s.w/s.r;s.art.style.width=s.w+'px';s.art.style.height=s.h+'px';s.art.style.setProperty('--m',Math.round(Math.max(10,Math.min(s.w,s.h)*.07))+'px')});
-      const n=this.cells.length,LH=mob?40:56,ht=q=>{const e=$(q);return e?e.offsetHeight:0},ex=$('#room').classList.contains('titop')?Math.max(0,$('#room').clientHeight-st.offsetTop-H-18-($('.act .done')?ht('.act')+14:0)):ht('.files')+ht('.tools')+(W<920?ht('.dopts'):0),HG=H+ex;let best=null;
+      const n=this.cells.length,LH=mob?40:56,ht=q=>{const e=$(q);return e?e.offsetHeight:0},ex=Math.max(0,$('#room').clientHeight-st.offsetTop-H-18-($('.act .done')?ht('.act')+14:0)),HG=H+ex;let best=null;
       // mida real que tindria cada imatge; es prefereixen menys files si no es perd gaire mida
       for(let c=n;c>=1;c--){const r=Math.ceil(n/c),ch=HG/r,w=this.cells.map(k=>Math.min(W*.94/c*.9,Math.max(16,ch-LH-20)*this.sl[k].r)),a=w.reduce((x,y)=>x+y,0)/n,cw=Math.min(W*.94/c,Math.max(...w)+Math.max(28,W*.03));if(!best||a>best.a*(mob?1.25:1.7))best={a,c,r,cw,ch,rh:Math.min(ch,Math.max(...this.cells.map((k,i)=>w[i]/this.sl[k].r))+LH+(mob?34:48))}}
       this.cells.forEach((k,j)=>{const s=this.sl[k],row=Math.floor(j/best.c),inRow=row===best.r-1?n-best.c*(best.r-1):best.c,x=(j%best.c-(inRow-1)/2)*best.cw,y=(row-(best.r-1)/2)*best.rh,sc=Math.min(W*.94/best.c*.9/s.w,Math.max(16,best.ch-LH-20)/s.h);
@@ -358,7 +371,7 @@ var DC=(function(){
       const s=this.sl[c],h=s&&$('.hnd',s.el);if(h){const w=clamp(this.w.x,0,1);$('.pvl',s.el).style.clipPath=`inset(-12% ${(100-w*100).toFixed(2)}% -12% -12%)`;h.style.left=w*100+'%';h.setAttribute('aria-valuenow',Math.round(w*100));s.el.classList.toggle('cmpon',this.cmp||w>.004)}},
     /* ---------- navegació ---------- */
     go(n,v){n=clamp(n,0,this.SL.length-1);const i=this.SL[n],was=this.o,ch=i!==this.f;if(ch){this.closePop();this.draw=false;$('#room').classList.remove('drawz');this.pick=null;this.unzoom();if(this.cmp||this.w.x){const s=this.sl[this.cur()];s.el.classList.remove('cmpon');const pv=$('.pvl',s.el);if(pv)pv.style.clipPath='inset(0 100% 0 0)';this.cmp=false;this.w.set(0)}}
-      this.f=i;const x=this.F[i];if(x&&x.o)this.o=x.o;this.p.t=n;if(v!=null)this.p.v=v;
+      this.f=i;const x=this.F[i];if(x&&x.o)this.o=x.o;if(ch)this.queue();this.p.t=n;if(v!=null)this.p.v=v;
       if(ch){this.update(was!==this.o?Math.sign(n-this.p.x)||1:0);if(this.sheet)this.drawSheet()}this.kick()},
     step(d){if(this.g.t)return;this.go(this.cur()+d)},
     goO(id){const n=this.SL.findIndex(i=>this.F[i].o===id);if(n<0)return;if(this.g.t)this.fromGrid(n);else this.go(n)},
@@ -400,7 +413,7 @@ var DC=(function(){
       h.onkeydown=e=>{const d={ArrowLeft:-.05,ArrowRight:.05,Home:-1,End:1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();self.w.t=clamp(self.w.t+d,0,1);self.kick()}})},
     key(e){if(e.target.closest('input,textarea'))return;if(e.key==='Escape'){if($('.pop'))this.closePop();else if(this.draw)this.setDraw(false);else if(this.sheet)this.closeSheet();else if(this.zk.t>1.02)this.unzoom();else if(this.cmp)this.setCmp(false);return}
       if(this.sheet||$('.pop')||this.introOn)return;if(e.key==='ArrowRight')this.step(1);else if(e.key==='ArrowLeft')this.step(-1)},
-    setCmp(on){this.cmp=on;this.draw=false;this.unzoom();if(on)this.closeSheet();if(on&&!this.w.x){this.w.set(1)}this.w.t=on?.5:0;this.update(0);this.kick()},
+    setCmp(on){this.cmp=on;if(on)this.loadPrev(this.sl[this.cur()]);this.draw=false;this.unzoom();if(on)this.closeSheet();if(on&&!this.w.x){this.w.set(1)}this.w.t=on?.5:0;this.update(0);this.kick()},
     setDraw(on){this.draw=on;if(on){this.closeSheet();this.cmp=false;this.w.t=0}$('#room').classList.toggle('drawz',on);this.update(0);this.kick()},
     /* ---------- interfície ---------- */
     render(){this.draw=false;$('#room').classList.remove('drawz');this.closePop();const ro=this.ro;$('#room').classList.toggle('ro',ro);
@@ -430,20 +443,19 @@ this.tint();
       $$('.dopt').forEach((b,i)=>b.style.setProperty('--oc',`rgb(${this.cols[i]})`));$$('.glab').forEach((b,i)=>{if(this.multi)b.style.setProperty('--oc',`rgb(${this.cols[i]})`)});this.tint()},
     oi(){return this.multi?Math.max(0,this.O.findIndex(x=>x.id===this.o)):0},
     tint(){const r=$('#room');if(r&&this.cols)r.style.setProperty('--oc',`rgb(${this.cols[this.oi()]})`);if(RM.matches&&this.bk)this.bokeh(0)},
-    bokIni(){const c=$("#bokeh"),R=(a,b)=>a+Math.random()*(b-a);this.bk={c,x:c.getContext('2d',{alpha:false}),t:0,bg:[40,44,54],
-        D:Array.from({length:22},(_,i)=>{const z=i/21;return {x:Math.random(),y:Math.random(),z,r:R(.035,.07)+z*z*.11,a:R(.1,.2)*(1.15-z*.55),vx:R(-.006,.006),vy:-R(.004,.012)*(0.5+z),f:R(.25,.6),p:R(0,6.3),w:i%3===0,c:[70,74,86]}})};
-      let last=0;const loop=n=>{if(!document.hidden&&n-last>30){this.bokeh(Math.min(.06,(n-last)/1000));last=n}requestAnimationFrame(loop)};
+    // sis taques de llum molt grans i desenfocades que es mouen a poc a poc. Es pinten en un llenç minúscul i s'amplien: no costa gens
+    bokIni(){const c=$("#bokeh");this.bk={c,x:c.getContext('2d',{alpha:false}),t:Math.random()*60,bg:[40,44,54],
+        D:[[.16,.24,.62,.30,.041,0],[.86,.2,.56,.24,.033,1.7],[.5,.96,.72,.26,.027,3.1],[.06,.86,.5,.2,.037,4.4],[.95,.78,.54,.22,.029,5.3],[.5,.06,.5,.16,.023,2.4]].map(([x,y,r,a,f,p],i)=>({x,y,r,a,f,p,w:i%2===1,c:[60,64,76]}))};
+      let last=0;const loop=n=>{if(!document.hidden&&n-last>40){this.bokeh(Math.min(.1,(n-last)/1000));last=n}requestAnimationFrame(loop)};
       if(RM.matches)this.bokeh(0);else requestAnimationFrame(loop)},
-    // es pinta petit i s'amplia: queda suau i no gasta. Els discos es mouen amb el pas entre opcions
-    bokeh(dt){const B=this.bk,dv=Math.max(2,Math.min(5,innerWidth/430)),W=Math.max(80,Math.round(innerWidth/dv)),H=Math.max(80,Math.round(innerHeight/dv)),x=B.x;if(B.c.width!==W||B.c.height!==H){B.c.width=W;B.c.height=H}
-      B.t+=dt;const k=RM.matches?1:1-Math.exp(-dt*3.2),C=this.cols||[[70,80,110]],C2=this.cols2||C,all=!!this.g.t&&C.length>1,o=Math.min(this.oi(),C.length-1),m=Math.max(W,H),lit=$('#room').classList.contains('lit')?1.5:1;
-      const mix=(a,b)=>{for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*k},rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
-      mix(B.bg,all?[74,78,92]:C[o]);x.globalCompositeOperation='source-over';x.fillStyle='#08080a';x.fillRect(0,0,W,H);
-      const g=x.createRadialGradient(W*.5,H*.46,0,W*.5,H*.46,m*.66);g.addColorStop(0,rgba(B.bg,.4*lit));g.addColorStop(.55,rgba(B.bg,.17*lit));g.addColorStop(1,rgba(B.bg,.04));x.fillStyle=g;x.fillRect(0,0,W,H);
-      x.globalCompositeOperation='lighter';
-      B.D.forEach((d,i)=>{const t=all?C[i%C.length]:d.w?C2[o]:C[o];mix(d.c,t);d.x+=d.vx*dt*4;d.y+=d.vy*dt*3;const r=d.r*m,px=(d.x*1.3-.15-this.p.x*(.05+d.z*.16)+Math.sin(B.t*d.f*.5+d.p)*.02),xx=(((px%1.3)+1.3)%1.3-.15)*W,yy=((((d.y*1.3+Math.cos(B.t*d.f*.4+d.p)*.015)%1.3)+1.3)%1.3-.15)*H,a=d.a*(.72+.28*Math.sin(B.t*d.f+d.p))*lit;
-        // vora una mica més lluminosa, com el desenfocament d'un objectiu; els grans, més difosos
-        const e=.8-d.z*.25,q=x.createRadialGradient(xx,yy,0,xx,yy,r);q.addColorStop(0,rgba(d.c,a*.6));q.addColorStop(e,rgba(d.c,a*.8));q.addColorStop(Math.min(.97,e+.12),rgba(d.c,a*(1.15-d.z*.5)));q.addColorStop(1,rgba(d.c,0));x.fillStyle=q;x.beginPath();x.arc(xx,yy,r,0,7);x.fill()})},
+    bokeh(dt){const B=this.bk,v=innerWidth/innerHeight,W=v>1?128:Math.round(128*v),H=v>1?Math.round(128/v):128,x=B.x;if(B.c.width!==W||B.c.height!==H){B.c.width=W;B.c.height=H}
+      B.t+=dt;const k=RM.matches?1:1-Math.exp(-dt*2.4),C=this.cols||[[70,80,110]],C2=this.cols2||C,all=!!this.g.t&&C.length>1,o=Math.min(this.oi(),C.length-1),m=Math.max(W,H),lit=$('#room').classList.contains('lit')?1.45:1;
+      const mix=(a,b)=>{for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*k},rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a.toFixed(4)})`;
+      mix(B.bg,all?[74,78,92]:C[o]);x.globalCompositeOperation='source-over';x.fillStyle='#08080a';x.fillRect(0,0,W,H);x.fillStyle=rgba(B.bg,.075*lit);x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+      B.D.forEach((d,i)=>{mix(d.c,all?C[i%C.length]:d.w?C2[o]:C[o]);const w=6.283*d.f,px=(d.x+.09*Math.sin(B.t*w+d.p)-(this.p.x-(this.SL.length-1)/2)*.025)*W,py=(d.y+.07*Math.cos(B.t*w*.8+d.p*1.3))*H,r=d.r*m,q=x.createRadialGradient(px,py,0,px,py,r);
+        // caiguda suau tipus campana: sense vores ni cercles visibles
+        for(let s=0;s<=8;s++){const u=s/8;q.addColorStop(u,rgba(d.c,d.a*.62*lit*(s===8?0:Math.exp(-4.2*u*u)-.015)))}
+        x.fillStyle=q;x.fillRect(0,0,W,H)})},
     zbar(){const el=$('.uz'),N=this.notes.length,h=(this.ro?'':`<button type="button" class="tl" id="mkz">${MARK}<span>Marca una zona</span></button>${this.hasN()?`<button type="button" class="tl red" id="gnz"><span>Demano canvis (${N})</span></button>`:''}`)+`<button type="button" class="tl" id="uz" aria-label="Mida normal">${IC.x}<span>Mida normal</span></button>`;if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;
       $('#uz').onclick=()=>this.unzoom();const m=$('#mkz'),g=$('#gnz');if(m)m.onclick=()=>this.setDraw(true);if(g)g.onclick=()=>this.openSheet('no')},
     hasN(){const V=this.idx();return this.notes.some(n=>V.includes(n.f))},

@@ -1968,10 +1968,15 @@ const FILES={remote:true,_u:new Map(),
   p(m){return m.path||(m.order+'/'+m.id)},
   async save(m,blob,thumb){const p=m.order+'/'+m.id,B=SB.storage.from('fitxers');let r=await B.upload(p,blob,{contentType:m.type,upsert:false});if(r.error)throw r.error;
     if(thumb){r=await B.upload(p+'_t',thumb,{contentType:'image/jpeg',upsert:false});if(r.error){console.warn(r.error);m.thumb=false}}return p},
-  async url(m,small){const t=small&&m.thumb,k=m.id+(t?'_t':''),c=this._u.get(k);if(c&&c.t>Date.now())return c.u;
-    const r=await SB.storage.from('fitxers').createSignedUrl(this.p(m)+(t?'_t':''),3600);if(r.error||!r.data)return null;this._u.set(k,{u:r.data.signedUrl,t:Date.now()+33e5});return r.data.signedUrl},
+  // totes les adreces que es demanen alhora (una graella de miniatures) van en una sola petició
+  _b:null,_sign(p){if(!this._b){const B=this._b={P:new Set()};B.r=new Promise(ok=>setTimeout(ok,8)).then(async()=>{this._b=null;const L=[...B.P],st=SB.storage.from('fitxers');
+        if(L.length>1&&st.createSignedUrls){const r=await st.createSignedUrls(L,3600);if(!r.error&&r.data)return new Map(r.data.map((x,i)=>[x.path||L[i],x.signedUrl]))}
+        return new Map(await Promise.all(L.map(async q=>{const r=await st.createSignedUrl(q,3600);return [q,r.error||!r.data?null:r.data.signedUrl]})))})}
+    this._b.P.add(p);return this._b.r.then(M=>M.get(p)||null)},
+  async url(m,small){const t=small?(m.thumb?'_t':m.pv&&m.pv.s?'_s':''):'',k=m.id+t,c=this._u.get(k);if(c&&c.t>Date.now())return c.u;
+    const u=await this._sign(this.p(m)+t);if(u)this._u.set(k,{u,t:Date.now()+33e5});return u},
   async blob(m){const r=await SB.storage.from('fitxers').download(this.p(m));if(r.error)throw r.error;return r.data},
-  async del(m){const r=await SB.storage.from('fitxers').remove([this.p(m),this.p(m)+'_t',this.p(m)+'_c']);if(r.error)throw r.error;this._u.delete(m.id);this._u.delete(m.id+'_t')}};
+  async del(m){const r=await SB.storage.from('fitxers').remove([this.p(m),this.p(m)+'_t',this.p(m)+'_c',this.p(m)+'_s']);if(r.error)throw r.error;this._u.delete(m.id);this._u.delete(m.id+'_t')}};
 /* ---- Avisos al mòbil (Web Push): subscripció d'aquest dispositiu ---- */
 const AVIS={
   ok:()=>location.protocol==='https:'&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,
@@ -2008,19 +2013,27 @@ const PREP={_m:new Map(),_q:[],_n:0,max:/Mobi|Android|iPhone|iPad/.test(navigato
   async net(fn,sec=60,cops=3){let er;for(let k=0;k<cops;k++){if(k)await new Promise(r=>setTimeout(r,700*k));try{let tm;const r=await Promise.race([fn(),new Promise((_,ko)=>{tm=setTimeout(()=>ko(new Error('temps esgotat')),sec*1000)})]).finally(()=>clearTimeout(tm));if(!r||!r.error)return r;er=r.error;if(PREP.exists(er))return r;if(/row-level|security|403|Unauthorized/i.test(er.message||'')||er.statusCode==='403')break}catch(e){er=e}}throw er},
   exists:e=>!!e&&(/exist|Duplicate/i.test((e.message||'')+(e.error||''))||String(e.statusCode||e.status||'')==='409'),
   get(m,src){if(!PREP._m.has(m.id))PREP._m.set(m.id,PREP.make(m,src).catch(e=>{PREP._m.delete(m.id);throw e}));return PREP._m.get(m.id)},
-  async make(m,src){const now=fmeta().find(x=>x.id===m.id)||m;if(now.pv)return {...now.pv,stored:true};
-    return PREP.slot(async()=>{const o=src||(await PREP.net(async()=>({data:await FILES.blob(m)}),150)).data;let pv=null;try{pv=await clientPreview(m,o)}catch(e){console.warn(m.name,e)}if(!pv||!pv.blob)return null;
+  async make(m,src){const now=fmeta().find(x=>x.id===m.id)||m;if(now.pv&&now.pv.s)return {...now.pv,stored:true};
+    return PREP.slot(async()=>{if(now.pv){/* preparada abans de tenir miniatura: només falta la petita */try{const b=(await PREP.net(()=>SB.storage.from('fitxers').download(FILES.p(m)+'_c'),90)).data;return {...await PREP.keep(m,{...now.pv},b),blob:b,stored:true}}catch(e){console.warn(e)}}
+      const o=src||(await PREP.net(async()=>({data:await FILES.blob(m)}),150)).data;let pv=null;try{pv=await clientPreview(m,o)}catch(e){console.warn(m.name,e)}if(!pv||!pv.blob)return null;
       const meta={ext:pv.ext,type:pv.type,w:pv.w,h:pv.h,ct:pv.blob.type,...(pv.palette?{palette:pv.palette}:{})};let stored=false;
-      try{const r=await PREP.net(()=>SB.storage.from('fitxers').upload(FILES.p(m)+'_c',pv.blob,{contentType:pv.blob.type,upsert:false}),90);stored=!r.error}catch(e){console.warn(e)}
+      try{const r=await PREP.net(()=>SB.storage.from('fitxers').upload(FILES.p(m)+'_c',pv.blob,{contentType:pv.blob.type,upsert:false,cacheControl:PREP.cc}),90);stored=!r.error}catch(e){console.warn(e)}
       // només es recorda si aquesta còpia és la que hi ha desada
-      if(stored&&canMoveFile(m)){const L=fmeta();if(L.some(x=>x.id===m.id))store.set('files',L.map(x=>x.id===m.id?{...x,pv:meta}:x))}
-      return {...meta,blob:pv.blob,stored}})},
+      return {...(stored?await PREP.keep(m,meta,pv.blob):meta),blob:pv.blob,stored}})},
+  cc:'31536000',
+  // fa la miniatura lleugera (~30 kB), la desa i ho apunta tot a la fitxa de l'arxiu
+  async keep(m,meta,blob){let sm=null;try{const r=await rasterToWebp(blob,640);sm=r.blob;const u=await PREP.net(()=>SB.storage.from('fitxers').upload(FILES.p(m)+'_s',r.blob,{contentType:r.blob.type,upsert:false,cacheControl:PREP.cc}),60);if(!u.error||PREP.exists(u.error))meta={...meta,s:r.ext,sct:r.blob.type}}catch(e){console.warn(e)}
+    if(canMoveFile(m)){const L=fmeta();if(L.some(x=>x.id===m.id)){store.set('files',L.map(x=>x.id===m.id?{...x,pv:meta}:x));bus.emit('files:pv')}}
+    return {...meta,sm}},
   warm(L,src){L.forEach(m=>{if(canSend(m))PREP.get(m,src&&src.get(m.id)).catch(e=>console.warn(e))})},
   // posa la imatge a la carpeta pública de l'enllaç: còpia directa al servidor o, si no es pot, pujant-la
-  async put(m,pv,p){
-    if(pv.stored&&!PREP.nocopy){try{const r=await PREP.net(()=>SB.storage.from('fitxers').copy(FILES.p(m)+'_c',p,{destinationBucket:'aprovacions'}),15,1);if(!r.error||PREP.exists(r.error))return}catch(e){console.warn('còpia',e);PREP.nocopy=true}}
-    const b=pv.blob||(await PREP.net(()=>SB.storage.from('fitxers').download(FILES.p(m)+'_c'),90)).data;
-    await PREP.net(()=>SB.storage.from('aprovacions').upload(p,b,{contentType:pv.ct||b.type,upsert:false}),90)}
+  async put(m,pv,p,ps){
+    const one=async(suf,to,bl,ct)=>{
+      if((suf==='_s'||pv.stored)&&!PREP.nocopy){try{const r=await PREP.net(()=>SB.storage.from('fitxers').copy(FILES.p(m)+suf,to,{destinationBucket:'aprovacions'}),15,1);if(!r.error||PREP.exists(r.error))return}catch(e){console.warn('còpia',e);PREP.nocopy=true}}
+      const b=bl||(await PREP.net(()=>SB.storage.from('fitxers').download(FILES.p(m)+suf),90)).data;
+      await PREP.net(()=>SB.storage.from('aprovacions').upload(to,b,{contentType:ct||b.type,upsert:false,cacheControl:PREP.cc}),90)};
+    // la miniatura és una millora: si falla, l'enllaç es crea igual
+    const [,t]=await Promise.all([one('_c',p,pv.blob,pv.ct),ps&&pv.s?one('_s',ps,pv.sm,pv.sct).then(()=>true,()=>false):false]);return t}
 };
 /* ---- Enllaços per al client (taula shares; el client només hi accedeix amb el codi) ---- */
 let SHARE={
@@ -2029,12 +2042,12 @@ let SHARE={
     const t=[...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2,'0')).join('');payload=clone(payload);priv=clone(priv||{});const paths=[],skipped=[];
     if(files.length){payload.files=[];priv.svgs={};priv.src={};let d=0;const say=()=>prog&&prog(d,files.length);say();
       // totes alhora; l'ordre es respecta en muntar la llista
-      const R=await Promise.allSettled(files.map(async(m,n)=>{let pv=await PREP.get(m);if(!pv){d++;say();return null}const p=t+'/'+n+'.'+pv.ext;
-        try{await PREP.put(m,pv,p)}catch(e){if(!pv.stored||pv.blob)throw e;/* la còpia preparada ja no hi és: es torna a fer */PREP._m.delete(m.id);store.set('files',fmeta().map(x=>{if(x.id!==m.id)return x;const y={...x};delete y.pv;return y}));pv=await PREP.get(m);if(!pv)return null;await PREP.put(m,pv,p)}
-        d++;say();return {pv,p}}));
-      const ko=R.find(r=>r.status==='rejected');if(ko){const F=R.filter(r=>r.value).map(r=>r.value.p);if(F.length)SB.storage.from('aprovacions').remove(F).catch(()=>{});throw ko.reason}
-      R.forEach((r,n)=>{const m=files[n];if(!r.value){skipped.push(m.name);return}const {pv,p}=r.value,i=payload.files.length;paths.push(p);
-        payload.files.push({name:m.name,type:pv.type,url:SB.storage.from('aprovacions').getPublicUrl(p).data.publicUrl,w:pv.w,h:pv.h,...(pv.palette?{palette:pv.palette}:{}),...(m._o?{o:m._o}:{}),...(m._p?{prv:1}:{})});
+      const R=await Promise.allSettled(files.map(async(m,n)=>{let pv=await PREP.get(m);if(!pv){d++;say();return null}const p=t+'/'+n+'.'+pv.ext,ps=q=>q.s?t+'/'+n+'_s.'+q.s:null;let th=false;
+        try{th=await PREP.put(m,pv,p,ps(pv))}catch(e){if(!pv.stored||pv.blob)throw e;/* la còpia preparada ja no hi és: es torna a fer */PREP._m.delete(m.id);store.set('files',fmeta().map(x=>{if(x.id!==m.id)return x;const y={...x};delete y.pv;return y}));pv=await PREP.get(m);if(!pv)return null;th=await PREP.put(m,pv,p,ps(pv))}
+        d++;say();return {pv,p,ps:th?ps(pv):null}}));
+      const ko=R.find(r=>r.status==='rejected');if(ko){const F=R.filter(r=>r.value).flatMap(r=>[r.value.p,r.value.ps].filter(Boolean));if(F.length)SB.storage.from('aprovacions').remove(F).catch(()=>{});throw ko.reason}
+      R.forEach((r,n)=>{const m=files[n];if(!r.value){skipped.push(m.name);return}const {pv,p,ps}=r.value,i=payload.files.length,pub=q=>SB.storage.from('aprovacions').getPublicUrl(q).data.publicUrl;paths.push(p);if(ps)paths.push(ps);
+        payload.files.push({name:m.name,type:pv.type,url:pub(p),...(ps?{th:pub(ps)}:{}),w:pv.w,h:pv.h,...(pv.palette?{palette:pv.palette}:{}),...(m._o?{o:m._o}:{}),...(m._p?{prv:1}:{})});
         if(pv.type==='svg')priv.svgs[i]=FILES.p(m);priv.src[i]=m.id});
       if(payload.opts){payload.opts=payload.opts.filter(x=>payload.files.some(f=>f.o===x.id&&!f.prv));if(!payload.opts.length)delete payload.opts}
       if(!payload.files.length){const e=new Error('none');e.userMsg='Cap d\'aquests fitxers es pot mostrar al client (cal SVG, PDF, AI o imatge).';throw e}}
@@ -2102,7 +2115,7 @@ function filesBack(old){store.set('files',fmeta().map(m=>{const p=old.get(m.id);
 async function delFile(m){try{await FILES.del(m)}catch(e){}store.set('files',fmeta().filter(x=>x.id!==m.id));bus.emit('files')}
 function thumbHTML(m,extra=''){return `<button class="fth" data-fid="${m.id}" ${extra} aria-label="${esc(m.name)}">${isImg(m)?'<img alt="" loading="lazy">':`<span class="fdoc">${ICONS.file}<small>${esc((m.name.split('.').pop()||'').toUpperCase().slice(0,4))}</small></span>`}<span class="fcap">${esc(m.name)}</span></button>`}
 const VIS_TH={};
-async function visThumb(t,m){if(t.dataset.th)return;t.dataset.th=1;try{let u=VIS_TH[m.id];if(!u){if(+m.size>15e6)return;const bl=await FILES.blob(m);if(!bl)return;const r=await visRender({blob:bl,name:m.name,mx:320});u=VIS_TH[m.id]=r.cv.toDataURL('image/png')}
+async function visThumb(t,m){if(t.dataset.th)return;t.dataset.th=1;try{let u=VIS_TH[m.id];if(!u&&FILES.remote&&m.pv&&m.pv.s)u=await FILES.url(m,true);if(!u){if(+m.size>15e6)return;const bl=await FILES.blob(m);if(!bl)return;const r=await visRender({blob:bl,name:m.name,mx:320});u=VIS_TH[m.id]=r.cv.toDataURL('image/png')}
   const d=t.querySelector('.fdoc');if(d){d.classList.add('fvec');d.insertAdjacentHTML('afterbegin',`<img alt="" src="${u}">`)}}catch(e){}}
 function fillThumbs(root){$$('.fth[data-fid]',root).forEach(t=>{const m=fmeta().find(x=>x.id===t.dataset.fid);if(m&&!isImg(m)&&visCan(m))visThumb(t,m)});$$('.fth[data-fid]',root).forEach(async t=>{const im=t.querySelector('img');if(!im||im.src)return;const m=fmeta().find(x=>x.id===t.dataset.fid);if(!m)return;const u=await FILES.url(m,true);if(u)im.src=u})}
 function lightbox(list,i,opts={}){
@@ -5858,6 +5871,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.91',d:'2027-01-01',c:['Miniatures de dissenys i fitxers més ràpides: se\'n demanen totes de cop i els PDF, AI i SVG en tenen una de lleugera desada.','La pàgina del client carrega primer les miniatures i després les imatges grans.']},
   {v:'2.90',d:'2027-01-01',c:['Enllaços de disseny: molt més ràpids. Les imatges per al client es preparen en pujar el disseny i diverses alhora, i el botó mostra el progrés.','Arreglat: a l\'iPhone els enllaços amb fotos no s\'arribaven a crear.']},
   {v:'2.89',d:'2027-01-01',c:['Presentació de dissenys al client: sala a pantalla completa, amb entrada animada, pas entre opcions lliscant, ampliació amb els dits, cortina per comparar versions i el rètol que «s\'encén» en aprovar-lo.','Disseny: pots canviar l\'ordre de les imatges dins de cada opció arrossegant-les (o amb «Abans» i «Després» en obrir-ne una). El client les veu en aquest ordre.']},
   {v:'2.88',d:'2026-12-31',c:['Disseny: arrossega les opcions per l\'agafador per canviar-ne l\'ordre (també al mòbil i amb les fletxes). El client les veu en aquest ordre.','Disseny i Fitxers: pots arrossegar fitxers des de l\'ordinador fins a dins d\'un requadre. En una opció tries si s\'afegeixen a la versió actual o són una versió nova.']},
