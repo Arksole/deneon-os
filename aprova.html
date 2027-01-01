@@ -28,7 +28,11 @@ h2{font-size:16px;margin:0}
 .rect{position:absolute;border:2px solid var(--blue);background:rgba(26,107,255,.1);border-radius:3px;cursor:pointer}
 .rect.tmp{border-style:dashed;pointer-events:none}
 .rect.hi{background:rgba(26,107,255,.22);box-shadow:0 0 0 4px rgba(26,107,255,.25)}
-.solo .rects .rect:not(.hi){visibility:hidden}.room .notes .x{min-width:40px;min-height:40px;margin:-4px -4px -4px -6px;padding:0;display:grid;place-items:center;flex:none;border-radius:10px;font-size:22px}.room .notes .x svg{width:17px;height:17px;display:block}.room .notes li.ed{display:block;cursor:default}.ned .btns{margin-top:10px;display:flex;gap:8px}.ned .btns .b{padding:9px 16px;min-height:42px}.ned textarea{min-height:72px;margin:0}.ned .k{margin:0 0 8px}
+.solo .rects .rect:not(.hi),.room:has(.adj) .rects .rect{visibility:hidden}
+.room .rect.adj{pointer-events:auto;cursor:move;touch-action:none;border-style:solid;z-index:3;line-height:0}.room .rect.adj:focus-visible{outline-width:calc(2px*var(--iz,1))}
+.hd{position:absolute;width:40px;height:40px;margin:-20px;transform:scale(var(--iz,1));touch-action:none}.hd::before{content:"";position:absolute;left:12px;top:12px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;background:#fff;border:3px solid var(--blue);box-shadow:0 1px 5px rgba(0,0,0,.45);transition:transform .15s}.hd.on::before{transform:scale(1.45)}@media(hover:hover){.hd:hover::before{transform:scale(1.25)}}
+.hd[data-h=n]::before,.hd[data-h=s]::before{left:9px;top:16px;width:22px;height:8px;border-width:2px;border-radius:5px}.hd[data-h=e]::before,.hd[data-h=w]::before{left:16px;top:9px;width:8px;height:22px;border-width:2px;border-radius:5px}
+.hd[data-h=nw],.hd[data-h=se]{cursor:nwse-resize}.hd[data-h=ne],.hd[data-h=sw]{cursor:nesw-resize}.hd[data-h=n],.hd[data-h=s]{cursor:ns-resize}.hd[data-h=e],.hd[data-h=w]{cursor:ew-resize}.pop label small{display:block;font-weight:400;color:var(--tx2);font-size:12.5px;margin-top:2px}.room .notes .x{min-width:40px;min-height:40px;margin:-4px -4px -4px -6px;padding:0;display:grid;place-items:center;flex:none;border-radius:10px;font-size:22px}.room .notes .x svg{width:17px;height:17px;display:block}.room .notes li.ed{display:block;cursor:default}.ned .btns{margin-top:10px;display:flex;gap:8px}.ned .btns .b{padding:9px 16px;min-height:42px}.ned textarea{min-height:72px;margin:0}.ned .k{margin:0 0 8px}
 .room .rect{border-width:calc(2px*var(--iz,1))}.room .rect b{transform:scale(var(--iz,1));transform-origin:0 100%;top:-22px}
 .room.foc .rtop{transition:opacity .35s}.foc:has(.pop.dock) .tools,.foc:has(.pop.dock) .foot,.foc:has(.pop.dock) .files,.foc:has(.pop.dock) .nv,.foc:has(.pop.dock)>.inf{opacity:0;pointer-events:none}.room.foc .rtop,.room.foc>.inf{opacity:0;pointer-events:none}@media (max-height:520px){.room .pop.dock{width:min(700px,calc(100vw - 20px))!important;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:8px 10px}.room .pop.dock label{display:none}.room .pop.dock textarea{height:48px!important;min-height:48px!important;padding:10px 12px}.room .pop.dock .btns{margin:0;flex-wrap:nowrap}}
 .rect b{position:absolute;left:-2px;top:-24px;min-width:22px;height:22px;padding:0 6px;border-radius:7px 7px 7px 0;background:var(--blue);color:#fff;font:700 12.5px/22px system-ui;text-align:center}
@@ -468,7 +472,7 @@ var DC=(function(){
       if(this.foc)this.focus(this.foc)},
     settle(){if(this.foc)return this.focus(this.foc);if(this.zk.x<1.05)return this.unzoom();const [x,y]=this.bound(this.zx.x+this.zx.v*.12,this.zy.x+this.zy.v*.12,this.zk.x);this.zk.t=this.zk.x;this.zx.t=x;this.zy.t=y;this.kick()},
     pointers(){const st=$('#stage'),T=new Map(),self=this;let d=null,pin=null,lastTap=0,wl=0,wt=0;
-      const skip=e=>e.target.closest('button,a,.hnd,.pop,.rect[data-n]');
+      const skip=e=>e.target.closest('button,a,.hnd,.pop,.rect[data-n],.adj');
       st.addEventListener('pointerdown',e=>{if(e.button>0||self.draw||skip(e))return;T.set(e.pointerId,{x:e.clientX,y:e.clientY});
         if(T.size===2&&!self.g.t){const [a,b]=[...T.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:self.zk.x,x:(a.x+b.x)/2,y:(a.y+b.y)/2};d=null;self.p.hold=false;self.p.t=self.cur();return}
         try{st.setPointerCapture(e.pointerId)}catch(x){}
@@ -640,13 +644,31 @@ const rgb=RGB;
       const dock=edit&&this.small();p.classList.toggle('dock',dock);
       p.put=()=>{const v=this.view();p.style.maxHeight=Math.max(120,v.b-v.t-16)+'px';const H=p.offsetHeight,W=p.offsetWidth;
         if(dock){this.popT=Math.max(v.t+8,v.b-H-10);p.style.left=(innerWidth-W)/2+'px';p.style.top=this.popT+'px';return}
-        const cx=ar.left+(R.x+R.w/2)*ar.width,bt=ar.top+(R.y+R.h)*ar.height+12,tp=ar.top+R.y*ar.height-12-H,l=clamp(cx-W/2,10,innerWidth-W-10),t=Math.max(v.t+8,bt+H<v.b-10?bt:tp>v.t+10?tp:v.b-H-10);
+        const cx=ar.left+(R.x+R.w/2)*ar.width,bt=ar.top+(R.y+R.h)*ar.height+24,tp=ar.top+R.y*ar.height-24-H,l=clamp(cx-W/2,10,innerWidth-W-10),t=Math.max(v.t+8,bt+H<v.b-10?bt:tp>v.t+10?tp:v.b-H-10);
         p.style.left=l+'px';p.style.top=t+'px';p.style.transformOrigin=`${cx-l}px ${t<bt-1?'100%':'0'}`};p.put();return p},
-    ask(R,tmp,i){const pop=this.pop(R,`<label class="f" for="nt" style="margin-top:0">${i!=null?'Edita la nota '+(i+1):'Què cal canviar aquí?'}</label><textarea id="nt" aria-label="Què cal canviar aquí?" maxlength="500" placeholder="p. ex. El telèfon ha de ser 977 000 000">${i!=null?esc(R.t):''}</textarea><div class="btns"><button type="button" class="b pri" id="ntok">${i!=null?'Desa':'Afegeix la nota'}</button><button type="button" class="b" id="ntno">Cancel·la</button></div>`,'Nota de canvi',true);
+    // tiradors: les cantonades i els costats canvien la mida; arrossegar per dins mou la zona
+    adjust(R,el,done){el.className='rect adj';el.tabIndex=0;el.setAttribute('role','group');el.setAttribute('aria-label','Zona marcada: les fletxes la mouen i amb Majúscules en canvien la mida');
+      el.innerHTML=[['nw',0,0],['n',50,0],['ne',100,0],['e',100,50],['se',100,100],['s',50,100],['sw',0,100],['w',0,50]].map(([h,x,y])=>`<i class="hd" data-h="${h}" style="left:${x}%;top:${y}%"></i>`).join('');
+      const art=el.parentElement,put=()=>{Object.assign(el.style,{left:R.x*100+'%',top:R.y*100+'%',width:R.w*100+'%',height:R.h*100+'%'});const b=el.getBoundingClientRect();
+        $$('.hd',el).forEach(h=>{const k=h.dataset.h;h.style.display=(k==='n'||k==='s')&&b.width<96||(k==='e'||k==='w')&&b.height<96?'none':''})};
+      const move=(k,o,dx,dy)=>{const a=art.getBoundingClientRect(),mw=Math.max(.02,14/a.width),mh=Math.max(.02,14/a.height);let l=o.x,t=o.y,r=o.x+o.w,b=o.y+o.h;
+        if(!k){l=clamp(o.x+dx,0,1-o.w);t=clamp(o.y+dy,0,1-o.h);r=l+o.w;b=t+o.h}
+        else{if(k.includes('w'))l=clamp(l+dx,0,r-mw);if(k.includes('e'))r=clamp(r+dx,l+mw,1);if(k.includes('n'))t=clamp(t+dy,0,b-mh);if(k.includes('s'))b=clamp(b+dy,t+mh,1)}
+        R.x=l;R.y=t;R.w=r-l;R.h=b-t;put()};
+      let d=null;el.onpointerdown=e=>{if(e.button>0||d)return;e.preventDefault();e.stopPropagation();const h=e.target.closest('.hd');el.setPointerCapture(e.pointerId);d={id:e.pointerId,h,k:h?h.dataset.h:'',o:{...R},x:e.clientX,y:e.clientY};if(h)h.classList.add('on')};
+      el.onpointermove=e=>{if(!d||e.pointerId!==d.id)return;const a=art.getBoundingClientRect();move(d.k,d.o,(e.clientX-d.x)/a.width,(e.clientY-d.y)/a.height)};
+      el.onpointerup=el.onpointercancel=e=>{if(!d||e.pointerId!==d.id)return;if(d.h)d.h.classList.remove('on');d=null;done()};
+      el.onkeydown=e=>{const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(e.key==='Escape'){e.stopPropagation();this.closePop();return}if(!v)return;e.preventDefault();e.stopPropagation();move(e.shiftKey?'se':'',{...R},v[0]*.005,v[1]*.005);done()};
+      put();return put},
+    ask(R,tmp,i){if(i!=null){R={...R};tmp=document.createElement('div')}const pop=this.pop(R,`<label class="f" for="nt" style="margin-top:0">${i!=null?'Edita la nota '+(i+1):'Què cal canviar aquí?'}<small>Arrossegueu els punts per ajustar la zona.</small></label><textarea id="nt" aria-label="Què cal canviar aquí?" maxlength="500" placeholder="p. ex. El telèfon ha de ser 977 000 000">${i!=null?esc(R.t):''}</textarea><div class="btns"><button type="button" class="b pri" id="ntok">${i!=null?'Desa':'Afegeix la nota'}</button><button type="button" class="b" id="ntno">Cancel·la</button></div>`,'Nota de canvi',true);
       // al mòbil s'apropa la zona mentre s'escriu i després es torna on era
       const was=[this.zk.t,this.zx.t,this.zy.t],near=pop.classList.contains('dock');if(near)this.focus(R);
-      if(i!=null){this.hi=i;this.rects()}pop.onshut=()=>{if(tmp)tmp.remove();else{this.hi=-1;this.rects()}if(near){this.foc=null;$('#room').classList.remove('foc');[this.zk.t,this.zx.t,this.zy.t]=was;this.kick()}};const ta=$('#nt',pop);ta.focus({preventScroll:true});
-      const ok=()=>{const v=ta.value.trim();if(!v){ta.focus();return}if(i!=null){this.notes[i].t=v.slice(0,500);this.closePop();return}this.notes.push({f:this.f,...R,t:v.slice(0,500)});this.closePop();this.setDraw(false);const g=$('.zoomed')?$('#gnz'):$('#gono');if(g&&!RM.matches)g.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'})};
+      if(i!=null){this.hi=i;this.rects();$('#art').appendChild(tmp)}
+      // en deixar anar: si la zona surt de la part visible (o ha canviat molt de mida), la imatge s'hi torna a ajustar
+      const size=this.adjust(R,tmp,()=>{if(!near){pop.put();return}const b=tmp.getBoundingClientRect(),v=this.view(),H=this.popT-v.t;if(b.top<v.t+14||b.bottom>this.popT-14||b.left<12||b.right>innerWidth-12||b.height<H*.16&&b.width<innerWidth*.16)this.focus(R)});
+      if(near)[350,800,1400].forEach(t=>setTimeout(()=>{if(tmp.isConnected)size()},t));
+      pop.onshut=()=>{tmp.remove();if(i!=null){this.hi=-1;this.rects()}if(near){this.foc=null;$('#room').classList.remove('foc');[this.zk.t,this.zx.t,this.zy.t]=was;this.kick()}};const ta=$('#nt',pop);ta.focus({preventScroll:true});
+      const ok=()=>{const v=ta.value.trim();if(!v){ta.focus();return}if(i!=null){Object.assign(this.notes[i],{x:R.x,y:R.y,w:R.w,h:R.h,t:v.slice(0,500)});this.closePop();return}this.notes.push({f:this.f,...R,t:v.slice(0,500)});this.closePop();this.setDraw(false);const g=$('.zoomed')?$('#gnz'):$('#gono');if(g&&!RM.matches)g.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'})};
       $('#ntno',pop).onclick=()=>this.closePop();$('#ntok',pop).onclick=ok;ta.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();this.closePop()}if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))ok()}},
     bubble(i){const n=this.notes[i];if(!n||this.draw)return;this.closePop();this.hi=i;this.rects();const p=this.pop(n,`<p class="bt"><b>${i+1}</b> ${esc(n.t)}</p><div class="btns">${this.ro?'':'<button type="button" class="b" id="bed">Edita</button><button type="button" class="b" id="bdel">Treu</button>'}<button type="button" class="b" id="bok">Tanca</button></div>`,'Nota '+(i+1));
       p.onshut=()=>{this.hi=-1;this.rects()};const d=$('#bdel',p),ed=$('#bed',p);if(d)d.onclick=()=>{this.notes.splice(i,1);this.closePop();this.update(0)};if(ed)ed.onclick=()=>{this.ask(n,null,i);const a=$('#nt');a.setSelectionRange(a.value.length,a.value.length)};$('#bok',p).onclick=()=>this.closePop();$('#bok',p).focus({preventScroll:true})},
