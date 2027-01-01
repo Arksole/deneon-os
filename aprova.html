@@ -95,8 +95,7 @@ body.pres{background:#08080a;overflow:hidden;overscroll-behavior:none}body.pres>
 .room button{font:inherit}.room :focus-visible{outline:2px solid #fff;outline-offset:3px}.room h2[tabindex]:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .amb{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.amb canvas{position:absolute;inset:-12%;width:124%;height:124%;opacity:0;transition:opacity 1.1s ease}
-.open .amb canvas.on{opacity:.3}.lit .amb canvas.on{opacity:.55}.amb::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(8,8,10,0) 0,rgba(8,8,10,.72) 72%,#08080a 100%)}
+.amb canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s ease}.open .amb canvas{opacity:1}.amb::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,8,10,.5),rgba(8,8,10,0) 16%,rgba(8,8,10,0) 62%,rgba(8,8,10,.62))}
 .rtop{position:relative;z-index:6;display:flex;align-items:center;gap:22px;padding:18px max(24px,env(safe-area-inset-right)) 10px max(24px,env(safe-area-inset-left))}
 .rlogo{width:132px;height:auto;flex:none}.rttl{flex:1;min-width:0}.rttl .eyebrow{margin:0;font-size:11.5px;letter-spacing:.06em;color:var(--tx2)}.rttl h1{font-size:17px;margin:0;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(20,20,24,.72);color:var(--tx);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s var(--ez)}.tl:hover{background:rgba(255,255,255,.14)}.tl:active{transform:scale(.96)}.tl svg{width:19px;height:19px;flex:none}.tl.on{background:#fff;color:#111}.tl.ico{padding:0;width:42px;justify-content:center}
@@ -139,7 +138,9 @@ body.pres{background:#08080a;overflow:hidden;overscroll-behavior:none}body.pres>
   .sheet{left:0;right:0;top:auto;width:auto;min-width:0;max-height:66dvh;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translate3d(0,103%,0);padding:18px 18px max(20px,env(safe-area-inset-bottom))}.glab b{font-size:15px}}
 @media (max-height:620px) and (min-width:761px){.inf p{display:none}.room .dopt .im{display:flex;align-items:center;justify-content:center;overflow:hidden;display:none}.rtop{padding-top:10px}}
 @media (prefers-reduced-motion:reduce){.room *,.room *::before{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
-.uz{position:absolute;z-index:8;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none}.zoomed .uz{display:inline-flex}.uz:active{transform:translateX(-50%) scale(.96)}@media (max-width:760px){.room .uz{width:auto;padding:0 16px}}
+.uz{position:absolute;z-index:8;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));display:none;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 12px;pointer-events:none}.uz .tl{pointer-events:auto}.zoomed .uz{display:flex}.zoomed.drawz .uz{display:none}.room.open.zoomed .rtop{opacity:0;pointer-events:none;transition:opacity .35s}.tl{white-space:nowrap}@media (max-width:760px){.titop .tools{gap:6px;padding-left:8px;padding-right:8px}.uz #uz{width:44px;padding:0;justify-content:center}.uz #uz span{display:none}.uz .tl{min-height:44px}.titop .tip{white-space:normal}}.room{grid-template-columns:minmax(0,1fr)}@media (max-width:430px){.titop .tools{flex-wrap:wrap}.titop .tools #mk,.uz #mkz,.uz #gnz{font-size:13px;padding:0 11px;gap:5px}.uz{gap:6px;padding:0 8px}}.zoomed.drawz .tools{opacity:1;pointer-events:auto}.tl.red{background:var(--red);border-color:transparent}.tl.red:hover{background:#f31212}
+.room .dopt[aria-pressed=true]{box-shadow:0 0 0 3px var(--oc,#fff),0 8px 30px -6px var(--oc,transparent)}.glab b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--oc,transparent);margin-right:8px;box-shadow:0 0 12px var(--oc,transparent)}.glab:not([style*="--oc"]) b::before{display:none}
+.titop{grid-template-rows:auto auto minmax(0,1fr) auto auto auto}.titop>.inf{position:relative;z-index:5;text-align:center;padding:4px 18px 8px;transition:opacity .35s}.titop>.inf p{margin:3px auto 0}.titop.zoomed>.inf,.titop.shon>.inf,.titop:not(.open)>.inf{opacity:0;pointer-events:none}.titop .tools{flex-wrap:nowrap}.room .dopts{padding:9px 5px 5px}.titop .tip{font-size:14px;line-height:1.25}
 .room .busy.on{display:flex}
 .sheet .pal+.muted{margin:14px 0 0}.room:not(.zoomed) .art{will-change:auto}.idle .sl,.idle .art{will-change:auto}.foot .act{grid-column:-2/-1}
 @media (max-width:920px){.foot .act{grid-column:auto}}
@@ -284,7 +285,7 @@ var DC=(function(){
     /* ---------- estructura: es crea un cop i després només s'actualitza ---------- */
     build(){const P=S.payload||{},F=this.F,self=this;document.body.classList.add('pres');
       M.innerHTML=`<div class="room" id="room">
-        <div class="amb" aria-hidden="true"><canvas width="64" height="40"></canvas><canvas width="64" height="40"></canvas></div>
+        <div class="amb" aria-hidden="true"><canvas id="bokeh"></canvas></div>
         <div class="rtop"><svg class="rlogo" viewBox="0 0 1200 245" role="img" aria-label="Deneon"><use href="#logo"/></svg>
           <div class="rttl"><p class="eyebrow">Prova de disseny${P.ref?' · '+esc(P.ref):''}</p><h1>${esc(P.client)}</h1></div>
           <a class="tl" href="tel:+34977662867" aria-label="Truca a Deneon, 977 66 28 67">${IC.tel}<span>977 66 28 67</span></a></div>
@@ -292,7 +293,7 @@ var DC=(function(){
           <div class="glabs"></div>
           <button type="button" class="nv l" id="nvl" aria-label="Anterior">${IC.l}</button><button type="button" class="nv r" id="nvr" aria-label="Següent">${IC.r}</button>
           <div class="busy" id="busy"><div class="spin" role="status" aria-label="Carregant"></div></div></div>
-        <button type="button" class="tl uz" id="uz">${IC.x}<span>Mida normal</span></button>
+        <div class="uz" role="toolbar" aria-label="Ampliació"></div>
         <div class="files" role="group" aria-label="Imatges d'aquesta opció"></div>
         <div class="tools" role="toolbar" aria-label="Eines"></div>
         <div class="foot"><div class="inf"></div><div class="dopts" role="group" aria-label="Opcions de disseny"></div><div class="act"></div></div>
@@ -306,7 +307,9 @@ var DC=(function(){
       this.sl.forEach((s,n)=>{const i=this.SL[n];s.i=i;
         s.im.onload=()=>{const r=s.im.naturalWidth/s.im.naturalHeight;if(r>0){s.r=r;s.ok=true;this.fit();this.kick()}if(this.wait&&n===this.cur())this.wait()};
         s.im.onerror=()=>{s.ok=true;if(this.wait&&n===this.cur())this.wait()};
-        this.paint(i);const pv=this.prevOf(i);if(pv)$('.pvl img',s.el).src=pv.url;this.tone(s,i)});
+        this.paint(i);const pv=this.prevOf(i);if(pv)$('.pvl img',s.el).src=pv.url;s.tn=this.tone(s,i)});
+      // els colors es reparteixen quan se saben tots, perquè no canviïn a mitja presentació
+      Promise.race([Promise.all(this.sl.map(s=>s.tn)),new Promise(r=>setTimeout(r,6000))]).then(()=>this.hues());this.bokIni();
       // opcions
       $('.dopts').innerHTML=this.multi?this.O.map(p=>{const y=F.find(z=>z.o===p.id&&!z.prv)||{};return `<button type="button" class="dopt" data-o="${esc(p.id)}"><span class="im"><img src="${esc(y.url||'')}" alt=""></span><b>${esc(p.nom)}</b></button>`}).join(''):'';
       $$('.dopt').forEach(b=>b.onclick=()=>this.goO(b.dataset.o));
@@ -314,8 +317,10 @@ var DC=(function(){
       this.cells=this.multi?this.O.map(p=>this.SL.findIndex(i=>F[i].o===p.id)).filter(n=>n>=0):this.SL.map((i,n)=>n);
       $('.glabs').innerHTML=this.cells.map(n=>{const x=F[this.SL[n]],p=this.O.find(y=>y.id===x.o)||{};return `<button type="button" class="glab" data-g="${n}"><b>${esc(this.multi?p.nom:x.name||'Imatge')}</b>${this.multi&&p.v>1?`<small>Versió ${p.v}</small>`:''}</button>`}).join('');
       $$('.glab').forEach(b=>b.onclick=()=>this.fromGrid(+b.dataset.g));
-      $('#uz').onclick=()=>this.unzoom();$('#nvl').onclick=()=>this.step(-1);$('#nvr').onclick=()=>this.step(1);
+      $('#nvl').onclick=()=>this.step(-1);$('#nvr').onclick=()=>this.step(1);
       this.pointers();this.handles();
+      // al mòbil, el títol va a dalt, entre la capçalera i el disseny
+      const mm=matchMedia('(max-width:760px) and (orientation:portrait)'),lay=()=>{const f=$('.inf'),top=mm.matches;R.classList.toggle('titop',top);if(top)$('#stage').before(f);else $('.foot').prepend(f);this.fit();this.kick()};mm.addEventListener('change',lay);lay();
       new ResizeObserver(()=>{this.fit();this.kick()}).observe($('#stage'));
       document.addEventListener('keydown',e=>this.key(e));
       this.fit();
@@ -327,16 +332,16 @@ var DC=(function(){
       catch(e){console.error(e);this.err[i]='Ara mateix no podem previsualitzar aquest canvi de color. Es guardarà igualment i el revisarem; si voleu, expliqueu-lo també en una nota.';s.im.src=this.F[i].url}
       finally{bz.classList.remove('on');const h=$('#ehint');if(h){h.textContent=this.err[this.f]||'';h.style.display=this.err[this.f]?'':'none'}}},
     // tria el paper: si la imatge té fons propi no en cal; si és transparent i clara, paper fosc
-    async tone(s,i){let m='chk';try{const r=await fetch(this.F[i].url),ou=URL.createObjectURL(await r.blob()),b=new Image();b.src=ou;await b.decode();const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,48,48);URL.revokeObjectURL(ou);const d=x.getImageData(0,0,48,48).data;let tr=0,l=0,a=0;for(let k=0;k<d.length;k+=4){if(d[k+3]<245)tr++;const q=d[k+3]/255;a+=q;l+=q*(.2126*d[k]+.7152*d[k+1]+.0722*d[k+2])/255}m=tr/2304<.01?'none':a&&l/a>.74?'dark':'light'}catch(e){}
+    async tone(s,i){let m='chk';this.hist=this.hist||{};try{const r=await fetch(this.F[i].url),ou=URL.createObjectURL(await r.blob()),b=new Image();b.src=ou;await b.decode();const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,48,48);URL.revokeObjectURL(ou);const d=x.getImageData(0,0,48,48).data;let tr=0,l=0,a=0;const HI=Array(12).fill(0);for(let k=0;k<d.length;k+=4){{const R=d[k]/255,G=d[k+1]/255,B=d[k+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B),c=mx-mn,L=(mx+mn)/2;if(d[k+3]>128&&c>.16&&L>.1&&L<.92){const h=(mx===R?((G-B)/c+6)%6:mx===G?(B-R)/c+2:(R-G)/c+4)*60;HI[Math.floor(h/30)%12]+=c*c}}if(d[k+3]<245)tr++;const q=d[k+3]/255;a+=q;l+=q*(.2126*d[k]+.7152*d[k+1]+.0722*d[k+2])/255}m=tr/2304<.01?'none':a&&l/a>.74?'dark':'light';this.hist[i]=HI}catch(e){}
       this.auto[i]=m;this.papers();this.fit();this.kick();if(i===this.f)this.tools()},
     bgOf(i){return this.auto[i]==='none'?'none':this.bgs[i]||this.auto[i]||'light'},
     papers(){this.sl.forEach(s=>$$('.paper',s.el).forEach(p=>{p.className='paper '+this.bgOf(s.i)}));$$('.dopt').forEach(b=>{const s=this.sl.find(y=>this.F[y.i].o===b.dataset.o);if(s)$('.im',b).className='im paperbg '+(this.auto[s.i]==='dark'?'dark':'')})},
     /* ---------- geometria i moviment ---------- */
     fit(){const st=$('#stage');if(!st)return;const W=this.W=st.clientWidth,H=this.H=st.clientHeight,mob=W<760;
       this.sl.forEach(s=>{const pad=this.bgOf(s.i)==='none'?1:.9,mw=W*(mob?.9:.72)*pad,mh=H*(mob?.9:.9)*pad;s.w=Math.min(mw,mh*s.r);s.h=s.w/s.r;s.art.style.width=s.w+'px';s.art.style.height=s.h+'px';s.art.style.setProperty('--m',Math.round(Math.max(10,Math.min(s.w,s.h)*.07))+'px')});
-      const n=this.cells.length,LH=mob?40:56,ht=q=>{const e=$(q);return e?e.offsetHeight:0},ex=ht('.files')+ht('.tools')+(W<920?ht('.dopts'):0),HG=H+ex;let best=null;
+      const n=this.cells.length,LH=mob?40:56,ht=q=>{const e=$(q);return e?e.offsetHeight:0},ex=$('#room').classList.contains('titop')?Math.max(0,$('#room').clientHeight-st.offsetTop-H-18-($('.act .done')?ht('.act')+14:0)):ht('.files')+ht('.tools')+(W<920?ht('.dopts'):0),HG=H+ex;let best=null;
       // mida real que tindria cada imatge; es prefereixen menys files si no es perd gaire mida
-      for(let c=n;c>=1;c--){const r=Math.ceil(n/c),ch=HG/r,w=this.cells.map(k=>Math.min(W*.94/c*.9,Math.max(16,ch-LH-20)*this.sl[k].r)),a=w.reduce((x,y)=>x+y,0)/n,cw=Math.min(W*.94/c,Math.max(...w)+Math.max(28,W*.03));if(!best||a>best.a*1.25)best={a,c,r,cw,ch,rh:Math.min(ch,Math.max(...this.cells.map((k,i)=>w[i]/this.sl[k].r))+LH+(mob?34:48))}}
+      for(let c=n;c>=1;c--){const r=Math.ceil(n/c),ch=HG/r,w=this.cells.map(k=>Math.min(W*.94/c*.9,Math.max(16,ch-LH-20)*this.sl[k].r)),a=w.reduce((x,y)=>x+y,0)/n,cw=Math.min(W*.94/c,Math.max(...w)+Math.max(28,W*.03));if(!best||a>best.a*(mob?1.25:1.7))best={a,c,r,cw,ch,rh:Math.min(ch,Math.max(...this.cells.map((k,i)=>w[i]/this.sl[k].r))+LH+(mob?34:48))}}
       this.cells.forEach((k,j)=>{const s=this.sl[k],row=Math.floor(j/best.c),inRow=row===best.r-1?n-best.c*(best.r-1):best.c,x=(j%best.c-(inRow-1)/2)*best.cw,y=(row-(best.r-1)/2)*best.rh,sc=Math.min(W*.94/best.c*.9/s.w,Math.max(16,best.ch-LH-20)/s.h);
         const yy=y+ex/2;s.g={x,y:yy-LH/2,k:sc};const b=$(`.glab[data-g="${k}"]`);if(b){b.style.width=best.cw*.9+'px';b.style.transform=`translate(-50%,0) translate(${x}px,${yy-LH/2+(s.h/2+(this.bgOf(s.i)==='none'?0:Math.min(s.w,s.h)*.07))*sc+6}px)`}})},
     kick(){if(this.raf)return;$('#room').classList.remove('idle');this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t))},
@@ -352,7 +357,7 @@ var DC=(function(){
       const gl=$('.glabs');gl.style.opacity=clamp(g*2-1,0,1)*clamp(this.e.x*2-1,0,1);gl.style.visibility=g>.5?'':'hidden';
       const s=this.sl[c],h=s&&$('.hnd',s.el);if(h){const w=clamp(this.w.x,0,1);$('.pvl',s.el).style.clipPath=`inset(-12% ${(100-w*100).toFixed(2)}% -12% -12%)`;h.style.left=w*100+'%';h.setAttribute('aria-valuenow',Math.round(w*100));s.el.classList.toggle('cmpon',this.cmp||w>.004)}},
     /* ---------- navegació ---------- */
-    go(n,v){n=clamp(n,0,this.SL.length-1);const i=this.SL[n],was=this.o,ch=i!==this.f;if(ch){this.closePop();this.draw=false;this.pick=null;this.unzoom();if(this.cmp||this.w.x){const s=this.sl[this.cur()];s.el.classList.remove('cmpon');const pv=$('.pvl',s.el);if(pv)pv.style.clipPath='inset(0 100% 0 0)';this.cmp=false;this.w.set(0)}}
+    go(n,v){n=clamp(n,0,this.SL.length-1);const i=this.SL[n],was=this.o,ch=i!==this.f;if(ch){this.closePop();this.draw=false;$('#room').classList.remove('drawz');this.pick=null;this.unzoom();if(this.cmp||this.w.x){const s=this.sl[this.cur()];s.el.classList.remove('cmpon');const pv=$('.pvl',s.el);if(pv)pv.style.clipPath='inset(0 100% 0 0)';this.cmp=false;this.w.set(0)}}
       this.f=i;const x=this.F[i];if(x&&x.o)this.o=x.o;this.p.t=n;if(v!=null)this.p.v=v;
       if(ch){this.update(was!==this.o?Math.sign(n-this.p.x)||1:0);if(this.sheet)this.drawSheet()}this.kick()},
     step(d){if(this.g.t)return;this.go(this.cur()+d)},
@@ -379,7 +384,7 @@ var DC=(function(){
       const up=e=>{if(!T.delete(e.pointerId))return;if(pin){if(T.size<2){pin=null;T.clear();self.settle()}return}if(!d||d.id!==e.pointerId)return;const q=d;d=null;st.classList.remove('drg');self.p.hold=false;
         if(q.mv){const a=q.H[0],b=q.H[q.H.length-1],dt=Math.max(.016,(b[0]-a[0])/1000),idle=performance.now()-b[0]>80,vx=idle?0:(b[1]-a[1])/dt,vy=idle?0:(b[2]-a[2])/dt;
           if(q.pan){self.zx.v=vx;self.zy.v=vy;self.settle();return}
-          const v=-vx/(self.W*(self.W<760?.94:.74));self.go(clamp(Math.round(self.p.x+v*.16),q.c-1,q.c+1),v);return}
+          const v=-vx/(self.W*(self.W<760?.94:.74));const dd=self.p.x+v*.16-q.c;self.go(q.c+(dd>.2?1:dd<-.2?-1:0),v);return}
         if(e.type!=='pointerup')return;
         const h=document.elementFromPoint(e.clientX,e.clientY),sl=h&&h.closest('.sl');
         if(self.g.t){if(sl)self.fromGrid(+sl.dataset.s);return}
@@ -396,15 +401,15 @@ var DC=(function(){
     key(e){if(e.target.closest('input,textarea'))return;if(e.key==='Escape'){if($('.pop'))this.closePop();else if(this.draw)this.setDraw(false);else if(this.sheet)this.closeSheet();else if(this.zk.t>1.02)this.unzoom();else if(this.cmp)this.setCmp(false);return}
       if(this.sheet||$('.pop')||this.introOn)return;if(e.key==='ArrowRight')this.step(1);else if(e.key==='ArrowLeft')this.step(-1)},
     setCmp(on){this.cmp=on;this.draw=false;this.unzoom();if(on)this.closeSheet();if(on&&!this.w.x){this.w.set(1)}this.w.t=on?.5:0;this.update(0);this.kick()},
-    setDraw(on){this.draw=on;if(on){this.closeSheet();this.cmp=false;this.w.t=0;this.unzoom()}this.update(0);this.kick()},
+    setDraw(on){this.draw=on;if(on){this.closeSheet();this.cmp=false;this.w.t=0}$('#room').classList.toggle('drawz',on);this.update(0);this.kick()},
     /* ---------- interfície ---------- */
-    render(){this.draw=false;this.closePop();const ro=this.ro;$('#room').classList.toggle('ro',ro);
+    render(){this.draw=false;$('#room').classList.remove('drawz');this.closePop();const ro=this.ro;$('#room').classList.toggle('ro',ro);
       if(S.editing&&!this.sheet)this.openSheet((S.answer||{}).ok?'ok':'no');else if(!S.editing&&(ro||this.wasEd))this.closeSheet();if(this.wasEd&&!S.editing&&S.answer&&S.answer.opt&&S.answer.opt!==this.o&&this.onom(S.answer.opt))this.goO(S.answer.opt);if(this.g.t&&this.wasEd&&!S.editing)this.grid(false);this.wasEd=!!S.editing;
       this.update(0);if(this.sheet)this.drawSheet()},
     update(dir){const P=S.payload||{},x=this.file(),op=this.opt(),all=!!this.g.t,ro=this.ro,A=S.editing?null:S.answer,n=this.cur();
       const old=$('#art');if(old)old.removeAttribute('id');const s=this.sl[n];if(s){s.art.id='art';s.art.classList.toggle('draw',this.draw)}$('#stage').classList.toggle('drawing',this.draw);
       // llum ambient del color del disseny
-this.glow(s);
+this.tint();
       $$('.dopt').forEach(b=>{const on=b.dataset.o===this.o&&!all;b.setAttribute('aria-pressed',String(on));if(on&&b.parentElement.scrollWidth>b.parentElement.clientWidth)b.parentElement.scrollTo({left:b.offsetLeft-(b.parentElement.clientWidth-b.offsetWidth)/2,behavior:RM.matches?'auto':'smooth'})});
       const ho=A&&A.ok&&A.opt;$$('.dopt').forEach(b=>b.classList.toggle('won',b.dataset.o===ho));
       $('#nvl').hidden=all||n===0;$('#nvr').hidden=all||n>=this.SL.length-1;
@@ -414,11 +419,35 @@ this.glow(s);
       const h=`<h2>${t}${!all&&op.v>1?` <span class="vch">Versió ${op.v}</span>`:''}</h2><p>${all?'Toqueu-ne una per veure-la en gran.':esc(op.nota||'')}</p>`;
       if(inf.dataset.h!==h){inf.dataset.h=h;inf.innerHTML=h;if(!RM.matches&&this.shown)[...inf.children].forEach((c,i)=>c.animate([{opacity:0,transform:`translate3d(${dir?dir*36:0}px,${dir?0:14}px,0)`},{opacity:1,transform:'none'}],{duration:480,delay:i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));$('#live').textContent=inf.innerText}
       this.rects();this.tools();this.actions()},
-    // taca de llum amb els colors del disseny: es calcula petita un sol cop (un blur de CSS a pantalla completa trenca la fluïdesa)
-    glow(s){if(!s||this.amb===s)return;const im=s.im,go=()=>{if(this.sl[this.cur()]!==s||!im.naturalWidth)return;this.amb=s;this.ai=this.ai?0:1;const A=$$('.amb canvas'),c=A[this.ai],x=c.getContext('2d'),a=document.createElement('canvas');a.width=7;a.height=5;const y=a.getContext('2d');y.imageSmoothingQuality='high';y.fillStyle=this.bgOf(s.i)==='dark'?'#33333a':'#fff';y.fillRect(0,0,7,5);
-        try{y.drawImage(im,0,0,7,5)}catch(e){}x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.clearRect(0,0,64,40);x.drawImage(a,0,0,64,40);A.forEach((m,i)=>m.classList.toggle('on',i===this.ai))};
-      if(im.complete&&im.naturalWidth)go();else im.addEventListener('load',go,{once:true})},
-    tools(){const all=!!this.g.t,x=this.file(),ro=this.ro,pv=this.prevOf(this.f),op=this.opt(),bg=this.bgOf(this.f),B=(id,i,l,on,d='')=>`<button type="button" class="tl ${on?'on':''}" id="${id}" aria-pressed="${!!on}" aria-label="${l}" title="${l}" ${d}>${i}<span>${l}</span></button>`;
+    /* ---------- fons: bokeh animat, amb un color propi per a cada opció ---------- */
+    // el color surt del mateix disseny; si dues opcions s'assemblen massa, la segona n'agafa un altre perquè el canvi es noti
+    hues(){const G=this.multi?this.O.map(p=>this.SL.find(i=>this.F[i].o===p.id)):[this.SL[0]],used=[],far=h=>used.every(u=>{const d=Math.abs(u-h)%360;return Math.min(d,360-d)>=48}),FB=[212,348,158,32,276,188,318,95];
+      // primer trien les que tenen color propi; les neutres es queden el que sobri
+      const own=i=>{const H=(this.hist||{})[i]||[],top=Math.max(0,...H);return top>.5?H.map((v,k)=>[v,k*30+15]).filter(x=>x[0]>top*.06).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):[]},C=G.map(own);this.hue=[];
+      [0,1].forEach(pass=>C.forEach((L,n)=>{if(this.hue[n]!=null)return;let h=L.find(far);if(h==null){if(!pass)return;h=FB.find(far)??(used.length*67)%360}used.push(h);this.hue[n]=h}));
+      const rgb=(h,l=.56,q=.78)=>{const f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-q*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))))};return [f(0),f(8),f(4)]};
+      this.cols=this.hue.map(h=>rgb(h));this.cols2=this.hue.map(h=>rgb((h+26)%360,.64,.7));
+      $$('.dopt').forEach((b,i)=>b.style.setProperty('--oc',`rgb(${this.cols[i]})`));$$('.glab').forEach((b,i)=>{if(this.multi)b.style.setProperty('--oc',`rgb(${this.cols[i]})`)});this.tint()},
+    oi(){return this.multi?Math.max(0,this.O.findIndex(x=>x.id===this.o)):0},
+    tint(){const r=$('#room');if(r&&this.cols)r.style.setProperty('--oc',`rgb(${this.cols[this.oi()]})`);if(RM.matches&&this.bk)this.bokeh(0)},
+    bokIni(){const c=$("#bokeh"),R=(a,b)=>a+Math.random()*(b-a);this.bk={c,x:c.getContext('2d',{alpha:false}),t:0,bg:[40,44,54],
+        D:Array.from({length:22},(_,i)=>{const z=i/21;return {x:Math.random(),y:Math.random(),z,r:R(.035,.07)+z*z*.11,a:R(.1,.2)*(1.15-z*.55),vx:R(-.006,.006),vy:-R(.004,.012)*(0.5+z),f:R(.25,.6),p:R(0,6.3),w:i%3===0,c:[70,74,86]}})};
+      let last=0;const loop=n=>{if(!document.hidden&&n-last>30){this.bokeh(Math.min(.06,(n-last)/1000));last=n}requestAnimationFrame(loop)};
+      if(RM.matches)this.bokeh(0);else requestAnimationFrame(loop)},
+    // es pinta petit i s'amplia: queda suau i no gasta. Els discos es mouen amb el pas entre opcions
+    bokeh(dt){const B=this.bk,dv=Math.max(2,Math.min(5,innerWidth/430)),W=Math.max(80,Math.round(innerWidth/dv)),H=Math.max(80,Math.round(innerHeight/dv)),x=B.x;if(B.c.width!==W||B.c.height!==H){B.c.width=W;B.c.height=H}
+      B.t+=dt;const k=RM.matches?1:1-Math.exp(-dt*3.2),C=this.cols||[[70,80,110]],C2=this.cols2||C,all=!!this.g.t&&C.length>1,o=Math.min(this.oi(),C.length-1),m=Math.max(W,H),lit=$('#room').classList.contains('lit')?1.5:1;
+      const mix=(a,b)=>{for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*k},rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+      mix(B.bg,all?[74,78,92]:C[o]);x.globalCompositeOperation='source-over';x.fillStyle='#08080a';x.fillRect(0,0,W,H);
+      const g=x.createRadialGradient(W*.5,H*.46,0,W*.5,H*.46,m*.66);g.addColorStop(0,rgba(B.bg,.4*lit));g.addColorStop(.55,rgba(B.bg,.17*lit));g.addColorStop(1,rgba(B.bg,.04));x.fillStyle=g;x.fillRect(0,0,W,H);
+      x.globalCompositeOperation='lighter';
+      B.D.forEach((d,i)=>{const t=all?C[i%C.length]:d.w?C2[o]:C[o];mix(d.c,t);d.x+=d.vx*dt*4;d.y+=d.vy*dt*3;const r=d.r*m,px=(d.x*1.3-.15-this.p.x*(.05+d.z*.16)+Math.sin(B.t*d.f*.5+d.p)*.02),xx=(((px%1.3)+1.3)%1.3-.15)*W,yy=((((d.y*1.3+Math.cos(B.t*d.f*.4+d.p)*.015)%1.3)+1.3)%1.3-.15)*H,a=d.a*(.72+.28*Math.sin(B.t*d.f+d.p))*lit;
+        // vora una mica més lluminosa, com el desenfocament d'un objectiu; els grans, més difosos
+        const e=.8-d.z*.25,q=x.createRadialGradient(xx,yy,0,xx,yy,r);q.addColorStop(0,rgba(d.c,a*.6));q.addColorStop(e,rgba(d.c,a*.8));q.addColorStop(Math.min(.97,e+.12),rgba(d.c,a*(1.15-d.z*.5)));q.addColorStop(1,rgba(d.c,0));x.fillStyle=q;x.beginPath();x.arc(xx,yy,r,0,7);x.fill()})},
+    zbar(){const el=$('.uz'),N=this.notes.length,h=(this.ro?'':`<button type="button" class="tl" id="mkz">${MARK}<span>Marca una zona</span></button>${this.hasN()?`<button type="button" class="tl red" id="gnz"><span>Demano canvis (${N})</span></button>`:''}`)+`<button type="button" class="tl" id="uz" aria-label="Mida normal">${IC.x}<span>Mida normal</span></button>`;if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;
+      $('#uz').onclick=()=>this.unzoom();const m=$('#mkz'),g=$('#gnz');if(m)m.onclick=()=>this.setDraw(true);if(g)g.onclick=()=>this.openSheet('no')},
+    hasN(){const V=this.idx();return this.notes.some(n=>V.includes(n.f))},
+    tools(){this.zbar();const all=!!this.g.t,x=this.file(),ro=this.ro,pv=this.prevOf(this.f),op=this.opt(),bg=this.bgOf(this.f),B=(id,i,l,on,d='')=>`<button type="button" class="tl ${on?'on':''}" id="${id}" aria-pressed="${!!on}" aria-label="${l}" title="${l}" ${d}>${i}<span>${l}</span></button>`;
       if(this.draw){$('.tools').innerHTML=`<span class="tip">Dibuixeu un requadre sobre la part que voleu canviar</span><button type="button" class="tl" id="mk" aria-pressed="true">${IC.x}<span>Cancel·la</span></button>`;$('#mk').onclick=()=>this.setDraw(false);this.drawing();return}
       $('.tools').innerHTML=all?'':(this.cells.length>1?B('allb',IC.grid,'Veure-les totes'):'')+(pv?B('cmpb',IC.cmp,this.cmp?'Tanca la comparació':`Compara amb la v${op.pv||op.v-1}`,this.cmp):'')+(!ro&&x.type==='svg'&&(x.palette||[]).length?B('colb',IC.col,'Prova colors',this.sheet==='col'):'')+(bg!=='none'&&!this.cmp?B('bgb',IC.bg,{light:'Fons clar',dark:'Fons fosc',chk:'Fons transparent'}[bg]):'')+(this.cmp?'':B('zmb',IC.zoom,'Amplia'))+(ro||this.cmp?'':B('mk',MARK,'Marca una zona'));
       const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
@@ -428,14 +457,14 @@ this.glow(s);
     actions(){const el=$('.act'),A=S.editing?null:S.answer,all=!!this.g.t,N=this.notes.length,V=this.idx(),anyEd=V.some(i=>!DC.isEmpty(this.edits[i]));let h;
       if(A)h=`<div class="done ${A.ok?'':'warn'}">${A.ok?'<svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M14 25l7 7 14-15"/></svg>':''}<div><h2>${A.ok?'Disseny aprovat'+(this.multi&&this.onom(A.opt)?': '+esc(this.onom(A.opt)):''):'Canvis enviats'}</h2><p>${A.ok?'Gràcies! Posem la feina en marxa.':'Gràcies! Revisarem els canvis i us enviarem una nova prova.'}</p>${A.com?`<p class="muted">«${esc(A.com)}»</p>`:''}${this.notes.length?'<button type="button" class="lnk" id="vnot">Veure les notes ('+this.notes.length+')</button>':''}${editBox()}</div></div>`;
       else if(S.expired)h=`<div class="done warn"><div><h2>Aquest enllaç ha caducat</h2>${contact}</div></div>`;
-      else h=all?'':`${S.editing?`<div class="edl">${editHead()}<button type="button" class="lnk" id="cancel2">Deixa la resposta com estava</button></div>`:''}<button type="button" class="b ${N?'pri':''}" id="gono">Demano canvis${N?` (${N})`:''}</button><button type="button" class="b ${N?'':'pri'}" id="goyes">${this.multi?`Aprovo «${esc(this.onom(this.o))}»`:'Aprovo el disseny'}${anyEd?' amb aquests colors':''}</button>`;
-      if(el.dataset.h!==h.replace(/data-cd>[^<]*/,'')){el.dataset.h=h.replace(/data-cd>[^<]*/,'');el.innerHTML=h;
+      else h=all?'':`${S.editing?`<div class="edl">${editHead()}<button type="button" class="lnk" id="cancel2">Deixa la resposta com estava</button></div>`:''}${this.hasN()?`<button type="button" class="b pri" id="gono">Demano canvis (${N})</button>`:`<button type="button" class="b pri" id="goyes">${this.multi?`Aprovo «${esc(this.onom(this.o))}»`:'Aprovo el disseny'}${anyEd?' amb aquests colors':''}</button>`}`;
+      if(el.dataset.h!==h.replace(/data-cd>[^<]*/,'')){const was=($('.b.pri',el)||{}).id;el.dataset.h=h.replace(/data-cd>[^<]*/,'');el.innerHTML=h;const nb=$('.b.pri',el);if(nb&&was&&nb.id!==was&&!RM.matches)nb.animate([{opacity:0,transform:'translateY(14px) scale(.96)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
         const y=$('#goyes'),n=$('#gono'),v=$('#vnot'),c2=$('#cancel2');if(c2)c2.onclick=()=>{S.editing=false;this.render()};if(y)y.onclick=()=>this.openSheet('ok');if(n)n.onclick=()=>this.openSheet('no');if(v)v.onclick=()=>this.openSheet('no');wireEdit()}},
     rects(){this.sl.forEach(s=>{const el=$('.rects',s.el),N=this.notes.map((n,i)=>({...n,i})).filter(n=>n.f===s.i),h=N.map(n=>`<button type="button" class="rect ${n.i===this.hi?'hi':''}" data-n="${n.i}" aria-label="Nota ${n.i+1}" style="left:${n.x*100}%;top:${n.y*100}%;width:${n.w*100}%;height:${n.h*100}%"><b>${n.i+1}</b></button>`).join('');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;$$('.rect',el).forEach(r=>r.onclick=()=>this.bubble(+r.dataset.n))}})},
     /* ---------- panell lateral ---------- */
-    openSheet(k){if(this.g.t)this.grid(false);this.draw=false;this.closePop();this.unzoom();if(this.cmp)this.setCmp(false);this.sheet=k;this.back=document.activeElement;this.drawSheet();const s=$('#sheet');s.inert=false;s.setAttribute('aria-hidden','false');$('#room').classList.add('shon');this.q.t=1;this.tools();this.kick();
+    openSheet(k){if(this.g.t)this.grid(false);this.draw=false;$('#room').classList.remove('drawz');this.closePop();this.unzoom();if(this.cmp)this.setCmp(false);this.sheet=k;this.back=document.activeElement;this.drawSheet();const s=$('#sheet');s.inert=false;s.setAttribute('aria-hidden','false');$('#room').classList.add('shon');this.q.t=1;this.tools();this.kick();
       const f=$('#shx');if(f)f.focus({preventScroll:true})},
-    closeSheet(){if(!this.sheet)return;this.keep();this.sheet=null;this.pick=null;const s=$('#sheet');s.inert=true;s.setAttribute('aria-hidden','true');$('#room').classList.remove('shon');this.q.t=0;this.tools();this.kick();if(this.back&&this.back.isConnected)this.back.focus({preventScroll:true});else{const b=$('#goyes');if(b)b.focus({preventScroll:true})}},
+    closeSheet(){if(!this.sheet)return;this.keep();this.sheet=null;this.pick=null;const s=$('#sheet');s.inert=true;s.setAttribute('aria-hidden','true');$('#room').classList.remove('shon');this.q.t=0;this.tools();this.kick();if(this.back&&this.back.isConnected)this.back.focus({preventScroll:true});else{const b=$('#goyes')||$('#gono');if(b)b.focus({preventScroll:true})}},
     keep(){const n=$('#nom'),c=$('#com');if(n)this.nom=n.value;if(c)this.com=c.value},
     drawSheet(){const k=this.sheet,x=this.file(),ro=this.ro,el=$('.shb'),N=this.notes.map((n,i)=>({...n,i})),F=this.F,sc=el.parentElement.scrollTop;this.keep();
       const ttl={col:'Prova colors',no:ro?'Notes de canvis':'Demanar canvis',ok:this.multi?`Aprovar «${esc(this.onom(this.o))}»`:'Aprovar el disseny'}[k];
@@ -450,7 +479,7 @@ this.glow(s);
         if(k==='no'&&!ro)h+=`<button type="button" class="b wide" id="mk2">${MARK} Marca una zona</button>`;
         if(k==='ok')h+=`<p class="muted">En aprovar-lo comencem a produir la feina tal com la veieu.</p>${anyN?'<p class="cdw">Hi ha notes de canvis en aquest disseny. Si voleu que els fem, envieu els canvis en lloc d\'aprovar.</p>':''}`;
         if(!ro)h+=`<label class="f" for="nom">El vostre nom</label><input id="nom" class="t" autocomplete="name" value="${esc(this.nom)}"><label class="f" for="com">${k==='ok'?'Comentari (opcional)':'Què voleu canviar?'}</label><textarea id="com" placeholder="${k==='ok'?'Si voleu afegir alguna cosa…':'p. ex. Les lletres més grans'}">${esc(this.com)}</textarea>
-          <div class="btns">${k==='ok'?`<button type="button" class="b pri" id="yes">${this.multi?`Aprovo «${esc(this.onom(this.o))}»`:'Aprovo el disseny'}</button>`:'<button type="button" class="b pri" id="no">Envia els canvis</button>'}${S.editing?'<button type="button" class="b" id="cancel">Cancel·la</button>':''}</div><p class="err" id="er" role="alert"></p>${S.editing?`<div class="alts">${this.multi?'<button type="button" class="lnk" id="alt">Trieu una altra opció</button>':''}<button type="button" class="lnk" id="alt2">${k==='ok'?'Prefereixo demanar canvis':'Prefereixo aprovar-lo'}</button></div>`:''}`}
+          <div class="btns">${k==='ok'?`<button type="button" class="b pri" id="yes">${this.multi?`Aprovo «${esc(this.onom(this.o))}»`:'Aprovo el disseny'}</button>`:'<button type="button" class="b pri" id="no">Envia els canvis</button>'}${S.editing?'<button type="button" class="b" id="cancel">Cancel·la</button>':''}</div><p class="err" id="er" role="alert"></p><div class="alts">${S.editing&&this.multi?'<button type="button" class="lnk" id="alt">Trieu una altra opció</button>':''}<button type="button" class="lnk" id="alt2">${k==='ok'?'Voleu canviar alguna cosa? Demaneu canvis':'Prefereixo aprovar-lo'}</button></div>`}
       el.innerHTML=h;el.parentElement.scrollTop=sc;el.parentElement.setAttribute('aria-label',ttl.replace(/&[^;]+;/g,''));
       const re=()=>{this.drawSheet();this.paint(this.f);this.actions()},E=this.edits[this.f];
       $('#shx').onclick=()=>this.closeSheet();const alt=$('#alt');if(alt)alt.onclick=()=>{this.closeSheet();if(this.multi)this.grid(true)};const al2=$('#alt2');if(al2)al2.onclick=()=>this.openSheet(k==='ok'?'no':'ok');
@@ -479,7 +508,7 @@ this.glow(s);
       p.style.left=l+'px';p.style.top=t+'px';p.style.transformOrigin=`${cx-l}px ${t<bt-1?'100%':'0'}`;return p},
     ask(R,tmp){const pop=this.pop(R,`<label class="f" for="nt" style="margin-top:0">Què cal canviar aquí?</label><textarea id="nt" maxlength="500" placeholder="p. ex. El telèfon ha de ser 977 000 000"></textarea><div class="btns"><button type="button" class="b pri" id="ntok">Afegeix la nota</button><button type="button" class="b" id="ntno">Cancel·la</button></div>`,'Nota de canvi');
       pop.onshut=()=>tmp.remove();const ta=$('#nt',pop);ta.focus({preventScroll:true});
-      const ok=()=>{const v=ta.value.trim();if(!v){ta.focus();return}this.notes.push({f:this.f,...R,t:v.slice(0,500)});this.hi=this.notes.length-1;this.closePop();this.setDraw(false);const g=$('#gono');if(g&&!RM.matches)g.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'})};
+      const ok=()=>{const v=ta.value.trim();if(!v){ta.focus();return}this.notes.push({f:this.f,...R,t:v.slice(0,500)});this.hi=this.notes.length-1;this.closePop();this.setDraw(false);const g=$('.zoomed')?$('#gnz'):$('#gono');if(g&&!RM.matches)g.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'})};
       $('#ntno',pop).onclick=()=>this.closePop();$('#ntok',pop).onclick=ok;ta.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();this.closePop()}if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))ok()}},
     bubble(i){const n=this.notes[i];if(!n||this.draw)return;this.hi=i;this.rects();const p=this.pop(n,`<p class="bt"><b>${i+1}</b> ${esc(n.t)}</p><div class="btns">${this.ro?'':'<button type="button" class="b" id="bdel">Treu la nota</button>'}<button type="button" class="b" id="bok">Tanca</button></div>`,'Nota '+(i+1));
       const d=$('#bdel',p);if(d)d.onclick=()=>{this.notes.splice(i,1);this.hi=-1;this.closePop();this.update(0)};$('#bok',p).onclick=()=>{this.closePop();this.hi=-1;this.rects()};$('#bok',p).focus({preventScroll:true})},
