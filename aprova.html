@@ -144,6 +144,7 @@ body.pres{background:#08080a;overflow:hidden;overscroll-behavior:none}body.pres>
 .sheet .pal+.muted{margin:14px 0 0}.room:not(.zoomed) .art{will-change:auto}.idle .sl,.idle .art{will-change:auto}.foot .act{grid-column:-2/-1}
 @media (max-width:920px){.foot .act{grid-column:auto}}
 @media (max-height:520px) and (min-width:521px){.room .rtop{padding-top:8px;padding-bottom:4px}.rlogo{width:96px}.rttl .eyebrow,.tools .tl span,.rtop .tl span,.room .dopts{display:none}.tools #mk span{display:inline}.tools .tl,.rtop .tl{min-height:38px;height:38px;padding:0 11px}.tools{min-height:0;padding:2px 12px}.foot{grid-template-columns:minmax(0,1fr) auto;padding-top:4px;padding-bottom:10px;align-items:center}.inf{text-align:left}.foot .act{grid-column:-2/-1}.act .b{min-height:42px;padding:8px 16px;flex:none}.inf h2{font-size:19px}.room .files{min-height:16px}.room .files button{padding:4px 5px}}
+.room{overflow:clip}.edl{flex-basis:100%;text-align:right}.edl .cdw{display:inline-block;margin:0 0 4px}.edl .lnk{display:block;margin-left:auto}.alts{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:14px}@media (max-width:920px){.edl{text-align:center}.edl .lnk{margin-right:auto}}
 </style>
 </head>
 <body>
@@ -227,7 +228,7 @@ var DC=(function(){
   function tickCd(){const L=$$('[data-cd]');if(!L.length)return;const ms=left();if(ms<=0){const was=S.editing;S.editing=false;redraw();if(was){const e=$('#er');if(e)e.textContent=''}return}L.forEach(x=>x.textContent=mmss(ms))}
   const editBox=()=>left()>0?`<div class="edit"><p class="muted" style="margin:10px 0 8px;font-size:14px">Podeu modificar la resposta durant <b data-cd>${mmss(left())}</b> min.</p><button class="b" id="edit">Modifica la resposta</button></div>`:'';
   const editHead=()=>S.editing?`<p class="cdw">Esteu modificant la resposta · queden <b data-cd>${mmss(left())}</b> min</p>`:'';
-  function wireEdit(){const e=$('#edit');if(e)e.onclick=()=>{S.editing=true;const A=S.answer||{};if(S.kind==='quote'){if(A.opt)Quote.opt=A.opt}else{Design.nom=A.nom||'';Design.com=A.com||''}redraw();const n=$('#nom');if(n){if(S.kind==='quote'){n.value=A.nom||'';$('#com').value=A.com||''}n.focus()}};
+  function wireEdit(){const e=$('#edit');if(e)e.onclick=()=>{S.editing=true;const A=S.answer||{};if(S.kind==='quote'){if(A.opt)Quote.opt=A.opt}else{Design.nom=A.nom||'';Design.com=A.com||''}redraw();const n=$('#nom');if(n){if(S.kind==='quote'){n.value=A.nom||'';$('#com').value=A.com||''}n.focus({preventScroll:S.kind!=='quote'})}};
     const c=$('#cancel');if(c)c.onclick=()=>{S.editing=false;redraw()}}
   /* ================= Pressupost ================= */
   const Quote={opt:null,start(){const O=(S.payload||{}).opts||[];if(O.length===1)this.opt=O[0].id;this.draw()},
@@ -299,6 +300,8 @@ var DC=(function(){
         <aside class="sheet" id="sheet" role="dialog" aria-hidden="true" inert><div class="shb"></div></aside>
         <p class="sr" aria-live="polite" id="live"></p></div>`;
       const R=$('#room');
+      // la sala no es desplaça mai: si el navegador ho intenta (en enfocar un camp que encara entra), torna a lloc
+      R.addEventListener('scroll',()=>{if(R.scrollLeft||R.scrollTop)R.scrollTo(0,0)});
       this.sl=$$('.sl',R).map(el=>({el,art:$('.art',el),im:$('.mi',el),r:1.6,w:0,h:0}));
       this.sl.forEach((s,n)=>{const i=this.SL[n];s.i=i;
         s.im.onload=()=>{const r=s.im.naturalWidth/s.im.naturalHeight;if(r>0){s.r=r;s.ok=true;this.fit();this.kick()}if(this.wait&&n===this.cur())this.wait()};
@@ -396,7 +399,7 @@ var DC=(function(){
     setDraw(on){this.draw=on;if(on){this.closeSheet();this.cmp=false;this.w.t=0;this.unzoom()}this.update(0);this.kick()},
     /* ---------- interfície ---------- */
     render(){this.draw=false;this.closePop();const ro=this.ro;$('#room').classList.toggle('ro',ro);
-      if(S.editing&&!this.sheet)this.openSheet((S.answer||{}).ok?'ok':'no');else if(!S.editing&&(ro||this.wasEd))this.closeSheet();this.wasEd=!!S.editing;
+      if(S.editing&&!this.sheet)this.openSheet((S.answer||{}).ok?'ok':'no');else if(!S.editing&&(ro||this.wasEd))this.closeSheet();if(this.wasEd&&!S.editing&&S.answer&&S.answer.opt&&S.answer.opt!==this.o&&this.onom(S.answer.opt))this.goO(S.answer.opt);if(this.g.t&&this.wasEd&&!S.editing)this.grid(false);this.wasEd=!!S.editing;
       this.update(0);if(this.sheet)this.drawSheet()},
     update(dir){const P=S.payload||{},x=this.file(),op=this.opt(),all=!!this.g.t,ro=this.ro,A=S.editing?null:S.answer,n=this.cur();
       const old=$('#art');if(old)old.removeAttribute('id');const s=this.sl[n];if(s){s.art.id='art';s.art.classList.toggle('draw',this.draw)}$('#stage').classList.toggle('drawing',this.draw);
@@ -425,9 +428,9 @@ this.glow(s);
     actions(){const el=$('.act'),A=S.editing?null:S.answer,all=!!this.g.t,N=this.notes.length,V=this.idx(),anyEd=V.some(i=>!DC.isEmpty(this.edits[i]));let h;
       if(A)h=`<div class="done ${A.ok?'':'warn'}">${A.ok?'<svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M14 25l7 7 14-15"/></svg>':''}<div><h2>${A.ok?'Disseny aprovat'+(this.multi&&this.onom(A.opt)?': '+esc(this.onom(A.opt)):''):'Canvis enviats'}</h2><p>${A.ok?'Gràcies! Posem la feina en marxa.':'Gràcies! Revisarem els canvis i us enviarem una nova prova.'}</p>${A.com?`<p class="muted">«${esc(A.com)}»</p>`:''}${this.notes.length?'<button type="button" class="lnk" id="vnot">Veure les notes ('+this.notes.length+')</button>':''}${editBox()}</div></div>`;
       else if(S.expired)h=`<div class="done warn"><div><h2>Aquest enllaç ha caducat</h2>${contact}</div></div>`;
-      else h=all?'':`<button type="button" class="b ${N?'pri':''}" id="gono">Demano canvis${N?` (${N})`:''}</button><button type="button" class="b ${N?'':'pri'}" id="goyes">${this.multi?`Aprovo «${esc(this.onom(this.o))}»`:'Aprovo el disseny'}${anyEd?' amb aquests colors':''}</button>`;
+      else h=all?'':`${S.editing?`<div class="edl">${editHead()}<button type="button" class="lnk" id="cancel2">Deixa la resposta com estava</button></div>`:''}<button type="button" class="b ${N?'pri':''}" id="gono">Demano canvis${N?` (${N})`:''}</button><button type="button" class="b ${N?'':'pri'}" id="goyes">${this.multi?`Aprovo «${esc(this.onom(this.o))}»`:'Aprovo el disseny'}${anyEd?' amb aquests colors':''}</button>`;
       if(el.dataset.h!==h.replace(/data-cd>[^<]*/,'')){el.dataset.h=h.replace(/data-cd>[^<]*/,'');el.innerHTML=h;
-        const y=$('#goyes'),n=$('#gono'),v=$('#vnot');if(y)y.onclick=()=>this.openSheet('ok');if(n)n.onclick=()=>this.openSheet('no');if(v)v.onclick=()=>this.openSheet('no');wireEdit()}},
+        const y=$('#goyes'),n=$('#gono'),v=$('#vnot'),c2=$('#cancel2');if(c2)c2.onclick=()=>{S.editing=false;this.render()};if(y)y.onclick=()=>this.openSheet('ok');if(n)n.onclick=()=>this.openSheet('no');if(v)v.onclick=()=>this.openSheet('no');wireEdit()}},
     rects(){this.sl.forEach(s=>{const el=$('.rects',s.el),N=this.notes.map((n,i)=>({...n,i})).filter(n=>n.f===s.i),h=N.map(n=>`<button type="button" class="rect ${n.i===this.hi?'hi':''}" data-n="${n.i}" aria-label="Nota ${n.i+1}" style="left:${n.x*100}%;top:${n.y*100}%;width:${n.w*100}%;height:${n.h*100}%"><b>${n.i+1}</b></button>`).join('');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;$$('.rect',el).forEach(r=>r.onclick=()=>this.bubble(+r.dataset.n))}})},
     /* ---------- panell lateral ---------- */
     openSheet(k){if(this.g.t)this.grid(false);this.draw=false;this.closePop();this.unzoom();if(this.cmp)this.setCmp(false);this.sheet=k;this.back=document.activeElement;this.drawSheet();const s=$('#sheet');s.inert=false;s.setAttribute('aria-hidden','false');$('#room').classList.add('shon');this.q.t=1;this.tools();this.kick();
@@ -447,10 +450,10 @@ this.glow(s);
         if(k==='no'&&!ro)h+=`<button type="button" class="b wide" id="mk2">${MARK} Marca una zona</button>`;
         if(k==='ok')h+=`<p class="muted">En aprovar-lo comencem a produir la feina tal com la veieu.</p>${anyN?'<p class="cdw">Hi ha notes de canvis en aquest disseny. Si voleu que els fem, envieu els canvis en lloc d\'aprovar.</p>':''}`;
         if(!ro)h+=`<label class="f" for="nom">El vostre nom</label><input id="nom" class="t" autocomplete="name" value="${esc(this.nom)}"><label class="f" for="com">${k==='ok'?'Comentari (opcional)':'Què voleu canviar?'}</label><textarea id="com" placeholder="${k==='ok'?'Si voleu afegir alguna cosa…':'p. ex. Les lletres més grans'}">${esc(this.com)}</textarea>
-          <div class="btns">${k==='ok'?`<button type="button" class="b pri" id="yes">${this.multi?`Aprovo «${esc(this.onom(this.o))}»`:'Aprovo el disseny'}</button>`:'<button type="button" class="b pri" id="no">Envia els canvis</button>'}${S.editing?'<button type="button" class="b" id="cancel">Cancel·la</button>':''}</div><p class="err" id="er" role="alert"></p>`}
+          <div class="btns">${k==='ok'?`<button type="button" class="b pri" id="yes">${this.multi?`Aprovo «${esc(this.onom(this.o))}»`:'Aprovo el disseny'}</button>`:'<button type="button" class="b pri" id="no">Envia els canvis</button>'}${S.editing?'<button type="button" class="b" id="cancel">Cancel·la</button>':''}</div><p class="err" id="er" role="alert"></p>${S.editing?`<div class="alts">${this.multi?'<button type="button" class="lnk" id="alt">Trieu una altra opció</button>':''}<button type="button" class="lnk" id="alt2">${k==='ok'?'Prefereixo demanar canvis':'Prefereixo aprovar-lo'}</button></div>`:''}`}
       el.innerHTML=h;el.parentElement.scrollTop=sc;el.parentElement.setAttribute('aria-label',ttl.replace(/&[^;]+;/g,''));
       const re=()=>{this.drawSheet();this.paint(this.f);this.actions()},E=this.edits[this.f];
-      $('#shx').onclick=()=>{if(S.editing){S.editing=false;this.render()}else this.closeSheet()};
+      $('#shx').onclick=()=>this.closeSheet();const alt=$('#alt');if(alt)alt.onclick=()=>{this.closeSheet();if(this.multi)this.grid(true)};const al2=$('#alt2');if(al2)al2.onclick=()=>this.openSheet(k==='ok'?'no':'ok');
       $$('[data-st]',el).forEach(b=>b.onclick=()=>{E.style=b.dataset.st;re();$(`[data-st="${b.dataset.st}"]`).focus({preventScroll:true})});
       $$('[data-pc]',el).forEach(b=>b.onclick=()=>{this.pick=this.pick===b.dataset.pc?null:b.dataset.pc;this.drawSheet()});
       $$('[data-sw]',el).forEach(b=>b.onclick=()=>{E.map[this.pick]=b.dataset.sw;this.pick=null;re()});
