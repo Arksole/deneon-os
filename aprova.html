@@ -607,7 +607,7 @@ this.tint();
       // primer trien les que tenen color propi; les neutres es queden el que sobri
       const own=i=>{const H=(this.hist||{})[i]||[],top=Math.max(0,...H);return top>.5?H.map((v,k)=>[v,k*30+15]).filter(x=>x[0]>top*.06).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):[]},C=G.map(own);this.hue=[];
       // l'opció B sempre és verda (pel nom o, si en té un de propi, la segona); la resta en queda prou lluny
-      if(G.length>1){let b=this.O.findIndex(p=>/^opci[oó] b$/i.test((p.nom||'').trim()));if(b<0)b=1;this.hue[b]=148;used.push(148)}
+      {let b=(this.O||[]).findIndex(p=>/^opci[oó] b$/i.test((p.nom||'').trim()));if(b<0&&G.length>1)b=1;if(b>=0){this.hue[b]=148;used.push(148)}}
 
       [0,1].forEach(pass=>C.forEach((L,n)=>{if(this.hue[n]!=null)return;let h=L.find(far);if(h==null){if(!pass)return;h=FB.find(far)??(used.length*67)%360}used.push(h);this.hue[n]=h}));
 const rgb=RGB;
