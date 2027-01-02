@@ -672,6 +672,8 @@ const rgb=RGB;
     show(i){const n=this.notes[i];if(!n)return;this.hi=i;const k=this.SL.indexOf(n.f);if(k>=0)this.go(k);this.rects();this.drawSheet();this.focus(n)},
     closeSheet(){if(!this.sheet)return;if(this.foc)this.unzoom();this.keep();this.sheet=null;this.hi=-1;this.rects();this.pick=null;const s=$('#sheet');s.inert=true;s.setAttribute('aria-hidden','true');$('#room').classList.remove('shon');this.q.t=0;this.tools();this.kick();if(this.back&&this.back.isConnected)this.back.focus({preventScroll:true});else{const b=$('#goyes')||$('#gono');if(b)b.focus({preventScroll:true})}},
     // el llapis de la llista: es tanca la finestra, s'obre el quadre amb els tiradors i, en acabar, es torna a la llista
+    // treu una nota (des de la llista o des de la zona): desapareix de tots dos llocs; si era l'última, es tanca «Demanar canvis»
+    delN(i){this.keep();this.notes.splice(i,1);this.hi=-1;if(this.foc)this.unzoom();this.update(0);if(this.sheet==='no'&&!this.notes.length)this.closeSheet();else if(this.sheet)this.drawSheet()},
     editN(i){const n=this.notes[i],k=n?this.SL.indexOf(n.f):-1;if(k<0)return;const ret=this.sheet||'no';this.closeSheet();this.go(k);this.ask(n,null,i,ret)},
     keep(){const n=$('#nom'),c=$('#com');if(n)this.nom=n.value;if(c)this.com=c.value},
     drawSheet(){const k=this.sheet,x=this.file(),ro=this.ro,el=$('.shb'),N=this.notes.map((n,i)=>({...n,i})),F=this.F,sc=el.parentElement.scrollTop;this.keep();
@@ -697,7 +699,7 @@ const rgb=RGB;
       const rs=$('#rst');if(rs)rs.onclick=()=>{this.edits[this.f]={style:'orig',map:{}};this.pick=null;re()};
       const m2=$('#mk2');if(m2)m2.onclick=()=>{this.keep();this.setDraw(true)};
       $$('[data-li]',el).forEach(li=>li.onclick=e=>{if(e.target.closest('[data-del],[data-ed]'))return;const i=+li.dataset.li;if(i===this.hi){this.hi=-1;this.unzoom();this.rects();this.drawSheet()}else this.show(i)});
-      $$('[data-del]',el).forEach(b=>b.onclick=()=>{this.notes.splice(+b.dataset.del,1);this.hi=-1;if(this.foc)this.unzoom();this.rects();this.actions();this.drawSheet()});
+      $$('[data-del]',el).forEach(b=>b.onclick=()=>this.delN(+b.dataset.del));
       $$('[data-ed]',el).forEach(b=>b.onclick=()=>this.editN(+b.dataset.ed));
       const y=$('#yes'),no=$('#no');if(y)y.onclick=()=>{this.keep();send(true,this.payload(true))};if(no)no.onclick=()=>{this.keep();send(false,this.payload())};
       const c=$('#cancel');if(c)c.onclick=()=>{S.editing=false;this.fromAns();this.drop();this.sl.forEach(s=>this.paint(s.i));this.render()}},
@@ -750,7 +752,7 @@ const rgb=RGB;
       const ok=()=>{const v=ta.value.trim();if(!v){ta.focus();return}fi();if(i!=null)return;this.setDraw(false);const g=$('.zoomed')?$('#gnz'):$('#gono');if(g&&!RM.matches)g.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:520,easing:'ease-out'})};
       $('#ntno',pop).onclick=()=>{pop.done=true;fi()};$('#ntok',pop).onclick=ok;ta.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();if(!ta.value.trim())pop.done=true;fi();if(!ret)this.update(0)}if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))ok()}},
     bubble(i){const n=this.notes[i];if(!n||this.draw)return;this.closePop();this.hi=i;this.rects();const p=this.pop(n,`<p class="bt"><b>${i+1}</b> ${n.t?esc(n.t):'<i>Zona marcada sense text</i>'}</p><div class="btns">${this.ro?'':'<button type="button" class="b" id="bed">Edita</button><button type="button" class="b" id="bdel">Treu</button>'}<button type="button" class="b" id="bok">Tanca</button></div>`,'Nota '+(i+1));
-      p.onshut=()=>{this.hi=-1;this.rects()};const d=$('#bdel',p),ed=$('#bed',p);if(d)d.onclick=()=>{this.notes.splice(i,1);this.closePop();this.update(0)};if(ed)ed.onclick=()=>{this.ask(n,null,i);const a=$('#nt');if(document.activeElement===a)a.setSelectionRange(a.value.length,a.value.length)};$('#bok',p).onclick=()=>this.closePop();$('#bok',p).focus({preventScroll:true})},
+      p.onshut=()=>{this.hi=-1;this.rects()};const d=$('#bdel',p),ed=$('#bed',p);if(d)d.onclick=()=>{this.closePop();this.delN(i)};if(ed)ed.onclick=()=>{this.ask(n,null,i);const a=$('#nt');if(document.activeElement===a)a.setSelectionRange(a.value.length,a.value.length)};$('#bok',p).onclick=()=>this.closePop();$('#bok',p).focus({preventScroll:true})},
     /* ---------- entrada i aprovació ---------- */
     intro(){const P=S.payload||{},R=$('#room');
       const grid=this.multi&&(!this.ro||this.tops.length>0);if(grid){this.g.set(1);R.classList.add('all');this.update(0)}
