@@ -2151,17 +2151,19 @@ function linkPanel(url,tel,text){
 }
 const shOpt=s=>{const P=(s.payload||{}).opts||[],a=s.answer;const x=a&&a.opt&&P.find(y=>y.id===a.opt);return x?nomV(x.nom,x.v):''};
 function shareRows(L){return L.map(s=>{const a=s.answer,exp=new Date(s.expires_at)<new Date();
-  const canEd=s.answered_at&&Date.now()-Date.parse(s.answered_at)<18e5;
+  const canEd=s.answered_at&&Date.now()-Date.parse(s.answered_at)<shWin(s);
   return `<div class="shr" data-sht="${esc(s.token)}"><span>Enviat el ${new Date(s.created_at).toLocaleDateString('ca-ES')}${s.kind==='design'&&((s.payload||{}).opts||[]).length?' · '+esc(s.payload.opts.map(x=>nomV(x.nom,x.v)).join(', ')):''}</span>${a?(a.ok?`<span class="pill g">${s.kind==='quote'?'Acceptat':'Aprovat'}${s.kind==='design'&&shOpt(s)?' · '+esc(shOpt(s)):''}${a.nom?' per '+esc(a.nom):''}</span>`:`<span class="pill y">${s.kind==='quote'?'Vol parlar-ne':'Demana canvis'}${a.nom?' · '+esc(a.nom):''}</span>`):exp?'<span class="pill">Caducat</span>':'<span class="pill">Pendent de resposta</span>'}
     ${a&&a.com?`<div class="muted" style="flex-basis:100%;font-size:12.5px">«${esc(a.com)}»</div>`:''}
     ${a&&s.kind==='design'&&((a.notes||[]).length||Object.keys(a.edits||{}).length)?`<span class="muted" style="font-size:12.5px">${(a.notes||[]).length?(a.notes.length===1?'1 nota':a.notes.length+' notes'):''}${(a.notes||[]).length&&Object.keys(a.edits||{}).length?' · ':''}${Object.keys(a.edits||{}).length?'canvis de color':''}</span>`:''}
-    ${a&&(a.edited||canEd)?`<span class="muted" style="font-size:12px">${a.edited?'Resposta modificada':''}${a.edited&&canEd?' · ':''}${canEd?'el client la pot canviar fins a les '+new Date(Date.parse(s.answered_at)+18e5).toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'}):''}</span>`:''}
+    ${a&&(a.edited||canEd)?`<span class="muted" style="font-size:12px">${a.edited?'Resposta modificada':''}${a.edited&&canEd?' · ':''}${canEd?'el client la pot canviar fins '+shTill(s):''}</span>`:''}
     ${a&&s.kind==='design'?`<button class="btn sm" data-shview="${esc(s.token)}">Mostra la resposta</button>`:''}<button class="lnk" data-shcopy="${esc(s.token)}">Copia l'enllaç</button>${SHARE&&SHARE.drop?`<button class="lnk shdel" data-shdel="${esc(s.token)}" aria-label="Esborra aquest enllaç">${ICONS.trash} Esborra</button>`:''}</div>`}).join('')}
 document.addEventListener('click',async e=>{const d=e.target.closest('[data-shdel]');if(d){const row=d.closest('.shr'),keep=row.innerHTML;row.classList.add('shconf');
     row.innerHTML=`<span><b>Esborrar aquest enllaç?</b> El client ja no hi podrà entrar.</span><button class="btn sm pri" data-shdy>${ICONS.trash} Esborra'l</button><button class="btn sm" data-shdn>Cancel·la</button>`;$('[data-shdn]',row).focus();
     $('[data-shdn]',row).onclick=ev=>{ev.stopPropagation();row.classList.remove('shconf');row.innerHTML=keep};
     $('[data-shdy]',row).onclick=async ev=>{ev.stopPropagation();ev.currentTarget.disabled=true;try{await SHARE.drop(d.dataset.shdel);const box=row.parentElement;row.remove();if(box&&!box.querySelector('.shr')){const l=box.querySelector('.qlbl');if(l)l.remove()}toast('Enllaç esborrat')}catch(x){console.warn(x);toast('No s\'ha pogut esborrar l\'enllaç');row.classList.remove('shconf');row.innerHTML=keep}}}});
 /* ---- Resposta del client a una prova de disseny: zones marcades, notes i colors ---- */
+// temps que té el client per modificar la resposta: 24 hores els dissenys, 30 minuts els pressupostos (com al servidor)
+const shWin=s=>s.kind==='design'?864e5:18e5,shTill=s=>{const d=new Date(Date.parse(s.answered_at)+shWin(s)),h=d.toLocaleTimeString('ca-ES',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?'a les '+h:d.toLocaleDateString('ca-ES',{weekday:'long'})+' a les '+h};
 // «Opció A - Imatge 1»: el mateix nom que veu el client a la seva llista
 function shImgN(P,i,short){const F=(P||{}).files||[],x=F[i]||{},O=((P||{}).opts||[]),p=O.length>1&&O.find(y=>y.id===x.o),L=F.map((y,j)=>j).filter(j=>!F[j].prv&&(!p||F[j].o===x.o)),k='Imatge '+(L.indexOf(i)+1);return p&&!short?p.nom+' - '+k:k}
 async function showDesignAnswer(sh){
@@ -5872,6 +5874,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.94',d:'2027-01-02',c:['El client té 24 hores per modificar la resposta d\'un disseny (els pressupostos, 30 minuts com fins ara). A cada enllaç es veu fins quan la pot canviar.','Pàgina del client: en aprovar una opció, puja a dalt envoltada d\'estrelles i les altres queden petites i en gris.','Pàgina del client: les notes es desen soles i es poden editar, també la mida de la zona.']},
   {v:'2.93',d:'2027-01-01',c:['Canvis demanats pel client: cada nota diu a quina imatge correspon («Opció A - Imatge 1») en lloc del nom del fitxer.','Pàgina del client: en demanar canvis, la zona marcada es veu de prop, i al mòbil el quadre per escriure queda sempre per sobre del teclat.']},
   {v:'2.92',d:'2027-01-01',c:['Mòbil: arreglats els botons que s\'il·luminaven però no feien res al primer toc, sobretot després d\'escriure en un camp.','Pàgina del client: les opcions surten en munts de miniatures, el fons canvia de color amb una transició i hi ha botons de WhatsApp i de trucada.']},
   {v:'2.91',d:'2027-01-01',c:['Miniatures de dissenys i fitxers més ràpides: se\'n demanen totes de cop i els PDF, AI i SVG en tenen una de lleugera desada.','La pàgina del client carrega primer les miniatures i després les imatges grans.']},
