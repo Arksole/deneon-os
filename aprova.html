@@ -131,7 +131,7 @@ body.pres{overflow:hidden;overscroll-behavior:none}
 .sh1{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.sh1 h2{font-size:22px;line-height:1.2}.sheet .muted{font-size:14.5px;margin:0 0 12px}.sheet .sub{font-weight:700;font-size:14.5px;margin:18px 0 8px}
 .room .sty{background:rgba(255,255,255,.06);border-color:transparent;color:var(--tx)}.room .sty[aria-pressed=true]{border-color:#fff;box-shadow:none}.room .sws{background:rgba(255,255,255,.06)}.room .pc{border-color:rgba(255,255,255,.3)}.room .pc[aria-pressed=true]{outline-color:#fff}
 .room input.t,.room textarea{background:#0d0d10;border-color:rgba(255,255,255,.22);color:#fff;user-select:text;-webkit-user-select:text}.room input.t:focus,.room textarea:focus{outline-color:#fff}.room .notes{margin-bottom:12px}.room .notes li.hi{background:rgba(26,107,255,.18)}.room .err{color:#ff9a9a}.room .cdw{color:#ffd54a}.cdw{color:#8a5a00}
-.room .pop.dock{width:min(480px,calc(100vw - 20px));transition:top .28s var(--ez)}.room .pop.dock textarea{min-height:64px;height:64px;font-size:16px}.pk .pop.dock,.pk .sheet{transition:none!important}.room .pop:focus{outline:none}.rec{position:absolute;z-index:25;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:12px 18px;border-radius:16px;background:rgba(24,24,30,.94);border:1px solid var(--line);font-size:15px;line-height:1.35;text-align:center;text-wrap:balance;box-shadow:0 10px 40px rgba(0,0,0,.45);animation:pin2 .5s var(--ez);transition:opacity .6s;pointer-events:none}.rec.off{opacity:0}@keyframes pin2{from{opacity:0;translate:0 20px}}.room:not(.all) .rec{bottom:auto;top:96px}.sheet .aut{margin:10px 0 0;font-size:13px;text-align:center}.room .pop{overflow-y:auto;box-sizing:border-box;position:fixed;z-index:20;background:#1d1d22;border:1px solid var(--line);color:var(--tx);animation:pin .32s var(--ez)}@keyframes pin{from{opacity:0;transform:scale(.9)}}.bt{margin:0;font-size:15px;white-space:pre-wrap;word-break:break-word;user-select:text}.bt b{display:inline-block;min-width:22px;text-align:center;border-radius:6px;background:var(--blue);margin-right:4px}
+.room .pop.dock{width:min(480px,calc(100vw - 20px));transition:top .28s var(--ez)}.room .pop.dock textarea{min-height:64px;height:64px;font-size:16px}.pk .pop.dock,.pk .sheet{transition:none!important}.room .pop:focus{outline:none}.rec{position:absolute;z-index:25;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(440px,calc(100vw - 32px));box-sizing:border-box;padding:12px 18px;border-radius:16px;background:rgba(24,24,30,.94);border:1px solid var(--line);font-size:15px;line-height:1.35;text-align:center;text-wrap:balance;box-shadow:0 10px 40px rgba(0,0,0,.45);animation:pin2 .5s var(--ez);transition:opacity .6s;pointer-events:none}.rec.off{opacity:0}.rec.nova{z-index:40;pointer-events:auto;display:flex;flex-direction:column;gap:12px;align-items:center}@keyframes pin2{from{opacity:0;translate:0 20px}}.room:not(.all) .rec{bottom:auto;top:96px}.sheet .aut{margin:10px 0 0;font-size:13px;text-align:center}.room .pop{overflow-y:auto;box-sizing:border-box;position:fixed;z-index:20;background:#1d1d22;border:1px solid var(--line);color:var(--tx);animation:pin .32s var(--ez)}@keyframes pin{from{opacity:0;transform:scale(.9)}}.bt{margin:0;font-size:15px;white-space:pre-wrap;word-break:break-word;user-select:text}.bt b{display:inline-block;min-width:22px;text-align:center;border-radius:6px;background:var(--blue);margin-right:4px}
 .intro{position:fixed;inset:0;z-index:30;background:#000;text-align:center;cursor:pointer;transition:opacity .65s ease}.intro svg{position:absolute;left:50%;top:calc(50% - 118px);width:min(260px,60vw);height:auto;margin-left:calc(min(260px,60vw)/-2);animation:fup .9s var(--ez) backwards}
 .intro .sweep{position:absolute;left:50%;top:calc(50% - 26px);width:150px;height:2px;margin-left:-75px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;transition:opacity .3s}.intro .sweep::after{content:"";position:absolute;inset:0;width:45%;border-radius:2px;background:var(--red);animation:swp 1.25s cubic-bezier(.5,0,.5,1) infinite}.intro.txt .sweep{opacity:0}@keyframes swp{from{transform:translateX(-110%)}to{transform:translateX(330%)}}
 .itx{position:absolute;left:0;right:0;top:calc(50% - 34px);padding:0 24px;display:flex;flex-direction:column;align-items:center}.itx>*{overflow:hidden;margin:0;max-width:22ch}.itx h1{font-size:clamp(34px,6.5vw,76px);line-height:1.08;letter-spacing:-.03em;padding-bottom:.08em}.itx .eyebrow{color:#ff4b4b;letter-spacing:.04em;text-transform:none;font-size:16px;margin-bottom:8px}.itx>p:last-child:not(.eyebrow){color:#b5b5bd;font-size:18px;margin-top:10px;max-width:46ch}.itx span{display:block;animation:lup 1s var(--ez) backwards}.itx h1 span{animation-delay:.12s}.itx>p:last-child span{animation-delay:.26s}
@@ -280,8 +280,11 @@ var DC=(function(){
     const r=await sb.rpc('share_get',{t});
     if(r.error){console.warn(r.error);return fail('No s\'ha pogut carregar la pàgina',true)}
     if(!r.data)return fail('Aquest enllaç no és vàlid o s\'ha retirat');
-    S=r.data;clock();(S.kind==='quote'?Quote:Design).start();setInterval(tickCd,1000);
+    S=r.data;clock();(S.kind==='quote'?Quote:Design).start();setInterval(tickCd,1000);if(S.kind==='design'&&S.ronda)vigila()
   }
+  /* ===== L'enllaç es pot actualitzar: si passa mentre el client el té obert, se l'avisa ===== */
+  const nova=()=>{if($('.nova'))return;const b=document.createElement('div');b.className='rec nova';b.setAttribute('role','alert');b.innerHTML='<span>Hem actualitzat aquest disseny.</span><button type="button" class="b pri">Mostra la versió nova</button>';($('#room')||document.body).appendChild(b);$('button',b).onclick=()=>location.reload()};
+  function vigila(){let last=Date.now();const look=async()=>{if(document.hidden||$('.nova')||Date.now()-last<20000)return;last=Date.now();try{const r=await sb.rpc('share_round',{t});if(!r.error&&+r.data>S.ronda)nova()}catch(e){}};setInterval(look,60000);document.addEventListener('visibilitychange',look);addEventListener('focus',look)}
   /* ===== Temps per modificar la resposta: el marca el servidor (24 h els dissenys, 30 min els pressupostos) ===== */
   function clock(){S.off=S.now?Date.parse(S.now)-Date.now():0}
   const left=()=>S&&S.edit_until?Date.parse(S.edit_until)-(Date.now()+(S.off||0)):0;
@@ -336,12 +339,12 @@ var DC=(function(){
     draft(){const N=this.notes.map(n=>({...n})),p=$('.pop'),n=$('#nom'),c=$('#com'),ed={};
       if(p&&p.pend&&!p.done){const q=p.pend();if(q.i!=null)Object.assign(N[q.i]||{},q.n);else N.push(q.n)}
       Object.entries(this.edits).forEach(([k,v])=>{if(!DC.isEmpty(v))ed[k]=DC.clean(v)});
-      return {base:S.answer?S.answer.at||'x':'',o:this.o,notes:N,edits:ed,nom:n?n.value:this.nom,com:c?c.value:this.com}},
+      return {ro:S.ronda||1,base:S.answer?S.answer.at||'x':'',o:this.o,notes:N,edits:ed,nom:n?n.value:this.nom,com:c?c.value:this.com}},
     store(){if(S.answer&&!S.editing)return;const d=this.draft(),j=JSON.stringify(d);if(j===this.dj)return;this.dj=j;
       try{if(!d.base&&!d.notes.length&&!d.com.trim()&&!Object.keys(d.edits).length)localStorage.removeItem(this.DK);else localStorage.setItem(this.DK,JSON.stringify({...d,ts:Date.now()}))}catch(e){}},
     drop(){this.dj=null;try{localStorage.removeItem(this.DK)}catch(e){}},
     load(base){try{Object.keys(localStorage).filter(k=>k.startsWith('dn-esb-')).forEach(k=>{try{if(Date.now()-JSON.parse(localStorage[k]).ts>60*864e5)localStorage.removeItem(k)}catch(e){localStorage.removeItem(k)}});
-        const d=JSON.parse(localStorage.getItem(this.DK)||'null');if(!d||d.base!==base)return false;
+        const d=JSON.parse(localStorage.getItem(this.DK)||'null');if(!d||d.base!==base||(d.ro||1)!==(S.ronda||1))return false;
         const ok=n=>n&&this.F[n.f]&&['x','y','w','h'].every(k=>isFinite(n[k]));this.notes=(d.notes||[]).filter(ok).map(n=>({f:n.f,x:+n.x,y:+n.y,w:+n.w,h:+n.h,t:String(n.t||'').slice(0,500)}));
         Object.entries(d.edits||{}).forEach(([k,v])=>{if(this.F[k])this.edits[k]=DC.clean(v)});this.nom=String(d.nom||'');this.com=String(d.com||'');if(this.onom(d.o))this.dO=d.o;
         return this.notes.length>0||!!this.com.trim()||Object.keys(d.edits||{}).length>0}catch(e){return false}},
@@ -358,7 +361,7 @@ var DC=(function(){
       const u=URL.createObjectURL(await r.blob());this.img[k]=u;return u},
     start(){
       this.F.forEach((x,i)=>{this.edits[i]={style:'orig',map:{}}});
-      if(S.answer)this.fromAns();else this.back0=this.load('');
+      if(S.answer)this.fromAns();else{this.back0=this.load('');if(!this.nom&&S.prev)this.nom=S.prev.nom||''}
       setInterval(()=>{if(!document.hidden)this.store()},400);addEventListener('pagehide',()=>this.store());document.addEventListener('visibilitychange',()=>this.store());
       // ordre de les diapositives: les de cada opció i, al final, les comunes
       const own=this.O.flatMap(p=>this.F.map((x,i)=>i).filter(i=>!this.F[i].prv&&this.F[i].o===p.id));
@@ -592,7 +595,7 @@ this.tint();
       const V=this.idx(),fl=$('.files');fl.innerHTML=!all&&V.length>1?V.map((i,k)=>`<button type="button" data-f="${i}" aria-pressed="${i===this.f}" aria-label="Imatge ${k+1} de ${V.length}"><i></i></button>`).join(''):'';$$('[data-f]',fl).forEach(b=>b.onclick=()=>this.go(this.SL.indexOf(+b.dataset.f)));
       // títol, versió i explicació
       const inf=$('.inf'),t=all?(this.win?'La vostra elecció':this.tops.length?'Els vostres canvis':this.multi?`Us proposem ${this.O.length} opcions`:'Totes les imatges'):this.multi?esc(op.nom||''):esc(P.desc||'El vostre disseny');
-      const h=`<h2>${t}${!all&&op.v>1?` <span class="vch">Versió ${op.v}</span>`:''}</h2><p>${all?this.tops.length&&!this.win?'Els revisarem i us direm alguna cosa.':'Toqueu-ne una per veure-la en gran.':esc(op.nota||'')}</p>`;
+      const h=`<h2>${t}${!all&&op.v>1?` <span class="vch">Versió ${op.v}</span>`:''}</h2><p>${all?this.tops.length&&!this.win?'Els revisarem i us direm alguna cosa.':(S.ronda>1&&!S.answer?'Hem actualitzat la proposta. ':'')+'Toqueu-ne una per veure-la en gran.':esc(op.nota||'')}</p>`;
       if(inf.dataset.h!==h){inf.dataset.h=h;inf.innerHTML=h;if(!RM.matches&&this.shown)[...inf.children].forEach((c,i)=>c.animate([{opacity:0,transform:`translate3d(${dir?dir*36:0}px,${dir?0:14}px,0)`},{opacity:1,transform:'none'}],{duration:480,delay:i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));$('#live').textContent=inf.innerText}
       this.rects();this.tools();this.actions();this.fit();this.stars();this.kick()},
     /* ---------- fons: bokeh animat, amb un color propi per a cada opció ---------- */
@@ -753,7 +756,7 @@ const rgb=RGB;
       const grid=this.multi&&(!this.ro||this.tops.length>0);if(grid){this.g.set(1);R.classList.add('all');this.update(0)}
       const open=()=>{if(this.shown)return;this.shown=true;this.introOn=false;R.classList.add('open');if(RM.matches)this.e.set(1);this.e.t=1;this.kick();if(this.back0){const b=document.createElement('div'),no=[...new Set(this.notes.map(n=>this.onom((this.F[n.f]||{}).o)).filter(Boolean))];b.className='rec';b.setAttribute('role','status');b.innerHTML=`Hem recuperat els canvis que teníeu a mig fer${this.multi&&no.length===1?` a «${esc(no[0])}»`:''}.`;R.appendChild(b);setTimeout(()=>b.classList.add('off'),6500);setTimeout(()=>b.remove(),7200)}};
       const ready=new Promise(r=>{this.wait=r;const s=this.sl[this.cur()];if(!s||s.ok)r();setTimeout(r,5000)});
-      this.introOn=true;this.place();Boot.show(this.ro?null:[this.multi?'Les vostres propostes':'La vostra proposta',esc(P.client),esc(P.desc||'')],ready,open)},
+      this.introOn=true;this.place();Boot.show(this.ro?null:[S.ronda>1?'La proposta actualitzada':this.multi?'Les vostres propostes':'La vostra proposta',esc(P.client),esc(P.desc||'')],ready,open)},
     // en aprovar-lo, la sala s'apaga i el rètol «s'encén»
     sent(){this.closeSheet();this.render();if(S.answer&&S.answer.ok){const R=$('#room');R.classList.remove('lit');void R.offsetWidth;R.classList.add('lit')}if(S.answer&&!S.answer.ok){const R=$('#room');R.classList.remove('sentc');void R.offsetWidth;R.classList.add('sentc')}if(this.tops.length)setTimeout(()=>{if(this.tops.length&&!this.sheet&&!this.g.t&&this.zk.t<1.02)this.grid(true)},RM.matches?0:S.answer.ok?2900:900);const d=$('.act .done h2');if(d){d.tabIndex=-1;d.focus({preventScroll:true})}}
   };
@@ -761,8 +764,8 @@ const rgb=RGB;
     if(busy)return;const nom=(($('#nom')||{}).value||'').trim(),com=(($('#com')||{}).value||'').trim(),er=$('#er');
     if(!ok&&!com&&!(extra.notes||[]).length){er.textContent=S.kind==='quote'?'Escriviu el vostre dubte o un telèfon on trucar-vos.':'Marqueu una zona amb una nota o expliqueu els canvis al comentari.';const c=$('#com');if(c)c.focus();return}
     busy=true;$$('.btns button').forEach(b=>b.disabled=true);
-    const r=await sb.rpc('share_answer',{t,ans:{ok,nom,com,...extra}});busy=false;
-    if(r.error){er.textContent=/caducat/.test(r.error.message)?'Aquest enllaç ha caducat.':/respost/.test(r.error.message)?(S.editing?'S\'ha acabat el temps per modificar la resposta.':'Aquest enllaç ja s\'havia respost.'):'No s\'ha pogut enviar. Torneu-ho a provar.';$$('.btns button').forEach(b=>b.disabled=false);return}
+    const r=await sb.rpc('share_answer',{t,ans:{ok,nom,com,...extra,...(S.ronda?{ronda:S.ronda}:{})}});busy=false;
+    if(r.error){if(/versió nova/.test(r.error.message))nova();er.textContent=/versió nova/.test(r.error.message)?'Mentrestant hem actualitzat aquest disseny. Mireu la versió nova abans de respondre.':/caducat/.test(r.error.message)?'Aquest enllaç ha caducat.':/respost/.test(r.error.message)?(S.editing?'S\'ha acabat el temps per modificar la resposta.':'Aquest enllaç ja s\'havia respost.'):'No s\'ha pogut enviar. Torneu-ho a provar.';$$('.btns button').forEach(b=>b.disabled=false);return}
     // avisa l'equip al mòbil (si la funció «avisos» no hi és, no passa res)
     fetch(C.supabaseUrl.replace(/\/$/,'')+'/functions/v1/avisos',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.supabaseAnonKey,Authorization:'Bearer '+C.supabaseAnonKey},body:'{"op":"flush"}'}).catch(()=>{});
     S.edit_until=r.data.edit_until;S.now=r.data.now;clock();S.editing=false;S.answer=r.data;if(S.kind!=='quote'){Design.drop();Design.fromAns()}if(S.kind==='quote'){Quote.draw();const d=$('.page .done');if(d){d.classList.add('justok');d.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'})}if(S.answer.ok)Design.flash=performance.now()}else Design.sent();
