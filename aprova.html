@@ -602,10 +602,13 @@ this.tint();
     // el color surt del mateix disseny; si dues opcions s'assemblen massa, la segona n'agafa un altre perquè el canvi es noti
     // fons de llums per a la resta de pàgines (pressupost, errors): vermell Deneon, o un color per opció
     lights(n=1){if($('.lights'))return;const d=document.createElement('div');d.className='lights';d.setAttribute('aria-hidden','true');d.innerHTML='<canvas id="bokeh"></canvas>';$$('.amb').forEach(x=>x.remove());document.body.prepend(d);
-      this.SL=[0];this.p={x:0};this.g={t:0};const H=[352,212,158,32,276,188].slice(0,Math.max(1,n));this.cols=H.map(h=>RGB(h));this.cols2=H.map(h=>RGB((h+26)%360,.64,.7));this.tint();this.bokIni()},
+      this.SL=[0];this.p={x:0};this.g={t:0};const H=[352,148,212,32,276,188].slice(0,Math.max(1,n));this.cols=H.map(h=>RGB(h));this.cols2=H.map(h=>RGB((h+26)%360,.64,.7));this.tint();this.bokIni()},
     hues(){const G=this.multi?this.O.map(p=>this.SL.find(i=>this.F[i].o===p.id)):[this.SL[0]],used=[],far=h=>used.every(u=>{const d=Math.abs(u-h)%360;return Math.min(d,360-d)>=48}),FB=[212,348,158,32,276,188,318,95];
       // primer trien les que tenen color propi; les neutres es queden el que sobri
       const own=i=>{const H=(this.hist||{})[i]||[],top=Math.max(0,...H);return top>.5?H.map((v,k)=>[v,k*30+15]).filter(x=>x[0]>top*.06).sort((a,b)=>b[0]-a[0]).map(x=>x[1]):[]},C=G.map(own);this.hue=[];
+      // l'opció B sempre és verda (pel nom o, si en té un de propi, la segona); la resta en queda prou lluny
+      if(G.length>1){let b=this.O.findIndex(p=>/^opci[oó] b$/i.test((p.nom||'').trim()));if(b<0)b=1;this.hue[b]=148;used.push(148)}
+
       [0,1].forEach(pass=>C.forEach((L,n)=>{if(this.hue[n]!=null)return;let h=L.find(far);if(h==null){if(!pass)return;h=FB.find(far)??(used.length*67)%360}used.push(h);this.hue[n]=h}));
 const rgb=RGB;
       this.cols=this.hue.map(h=>rgb(h));this.cols2=this.hue.map(h=>rgb((h+26)%360,.64,.7));
@@ -638,10 +641,10 @@ const rgb=RGB;
           float f=pn(u+W*r*.8+vec2(0.,T*.3))*.55; // sense detall fi: queda desenfocat
           vec2 pw=p+(r*.95+q*.45)*m*(.62+.5*E);vec3 c=vec3(0.),n=vec3(0.);
           for(int i=0;i<6;i++){vec2 d=(pw-L[i].xy)/L[i].z;c+=C[i]*L[i].w*exp(-4.2*dot(d,d));vec2 e=(p-L[i].xy)/L[i].z;n+=C[i]*L[i].w*exp(-4.2*dot(e,e));}
-          // les aigües són un vel (68 %, una mica més en canviar d'opció) sobre els llums difusos
-          float l=smoothstep(-.6,.62,f);c=mix(n*.85,c*(.2+1.45*l),.68+.2*E);
+          // les aigües són un vel (86 %, una mica més en canviar d'opció) sobre els llums difusos
+          float l=smoothstep(-.6,.62,f);c=mix(n*.85,c*(.2+1.45*l),.86+.14*E);
           c+=vec3(.0314,.0314,.0392)+B*(.7+.6*l);
-          float y=p.y/R.y,k=1.-.42*(1.-smoothstep(0.,.2,y))-.5*smoothstep(.55,1.,y);c=mix(vec3(.0314,.0314,.0392),c,k*.82); // 82 % d'opacitat
+          float y=p.y/R.y,k=1.-.42*(1.-smoothstep(0.,.2,y))-.5*smoothstep(.55,1.,y);c=mix(vec3(.0314,.0314,.0392),c,k*.95); // 95 % d'opacitat
           gl_FragColor=vec4(c+(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+71.7)-1.)/255.,1.);}`));
       g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){console.warn(g.getProgramInfoLog(p));B.off=true;return}
       g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
