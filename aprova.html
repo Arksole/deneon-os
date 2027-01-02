@@ -623,27 +623,43 @@ const rgb=RGB;
     glIni(){const B=this.bk,g=B.c.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!g){B.x=B.c.getContext('2d',{alpha:false});return}
       const sh=(t,q)=>{const h=g.createShader(t);g.shaderSource(h,q);g.compileShader(h);return h},p=g.createProgram();
       g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
-      g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;uniform vec2 R;uniform vec3 B;uniform vec4 L[6];uniform vec3 C[6];
+      // aigües: fBm de soroll de Perlin amb torsió de domini en dos nivells (f(p + W·r), r = fBm(p + W·q), q = fBm(p)).
+      // Els llums de color es miren a través d'aquest camp torçat. W = força de la torsió, Z = escala, E = èmfasi del canvi (0..1)
+      g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;uniform vec2 R,S;uniform vec3 B;uniform vec4 L[6];uniform vec3 C[6];uniform float T,W,Z,E;
         float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-        void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec3 c=vec3(.0314,.0314,.0392)+B;
-          for(int i=0;i<6;i++){vec2 d=(p-L[i].xy)/L[i].z;c+=C[i]*L[i].w*exp(-4.2*dot(d,d));}
-          float y=p.y/R.y,v=1.-.42*(1.-smoothstep(0.,.2,y))-.5*smoothstep(.55,1.,y);c=mix(vec3(.0314,.0314,.0392),c,v);
+        vec2 gr(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy)*2.-1.;}
+        float pn(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
+          return 1.25*mix(mix(dot(gr(i),f),dot(gr(i+vec2(1,0)),f-vec2(1,0)),u.x),mix(dot(gr(i+vec2(0,1)),f-vec2(0,1)),dot(gr(i+vec2(1,1)),f-vec2(1,1)),u.x),u.y);}
+        const mat2 M=mat2(.8,.6,-.6,.8);
+        float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*pn(p);p=M*p*2.03+17.1;a*=.5;}return s;}
+        void main(){vec2 p=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float m=min(R.x,R.y);vec2 u=p/m*Z+S;
+          vec2 q=vec2(fbm(u+vec2(0.,T)),fbm(u+vec2(5.2,1.3)-vec2(T*.7,0.)));
+          vec2 r=vec2(fbm(u+W*q+vec2(1.7,9.2)+T*.6),fbm(u+W*q+vec2(8.3,2.8)-T*.5));
+          float f=fbm(u+W*r+vec2(0.,T*.3))+.25*pn((u+W*r)*6.)*.25;
+          vec2 pw=p+(r*.95+q*.45)*m*(.62+.5*E);vec3 c=vec3(0.);
+          for(int i=0;i<6;i++){vec2 d=(pw-L[i].xy)/L[i].z;c+=C[i]*L[i].w*exp(-4.2*dot(d,d));}
+          float l=smoothstep(-.34,.42,f),v=.5+.5*sin(f*(11.+6.*E)+length(q)*7.+r.x*4.);
+          c=c*(.42+1.05*l)+c*pow(v,5.)*(.38+.55*E)*l;
+          c+=vec3(.0314,.0314,.0392)+B*(.7+.6*l);
+          float y=p.y/R.y,k=1.-.42*(1.-smoothstep(0.,.2,y))-.5*smoothstep(.55,1.,y);c=mix(vec3(.0314,.0314,.0392),c,k);
           gl_FragColor=vec4(c+(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+71.7)-1.)/255.,1.);}`));
       g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){console.warn(g.getProgramInfoLog(p));B.off=true;return}
       g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
-      B.u={R:g.getUniformLocation(p,'R'),B:g.getUniformLocation(p,'B'),L:g.getUniformLocation(p,'L[0]'),C:g.getUniformLocation(p,'C[0]')};B.g=g},
-    bokeh(dt){const B=this.bk;if(B.lost||B.off)return;const g=B.g,W=Math.ceil(innerWidth/(g?2:3)),H=Math.ceil(innerHeight/(g?2:3));if(B.c.width!==W||B.c.height!==H){B.c.width=W;B.c.height=H}
-      B.t+=dt;const C=this.cols||[[70,80,110]],C2=this.cols2||C,tp=this.tops,wi=tp.length===1&&this.g.t?this.O.findIndex(x=>x.id===tp[0]):-1,all=!!this.g.t&&C.length>1&&wi<0,o=Math.min(wi>=0?wi:this.oi(),C.length-1),m=Math.max(W,H),R0=$('#room'),lit=R0?(R0.classList.contains('lit')?1.45:1):1+.9*Math.max(0,1-(performance.now()-(this.flash||-1e9))/3500);
+      B.u={R:g.getUniformLocation(p,'R'),B:g.getUniformLocation(p,'B'),L:g.getUniformLocation(p,'L[0]'),C:g.getUniformLocation(p,'C[0]'),...Object.fromEntries(['S','T','W','Z','E'].map(n=>[n,g.getUniformLocation(p,n)]))};B.g=g},
+    bokeh(dt){const B=this.bk;if(B.lost||B.off)return;const g=B.g,dv=g?Math.max(2,Math.sqrt(innerWidth*innerHeight/23e4)):3,W=Math.ceil(innerWidth/dv),H=Math.ceil(innerHeight/dv);if(B.c.width!==W||B.c.height!==H){B.c.width=W;B.c.height=H}
+      B.t+=dt;B.tw=(B.tw??B.t*.04)+(RM.matches?0:dt*(.035+.3*(B.sw||0)));B.cx=(B.cx||0)+(RM.matches?0:dt*(B.dir||0)*(B.sw||0)*.55);const C=this.cols||[[70,80,110]],C2=this.cols2||C,tp=this.tops,wi=tp.length===1&&this.g.t?this.O.findIndex(x=>x.id===tp[0]):-1,all=!!this.g.t&&C.length>1&&wi<0,o=Math.min(wi>=0?wi:this.oi(),C.length-1),m=Math.max(W,H),R0=$('#room'),lit=R0?(R0.classList.contains('lit')?1.45:1):1+.9*Math.max(0,1-(performance.now()-(this.flash||-1e9))/3500);
       const L=[],K=[];
       // en passar d'una opció a l'altra: mentre s'arrossega, els colors es barregen; en canviar, la llum nova entra pel costat
       // d'on ve l'opció i travessa la pantalla, amb un moviment i una pujada de llum suaus
       const n0=this.cur&&this.multi?this.cur():0,dp=this.multi?this.p.x-n0:0,nb=Math.abs(dp)<=1&&this.F?this.F[this.SL[n0+Math.sign(dp)]]:null,o2=nb?Math.max(0,this.O.findIndex(x=>x.id===nb.o)):o,fr=o2!==o?Math.min(1,Math.abs(dp)):0,at=(A,c)=>fr?A[c].map((v,i)=>v+(A[o2][i]-v)*fr):A[c];
       const key=all?-1:o;if(B.key!==key){if(B.key!=null){B.dir=B.key<0||all?0:Math.sign(o-B.key);B.age=0}B.key=key}B.age=(B.age??9)+dt;
-      const sw=RM.matches?0:Math.sin(Math.PI*Math.min(1,B.age/1.5))**2,sl=this.multi&&!all?clamp(dp,-1,1):0;B.sl=(B.sl||0)+(sl-(B.sl||0))*(RM.matches?1:1-Math.exp(-dt*7));
+      const s0=RM.matches?0:Math.sin(Math.PI*Math.min(1,B.age/2.3))**2;
+      // en canviar d'opció, l'aigua s'agita: més torsió, més velocitat, una mica més de prop i un corrent cap al costat del canvi
+      B.sw=(B.sw||0)+(s0-(B.sw||0))*(1-Math.exp(-dt*7));const sw=B.sw,sl=this.multi&&!all?clamp(dp,-1,1):0;B.sl=(B.sl||0)+(sl-(B.sl||0))*(RM.matches?1:1-Math.exp(-dt*7));
       const go=(a,b,x)=>{const lag=B.dir?(B.dir>0?1-x:x)*.55:.2,r=RM.matches?1:1-Math.exp(-dt*3.4*clamp((B.age-lag)/.45,0,1));for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*r};
       go(B.bg,all?[74,78,92]:at(C,o),.5);
       B.D.forEach((d,i)=>{go(d.c,all?C[i%C.length]:at(d.w?C2:C,o),d.x);const w=6.283*d.f;L.push((d.x+.09*Math.sin(B.t*w+d.p)-(this.p.x-(this.SL.length-1)/2)*.025-(RM.matches?0:B.sl*(.1+.07*(i%3))))*W,(d.y+.07*Math.cos(B.t*w*.8+d.p*1.3))*H,d.r*m*(1+.1*sw),d.a*.62*lit*(1+.4*sw));K.push(...d.c.map(v=>v/255))});
-      if(g){g.viewport(0,0,W,H);g.uniform2f(B.u.R,W,H);g.uniform3fv(B.u.B,B.bg.map(v=>v/255*.075*lit));g.uniform4fv(B.u.L,L);g.uniform3fv(B.u.C,K);g.drawArrays(g.TRIANGLES,0,3);return}
+      if(g){g.viewport(0,0,W,H);g.uniform2f(B.u.R,W,H);g.uniform3fv(B.u.B,B.bg.map(v=>v/255*.075*lit));g.uniform2f(B.u.S,B.cx+(B.sl||0)*.3+(this.p.x||0)*.12,B.cx*.25);g.uniform1f(B.u.T,B.tw);g.uniform1f(B.u.W,2.5+2.6*sw+Math.abs(B.sl||0)*1.1);g.uniform1f(B.u.Z,1.15-.28*sw);g.uniform1f(B.u.E,Math.min(1,sw+Math.abs(B.sl||0)*.5));g.uniform4fv(B.u.L,L);g.uniform3fv(B.u.C,K);g.drawArrays(g.TRIANGLES,0,3);return}
       // sense targeta gràfica: degradats normals
       const x=B.x,rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a.toFixed(4)})`;x.globalCompositeOperation='source-over';x.fillStyle='#08080a';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';x.fillStyle=rgba(B.bg,.075*lit);x.fillRect(0,0,W,H);
       B.D.forEach((d,i)=>{const [a,b,r,z]=L.slice(i*4,i*4+4),q=x.createRadialGradient(a,b,0,a,b,r);for(let s=0;s<=16;s++){const u=s/16;q.addColorStop(u,rgba(d.c,z*Math.max(0,Math.exp(-4.2*u*u)-.015)))}x.fillStyle=q;x.fillRect(0,0,W,H)})},
