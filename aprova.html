@@ -638,10 +638,10 @@ const rgb=RGB;
           float f=pn(u+W*r*.8+vec2(0.,T*.3))*.55; // sense detall fi: queda desenfocat
           vec2 pw=p+(r*.95+q*.45)*m*(.62+.5*E);vec3 c=vec3(0.),n=vec3(0.);
           for(int i=0;i<6;i++){vec2 d=(pw-L[i].xy)/L[i].z;c+=C[i]*L[i].w*exp(-4.2*dot(d,d));vec2 e=(p-L[i].xy)/L[i].z;n+=C[i]*L[i].w*exp(-4.2*dot(e,e));}
-          // les aigües són només un vel (42 %, una mica més en canviar d'opció) sobre els llums difusos
-          float l=smoothstep(-.6,.62,f);c=mix(n*.85,c*(.2+1.45*l),.42+.2*E);
+          // les aigües són un vel (68 %, una mica més en canviar d'opció) sobre els llums difusos
+          float l=smoothstep(-.6,.62,f);c=mix(n*.85,c*(.2+1.45*l),.68+.2*E);
           c+=vec3(.0314,.0314,.0392)+B*(.7+.6*l);
-          float y=p.y/R.y,k=1.-.42*(1.-smoothstep(0.,.2,y))-.5*smoothstep(.55,1.,y);c=mix(vec3(.0314,.0314,.0392),c,k*.7); // 70 % d'opacitat
+          float y=p.y/R.y,k=1.-.42*(1.-smoothstep(0.,.2,y))-.5*smoothstep(.55,1.,y);c=mix(vec3(.0314,.0314,.0392),c,k*.82); // 82 % d'opacitat
           gl_FragColor=vec4(c+(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+71.7)-1.)/255.,1.);}`));
       g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){console.warn(g.getProgramInfoLog(p));B.off=true;return}
       g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
