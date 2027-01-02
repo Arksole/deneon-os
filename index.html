@@ -2180,7 +2180,9 @@ const shWin=s=>s.kind==='design'?864e5:18e5,shTill=s=>{const d=new Date(Date.par
 // «Opció A - Imatge 1»: el mateix nom que veu el client a la seva llista
 function shImgN(P,i,short){const F=(P||{}).files||[],x=F[i]||{},O=((P||{}).opts||[]),p=O.length>1&&O.find(y=>y.id===x.o),L=F.map((y,j)=>j).filter(j=>!F[j].prv&&(!p||F[j].o===x.o)),k='Imatge '+(L.indexOf(i)+1);return p&&!short?p.nom+' - '+k:k}
 async function showDesignAnswer(sh){
-  const P=sh.payload||{},F=P.files||[],A=sh.answer||{},N=(A.notes||[]).map((n,i)=>({...n,i})),E=A.edits||{},src=(sh.priv||{}).src||{},on=x=>{const p=(P.opts||[]).find(y=>y.id===(x||{}).o);return p?nomV(p.nom,p.v)+' · ':''};let imgN=i=>shImgN(P,i),f=Math.max(0,F.findIndex(x=>A.opt&&x.o===A.opt&&!x.prv));
+  const P=sh.payload||{},F=P.files||[],A=sh.answer||{},N=(A.notes||[]).map((n,i)=>({...n,i})),E=A.edits||{},src=(sh.priv||{}).src||{},on=x=>{const p=(P.opts||[]).find(y=>y.id===(x||{}).o);return p?nomV(p.nom,p.v)+' · ':''};let imgN=i=>shImgN(P,i),tot=false;
+  // només les imatges amb notes o canvis de color; si no n'hi ha cap, les de l'opció triada
+  const IM=F.map((x,i)=>i).filter(i=>!F[i].prv),CH=IM.filter(i=>N.some(n=>n.f===i)||E[i]&&!DC.isEmpty(DC.clean(E[i]))),OP=IM.filter(i=>A.opt&&F[i].o===A.opt),BA=CH.length?CH:OP.length?OP:IM;let f=BA[0]||0;
   let el=$('#dresp');if(el)el.remove();el=document.createElement('div');el.id='dresp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Resposta del client');document.body.appendChild(el);
   const cache={};
   async function svgFor(i){const m=fmeta().find(x=>x.id===src[i]);if(!m)return null;const bl=await FILES.blob(m);if(!bl)return null;return {m,txt:DC.apply(await bl.text(),DC.fnFor(DC.clean(E[i])))}}
@@ -2188,8 +2190,8 @@ async function showDesignAnswer(sh){
   const close=()=>{el.remove();document.removeEventListener('keydown',key);Object.values(cache).forEach(u=>u.startsWith('blob:')&&URL.revokeObjectURL(u))};
   const key=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',key);
   async function draw(){const x=F[f]||{},e=DC.clean(E[f]),here=N.filter(n=>n.f===f),st=DC.STYLES.find(y=>y.id===e.style);
-    el.innerHTML=`<div class="drh"><div style="min-width:0"><b>Resposta de ${esc(A.nom||'el client')}</b><small>${A.ok?'Ha aprovat '+(shOpt(sh)?'«'+esc(shOpt(sh))+'»':'el disseny')+(N.length?' amb canvis':''):'Demana canvis'+(shOpt(sh)?' sobre «'+esc(shOpt(sh))+'»':'')} · ${A.at?new Date(A.at).toLocaleString('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</small></div><button class="btn sm" data-dx>${ICONS.close} Tanca</button></div>
-      <div class="drb"><div class="drv">${F.filter(y=>!y.prv).length>1?`<div class="row" style="margin-bottom:10px">${F.map((y,i)=>y.prv?'':`<button class="chip ${i===f?'on':''}" data-df="${i}" title="${esc(y.name||'')}">${esc(imgN(i))}${N.some(n=>n.f===i)?' · '+N.filter(n=>n.f===i).length:''}</button>`).join('')}</div>`:''}
+    el.innerHTML=`<div class="drh"><div style="min-width:0"><b>${A.nom?'Resposta de '+esc(A.nom):'Resposta del client'}</b><small>${A.ok?'Ha aprovat '+(shOpt(sh)?'«'+esc(shOpt(sh))+'»':'el disseny')+(N.length?' amb canvis':''):'Demana canvis'+(shOpt(sh)?' sobre «'+esc(shOpt(sh))+'»':'')} · ${A.at?new Date(A.at).toLocaleString('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</small></div><button class="btn sm" data-dx>${ICONS.close} Tanca</button></div>
+      <div class="drb"><div class="drv">${IM.length>1?`<div class="row" style="margin-bottom:10px;flex-wrap:wrap;align-items:center">${(tot?IM:BA).map(i=>`<button class="chip ${i===f?'on':''}" data-df="${i}" title="${esc(F[i].name||'')}">${esc(imgN(i))}${N.some(n=>n.f===i)?' · '+N.filter(n=>n.f===i).length:''}</button>`).join('')}${IM.length>BA.length?`<button type="button" class="lnk" data-dtot>${tot?(CH.length?'Només les que tenen canvis':'Només les de l\'opció'):'Mostra-les totes ('+IM.length+')'}</button>`:''}</div>`:''}
         <div class="drs"><div class="dra"><img alt="${esc(x.name||'')}">${here.map(n=>`<div class="drr" data-ri="${n.i}" style="left:${n.x*100}%;top:${n.y*100}%;width:${n.w*100}%;height:${n.h*100}%"><b>${n.i+1}</b></div>`).join('')}</div></div></div>
       <div class="drp">${!DC.isEmpty(e)?`<div class="card" style="margin-bottom:12px"><b>Colors proposats</b><p class="muted" style="margin:4px 0 8px;font-size:13px">Estil: ${esc(st?st.n:'Original')}</p>
           ${Object.entries(e.map).map(([a2,b2])=>`<div class="row" style="align-items:center;gap:8px;margin:4px 0"><i class="drsw" style="background:${a2}"></i>→<i class="drsw" style="background:${b2}"></i><span style="font-size:13px">${esc(DC.swName(b2))}</span></div>`).join('')}
@@ -2197,6 +2199,7 @@ async function showDesignAnswer(sh){
         <div class="card"><b>Notes${N.length?' ('+N.length+')':''}</b>${N.length?N.map(n=>`<div class="drn" data-ni="${n.i}"><span>${n.i+1}</span><p>${esc(n.t)}${F.filter(y=>!y.prv).length>1?`<small class="muted"> · ${esc(imgN(n.f))}</small>`:''}</p></div>`).join(''):'<p class="muted" style="font-size:13px;margin:6px 0 0">Sense notes.</p>'}
           ${A.com?`<p style="margin:10px 0 0;font-size:13.5px">«${esc(A.com)}»</p>`:''}</div></div></div>`;
     el.querySelector('[data-dx]').onclick=close;
+    const dt=el.querySelector('[data-dtot]');if(dt)dt.onclick=()=>{tot=!tot;if(!tot&&!BA.includes(f))f=BA[0]||0;draw()};
     $$('[data-df]',el).forEach(b=>b.onclick=()=>{f=+b.dataset.df;draw()});
     $$('[data-ni]',el).forEach(d=>d.onclick=()=>{const n=N[+d.dataset.ni];if(n.f!==f){f=n.f;draw().then(()=>hi(n.i))}else hi(n.i)});
     const hi=i=>{$$('.drr',el).forEach(r=>r.classList.toggle('hi',+r.dataset.ri===i));$$('.drn',el).forEach(r=>r.classList.toggle('hi',+r.dataset.ni===i))};
@@ -5894,6 +5897,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'2.96',d:'2027-01-02',c:['En revisar la resposta d\'un client, només surten les imatges que tenen canvis. Amb «Mostra-les totes» es veuen les altres.']},
   {v:'2.95',d:'2027-01-02',c:['Dissenys: l\'enllaç que ja té el client es pot actualitzar. Hi veu les versions noves a la mateixa adreça i les opcions descartades desapareixen.','Cada actualització és una ronda: les respostes anteriors queden a l\'historial de l\'enllaç. Si el client ja havia aprovat, es demana confirmació.','T\'avisa quan l\'enllaç del client no té els últims canvis.']},
   {v:'2.94',d:'2027-01-02',c:['El client té 24 hores per modificar la resposta d\'un disseny (els pressupostos, 30 minuts com fins ara). A cada enllaç es veu fins quan la pot canviar.','Pàgina del client: en aprovar una opció, puja a dalt envoltada d\'una aura blanca. També pot aprovar i enviar canvis alhora: surt «Disseny aprovat amb canvis» i les altres queden petites i en gris.','Pàgina del client: les notes es desen soles i es poden editar, també la mida de la zona.']},
   {v:'2.93',d:'2027-01-01',c:['Canvis demanats pel client: cada nota diu a quina imatge correspon («Opció A - Imatge 1») en lloc del nom del fitxer.','Pàgina del client: en demanar canvis, la zona marcada es veu de prop, i al mòbil el quadre per escriure queda sempre per sobre del teclat.']},
