@@ -1958,7 +1958,7 @@ function orderReal(o){
 }
 function orderEst(o){const c=oCalc(o),k=o.mode==='unit'?c.U:1;return {h:o.lines.filter(l=>l.t==='hores').reduce((a,l)=>a+(+l.hr||0),0)*k,cost:c.cost,n:c.n,unk:c.unk}}
 function nextVisit(o){const t=todayISO();return agenda().filter(e=>e.order===o.id&&!e.fet&&e.date>=t).sort((a,b)=>(a.date+a.hora).localeCompare(b.date+b.hora))[0]||null}
-function dissenyPill(o){const d=o.disseny;if(!d)return '';if(d.estat==='enviat')return '<span class="pill">Disseny enviat</span>';
+function dissenyPill(o){const d=o.disseny;if(!d)return '';if(d.estat==='enviat')return d.cancel?`<span class="pill y">${d.cancel.era==='aprovat'?'Aprovació cancel·lada':'Resposta cancel·lada'}</span>`:'<span class="pill">Disseny enviat</span>';
   const x=d.opt&&(o.dopts||[]).find(y=>y.id===d.opt),n=x?+Object.keys(x.vs||{}).find(k=>((x.vs[k]||{}).toks||[]).includes(dTok(d)))||1:1,t=d.optNom?' · '+esc(nomV(d.optNom,n)):'';
   return d.estat==='aprovat'?`<span class="pill ${d.notes?'y':'g'}">Disseny aprovat${d.notes?' amb canvis':''}${t}</span>`:`<span class="pill y">Canvis al disseny${t}</span>`}
 
@@ -5907,6 +5907,7 @@ $('#iconReset').onclick=()=>{store.set('desk',null);store.set('loosePos',null);p
 $('#powerOff').onclick=()=>{closeStart();logout()};
 /* ---- Versió i registre de canvis (a sobre del rellotge) ---- */
 const CHANGELOG=[
+  {v:'3.00',d:'2027-01-02',c:['El client pot cancel·lar la resposta d\'un disseny mentre encara la pot modificar. Us arriba un avís i la comanda ho indica («Aprovació cancel·lada»).']},
   {v:'2.99',d:'2027-01-02',c:['Dissenys: l\'explicació per al client es pot canviar en qualsevol moment. S\'actualitza al seu enllaç i no ha de tornar a aprovar res.']},
   {v:'2.98',d:'2027-01-02',c:['Dissenys: actualitzar l\'enllaç ja no obre una ronda nova cada vegada. Només en comença una quan el client ja havia respost.']},
   {v:'2.97',d:'2027-01-02',c:['Dissenys: si el client ja té un enllaç, el botó diu «Actualitza l\'enllaç» i es pot fer tantes vegades com calgui. El quadre de l\'enllaç es pot tancar.']},
