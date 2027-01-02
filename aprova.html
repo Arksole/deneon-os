@@ -732,7 +732,7 @@ const rgb=RGB;
     editN(i){const n=this.notes[i],k=n?this.SL.indexOf(n.f):-1;if(k<0)return;const ret=this.sheet||'no';this.closeSheet();this.go(k);this.ask(n,null,i,ret)},
     keep(){const n=$('#nom'),c=$('#com');if(n)this.nom=n.value;if(c)this.com=c.value},
     drawSheet(){const k=this.sheet,x=this.file(),ro=this.ro,el=$('.shb'),N=this.notes.map((n,i)=>({...n,i})),F=this.F,sc=el.parentElement.scrollTop;this.keep();
-      const ttl={col:'Prova colors',no:ro?(this.notes.length===1?'Canvi sol·licitat':'Canvis sol·licitats'):'Demanar canvis',ok:this.hasN()?'Enviar canvis i aprovar':this.multi?`Aprovar «${esc(this.onom(this.o))}»`:'Aprovar el disseny'}[k];
+      const ttl={col:'Prova colors',no:ro?(this.notes.length===1?'Canvi sol·licitat':'Canvis sol·licitats'):'Demanar canvis'+(this.multi&&this.onom(this.o)?/^opci[oó]/i.test(this.onom(this.o))?' a l\''+esc(this.onom(this.o)):' a «'+esc(this.onom(this.o))+'»':''),ok:this.hasN()?'Enviar canvis i aprovar':this.multi?`Aprovar «${esc(this.onom(this.o))}»`:'Aprovar el disseny'}[k];
       let h=`<div class="sh1"><h2>${ttl}</h2><button type="button" class="tl ico" id="shx" aria-label="Tanca">${IC.x}</button></div>`;
       if(k==='col'){const e=this.edits[this.f],fn=DC.fnFor(e),pal=x.palette||[];h+=pal.length&&x.type==='svg'?`<p class="muted">Trieu un estil. És una proposta: la revisarem abans de produir.</p>
           <div class="styles">${DC.STYLES.map(s=>{const f2=DC.fnFor({style:s.id,map:{}});return `<button type="button" class="sty" data-st="${s.id}" aria-pressed="${e.style===s.id}" title="${esc(s.d)}"><div class="sw">${pal.slice(0,6).map(c=>`<i style="background:${f2(c)}"></i>`).join('')}</div><span>${esc(s.n)}</span></button>`}).join('')}</div>
