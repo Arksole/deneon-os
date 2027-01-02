@@ -628,7 +628,7 @@ const rgb=RGB;
       g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
       // aigües: fBm de soroll de Perlin amb torsió de domini en dos nivells (f(p + W·r), r = fBm(p + W·q), q = fBm(p)).
       // Els llums de color es miren a través d'aquest camp torçat. W = força de la torsió, Z = escala, E = èmfasi del canvi (0..1)
-      g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;uniform vec2 R,S;uniform vec3 B;uniform vec4 L[6];uniform vec3 C[6];uniform float T,W,Z,E;
+      g.attachShader(p,sh(g.FRAGMENT_SHADER,`precision highp float;uniform vec2 R,S;uniform vec3 B;uniform vec4 L[6];uniform vec3 C[6];uniform float T,W,Z,E,F,G,D;uniform vec3 N;
         float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
         vec2 gr(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy)*2.-1.;}
         float pn(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);
@@ -643,14 +643,17 @@ const rgb=RGB;
           for(int i=0;i<6;i++){vec2 d=(pw-L[i].xy)/L[i].z;c+=C[i]*L[i].w*exp(-4.2*dot(d,d));vec2 e=(p-L[i].xy)/L[i].z;n+=C[i]*L[i].w*exp(-4.2*dot(e,e));}
           // les aigües són un vel (86 %, una mica més en canviar d'opció) sobre els llums difusos
           float l=smoothstep(-.6,.62,f);c=mix(n*.85,c*(.2+1.45*l),.86+.14*E);
+          // onada del color nou: travessa la pantalla des del costat d'on ve l'opció (o des del centre), amb la vora ondulada
+          if(G>.001){float x=p.x/R.x,w=D>.5?1.-x:D<-.5?x:length((p-.5*R)/R)*1.25;w+=r.x*.34+q.y*.2;float a=(w-F)/.26,b=max(0.,F-w);
+            c+=N*G*(.5*exp(-a*a)+.16*smoothstep(0.,.5,b))*(.55+.75*l);}
           c+=vec3(.0314,.0314,.0392)+B*(.7+.6*l);
           float y=p.y/R.y,k=1.-.42*(1.-smoothstep(0.,.2,y))-.5*smoothstep(.55,1.,y);c=mix(vec3(.0314,.0314,.0392),c,k*.95); // 95 % d'opacitat
           gl_FragColor=vec4(c+(h(gl_FragCoord.xy)+h(gl_FragCoord.xy+71.7)-1.)/255.,1.);}`));
       g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){console.warn(g.getProgramInfoLog(p));B.off=true;return}
       g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
-      B.u={R:g.getUniformLocation(p,'R'),B:g.getUniformLocation(p,'B'),L:g.getUniformLocation(p,'L[0]'),C:g.getUniformLocation(p,'C[0]'),...Object.fromEntries(['S','T','W','Z','E'].map(n=>[n,g.getUniformLocation(p,n)]))};B.g=g},
+      B.u={R:g.getUniformLocation(p,'R'),B:g.getUniformLocation(p,'B'),L:g.getUniformLocation(p,'L[0]'),C:g.getUniformLocation(p,'C[0]'),...Object.fromEntries(['S','T','W','Z','E','F','G','D','N'].map(n=>[n,g.getUniformLocation(p,n)]))};B.g=g},
     bokeh(dt){const B=this.bk;if(B.lost||B.off)return;const g=B.g,dv=g?Math.max(2,Math.sqrt(innerWidth*innerHeight/23e4)):3,W=Math.ceil(innerWidth/dv),H=Math.ceil(innerHeight/dv);if(B.c.width!==W||B.c.height!==H){B.c.width=W;B.c.height=H}
-      B.t+=dt;B.tw=(B.tw??B.t*.04)+(RM.matches?0:dt*(.028+.05*(B.sw||0)));B.cx=(B.cx||0)+(RM.matches?0:dt*(.022+.1*(B.sw||0)));const C=this.cols||[[70,80,110]],C2=this.cols2||C,tp=this.tops,wi=tp.length===1&&this.g.t?this.O.findIndex(x=>x.id===tp[0]):-1,all=!!this.g.t&&C.length>1&&wi<0,o=Math.min(wi>=0?wi:this.oi(),C.length-1),m=Math.max(W,H),R0=$('#room'),lit=R0?(R0.classList.contains('lit')?1.45:1):1+.9*Math.max(0,1-(performance.now()-(this.flash||-1e9))/3500);
+      B.t+=dt;B.tw=(B.tw??B.t*.04)+(RM.matches?0:dt*(.028+.05*(B.sw||0)));B.cx=(B.cx||0)+(RM.matches?0:dt*(.022+.16*(B.sw||0)));const C=this.cols||[[70,80,110]],C2=this.cols2||C,tp=this.tops,wi=tp.length===1&&this.g.t?this.O.findIndex(x=>x.id===tp[0]):-1,all=!!this.g.t&&C.length>1&&wi<0,o=Math.min(wi>=0?wi:this.oi(),C.length-1),m=Math.max(W,H),R0=$('#room'),lit=R0?(R0.classList.contains('lit')?1.45:1):1+.9*Math.max(0,1-(performance.now()-(this.flash||-1e9))/3500);
       const L=[],K=[];
       // en passar d'una opció a l'altra: mentre s'arrossega, els colors es barregen; en canviar, la llum nova entra pel costat
       // d'on ve l'opció i travessa la pantalla, amb un moviment i una pujada de llum suaus
@@ -662,7 +665,7 @@ const rgb=RGB;
       const go=(a,b,x)=>{const lag=B.dir?(B.dir>0?1-x:x)*.55:.2,r=RM.matches?1:1-Math.exp(-dt*3.4*clamp((B.age-lag)/.45,0,1));for(let i=0;i<3;i++)a[i]+=(b[i]-a[i])*r};
       go(B.bg,all?[74,78,92]:at(C,o),.5);
       B.D.forEach((d,i)=>{go(d.c,all?C[i%C.length]:at(d.w?C2:C,o),d.x);const w=6.283*d.f;L.push((d.x+.1*Math.cos(B.t*w+d.p))*W,(d.y+.09*Math.sin(B.t*w+d.p))*H,d.r*m*(1+.1*sw),d.a*.62*lit*(1+.4*sw));K.push(...d.c.map(v=>v/255))});
-      if(g){g.viewport(0,0,W,H);g.uniform2f(B.u.R,W,H);g.uniform3fv(B.u.B,B.bg.map(v=>v/255*.075*lit));g.uniform2f(B.u.S,B.cx,B.cx*.2);g.uniform1f(B.u.T,B.tw);g.uniform1f(B.u.W,1.9+.35*sw);g.uniform1f(B.u.Z,.9);g.uniform1f(B.u.E,sw*.45);g.uniform4fv(B.u.L,L);g.uniform3fv(B.u.C,K);g.drawArrays(g.TRIANGLES,0,3);return}
+      if(g){g.viewport(0,0,W,H);g.uniform2f(B.u.R,W,H);g.uniform3fv(B.u.B,B.bg.map(v=>v/255*.075*lit));g.uniform2f(B.u.S,B.cx,B.cx*.2);g.uniform1f(B.u.T,B.tw);g.uniform1f(B.u.W,1.9+.35*sw);g.uniform1f(B.u.Z,.9);{const a=RM.matches?1:Math.min(1,B.age/2.2),e=a*a*(3-2*a),N=all?[120,126,150]:C[o];g.uniform1f(B.u.F,-.35+1.75*e);g.uniform1f(B.u.G,a<1?Math.sin(Math.PI*a)**1.3:0);g.uniform1f(B.u.D,B.dir||0);g.uniform3f(B.u.N,N[0]/255,N[1]/255,N[2]/255)}g.uniform1f(B.u.E,sw*.45);g.uniform4fv(B.u.L,L);g.uniform3fv(B.u.C,K);g.drawArrays(g.TRIANGLES,0,3);return}
       // sense targeta gràfica: degradats normals
       const x=B.x,rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a.toFixed(4)})`;x.globalCompositeOperation='source-over';x.fillStyle='#08080a';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';x.fillStyle=rgba(B.bg,.075*lit);x.fillRect(0,0,W,H);
       B.D.forEach((d,i)=>{const [a,b,r,z]=L.slice(i*4,i*4+4),q=x.createRadialGradient(a,b,0,a,b,r);for(let s=0;s<=16;s++){const u=s/16;q.addColorStop(u,rgba(d.c,z*Math.max(0,Math.exp(-4.2*u*u)-.015)))}x.fillStyle=q;x.fillRect(0,0,W,H)})},
